@@ -14,4 +14,4 @@ npm run build      # PWA nach dist/
 npm run build:single  # eine einzelne HTML-Datei nach dist-single/
 ```
 
-Jeder Push auf `main` baut die App und veröffentlicht sie über GitHub Actions auf GitHub Pages. Aufbau und Entscheidungen: [ARCHITECTURE.md](ARCHITECTURE.md).
+Jeder Push auf `main` wird getestet und gebaut. Die veröffentlichte App liegt im Zweig `gh-pages`. Aufbau und Entscheidungen: [ARCHITECTURE.md](ARCHITECTURE.md).
