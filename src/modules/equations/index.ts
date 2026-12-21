@@ -1,0 +1,51 @@
+/** Modul 3 „Gleichungen & Ungleichungen“ als ModulePlugin. */
+import { EQ_CALCULATOR } from './calculator';
+import { EQ_WHY } from './why';
+import { EQ_USES } from './uses';
+import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
+import { EQ_SOLVERS } from './solvers';
+import { EQ_GLOSSARY } from './glossary';
+import { FR } from '../fractions-terms/ids';
+import { PR } from '../powers-roots/ids';
+import { EQ_BUG_PATTERNS } from './bugs';
+import { EQ_GENERATORS, eqNumberPolicy } from './generators';
+import { EQ } from './ids';
+import { EQ_KEYPAD } from './keypad';
+import { EQ_LAWS } from './knowledge';
+import { balanceLab } from './labs/balance';
+import { numberLineLab } from './labs/number-line';
+import { newtonLab } from './labs/newton';
+import { parabolaLab } from './labs/parabola';
+import { EQ_RULES } from './rules';
+import { EQ_SKILLS } from './skills';
+
+export const manifest: ModuleManifest = {
+  id: EQ,
+  version: '1.1.0',
+  title: 'Gleichungen & Ungleichungen',
+  shortTitle: 'Gleichungen',
+  tier: 1,
+  description: 'Äquivalenzumformungen, quadratische Gleichungen, Bruch-, Wurzel- und Betragsgleichungen, Ungleichungen 2×2- und 3×3-Systeme, Exponentialgleichungen, Polynome mit Horner, Newton und Bisektion – mit Definitions- und Lösungsmenge.',
+  dependsOn: [FR, PR],
+  modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
+};
+
+export const equationsModule: ModulePlugin = {
+  manifest,
+  why: EQ_WHY,
+  uses: EQ_USES,
+  skills: EQ_SKILLS,
+  generators: EQ_GENERATORS,
+  rules: EQ_RULES,
+  bugPatterns: EQ_BUG_PATTERNS,
+  targetForms: [],
+  keypad: EQ_KEYPAD,
+  labs: [balanceLab, parabolaLab, numberLineLab, newtonLab],
+  laws: EQ_LAWS,
+  numberPolicy: eqNumberPolicy,
+  solvers: EQ_SOLVERS,
+  glossary: EQ_GLOSSARY,
+  calculator: EQ_CALCULATOR,
+};
+
+export { EQ_SKILLS };

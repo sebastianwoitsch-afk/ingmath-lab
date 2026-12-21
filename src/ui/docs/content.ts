@@ -1,0 +1,350 @@
+/**
+ * Inhalt der eingebauten Dokumentation (Reiter „Mehr“ → Dokumentation). Reiner Text in Blöcken;
+ * Mathematik in \( … \). Zahlen zu Inhalten kommen zur Laufzeit aus dem Register (siehe DocsScreen).
+ */
+
+export type DocBlock =
+  | { readonly p: string }
+  | { readonly list: readonly string[] }
+  | { readonly steps: readonly string[] }
+  | { readonly tip: string }
+  | { readonly table: readonly (readonly [string, string])[] }
+  | { readonly modules: true };
+
+export interface DocSection {
+  readonly id: string;
+  readonly icon: string;
+  readonly title: string;
+  readonly blocks: readonly DocBlock[];
+}
+
+export const DOC_SECTIONS: readonly DocSection[] = [
+  {
+    id: 'overview',
+    icon: '🧭',
+    title: 'Überblick',
+    blocks: [
+      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner – zugeschnitten auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
+      {
+        list: [
+          'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
+          'Alle Daten bleiben auf deinem Gerät. Eine Sicherung als JSON-Datei kannst du jederzeit erstellen und wieder einlesen.',
+          'Die App plant Wiederholungen selbst (Verfahren FSRS): Was du sicher kannst, kommt seltener, Wackeliges öfter.',
+          'Alle Aufgaben werden aus Bausteinen erzeugt – mit der Kopfrechen-Garantie: Zwischenergebnisse bleiben so, dass du sie ohne Rechner schaffst.',
+        ],
+      },
+      { p: 'Unten in der App findest du fünf Reiter:' },
+      {
+        table: [
+          ['Training', 'Tagesplan, Trainingsmodi, Skill-Liste, Klausur-Simulation, eigene Aufgabe lösen'],
+          ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, häufige Fehler'],
+          ['Wissen', 'Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
+          ['Labs', 'Interaktive Experimente mit Reglern'],
+          ['Mehr', 'Einstellungen, Lerninhalte, Einstufung, Datensicherung, diese Dokumentation'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'start',
+    icon: '🚀',
+    title: 'Erste Schritte',
+    blocks: [
+      {
+        steps: [
+          'Einführung durchblättern: ein Rundgang mit je einem Bildschirm pro Bereich (beim ersten Start; später unter Mehr → „Einführung ansehen“). Über ☰ springst du direkt zu einem Thema.',
+          'Optional: Einstufungstest machen (Mehr → „Einstufungstest starten“). Er prüft ohne Hinweise, was du schon kannst, und markiert diese Skills als bekannt. Etwa 10–15 Minuten.',
+          'Lerninhalte festlegen (Mehr → Lerninhalte): Je Skill „Lernen“, „Test“ oder „Aus“. Ingenieur-Ergänzungen kannst du hier abschalten.',
+          'Im Reiter Training „Sitzung starten“ tippen – die App stellt aus fälligen Wiederholungen und neuen Skills einen Tagesplan zusammen.',
+        ],
+      },
+      { tip: 'Lieber jeden Tag 15 Minuten als einmal pro Woche zwei Stunden: Die Wiederholungsplanung wirkt am besten bei kurzen, regelmäßigen Sitzungen.' },
+    ],
+  },
+  {
+    id: 'session',
+    icon: '📅',
+    title: 'Training und Tagesplan',
+    blocks: [
+      { p: 'Eine Sitzung besteht aus mehreren Aufgaben. Oben siehst du, welcher Skill dran ist, in welchem Modus und auf welcher Stufe. Eine angefangene Sitzung kannst du später fortsetzen.' },
+      {
+        list: [
+          'Fällige Wiederholungen kommen zuerst, dann neue Skills (Anzahl unter Mehr → Neue Skills pro Sitzung).',
+          'Nach jeder Aufgabe bewertet die App, wie sicher du warst (z. B. „Nochmal üben“, „Gut“), und plant danach die nächste Wiederholung.',
+          'Zwischendurch erscheinen Gesetzeskarten: Du ordnest ein Gesetz zu oder vervollständigst es – so bleibt die Formelsammlung im Kopf.',
+          'Wird ein Skill neu eingeführt, steht oben „Wofür?“ – ein Satz, wo du das im Maschinenbau brauchst.',
+          'Unter „Trainingsmodus wählen“ startest du gezielt einen Modus; in der Skill-Liste darunter (oder auf jeder Skill-Seite mit „Üben“) übst du einen bestimmten Skill – unabhängig vom Plan.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'modes',
+    icon: '🎮',
+    title: 'Die Trainingsmodi',
+    blocks: [
+      {
+        table: [
+          ['✏️ Schmierblatt', 'Du rechnest selbst Zeile für Zeile. Jede Zeile wird geprüft.'],
+          ['🐞 Bug-Hunt', 'Ein vorgegebener Lösungsweg enthält einen Fehler – finde die falsche Zeile und benenne den Fehler.'],
+          ['⚡ Blitz-Diagnose', 'Schnelle Fragen mit Zeitziel: Welches Gesetz wurde angewandt? Stimmt der Schritt?'],
+          ['🎯 Zielform', 'Bringe einen Term in eine vorgegebene Form, z. B. „vollständig faktorisiert“ oder „Scheitelpunktform“.'],
+          ['🧩 Lückentext', 'Ein Lösungsweg mit Lücken – fülle die fehlenden Zeilen aus.'],
+        ],
+      },
+      { p: 'Manche Aufgaben sind Tabellen (z. B. Scheitel und Nullstellen ablesen, Grenzwerte mit \\(\\pm\\infty\\)) oder Auswahlaufgaben (z. B. „Welcher Graph passt?“). Sie erscheinen im Schmierblatt-Modus.' },
+    ],
+  },
+  {
+    id: 'scratchpad',
+    icon: '✏️',
+    title: 'Schmierblatt im Detail',
+    blocks: [
+      { p: 'Unter der Startzeile gibst du die nächste Umformung ein und tippst „Prüfen“. Die App vergleicht deine Zeile mit der vorherigen:' },
+      {
+        table: [
+          ['✓ äquivalent', 'Die Zeile ist eine korrekte Umformung.'],
+          ['⚠ eingeschränkt', 'Korrekt, aber nur für bestimmte Werte – z. B. nach Kürzen durch \\(x\\). Die Bedingung wird angezeigt.'],
+          ['✗ nicht äquivalent', 'Hier ist etwas schiefgegangen. Wenn die App das Fehlermuster kennt, nennt sie es und erklärt es.'],
+        ],
+      },
+      { p: 'Hilfen während des Rechnens:' },
+      {
+        list: [
+          '💡 Tipp – drei Stufen: (1) Welche Idee bzw. welches Gesetz hilft jetzt (mit „Warum?“ und Link zur Karte)? (2) Wo genau ansetzen? (3) Die nächste Zeile zum Übernehmen. Je mehr Hinweise, desto früher kommt der Skill wieder.',
+          '✓ Probe – setzt deine Lösungen ein und zeigt, ob sie stimmen (wichtig nach Quadrieren oder bei Bruchgleichungen).',
+          '⧉ Zeile – übernimmt die letzte Zeile ins Eingabefeld, damit du nur noch ändern musst.',
+          'Lösung zeigen – blendet einen möglichen Lösungsweg ein, jeder Schritt mit Gesetz und „Warum?“.',
+          'Ziel-Chip oben (z. B. „Ziel: nach der Variablen aufgelöst“) – sagt, wann die Aufgabe fertig ist.',
+        ],
+      },
+      { p: 'Nach dem Lösen:' },
+      {
+        list: [
+          '📈 Anschauung – bei Gleichungen beide Seiten als Graphen mit den Schnittpunkten, bei Ungleichungen die Lösungsmenge auf dem Zahlenstrahl.',
+          '⚡ Es geht kürzer – wenn dein Weg deutlich länger war als nötig, zeigt die App den kürzeren.',
+          'Rechnerweg – wie du das Ergebnis mit dem fx-87DE X prüfst (abschaltbar).',
+        ],
+      },
+      { tip: 'Schreibe lieber kleine Schritte. Dann kann die App Fehler genau der Zeile zuordnen, in der sie passieren.' },
+    ],
+  },
+  {
+    id: 'keypad',
+    icon: '⌨️',
+    title: 'Eingabe und Tastatur',
+    blocks: [
+      { p: 'Die Tastatur passt sich dem Bereich an. Links wählst du die Seite:' },
+      {
+        table: [
+          ['123', 'Ziffern, Bruch, Klammern, Potenz, Wurzel, ±'],
+          ['a b', 'Variablen und Parameter'],
+          ['log · e · ln', 'Logarithmen und e-Funktion'],
+          ['f(x)', 'f, g, \\(f^{-1}\\), Betrag, D =, W =, ℝ, ∞, Intervalle, Mengen'],
+          ['sin', 'sin, cos, tan, Arkus- und Hyperbelfunktionen, π, Grad'],
+          ['P(A) · X · Φ', 'Stochastik: Ereignisse, Zufallsgrößen, Verteilungen'],
+          ['L · =', 'Lösungsmengen, Relationen und Ungleichheitszeichen'],
+          ['?', 'Erklärt jede Taste – lange drücken zeigt Varianten (z. B. \\(x^3\\) statt \\(x^2\\))'],
+        ],
+      },
+      {
+        list: [
+          'Pfeiltasten bewegen den Cursor, ⌫ löscht. Platzhalter im Bruch oder in der Potenz füllst du der Reihe nach.',
+          'Dezimalzahlen mit Komma eingeben. Intervalle darfst du als \\((a, b)\\) oder \\(]a; b[\\) schreiben – die Anzeige stellst du unter Mehr ein.',
+          'Mehrere Lösungen trennst du mit „oder“ (∨), z. B. \\(x = -1 \\lor x = 4\\), oder schreibst eine Lösungsmenge \\(L = \\{-1; 4\\}\\).',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'aids',
+    icon: '🧠',
+    title: 'Hilfen beim Lernen',
+    blocks: [
+      {
+        table: [
+          ['Fachbegriffe', 'Gepunktet unterstrichene Wörter in Aufgaben und Rückmeldungen öffnen die Erklärung im Lexikon.'],
+          ['Warum?', 'In Musterlösung, Lückentext, Löser und beim ersten Tipp steht zu jedem Schritt ein Satz, warum er jetzt dran ist.'],
+          ['Fehler-Check', 'Passiert ein typischer Fehler zum ersten Mal in einer Sitzung: falsche Regel mit Gegenbeispiel, richtige Regel – und auf Wunsch sofort eine ähnliche Aufgabe.'],
+          ['Mini-Lektion', 'Kommt derselbe Fehler in 14 Tagen dreimal vor, gibt es eine kurze Lektion mit drei Kontrastaufgaben.'],
+          ['So geht\'s schneller', 'Nach Tabellen- und Auswahlaufgaben: der kurze Weg aus den Abkürzungskarten (z. B. Scheitel über \\(-\\tfrac{b}{2a}\\)).'],
+          ['Tafeln', 'In passenden Aufgaben lassen sich Binomial-, Φ- oder Einheitskreis-Tafel aufklappen; Antippen übernimmt den Wert.'],
+        ],
+      },
+      { p: 'Jede dieser Hilfen lässt sich unter Mehr einzeln abschalten.' },
+    ],
+  },
+  {
+    id: 'exam',
+    icon: '📝',
+    title: 'Klausur-Simulation',
+    blocks: [
+      { p: 'Im Reiter Training unter „Klausur-Simulation“. Du wählst die Bereiche und die Dauer:' },
+      { table: [['30 Minuten', '6 Aufgaben'], ['60 Minuten', '10 Aufgaben'], ['90 Minuten', '14 Aufgaben']] },
+      {
+        list: [
+          'Aufgaben kommen gemischt aus den gewählten Bereichen, bevorzugt aus Skills, die du schon gelernt hast.',
+          'Keine Tipps und keine Musterlösung; der Taschenrechner fx-87DE X ist erlaubt. Eine Aufgabe zählt, wenn du sie ohne Hilfe vollständig löst.',
+          'Oben läuft die Restzeit. Du kannst überspringen oder jederzeit abgeben; ist die Zeit um, wird automatisch abgegeben.',
+          'Auswertung: Punkte, Prozent, Orientierungsnote (50 % = bestanden), Ergebnis je Bereich und eine Liste „Das solltest du als Nächstes üben“ mit direktem Übungs-Knopf.',
+          'Die Simulation verändert deine Wiederholungsplanung nicht.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dashboard',
+    icon: '📊',
+    title: 'Dashboard',
+    blocks: [
+      {
+        list: [
+          'Kennzahlen: heute fällig, gelernte Skills, eigene Fehler der letzten 14 Tage, sichere Gesetze der Formelsammlung.',
+          'Probe-Quote: wie oft du bei Gleichungen vor der letzten Zeile die Probe machst.',
+          '🗺 Lernlandkarte: je Bereich, was worauf aufbaut. Von links nach rechts bauen die Skills aufeinander auf; Farbe = dein Stand (sicher, wird gelernt, neu). „+1 extern“ heißt: eine Voraussetzung liegt in einem anderen Bereich. Antippen öffnet die Skill-Seite.',
+          'Heute fällig und wackelige Fundamente: Skills, die du bald wiederholen solltest – mit Start-Knopf.',
+          'Häufigste eigene Fehlermuster: welche Fehler dir am meisten passieren, mit Erklärung.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'knowledge',
+    icon: '📚',
+    title: 'Wissen: Karten, Tafeln, Lexikon',
+    blocks: [
+      { p: 'Themenkarten: Vor dem ersten Skill eines neuen Themas erscheint eine Themenkarte – ein vollständiges Infoblatt mit Idee, Definition, allen Rechengesetzen samt Herleitung, Verfahren, typischen Fehlern, Kopfrechentricks und Mini-Übung. „Kenne ich schon“ überspringt sie. Jederzeit erreichbar über ⋮ oben rechts (auch in jeder Aufgabe), unter Wissen in der Kategorie „📄 Themenkarten“ und auf der Skill-Seite im Lexikon. Bisher gibt es die Themenkarte Logarithmus; weitere folgen.' },
+      { p: 'Wissenskarten bilden deine Formelsammlung. Jede Karte enthält das Gesetz, die Bedingungen, eine Herleitung Schritt für Schritt, Merkhilfen, typische Fehler und die passenden Skills. Karten mit ⚡ sind Abkürzungen: Sie zeigen einen kurzen Weg und den langen Weg, den er ersetzt.' },
+      {
+        list: [
+          'Filter: nach Bereich, nach Art (Gesetz, Definition, Folgerung, ⚡ Abkürzungen) und Suche.',
+          'Gesetze-Training: kurze Abfrage der Karten, die gerade wackeln.',
+          'Tafeln: kumulierte Binomialverteilung (mit Balkendiagramm), Standardnormalverteilung Φ (mit Glockenkurve), Werte am Einheitskreis, Steckbriefe der Grundfunktionen, σ-Regeln und Quantile, Ablauf des Hypothesentests.',
+          'Lexikon: alle Begriffe und Symbole mit Bedeutung, Beispiel, typischer Verwechslung und Verweisen; dazu eine Seite je Skill mit „Danach kannst du“, „Wofür brauchst du das?“, Voraussetzungen und Karten.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'labs',
+    icon: '🧪',
+    title: 'Labs',
+    blocks: [
+      { p: 'Labs sind Experimente mit Reglern: Du veränderst Parameter und siehst sofort, was mit Term, Bild oder Graph passiert. Umgekehrt kannst du einen Term eingeben, und das Lab stellt die Regler passend ein.' },
+      { p: 'Beispiele: Waage für Gleichungen, Parabel, Galtonbrett, Glockenkurve, Hypothesentest, Bits und Stellenwerte, Transformationen von Funktionen, Umkehrfunktion, Wachstum, Sinus mit Einheitskreis, rationale Funktionen, ε-δ.' },
+    ],
+  },
+  {
+    id: 'solver',
+    icon: '🔍',
+    title: 'Eigene Aufgabe lösen',
+    blocks: [
+      { p: 'Im Reiter Training unter „Eigene Aufgabe lösen“ gibst du einen beliebigen Term, eine Gleichung, Ungleichung oder ein Gleichungssystem ein. Die App erkennt, was sinnvoll ist, und bietet passende Ziele an:' },
+      { list: ['ausrechnen, vereinfachen, ausmultiplizieren, faktorisieren', 'lösen, nach einer Variablen umstellen, Gleichungssystem lösen', 'umwandeln (z. B. in die Scheitelpunktform), Aussage prüfen', 'Definitionsmenge – bei Termen mit Nenner, Wurzel oder ln'] },
+      { p: 'Sie zeigt einen oder mehrere Lösungswege mit Gesetz und „Warum?“ zu jedem Schritt, die Lösungsmenge mit Definitionsmenge und – bei Funktionen einer Variablen – den Graphen.' },
+      { tip: 'Ideal, um eine Hausaufgabe oder Klausuraufgabe zu kontrollieren: erst selbst rechnen, dann Schritt für Schritt vergleichen.' },
+    ],
+  },
+  {
+    id: 'content',
+    icon: '🗂',
+    title: 'Bereiche und Inhalte',
+    blocks: [
+      { p: 'Die Inhalte sind in Bereiche gegliedert, jeder Bereich in Skills (kleine, klar abgegrenzte Fähigkeiten). Skills bauen aufeinander auf – neue Skills werden erst freigegeben, wenn ihre Voraussetzungen sitzen.' },
+      { modules: true },
+      { p: 'Unter Mehr → Lerninhalte legst du je Skill fest: Lernen (kommt in den Tagesplan), Test (nur in Einstufung und Klausur) oder Aus. Skills mit dem Zusatz „Ingenieur“ gehen über den Schulstoff hinaus (z. B. Hyperbelfunktionen, ε-δ, Partialbruchzerlegung).' },
+    ],
+  },
+  {
+    id: 'calculator',
+    icon: '🧮',
+    title: 'Taschenrechner fx-87DE X',
+    blocks: [
+      { p: 'Die App ist für das Rechnen ohne Rechner gebaut. Weil in IU-Präsenzklausuren der Casio fx-87DE X zugelassen ist, zeigt sie nach dem Lösen auf Wunsch, wie du dein Ergebnis damit prüfst – etwa über die Wertetabelle (MENU 6) für Funktionswerte oder durch Einsetzen der Lösung.' },
+      { tip: 'Bei Winkelfunktionen den Rechner auf Bogenmaß (RAD) stellen. Den Rechnerweg schaltest du unter Mehr → Taschenrechner fx-87DE X ab.' },
+    ],
+  },
+  {
+    id: 'settings',
+    icon: '⚙️',
+    title: 'Einstellungen',
+    blocks: [
+      {
+        table: [
+          ['Darstellung', 'Dunkel, Hell oder wie das System'],
+          ['Haptik und Ton', 'Vibration bzw. Ton bei richtig und falsch'],
+          ['Fokus-Modus', 'In Sitzungen nur Aufgabe und Tastatur, richtige Zeilen nur mit Haken'],
+          ['Fehler direkt nacharbeiten', 'Fehler-Check mit ähnlicher Aufgabe'],
+          ['Fachbegriffe antippbar', 'Begriffe in Aufgaben öffnen das Lexikon'],
+          ['„Warum?“ zu jedem Schritt', 'Begründung in Musterlösung, Lückentext und Löser'],
+          ['Kürzere Wege zeigen', '„Es geht kürzer“ und „So geht\'s schneller“'],
+          ['Taschenrechner fx-87DE X', 'Rechnerweg nach dem Lösen'],
+          ['Formelgröße', 'Normal, Groß, Sehr groß'],
+          ['Intervalle', 'Hochschule \\((a, b)\\) oder Schule \\(]a; b[\\)'],
+          ['Ziel-Behaltensquote', '80–95 %; höher heißt häufigere Wiederholungen'],
+          ['Neue Skills pro Sitzung', '1–6'],
+        ],
+      },
+    ],
+  },
+  {
+    id: 'data',
+    icon: '💾',
+    title: 'Daten und Sicherung',
+    blocks: [
+      { p: 'Dein Lernstand liegt nur im Speicher dieses Browsers bzw. dieser App. Es gibt kein Konto und keine Übertragung an einen Server.' },
+      {
+        list: [
+          'Mehr → Datensicherung → „⬇ Als JSON exportieren“ speichert eine JSON-Datei mit Lernstand, Versuchen, Fehlern und Einstellungen (mit Prüfsumme).',
+          'Ist kein Download möglich (z. B. in eingebetteten Ansichten), kopierst du den angezeigten Text und speicherst ihn als .json-Datei.',
+          '„⬆ JSON importieren“ liest eine Sicherung ein; vorher wählst du „Zusammenführen“ (neuere Stände gewinnen) oder „Ersetzen“.',
+          'Gerätewechsel: auf dem alten Gerät exportieren, auf dem neuen importieren.',
+        ],
+      },
+      { p: 'Automatische Sicherung (Chrome und Edge): Unter Mehr → Datensicherung legst du einmal eine Sicherungsdatei fest – am besten in einem OneDrive- oder Google-Drive-Ordner. Danach sichert die App selbst hinein.' },
+      {
+        table: [
+          ['Wann', 'Nach jeder Sitzung, Klausur und Einstufung sofort; sonst gesammelt spätestens 30 Sekunden nach einer Änderung und beim Verlassen der App.'],
+          ['Wiederherstellen', '„Wiederherstellen“ in der Karte (Zusammenführen oder Ersetzen). Der bisherige Stand bleibt bis zum Schließen der App für „Rückgängig“ erhalten.'],
+          ['Beim Start', 'Ist die Datei neuer als der Stand im Browser (z. B. vom anderen Gerät), fragt die App, ob sie ihn übernehmen soll. Ohne festgelegte Datei erinnert eine Leiste im Reiter Training daran („Später“ = 7 Tage Ruhe).'],
+          ['Gelöschte Browserdaten', 'Die Einführung bietet „Ich habe eine Sicherung“ an: Datei wählen, und der Stand ist zurück.'],
+          ['Schutz', 'Ein leerer Stand überschreibt keine volle Datei; ein zwischenzeitlich vom anderen Gerät geschriebener Stand wird vorher zusammengeführt; beschädigte Dateien werden nicht geladen.'],
+          ['Erlaubnis', 'Manchmal fragt der Browser beim Öffnen erneut nach dem Zugriff. Dann steht „Sicherung pausiert“ im Reiter Training – ein Tipp auf „Erlauben“ genügt.'],
+          ['Handy', 'Chrome für Android: erst „Als JSON exportieren“, dann diese Datei mit „Vorhandene Datei wählen“ festlegen.'],
+        ],
+      },
+      { tip: 'In Firefox, Safari und auf dem iPhone gibt es keine automatische Sicherung – dort regelmäßig exportieren, besonders vor der Klausurphase.' },
+    ],
+  },
+  {
+    id: 'install',
+    icon: '📲',
+    title: 'Installieren und offline nutzen',
+    blocks: [
+      {
+        list: [
+          'Im Browser über „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ – danach startet IngMath Lab wie eine normale App und funktioniert ohne Internet.',
+          'Alternativ die Einzeldatei IngMath-Lab.html öffnen: Alles steckt in dieser einen Datei.',
+          'Updates: Eine neue Version ersetzt die alte; dein Lernstand bleibt erhalten. Zur Sicherheit vorher exportieren.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'faq',
+    icon: '❓',
+    title: 'Häufige Fragen',
+    blocks: [
+      {
+        table: [
+          ['Meine Zeile ist richtig, wird aber nicht akzeptiert.', 'Prüfe Klammern und Vorzeichen – oft fehlt eine Klammer um einen negativen Wert oder einen Bruch. Wird sie als „eingeschränkt“ markiert, gilt sie nur unter einer Bedingung (steht darunter).'],
+          ['Warum kommt ein Skill so oft wieder?', 'Nach Fehlern oder vielen Hinweisen plant die App ihn früher ein. Mit sicheren Lösungen werden die Abstände länger.'],
+          ['Wie werde ich schneller fertig?', 'Kurzwege nutzen (⚡-Karten), „⧉ Zeile“ zum Weiterbearbeiten der letzten Zeile, Fokus-Modus einschalten.'],
+          ['Kann ich ein Thema gezielt üben?', 'Ja: im Reiter Training über die Skill-Liste oder „Trainingsmodus wählen“, auf jeder Skill-Seite mit „Üben“ oder aus der Auswertung der Klausur-Simulation.'],
+          ['Ich verstehe einen Begriff nicht.', 'Antippen, wenn er gepunktet unterstrichen ist – sonst im Lexikon (Wissen) suchen.'],
+          ['Wie zähle ich in der Klausur-Simulation?', 'Nur vollständig ohne Hilfe gelöste Aufgaben zählen. Übersprungene oder offene zählen nicht.'],
+        ],
+      },
+    ],
+  },
+];

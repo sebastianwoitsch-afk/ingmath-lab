@@ -1,0 +1,389 @@
+/** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
+import { FormulaPressArea } from '../knowledge/SymbolSheet';
+import { isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { BugPatternId } from '@core/ids';
+import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
+import { useApp } from '../../app/context';
+import { registry } from '../../app/registry';
+import { contrastItems, exerciseFromPlan } from '../../app/services/exercises';
+import { MiniLesson } from '../knowledge/MiniLesson';
+import { LawReview } from '../laws/LawReview';
+import { bringLawsForward, dueLaws, recordLawReview, type LawDue } from '../../app/services/laws';
+import { nowMs } from '../../app/context';
+import { recordAttempt, type ExerciseOutcome } from '../../app/services/progress';
+import { clearDraft, clearSession, saveSession, type SessionSnapshot } from '../../app/services/resume';
+import { useBackLayer } from '../nav/backstack';
+import { ConfirmDialog } from '../primitives/ConfirmDialog';
+import { SwipeArea } from '../nav/swipe';
+import { Blitz } from '../modes/blitz/Blitz';
+import { BugHunt } from '../modes/bug-hunt/BugHunt';
+import { practiceUse } from '../../app/services/why';
+import { GapFill } from '../modes/gap-fill/GapFill';
+import { Button } from '../primitives';
+import { ThreeDotMenu, type MenuItem } from '../nav/ThreeDotMenu';
+import { useKnowledgeNav } from '../knowledge/nav';
+import { SheetScreen } from '../sheets/SheetScreen';
+import type { TopicSheet } from '@core/knowledge/sheet';
+import { isSheetSeen, sectionForSkill, sheetForSkill, sheetsAround, withSheetSeen } from '../../app/services/sheets';
+
+/** Themenkarte vor der ersten Aufgabe: eigene Ebene, Zurück-Geste führt zur Aufgabe. */
+function SheetLayer({ sheet, onDone }: { sheet: TopicSheet; onDone: () => void }) {
+  useBackLayer(true, onDone);
+  return (
+    <div className="fixed inset-0 z-30 mx-auto max-w-xl bg-bg">
+      <SheetScreen sheet={sheet} onClose={onDone} continueLabel="Zur ersten Aufgabe" />
+    </div>
+  );
+}
+import { Scratchpad } from '../scratchpad/Scratchpad';
+
+export const MODE_LABEL = {
+  scratchpad: 'Schmierblatt',
+  'bug-hunt': 'Bug-Hunt',
+  blitz: 'Blitz-Diagnose',
+  'target-challenge': 'Zielform-Challenge',
+  'gap-fill': 'Lückentext',
+} as const;
+
+const REASON_LABEL = {
+  due: 'fällig',
+  'shaky-foundation': 'Fundament festigen',
+  'bug-focus': 'dein Fehlermuster',
+  'new-skill': 'neu',
+  practice: 'Übung',
+} as const;
+
+const RATING_LABEL: Record<Rating, string> = {
+  1: 'Nochmal üben',
+  2: 'Schwer',
+  3: 'Gut',
+  4: 'Leicht',
+};
+
+function ExerciseView({ exercise, onDone }: { exercise: Exercise; onDone: (o: ExerciseOutcome) => void }) {
+  switch (exercise.mode) {
+    case 'scratchpad':
+    case 'target-challenge':
+      return <Scratchpad key={exercise.id} exercise={exercise} onDone={onDone} />;
+    case 'bug-hunt':
+      return <BugHunt key={exercise.id} exercise={exercise} onDone={onDone} />;
+    case 'blitz':
+      return <Blitz key={exercise.id} exercise={exercise} onDone={onDone} />;
+    case 'gap-fill':
+      return <GapFill key={exercise.id} exercise={exercise} onDone={onDone} />;
+  }
+}
+
+function safeGenerate(item: PlannedItem): Exercise | undefined {
+  try {
+    return exerciseFromPlan(item);
+  } catch (e) {
+    console.warn('Aufgabe konnte nicht erzeugt werden', item, e);
+    return undefined;
+  }
+}
+
+const LESSON_THRESHOLD = 3;
+const LESSON_WINDOW_MS = 14 * 86_400_000;
+
+export function SessionRunner({ items: initial, resume, onExit }: { items: readonly PlannedItem[]; resume?: SessionSnapshot; onExit: () => void }) {
+  const { store, scheduler, reload, states, settings, saveSettings } = useApp();
+  const nav = useKnowledgeNav();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [introAt, setIntroAt] = useState<number>();
+  const [items, setItems] = useState<readonly PlannedItem[]>(resume?.items ?? initial);
+  const [confirmExit, setConfirmExit] = useState(false);
+  const [lesson, setLesson] = useState<{
+    patternId: BugPatternId;
+    count: number;
+  }>();
+  const lessonsShown = useRef(new Set<BugPatternId>());
+  // Fehler-Check: beim ersten Auftreten eines Fehlermusters in der Sitzung sofort nacharbeiten
+  const [quick, setQuick] = useState<BugPatternId>();
+  const quickShown = useRef(new Set<BugPatternId>());
+  const [pendingLaw, setPendingLaw] = useState<LawDue>();
+  const lawsShown = useRef(0);
+  const MAX_LAWS_PER_SESSION = 2;
+  const [index, setIndex] = useState(resume?.index ?? 0);
+  const [results, setResults] = useState<Rating[]>([...(resume?.results ?? [])]);
+  const [lastRating, setLastRating] = useState<Rating>();
+  const [lastTest, setLastTest] = useState(false);
+  const [tested, setTested] = useState(0);
+  const item = items[index];
+  // Themenkarte vor dem ersten Skill eines neuen Themas
+  // neu = im Tagesplan als neuer Skill eingeplant oder noch nie geübt (auch beim freien Üben)
+  const isNewSkill = !!item && (item.reason === 'new-skill' || !states.get(item.skillId) || states.get(item.skillId)!.phase === 'new');
+  const introSheet = item && isNewSkill && !settings.focusMode ? sheetForSkill(item.skillId) : undefined;
+  const needsIntro = !!introSheet && !isSheetSeen(settings, introSheet.id);
+  const markSeen = () => {
+    if (introSheet) void saveSettings(withSheetSeen(settings, introSheet.id));
+    setSheetOpen(false);
+    setIntroAt(index);
+  };
+  // Weitere Skills eines schon gesehenen Themas: Hinweis auf den passenden Abschnitt
+  const hintSheet = item && isNewSkill && !settings.focusMode && !needsIntro && introAt !== index ? sheetsAround(item.skillId).find((sh) => sectionForSkill(sh, item.skillId)) : undefined;
+  const hintSection = hintSheet && item ? sectionForSkill(hintSheet, item.skillId) : undefined;
+  const menuItems: MenuItem[] = item
+    ? [
+        ...sheetsAround(item.skillId).map((sh) => ({ icon: sh.icon, label: `Themenkarte: ${sh.title}`, hint: `ca. ${sh.minutes} Min.`, onSelect: () => nav.openSheet(sh.id, sectionForSkill(sh, item.skillId)?.id), testId: `menu-sheet-${sh.id}` })),
+        { icon: '📖', label: 'Skill im Lexikon', hint: registry.skill(item.skillId)?.title ?? '', onSelect: () => nav.openSkillPage(item.skillId) },
+      ]
+    : [];
+  // Beim Fortsetzen dieselbe Aufgabe wie zuvor (nur für die Position, an der unterbrochen wurde)
+  const resumed = useRef(resume?.exercise ? { index: resume.index, exercise: resume.exercise } : undefined);
+  const exercise = useMemo(() => {
+    if (!item) return undefined;
+    const r = resumed.current;
+    if (r && r.index === index) return r.exercise;
+    return safeGenerate(item);
+  }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fortschritt laufend sichern; fertige Sitzung löschen
+  useEffect(() => {
+    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}) });
+    else clearSession();
+  }, [items, index, results, exercise, item]);
+
+  // Zurück-Geste: Sitzung nicht einfach schließen, sondern nachfragen
+  const finished = !item;
+  useBackLayer(true, onExit, () => {
+    if (finished || confirmExit) return false;
+    setConfirmExit(true);
+    return true;
+  });
+  const askExit = () => (finished ? onExit() : setConfirmExit(true));
+
+  const done = async (o: ExerciseOutcome) => {
+    // Test-Skills: üben ja, speichern nein (kein FSRS, keine Statistik, kein Fehlerprofil)
+    if (exercise && !exercise.skills.some((s) => isSkillLearning(s, settings))) {
+      setTested((n) => n + 1);
+      setLastRating(undefined);
+      setLastTest(true);
+      clearDraft();
+      setIndex((i) => i + 1);
+      return;
+    }
+    setLastTest(false);
+    if (store && exercise) {
+      const learned = exercise.skills.filter((s) => isSkillLearning(s, settings));
+      const r = await recordAttempt(store, scheduler, learned.length === exercise.skills.length ? exercise : { ...exercise, skills: learned }, o);
+      setResults((x) => [...x, r.rating]);
+      setLastRating(r.rating);
+      // Mini-Lektion, wenn ein Fehlermuster zum dritten Mal in 14 Tagen auftritt
+      let lessonOpened = false;
+      if (o.bugs.length) {
+        const events = await store.bugEvents();
+        for (const b of o.bugs) {
+          const count = events.filter((e) => e.patternId === b && o.finishedAt - e.at <= LESSON_WINDOW_MS).length;
+          if (count >= LESSON_THRESHOLD && !lessonsShown.current.has(b)) {
+            lessonsShown.current.add(b);
+            setLesson({ patternId: b, count });
+            lessonOpened = true;
+            break;
+          }
+        }
+      }
+      // Sonst: kurzer Fehler-Check mit einer ähnlichen Aufgabe direkt danach (nicht im Bug-Hunt – dort ist der Fehler vorgegeben)
+      const own = exercise.mode !== 'bug-hunt' ? o.bugs.find((b) => !quickShown.current.has(b) && !lessonsShown.current.has(b) && registry.bugPattern(b)) : undefined;
+      if (!lessonOpened && own && settings.bugCheck !== false) {
+        quickShown.current.add(own);
+        setQuick(own);
+      }
+      // Gesetzeskarten: Fehlermuster ziehen ihre Karte vor; danach höchstens 2 passende Karten einstreuen
+      await bringLawsForward(store, o.bugs, o.finishedAt);
+      if (lawsShown.current < MAX_LAWS_PER_SESSION) {
+        const skillStates = new Map([...states, ...r.states]);
+        const related = dueLaws(await store.lawStates(), skillStates, nowMs(), 1, 50, (l) => isLawOutOfPlan(l, settings)).find((d) => d.law.skills.some((s) => exercise.skills.includes(s)));
+        if (related) {
+          lawsShown.current++;
+          setPendingLaw(related);
+        }
+      }
+      await reload();
+    }
+    clearDraft();
+    setIndex((i) => i + 1);
+  };
+
+  const finishLaw = async (rating: Rating, kind: string, ms: number) => {
+    if (store && pendingLaw) await recordLawReview(store, scheduler, pendingLaw.law, pendingLaw.state, rating, kind, nowMs(), ms);
+    setPendingLaw(undefined);
+    await reload();
+  };
+
+  const finishLesson = (practice: boolean) => {
+    const anchor = items[index - 1] ?? item;
+    if (practice && lesson && anchor) {
+      const extra = contrastItems(lesson.patternId, anchor.skillId, (s) => states.get(s), settings);
+      setItems((xs) => [...xs.slice(0, index), ...extra, ...xs.slice(index)]);
+    }
+    setLesson(undefined);
+  };
+
+  const finishQuick = (practice: boolean) => {
+    const anchor = items[index - 1];
+    if (practice && quick && anchor) {
+      const gen = registry.generator(anchor.generatorId);
+      const mode = gen?.modes.includes('scratchpad') ? 'scratchpad' : anchor.mode;
+      const similar: PlannedItem = { skillId: anchor.skillId, generatorId: anchor.generatorId, mode, difficulty: anchor.difficulty, reason: 'bug-focus', focusBug: quick };
+      setItems((xs) => [...xs.slice(0, index), similar, ...xs.slice(index)]);
+    }
+    setQuick(undefined);
+  };
+
+  const header = (title?: string, subtitle?: string) => (
+    <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2">
+      <button type="button" onClick={askExit} aria-label="Sitzung beenden" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
+        ✕
+      </button>
+      <div className="min-w-0 flex-1">
+        <div className="truncate text-sm font-semibold">{title ?? (item ? MODE_LABEL[item.mode] : 'Fertig')}</div>
+        <div className={`truncate text-xs text-muted ${settings.focusMode ? 'hidden' : ''}`}>
+          {subtitle ??
+            (item
+              ? isSkillLearning(item.skillId, settings)
+                ? `${registry.skill(item.skillId)?.title ?? ''} · ${REASON_LABEL[item.reason]} · Stufe ${item.difficulty}`
+                : `Test – nicht gewertet · ${registry.skill(item.skillId)?.title ?? ''}`
+              : 'Sitzung abgeschlossen')}
+        </div>
+      </div>
+      <div className="flex gap-1">
+        {items.map((_, i) => (
+          <span key={i} className={`h-2 w-2 rounded-full ${i < index ? 'bg-ok' : i === index ? 'bg-accent' : 'bg-line'}`} />
+        ))}
+      </div>
+      <ThreeDotMenu items={menuItems} title="Zu dieser Aufgabe" />
+    </header>
+  );
+
+  const dialog = confirmExit && (
+    <ConfirmDialog
+      title="Sitzung beenden?"
+      text="Erledigte Aufgaben und dein Entwurf sind gespeichert. Auf der Startseite kannst du dort weitermachen, wo du aufgehört hast."
+      confirm="Beenden"
+      cancel="Weiter üben"
+      onConfirm={() => {
+        setConfirmExit(false);
+        onExit();
+      }}
+      onCancel={() => setConfirmExit(false)}
+    />
+  );
+
+  if (quick && !lesson) {
+    return (
+      <div className="flex h-full flex-col">
+        {dialog}
+        {header('Fehler-Check', registry.bugPattern(quick)?.title)}
+        <div className="min-h-0 flex-1">
+          <MiniLesson patternId={quick} count={1} variant="quick" onContinue={finishQuick} />
+        </div>
+      </div>
+    );
+  }
+
+  if (pendingLaw && !lesson) {
+    return (
+      <div className="flex h-full flex-col">
+        {dialog}
+        {header('Gesetzeskarte', `${pendingLaw.law.code} · ${pendingLaw.law.title}`)}
+        <div className="min-h-0 flex-1">
+          <SwipeArea className="h-full">
+            <LawReview law={pendingLaw.law} state={pendingLaw.state} onDone={(r, k, ms) => void finishLaw(r, k, ms)} />
+          </SwipeArea>
+        </div>
+      </div>
+    );
+  }
+
+  if (lesson) {
+    return (
+      <div className="flex h-full flex-col">
+        {dialog}
+        {header('Mini-Lektion', registry.bugPattern(lesson.patternId)?.title)}
+        <div className="min-h-0 flex-1">
+          <MiniLesson patternId={lesson.patternId} count={lesson.count} onContinue={finishLesson} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!item) {
+    const good = results.filter((r) => r >= 3).length;
+    return (
+      <div className="flex h-full flex-col">
+        {dialog}
+        {header()}
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+          <div className="text-5xl">🎯</div>
+          <div className="text-xl font-semibold">Sitzung geschafft</div>
+          <p className="text-muted">
+            {results.length > 0 && `${good} von ${results.length} Aufgaben sicher gelöst. Die Wiederholungen sind neu geplant.`}
+            {results.length > 0 && tested > 0 && ' '}
+            {tested > 0 && `${tested} Test-Aufgabe${tested === 1 ? '' : 'n'} – nicht gewertet, nichts gespeichert.`}
+          </p>
+          <Button className="mt-2 w-full max-w-xs" onClick={onExit}>
+            Zurück
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      {dialog}
+      {header()}
+      {(lastRating !== undefined || lastTest) && index > 0 && !settings.focusMode && (
+        <div className="shrink-0 bg-surface2 px-4 py-1 text-xs text-muted">Letzte Aufgabe: {lastTest || lastRating === undefined ? 'Test – nicht gewertet' : RATING_LABEL[lastRating]}</div>
+      )}
+      {item?.reason === 'new-skill' && !settings.focusMode && practiceUse(item.skillId) && (
+        <div className="shrink-0 border-b border-line bg-violet/5 px-4 py-1.5 text-xs" data-testid="skill-use">
+          <span className="font-medium text-violet">Wofür?</span> {practiceUse(item.skillId)}
+        </div>
+      )}
+      {hintSheet && hintSection && (
+        <button type="button" onClick={() => nav.openSheet(hintSheet.id, hintSection.id)} className="shrink-0 border-b border-line bg-accent/5 px-4 py-1.5 text-left text-xs" data-testid="sheet-hint">
+          <span className="font-medium text-accent">Neu:</span> {registry.skill(item!.skillId)?.title} – Themenkarte {hintSheet.title}, {hintSection.title} ›
+        </button>
+      )}
+      <div className="min-h-0 flex-1">
+        {sheetOpen && introSheet ? (
+          <SheetLayer sheet={introSheet} onDone={markSeen} />
+        ) : needsIntro && introSheet ? (
+          (
+            <div className="flex h-full flex-col justify-center p-6" data-testid="sheet-intro">
+              <div className="text-4xl" aria-hidden>
+                {introSheet.icon}
+              </div>
+              <div className="mt-2 text-xs font-medium uppercase tracking-wide text-accent">Neues Thema</div>
+              <h2 className="text-2xl font-semibold">{introSheet.title}</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{introSheet.lead}</p>
+              <p className="mt-3 text-sm">Lies dir zuerst die Themenkarte durch (ca. {introSheet.minutes} Min.). Du findest sie später jederzeit über ⋮ oben rechts und unter Wissen.</p>
+              <Button className="mt-5 w-full" onClick={() => setSheetOpen(true)}>
+                📄 Themenkarte öffnen
+              </Button>
+              <Button tone="ghost" className="mt-2 w-full" onClick={markSeen}>
+                Kenne ich schon – zur Aufgabe
+              </Button>
+            </div>
+          )
+        ) : exercise ? (
+          <SwipeArea className="h-full">
+            <FormulaPressArea className="h-full">
+              <ExerciseView exercise={exercise} onDone={(o) => void done(o)} />
+            </FormulaPressArea>
+          </SwipeArea>
+        ) : (
+          <div className="p-6 text-center text-muted">
+            Für diesen Eintrag ließ sich keine Aufgabe erzeugen.
+            <Button tone="ghost" className="mt-3 w-full" onClick={() => setIndex((i) => i + 1)}>
+              Überspringen
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

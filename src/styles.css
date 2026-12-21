@@ -1,0 +1,150 @@
+@import 'tailwindcss';
+@import 'mathlive/fonts.css';
+@import 'mathlive/static.css';
+
+@custom-variant light (&:where(.light, .light *));
+
+:root {
+  --c-bg: #0b0f14;
+  --c-surface: #111822;
+  --c-surface2: #182231;
+  --c-line: #243145;
+  --c-text: #e6edf3;
+  --c-muted: #8b98a9;
+  --c-accent: #38bdf8;
+  --c-accent-ink: #04121c;
+  --c-ok: #34d399;
+  --c-bad: #fb7185;
+  --c-warn: #fbbf24;
+  --c-violet: #a78bfa;
+  color-scheme: dark;
+}
+.light {
+  --c-bg: #f6f8fb;
+  --c-surface: #ffffff;
+  --c-surface2: #eef2f7;
+  --c-line: #d6dee8;
+  --c-text: #0f172a;
+  --c-muted: #5b6b80;
+  --c-accent: #0284c7;
+  --c-accent-ink: #ffffff;
+  --c-ok: #059669;
+  --c-bad: #e11d48;
+  --c-warn: #b45309;
+  --c-violet: #7c3aed;
+  color-scheme: light;
+}
+
+@theme {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-line: var(--c-line);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-ok: var(--c-ok);
+  --color-bad: var(--c-bad);
+  --color-warn: var(--c-warn);
+  --color-violet: var(--c-violet);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+/* MathLive-Eingabefeld an das Theme anpassen, eigene Tastatur/Menüs ausblenden */
+math-field {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  font-size: calc(1.4rem * var(--math-scale, 1));
+  color: var(--c-text);
+  background: transparent;
+  border: none;
+  outline: none;
+  --caret-color: var(--c-accent);
+  --selection-background-color: color-mix(in srgb, var(--c-accent) 30%, transparent);
+  --contains-highlight-background-color: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  --placeholder-color: var(--c-muted);
+  --smart-fence-color: var(--c-muted);
+}
+math-field::part(virtual-keyboard-toggle),
+math-field::part(menu-toggle) {
+  display: none;
+}
+math-field:focus-within {
+  outline: none;
+}
+
+/* Formelgröße (Einstellung): skaliert jede Formel relativ zu ihrer Umgebung */
+.math-static > .ML__latex {
+  font-size: calc(1em * var(--math-scale, 1));
+}
+.math-static {
+  font-size: 1.25rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.math-static::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 6px);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.anim-pop {
+  animation: pop 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .anim-pop {
+    animation: none;
+  }
+}
+
+/* Antippbare Fachbegriffe in Aufgabentexten (öffnen das Lexikon) */
+.term-link {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-decoration: underline dotted var(--c-accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.term-link:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 1px;
+  border-radius: 3px;
+}

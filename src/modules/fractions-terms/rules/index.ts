@@ -1,0 +1,35 @@
+import type { RewriteRule } from '@core/cas/types';
+import { binomialExpand, collectLikeTerms, distribute, expandNumerator } from './algebra';
+import { cancelFactors, factorBinomial, factorCommon, factorVieta } from './factor';
+import { PARTIAL_RULES, pbzFactorDenominator, pbzSplit } from './partial';
+import { MENTAL_RULES } from './mental';
+import { addSameDenominator, commonDenominator, evaluateAll, multiplyFractions, nestedFraction, reduceNumberFraction } from './fractions';
+
+export const FR_RULES: readonly RewriteRule[] = [
+  reduceNumberFraction,
+  multiplyFractions,
+  nestedFraction,
+  addSameDenominator,
+  commonDenominator,
+  evaluateAll,
+  distribute,
+  expandNumerator,
+  binomialExpand,
+  collectLikeTerms,
+  factorCommon,
+  factorBinomial,
+  factorVieta,
+  cancelFactors,
+  ...PARTIAL_RULES,
+  ...MENTAL_RULES,
+];
+
+/** Geordnete Strategien je Aufgabentyp (Referenzweg + Hinweise). */
+export const FR_STRATEGY = {
+  fractions: [nestedFraction, multiplyFractions, addSameDenominator, commonDenominator, evaluateAll, reduceNumberFraction],
+  expand: [binomialExpand, distribute, collectLikeTerms, evaluateAll],
+  factor: [factorCommon, factorBinomial, factorVieta],
+  rationalReduce: [factorCommon, factorBinomial, factorVieta, cancelFactors],
+  rationalAdd: [addSameDenominator, commonDenominator, expandNumerator, collectLikeTerms, evaluateAll],
+  partialFractions: [pbzFactorDenominator, pbzSplit],
+} as const satisfies Record<string, readonly RewriteRule[]>;

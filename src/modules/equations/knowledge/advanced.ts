@@ -1,0 +1,140 @@
+/** Phase 8a: Exponentialgleichungen, Gauß, Horner, Newton und Bisektion, mehrere Beträge. */
+import type { Law } from '@core/knowledge/types';
+import { prBug } from '@modules/powers-roots/ids';
+import { eqBug, eqLab, eqRule, eqSkill } from '../ids';
+import { dom, L, law, NONE_X, tex } from './helpers';
+
+const NEWTON = eqLab('newton');
+
+export const ADVANCED_LAWS: readonly Law[] = [
+  law({
+    id: L('exp-equation'),
+    kind: 'law',
+    code: 'X1',
+    title: 'Exponentialgleichungen lösen',
+    statement: tex`b^x=c\iff x=\frac{\ln c}{\ln b}`,
+    check: 'none',
+    conditions: NONE_X,
+    conditionsText: 'b > 0, b ≠ 1, c > 0; ist c eine Potenz von b, genügt der Exponentenvergleich',
+    derivedFrom: [],
+    derivation: {
+      idea: 'Erst die Potenz allein stellen, dann logarithmieren. Beispiel: 3e²ˣ = 12.',
+      kind: 'argument',
+      steps: [
+        { latex: tex`3e^{2\cdot 0{,}5\ln 4}`, because: 'Probe mit x = ½ ln 4 = ln 2' },
+        { latex: tex`3\cdot 4`, because: 'e^{ln 4} = 4' },
+        { latex: tex`12`, because: 'stimmt' },
+      ],
+    },
+    howTo: ['Potenz mit x allein stellen (Faktor davor wegdividieren).', 'Gleiche Basis? Exponenten gleichsetzen.', 'Sonst logarithmieren: Exponent = ln c / ln b.', 'eˣ kommt zweimal vor? Substitution u = eˣ.'],
+    mnemonics: [{ text: 'Erst isolieren, dann logarithmieren.', type: 'satz' }],
+    pitfalls: [eqBug('ln-one-summand'), prBug('log-power-outside')],
+    rules: [eqRule('exp-isolate'), eqRule('exp-same-base'), eqRule('exp-take-log'), eqRule('exp-factor')],
+    skills: [eqSkill('exp-equations')],
+    tags: ['formelsammlung', 'klausur'],
+  }),
+  law({
+    id: L('gauss'),
+    kind: 'law',
+    code: 'G1',
+    title: 'Gauß-Verfahren',
+    statement: tex`\text{Zeile}_j\to k_1\cdot\text{Zeile}_i+k_2\cdot\text{Zeile}_j`,
+    check: 'none',
+    conditions: NONE_X,
+    conditionsText: 'k₂ ≠ 0; jede Umformung gilt für die ganze Zeile, rechte Seite eingeschlossen',
+    derivedFrom: [],
+    derivation: {
+      idea: 'Stufenform: in Zeile II fehlt x, in Zeile III fehlen x und y. Dann von unten nach oben einsetzen.',
+      kind: 'argument',
+      steps: [
+        { latex: tex`2\cdot 3-1`, because: 'Probe einer Zeile 2x − z = 5 mit x = 3, z = 1' },
+        { latex: tex`5`, because: 'stimmt' },
+      ],
+    },
+    howTo: ['Zeile I bleibt. In II und III x eliminieren.', 'Dann in III y eliminieren: Stufenform.', 'Letzte Zeile lösen, rückwärts einsetzen.', '0 = 0: unendlich viele Lösungen; 0 = c (c ≠ 0): keine.'],
+    mnemonics: [{ text: 'Treppe bauen, Treppe hinaufsteigen.', type: 'bild' }],
+    pitfalls: [eqBug('gauss-rhs-forgotten'), eqBug('null-row-empty')],
+    rules: [eqRule('gauss-step'), eqRule('substitute-known')],
+    skills: [eqSkill('gauss')],
+    tags: ['formelsammlung', 'klausur'],
+  }),
+  law({
+    id: L('horner'),
+    kind: 'law',
+    code: 'G2',
+    title: 'Nullstelle abspalten: Horner-Schema',
+    statement: tex`p(x)=(x-r)\cdot q(x)+p(r)`,
+    check: 'none',
+    conditions: NONE_X,
+    conditionsText: 'p ein Polynom; ist p(r) = 0, ist (x − r) ein Faktor. Ganzzahlige Nullstellen sind Teiler des Absolutglieds (bei Leitkoeffizient 1).',
+    derivedFrom: [],
+    derivation: {
+      idea: 'x³ − 2x² − 5x + 6 durch (x − 1): Zeile 1 4 −2 −5 6, darunter r mal Summe.',
+      kind: 'argument',
+      steps: [
+        { latex: tex`1-2-5+6`, because: 'p(1): Nullstelle?' },
+        { latex: tex`0`, because: 'ja – (x − 1) abspalten, q(x) = x² − x − 6' },
+      ],
+    },
+    howTo: ['Teiler des Absolutglieds probieren (±1, ±2, …).', 'Horner: erste Zahl herunter, dann r · Summe nach rechts oben, addieren.', 'Letzte Summe = Rest = p(r); bei 0 ist q(x) der Rest-Faktor.', 'Fehlende Potenzen bekommen eine 0.'],
+    mnemonics: [{ text: 'Mal r, plus – mal r, plus.', type: 'muster' }],
+    pitfalls: [eqBug('horner-missing-zero'), eqBug('remainder-ignored')],
+    rules: [eqRule('factor-by-root')],
+    skills: [eqSkill('poly-division')],
+    tags: ['formelsammlung', 'klausur'],
+  }),
+  law({
+    id: L('newton-bisection'),
+    kind: 'law',
+    code: 'G3',
+    title: 'Newton- und Bisektionsverfahren',
+    statement: tex`x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}`,
+    check: 'none',
+    conditions: NONE_X,
+    conditionsText: 'f′(xₙ) ≠ 0; Bisektion braucht nur einen Vorzeichenwechsel auf [a; b]',
+    derivedFrom: [],
+    derivation: {
+      idea: 'Newton: Tangente in xₙ, Schnitt mit der x-Achse. Beispiel f(x) = x² − 2, x₀ = 1.',
+      kind: 'argument',
+      steps: [
+        { latex: tex`1-\frac{-1}{2}`, because: 'f(1) = −1, f′(1) = 2' },
+        { latex: tex`\frac{3}{2}`, because: 'x₁ = 1,5' },
+      ],
+    },
+    howTo: ['Newton: f(xₙ) und f′(xₙ) ausrechnen, Formel anwenden; konvergiert sehr schnell.', 'Bisektion: Mitte m, Vorzeichen von f(m), Hälfte mit Vorzeichenwechsel behalten.', 'Nach k Bisektionsschritten ist das Intervall (b − a)/2ᵏ breit.'],
+    mnemonics: [{ text: 'Newton rutscht die Tangente hinunter, Bisektion halbiert stur.', type: 'bild' }],
+    pitfalls: [],
+    mistakes: ['Vorzeichen in der Newton-Formel: mit „+“ läuft man von der Nullstelle weg.', 'Bei der Bisektion die falsche Hälfte behalten – es zählt der Vorzeichenwechsel an den Rändern.'],
+    rules: [],
+    skills: [eqSkill('newton'), eqSkill('bisection')],
+    visual: NEWTON,
+    tags: ['formelsammlung', 'ingenieur'],
+  }),
+  law({
+    id: L('abs-multiple'),
+    kind: 'law',
+    code: 'G4',
+    title: 'Mehrere Beträge: Fallunterscheidung',
+    statement: tex`|x-a|=\begin{cases}x-a & x\ge a\\ -(x-a) & x<a\end{cases}`,
+    check: 'none',
+    conditions: NONE_X,
+    conditionsText: 'jeder Betrag hat eine Knickstelle; die Knickstellen teilen die Zahlengerade in Bereiche',
+    derivedFrom: [],
+    derivation: {
+      idea: '|x − 1| + |x + 2| = 5 im Bereich x ≥ 1: beide Inhalte positiv.',
+      kind: 'argument',
+      steps: [
+        { latex: tex`(2-1)+(2+2)`, because: 'Probe mit x = 2' },
+        { latex: tex`5`, because: 'stimmt' },
+      ],
+    },
+    howTo: ['Knickstellen bestimmen und sortieren.', 'In jedem Bereich die Beträge mit dem passenden Vorzeichen auflösen.', 'Gleichung lösen und prüfen, ob die Lösung im Bereich liegt.'],
+    mnemonics: [{ text: 'Erst die Grenzen, dann die Fälle, dann die Probe.', type: 'satz' }],
+    pitfalls: [eqBug('abs-no-cases')],
+    rules: [eqRule('abs-regions'), eqRule('solve-regions')],
+    skills: [eqSkill('abs-multiple')],
+    tags: ['formelsammlung', 'ingenieur'],
+  }),
+];
+
+export { dom };

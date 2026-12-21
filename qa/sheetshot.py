@@ -1,0 +1,52 @@
+import asyncio
+from playwright.async_api import async_playwright
+URL='file:///home/claude/ingmath-lab/dist-single/index.html'
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(channel='chrome')
+        pg=await b.new_page(viewport={'width':360,'height':740})
+        errs=[]; pg.on('console', lambda m: errs.append(m.text) if m.type=='error' and 'relative paths' not in m.text else None)
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(URL); await pg.wait_for_selector('[data-testid=onboarding]', timeout=30000)
+        await pg.get_by_role('button', name='Überspringen').click(); await pg.wait_for_timeout(400)
+        await pg.get_by_test_id('three-dot').first.click(); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/tour/sh-menu.png')
+        await pg.get_by_test_id('menu-sheet-pr/logarithm').click(); await pg.wait_for_selector('[data-testid=sheet-screen]')
+        await pg.wait_for_timeout(800)
+        await pg.screenshot(path='/tmp/tour/sh-top.png')
+        sc = pg.locator('[data-testid=sheet-screen] .overflow-y-auto').first
+        for name, sec in [('lgln','lg-ln'),('laws','laws'),('methods','methods'),('quiz','quiz')]:
+            await pg.locator(f'[data-testid=sheet-screen] nav button').nth(['idea','prereq','definition','lg-ln','special','laws','methods','mistakes','tricks','quiz','summary'].index(sec)).click()
+            await pg.wait_for_timeout(700)
+            if sec=='quiz':
+                await pg.get_by_role('button', name='Lösung').first.click(); await pg.wait_for_timeout(300)
+            await pg.screenshot(path=f'/tmp/tour/sh-{name}.png')
+        sw = await pg.evaluate('document.documentElement.scrollWidth')
+        print('Breite', sw)
+        await pg.get_by_role('button', name='Themenkarte schließen').click(); await pg.wait_for_timeout(300)
+        await pg.get_by_role('button', name='Wissen', exact=True).click(); await pg.wait_for_timeout(500)
+        await pg.get_by_role('button', name='📄 Themenkarten').click(); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/tour/sh-wissen.png')
+        print('neu-Chip nach Öffnen:', await pg.locator('[data-testid^=sheet-card-]').get_by_text('neu', exact=True).count())
+        print('Karten in Kategorie:', await pg.locator('[data-testid^=sheet-card-]').count(), 'Gesetze sichtbar:', await pg.locator('main button span.w-9').count())
+        # Lexikon → Skill L1 → Üben → Einstieg
+        ctx2 = await b.new_context(viewport={'width':360,'height':740})
+        pg = await ctx2.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto(URL); await pg.wait_for_selector('[data-testid=onboarding]', timeout=30000)
+        await pg.get_by_role('button', name='Überspringen').click(); await pg.wait_for_timeout(400)
+        await pg.locator('button[data-skill="pr.log-definition"]').first.scroll_into_view_if_needed()
+        await pg.locator('button[data-skill="pr.log-definition"]').first.click(); await pg.wait_for_timeout(600)
+        await pg.screenshot(path='/tmp/tour/sh-after-skill.png')
+        await pg.screenshot(path='/tmp/tour/sh-intro.png')
+        print('Einstiegskarte:', await pg.get_by_test_id('sheet-intro').count())
+        await pg.get_by_role('button', name='📄 Themenkarte öffnen').click(); await pg.wait_for_timeout(600)
+        print('Karte offen:', await pg.get_by_test_id('sheet-screen').count(), 'Weiter-Knopf:', await pg.get_by_role('button', name='Zur ersten Aufgabe').count())
+        await pg.get_by_role('button', name='Zur ersten Aufgabe').click(); await pg.wait_for_timeout(1000)
+        print('Nach Karte Aufgabe da:', await pg.get_by_test_id('sheet-intro').count()==0)
+        await pg.get_by_test_id('three-dot').first.click(); await pg.wait_for_timeout(300)
+        await pg.screenshot(path='/tmp/tour/sh-sessionmenu.png')
+        print('Menü in Aufgabe:', await pg.get_by_test_id('menu-sheet-pr/logarithm').count())
+        await pg.keyboard.press('Escape')
+        print('Fehler', errs)
+        await b.close()
+asyncio.run(main())

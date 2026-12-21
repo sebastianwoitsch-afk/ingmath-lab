@@ -1,0 +1,48 @@
+/** Modul 2 „Brüche, Terme & Faktorisieren“ als ModulePlugin. */
+import { FR_CALCULATOR } from './calculator';
+import { FR_WHY } from './why';
+import { FR_USES } from './uses';
+import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
+import { FR_SOLVERS } from './solvers';
+import { FR_GLOSSARY } from './glossary';
+import { FR_BUG_PATTERNS } from './bugs';
+import { FR_GENERATORS, frNumberPolicy } from './generators';
+import { FR } from './ids';
+import { FR_KEYPAD } from './keypad';
+import { FR_LAWS } from './knowledge';
+import { areaModelLab } from './labs/area-model';
+import { fractionGridLab } from './labs/fraction-grid';
+import { FR_RULES } from './rules';
+import { FR_SKILLS } from './skills';
+import { FR_TARGET_FORMS } from './target-forms';
+
+export const manifest: ModuleManifest = {
+  id: FR,
+  version: '1.0.0',
+  title: 'Brüche, Terme & Faktorisieren',
+  shortTitle: 'Terme',
+  tier: 1,
+  description: 'Bruchrechnung, Ausmultiplizieren, binomische Formeln, Ausklammern, Vieta und Bruchterme – das Handwerkszeug jeder Umformung.',
+  dependsOn: [],
+  modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
+};
+
+export const fractionsTermsModule: ModulePlugin = {
+  manifest,
+  why: FR_WHY,
+  uses: FR_USES,
+  skills: FR_SKILLS,
+  generators: FR_GENERATORS,
+  rules: FR_RULES,
+  bugPatterns: FR_BUG_PATTERNS,
+  targetForms: FR_TARGET_FORMS,
+  keypad: FR_KEYPAD,
+  labs: [fractionGridLab, areaModelLab],
+  laws: FR_LAWS,
+  numberPolicy: frNumberPolicy,
+  solvers: FR_SOLVERS,
+  glossary: FR_GLOSSARY,
+  calculator: FR_CALCULATOR,
+};
+
+export { FR_SKILLS };

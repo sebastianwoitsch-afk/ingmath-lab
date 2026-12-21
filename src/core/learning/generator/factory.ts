@@ -1,0 +1,84 @@
+/**
+ * Erzeugt einen ExerciseGenerator aus einer kleinen Spezifikation.
+ * Module schreiben nur `makeCore` (didaktische Zahlen, rückwärts konstruiert);
+ * Lösungsweg, Kopfrechen-Prüfung und alle vier Modi liefert der Core.
+ */
+import type { BugPattern, RewriteRule, TargetFormChecker, TargetFormId } from '../../cas/types';
+import type { BugPatternId, GeneratorId, LawId, ModuleId, SkillId } from '../../ids';
+import type { DomainSpec } from '../../math/types';
+import type { DifficultyLevel, ExerciseGenerator, GeneratorContext, NumberPolicy, Rng, ShortcutSpec, TaskCore, TrainingMode } from '../types';
+import { buildExercise } from './build';
+
+export interface GeneratorSpec {
+  readonly id: GeneratorId;
+  /** Kurzer Name für die Auswahl der Lerninhalte (sonst wird die ID gezeigt). */
+  readonly title?: string;
+  readonly moduleId: ModuleId;
+  readonly skills: readonly SkillId[];
+  readonly modes: readonly TrainingMode[];
+  readonly difficulties: readonly DifficultyLevel[];
+  readonly provokes: readonly BugPatternId[];
+  readonly strategy: readonly RewriteRule[];
+  strategyFor?(domain: DomainSpec): readonly RewriteRule[];
+  makeCore(rng: Rng, difficulty: DifficultyLevel, mode: TrainingMode): TaskCore;
+  /** Eigene Kopfrechen-Grenzen statt der des Moduls (z. B. Rechenvorteile mit vierstelligen Ergebnissen). */
+  policy?(difficulty: DifficultyLevel): NumberPolicy;
+  /** Kürzerer Weg für „Es geht kürzer“ (Abschnitt 4 des Detailkonzepts). */
+  readonly shortcut?: ShortcutSpec;
+  readonly tip?: LawId;
+}
+
+export interface GeneratorEnv {
+  /** Alle Regeln des Moduls (Antwortoptionen für „Welches Gesetz?“). */
+  readonly lawPool: readonly RewriteRule[];
+  readonly bugPatterns: () => readonly BugPattern[];
+  readonly lookup: (id: TargetFormId) => TargetFormChecker | undefined;
+}
+
+export class GenerationError extends Error {}
+
+const MAX_ATTEMPTS = 60;
+
+export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): ExerciseGenerator {
+  return {
+    id: spec.id,
+    ...(spec.title ? { title: spec.title } : {}),
+    moduleId: spec.moduleId,
+    skills: spec.skills,
+    modes: spec.modes,
+    difficulties: spec.difficulties,
+    provokes: spec.provokes,
+    strategy: spec.strategy,
+    ...(spec.strategyFor ? { strategyFor: spec.strategyFor } : {}),
+    ...(spec.policy ? { policy: spec.policy } : {}),
+    ...(spec.shortcut ? { shortcut: spec.shortcut } : {}),
+    ...(spec.tip ? { tip: spec.tip } : {}),
+    generate(ctx: GeneratorContext) {
+      if (!spec.modes.includes(ctx.mode)) throw new GenerationError(`${spec.id} unterstützt Modus ${ctx.mode} nicht`);
+      const preferred = new Set<BugPatternId>(ctx.focusBug ? [ctx.focusBug, ...spec.provokes] : spec.provokes);
+      const all = env.bugPatterns();
+      const ordered = [...all.filter((b) => preferred.has(b.id)), ...all.filter((b) => !preferred.has(b.id))];
+      let lastReason = '';
+      for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+        const core = spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
+        const res = buildExercise(core, {
+          generatorId: spec.id,
+          moduleId: spec.moduleId,
+          skills: spec.skills,
+          mode: ctx.mode,
+          difficulty: ctx.difficulty,
+          rng: ctx.rng,
+          policy: spec.policy?.(ctx.difficulty) ?? ctx.policy,
+          rules: spec.strategyFor?.(core.domain) ?? spec.strategy,
+          lawPool: env.lawPool,
+          bugPatterns: ordered,
+          lookup: env.lookup,
+          ...(ctx.focusBug ? { focusBug: ctx.focusBug } : {}),
+        });
+        if (res.ok) return res.exercise;
+        lastReason = res.reason;
+      }
+      throw new GenerationError(`${spec.id} (${ctx.mode}, Stufe ${ctx.difficulty}): ${lastReason}`);
+    },
+  };
+}

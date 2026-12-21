@@ -1,0 +1,151 @@
+/**
+ * Lerninhalte: Status je Skill (Lernen / Test / Aus) und abgewählte Aufgabentypen.
+ * Überall gleich angewendet – Lernplan, Einstufung, Dashboard, Wissen, Trainingsliste.
+ *
+ *  - Lernen: im Tagesplan, Ergebnisse zählen.
+ *  - Test:   nur selbst üben, nichts wird gespeichert.
+ *  - Aus:    überall ausgeblendet.
+ */
+import type { GeneratorId, SkillId } from '@core/ids';
+import type { Law } from '@core/knowledge/types';
+import { analyzeSkills, type SkillGraph } from '@core/learning/skill-graph/graph';
+import type { ExerciseGenerator, TrainingMode } from '@core/learning/types';
+import type { Settings, SkillStatus } from '@core/persistence/schema';
+import { registry } from '../registry';
+
+type ContentSettings = Pick<Settings, 'skillStatus' | 'disabledGenerators'>;
+
+export const statusOf = (id: SkillId, settings: ContentSettings): SkillStatus => settings.skillStatus?.[id] ?? 'learn';
+export const isSkillHidden = (id: SkillId, settings: ContentSettings): boolean => statusOf(id, settings) === 'off';
+export const isSkillLearning = (id: SkillId, settings: ContentSettings): boolean => statusOf(id, settings) === 'learn';
+export const isSkillTest = (id: SkillId, settings: ContentSettings): boolean => statusOf(id, settings) === 'test';
+
+/** Skills, die nicht auf „Aus“ stehen. */
+export const visibleSkills = (ids: readonly SkillId[], settings: ContentSettings): SkillId[] => ids.filter((id) => !isSkillHidden(id, settings));
+/** Skills auf „Lernen“. */
+export const learningSkills = (ids: readonly SkillId[], settings: ContentSettings): SkillId[] => ids.filter((id) => isSkillLearning(id, settings));
+
+/** Eine Karte verschwindet, wenn ALLE ihre Skills auf „Aus“ stehen. */
+export const isLawHidden = (law: Law, settings: ContentSettings): boolean => law.skills.length > 0 && law.skills.every((s) => isSkillHidden(s, settings));
+/** Etikett „Test“: kein Skill der Karte wird gelernt, mindestens einer getestet. */
+export const isLawTest = (law: Law, settings: ContentSettings): boolean =>
+  law.skills.length > 0 && !law.skills.some((s) => isSkillLearning(s, settings)) && law.skills.some((s) => isSkillTest(s, settings));
+/** Für Wiederholung und Fortschritt zählen nur Karten mit mindestens einem Lern-Skill. */
+export const isLawOutOfPlan = (law: Law, settings: ContentSettings): boolean => law.skills.length > 0 && !law.skills.some((s) => isSkillLearning(s, settings));
+
+/**
+ * Aufgabentypen eines Skills ohne die abgewählten. Mindestens einer bleibt immer:
+ * Sind alle abgewählt (z. B. alte Sicherung), gelten wieder alle.
+ */
+export function generatorsFor(id: SkillId, settings: ContentSettings, mode?: TrainingMode): readonly ExerciseGenerator[] {
+  const all = registry.generatorsFor(id, mode);
+  const off = new Set(settings.disabledGenerators ?? []);
+  if (!off.size) return all;
+  const allModes = registry.generatorsFor(id);
+  if (allModes.every((g) => off.has(g.id))) return all;
+  return all.filter((g) => !off.has(g.id));
+}
+
+/** Darf dieser Aufgabentyp abgewählt werden? (nicht der letzte aktive des Skills) */
+export function canDisableGenerator(gen: GeneratorId, skill: SkillId, settings: ContentSettings): boolean {
+  const off = new Set(settings.disabledGenerators ?? []);
+  return registry.generatorsFor(skill).some((g) => g.id !== gen && !off.has(g.id));
+}
+
+const graphCache = new Map<string, SkillGraph>();
+/**
+ * Skill-Graph nur aus Skills auf „Lernen“. Voraussetzungen auf „Test“ oder „Aus“
+ * fallen weg, gelten also als erfüllt. Für Lernplan, Einstufung und Dashboard.
+ */
+export function learnGraph(settings: ContentSettings): SkillGraph {
+  const keep = registry.allSkills().filter((s) => isSkillLearning(s.id, settings));
+  const key = keep.map((s) => s.id).join('|');
+  if (keep.length === registry.allSkills().length) return registry.graph()!;
+  let g = graphCache.get(key);
+  if (!g) {
+    const ids = new Set(keep.map((s) => s.id));
+    g =
+      analyzeSkills(
+        keep.map((s) => ({
+          ...s,
+          prerequisites: s.prerequisites.filter((p) => ids.has(p)),
+        })),
+      ).graph ?? registry.graph()!;
+    if (graphCache.size > 20) graphCache.clear();
+    graphCache.set(key, g);
+  }
+  return g;
+}
+
+/** Voraussetzungen eines Lern-Skills, die nicht gelernt werden (für den Hinweis in der Auswahl). */
+export const inactivePrerequisites = (id: SkillId, settings: ContentSettings): SkillId[] =>
+  isSkillLearning(id, settings) ? (registry.skill(id)?.prerequisites ?? []).filter((p) => !isSkillLearning(p, settings)) : [];
+
+/* ───────────────────────── Neue Skills / Migration ───────────────────────── */
+
+interface SkillInfo {
+  readonly id: SkillId;
+  readonly track?: string | undefined;
+}
+
+/**
+ * Gleicht die Einstellungen mit den bekannten Skills ab. Gibt neue Einstellungen
+ * zurück, wenn sich etwas ändert, sonst `undefined`.
+ *  - Erster Start (keine `knownSkills`): alles bleibt „Lernen“; „Nur Abiturstoff“
+ *    wird zu Ingenieur-Skills auf „Aus“.
+ *  - Später: unbekannte Skills kommen auf „Test“ und in `newSkills`.
+ */
+export function reconcileContent(settings: Settings, skills: readonly SkillInfo[]): Settings | undefined {
+  const ids = skills.map((s) => s.id);
+  if (!settings.knownSkills) {
+    const status: Record<string, SkillStatus> = {
+      ...(settings.skillStatus ?? {}),
+    };
+    if (settings.abiturOnly) for (const s of skills) if (s.track === 'engineering' && !status[s.id]) status[s.id] = 'off';
+    const { abiturOnly: _drop, ...rest } = settings;
+    return { ...rest, skillStatus: status, knownSkills: ids };
+  }
+  const known = new Set(settings.knownSkills);
+  const fresh = ids.filter((id) => !known.has(id));
+  if (!fresh.length) return undefined;
+  const status: Record<string, SkillStatus> = {
+    ...(settings.skillStatus ?? {}),
+  };
+  for (const id of fresh) if (!status[id]) status[id] = 'test';
+  return {
+    ...settings,
+    skillStatus: status,
+    knownSkills: [...settings.knownSkills, ...fresh],
+    newSkills: [...new Set([...(settings.newSkills ?? []), ...fresh])],
+  };
+}
+
+/** Status setzen; „Lernen“ wird nicht gespeichert (Standard). */
+export function withSkillStatus(settings: Settings, ids: readonly SkillId[], status: SkillStatus): Settings {
+  const next: Record<string, SkillStatus> = { ...(settings.skillStatus ?? {}) };
+  for (const id of ids) {
+    if (status === 'learn') delete next[id];
+    else next[id] = status;
+  }
+  return { ...settings, skillStatus: next };
+}
+
+export function withGenerator(settings: Settings, gen: GeneratorId, enabled: boolean): Settings {
+  const off = new Set(settings.disabledGenerators ?? []);
+  if (enabled) off.delete(gen);
+  else off.add(gen);
+  return { ...settings, disabledGenerators: [...off] };
+}
+
+/** Zähler für die Kopfzeile der Auswahl. */
+export function statusCounts(settings: ContentSettings): Record<SkillStatus, number> {
+  const c: Record<SkillStatus, number> = { learn: 0, test: 0, off: 0 };
+  for (const s of registry.allSkills()) c[statusOf(s.id, settings)]++;
+  return c;
+}
+
+/** Nur die FSRS-Zustände von Skills auf „Lernen“ (Fälligkeiten, Plan, Dashboard). */
+export function learnStates<T>(states: ReadonlyMap<SkillId, T>, settings: ContentSettings): ReadonlyMap<SkillId, T> {
+  if (!settings.skillStatus || !Object.keys(settings.skillStatus).length) return states;
+  return new Map([...states].filter(([id]) => isSkillLearning(id, settings)));
+}

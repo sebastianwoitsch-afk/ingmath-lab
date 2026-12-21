@@ -1,0 +1,22 @@
+/** „Wofür brauchst du das?“ je Skill. */
+export const FN_USES: Readonly<Record<string, string>> = {
+  'fn.function-concept': 'Kennlinien (Drehmoment über Drehzahl) sind Funktionen – D und W sagen, wo sie gelten.',
+  'fn.linear': 'Federkennlinie F = c·s, Kostenmodelle und lineare Näherungen um einen Arbeitspunkt.',
+  'fn.quadratic': 'Wurfparabeln, Biegelinien und Leistungsverluste P = R·I² sind quadratisch.',
+  'fn.transformations': 'Kennlinien verschieben und skalieren, z. B. bei Offset oder Verstärkung eines Sensors.',
+  'fn.polynomials': 'Biegelinien von Balken sind Polynome; Nullstellen zeigen Lager und Wendepunkte.',
+  'fn.inverse': 'Aus einer Kennlinie rückwärts lesen: Welche Spannung gehört zu dieser Temperatur?',
+  'fn.exp': 'Lade- und Entladekurven, Abkühlung und Dämpfung folgen der e-Funktion.',
+  'fn.growth': 'Rissfortschritt, Verschleiß oder Kosten mit festem Prozentsatz pro Jahr modellieren.',
+  'fn.bounded-growth': 'Aufheizen eines Bauteils auf Umgebungstemperatur oder Füllvorgänge bis zur Grenze.',
+  'fn.trig-basics': 'Kräfte zerlegen und Winkel an Bauteilen umrechnen – im Bogenmaß rechnen alle Formeln.',
+  'fn.sinusoid': 'Schwingungen, Wechselspannung und Unwucht: Amplitude, Frequenz und Phase ablesen.',
+  'fn.hyperbolic': 'Durchhang von Seilen und Leitungen (Kettenlinie) und Lösungen von Schwingungsgleichungen.',
+  'fn.addition': 'Überlagerung von Schwingungen und Kraftzerlegung unter zusammengesetzten Winkeln.',
+  'fn.rational': 'Übertragungsfunktionen und Wirkungsgradkurven: Pole zeigen Resonanzen und Grenzen.',
+  'fn.bijective': 'Nur umkehrbare Kennlinien erlauben es, aus dem Messwert eindeutig auf die Größe zu schließen.',
+  'fn.limits': 'Verhalten nahe einer Grenze, z. B. Spannung kurz vor einer Polstelle oder für große Drehzahlen.',
+  'fn.continuity': 'Stückweise Modelle müssen an den Nahtstellen zusammenpassen – sonst springt die Rechnung.',
+  'fn.epsilon-delta': 'Die genaue Idee hinter Toleranzen: Wie genau muss die Eingabe sein, damit das Ergebnis genau genug ist?',
+  'fn.max-domain': 'Formeln haben Gültigkeitsgrenzen – Nenner, Wurzeln und ln zeigen, wo eine Formel versagt.',
+};

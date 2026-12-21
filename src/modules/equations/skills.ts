@@ -1,0 +1,176 @@
+/** Micro-Skill-Graph „Gleichungen & Ungleichungen“ – 14 Skills aus Phase 6, dazu Phase 8a: L3, E15–E20. */
+import { bugPatternId } from '@core/ids';
+import type { SkillNode } from '@core/learning/types';
+import { frSkill } from '../fractions-terms/ids';
+import { prBug, prSkill } from '../powers-roots/ids';
+import { EQ, eqBug as b, eqLab, eqSkill as s } from './ids';
+
+const core = (slug: string) => bugPatternId('core', slug);
+const node = (n: Omit<SkillNode, 'moduleId' | 'tier'>): SkillNode => ({ moduleId: EQ, tier: 1, ...n });
+
+export const EQ_SKILLS: readonly SkillNode[] = [
+  node({
+    id: s('linear'),
+    title: 'Lineare Gleichungen',
+    canDo: '\\(3(x-2)+4=2x+5\\) sicher nach x auflösen',
+    prerequisites: [frSkill('distribute')],
+    typicalBugs: [b('one-side-only'), b('move-without-sign'), b('divide-coefficient-wrong')],
+    labs: [eqLab('balance')],
+  }),
+  node({
+    id: s('fractions'),
+    title: 'Gleichungen mit Brüchen',
+    canDo: 'mit dem Hauptnenner multiplizieren, dann linear lösen',
+    prerequisites: [s('linear'), frSkill('fraction-add')],
+    typicalBugs: [b('one-side-only'), core('fraction-add-across')],
+  }),
+  node({
+    id: s('formulas'),
+    title: 'Formeln umstellen',
+    canDo: 'Hebelgesetz, \\(\\sigma=\\frac{F}{A}\\) oder \\(\\omega=\\sqrt{\\frac{c}{m}}\\) nach jeder Größe auflösen',
+    prerequisites: [s('linear')],
+    typicalBugs: [b('move-without-sign'), b('divide-coefficient-wrong')],
+  }),
+  node({
+    id: s('system'),
+    title: 'Gleichungssysteme 2×2',
+    canDo: 'Einsetzungs- und Additionsverfahren, Lagerkräfte am Balken',
+    prerequisites: [s('linear')],
+    typicalBugs: [b('one-side-only')],
+  }),
+  node({
+    id: s('pure-quadratic'),
+    title: 'Reinquadratisch und Nullprodukt',
+    canDo: '\\(x^2=9\\) und \\(x^2=3x\\) ohne Lösungsverlust',
+    prerequisites: [s('linear'), frSkill('factor-vieta')],
+    typicalBugs: [b('sqrt-one-root'), b('divide-by-variable'), b('zero-product-nonzero')],
+    labs: [eqLab('parabola')],
+  }),
+  node({
+    id: s('complete-square'),
+    title: 'Quadratische Ergänzung',
+    canDo: '\\(x^2+6x+5=0\\) über \\((x+3)^2=4\\) lösen',
+    prerequisites: [s('pure-quadratic'), frSkill('binomial')],
+    typicalBugs: [core('binomial-missing-cross-term'), b('sqrt-one-root')],
+    labs: [eqLab('parabola')],
+  }),
+  node({
+    id: s('pq'),
+    title: 'pq- und abc-Formel',
+    canDo: 'normieren, einsetzen, Diskriminante im Kopf deuten',
+    prerequisites: [s('complete-square')],
+    typicalBugs: [b('pq-not-normalized'), b('pq-sign')],
+    labs: [eqLab('parabola')],
+  }),
+  node({
+    id: s('substitution'),
+    title: 'Substitution',
+    canDo: '\\(x^4-5x^2+4=0\\) über \\(z=x^2\\) lösen',
+    prerequisites: [s('pq')],
+    typicalBugs: [b('sqrt-one-root')],
+  }),
+  node({
+    id: s('rational'),
+    title: 'Bruchgleichungen',
+    canDo: 'erst D, dann mit dem Hauptnenner multiplizieren, Scheinlösungen streichen',
+    prerequisites: [s('fractions'), s('pq'), frSkill('rational-add')],
+    typicalBugs: [core('domain-ignored'), core('extraneous-kept'), b('one-side-only')],
+  }),
+  node({
+    id: s('radical'),
+    title: 'Wurzelgleichungen',
+    canDo: 'Wurzel isolieren, quadrieren, Probe',
+    prerequisites: [s('pq')],
+    typicalBugs: [b('square-termwise'), core('extraneous-kept')],
+  }),
+  node({
+    id: s('absolute'),
+    title: 'Betragsgleichungen',
+    canDo: '\\(|x-3|=5\\) als Abstand: zwei Lösungen',
+    prerequisites: [s('linear')],
+    typicalBugs: [b('abs-one-case')],
+    labs: [eqLab('number-line')],
+  }),
+  node({
+    id: s('ineq-linear'),
+    title: 'Lineare Ungleichungen',
+    canDo: 'Richtungswechsel bei negativem Faktor, Intervallschreibweise',
+    prerequisites: [s('linear')],
+    typicalBugs: [b('ineq-no-flip'), b('move-without-sign')],
+    labs: [eqLab('number-line')],
+  }),
+  node({
+    id: s('ineq-quadratic'),
+    title: 'Quadratische Ungleichungen',
+    canDo: 'Nullstellen, Vorzeichen der Faktoren, Lösungsmenge',
+    prerequisites: [s('ineq-linear'), s('pq')],
+    typicalBugs: [b('ineq-square-root'), b('ineq-no-flip')],
+    labs: [eqLab('parabola'), eqLab('number-line')],
+  }),
+  node({
+    id: s('ineq-absolute'),
+    title: 'Betragsungleichungen',
+    canDo: 'Toleranzen \\(|d-d_N|\\le T/2\\) als Intervall',
+    prerequisites: [s('ineq-linear'), s('absolute')],
+    typicalBugs: [b('abs-one-case'), b('ineq-no-flip')],
+    labs: [eqLab('number-line')],
+  }),
+  // Phase 8a
+  node({
+    id: s('exp-equations'),
+    title: 'L3 Exponentialgleichungen',
+    canDo: 'gleiche Basis, Logarithmieren mit ln, Substitution \\(u=e^x\\)',
+    prerequisites: [prSkill('log-laws'), s('substitution'), s('linear')],
+    typicalBugs: [b('ln-one-summand'), prBug('log-power-outside')],
+  }),
+  node({
+    id: s('gauss'),
+    title: 'E15 Gauß-Verfahren 3×3',
+    canDo: 'Stufenform herstellen, rückwärts einsetzen; keine oder unendlich viele Lösungen erkennen',
+    prerequisites: [s('system')],
+    typicalBugs: [b('gauss-rhs-forgotten'), b('null-row-empty')],
+  }),
+  node({
+    id: s('poly-division'),
+    title: 'E16 Polynomdivision und Horner-Schema',
+    canDo: 'Nullstelle raten (Teiler des Absolutglieds), mit Horner abspalten, vollständig faktorisieren',
+    prerequisites: [s('pq'), frSkill('factor-vieta')],
+    typicalBugs: [b('horner-missing-zero'), b('remainder-ignored')],
+    labs: [eqLab('newton')],
+  }),
+  node({
+    id: s('newton'),
+    title: 'E17 Newton-Verfahren (Ing.)',
+    canDo: '\\(x_{n+1}=x_n-\\frac{f(x_n)}{f\\prime(x_n)}\\), ein bis zwei Schritte',
+    prerequisites: [s('poly-division')],
+    typicalBugs: [],
+    labs: [eqLab('newton')],
+    track: 'engineering',
+  }),
+  node({
+    id: s('abs-multiple'),
+    title: 'E18 Mehrere Beträge (Ing.)',
+    canDo: 'Fallunterscheidung an allen Knickstellen, Lösung mit Bereich abgleichen',
+    prerequisites: [s('absolute'), s('ineq-absolute')],
+    typicalBugs: [b('abs-no-cases'), b('abs-one-case')],
+    labs: [eqLab('number-line')],
+    track: 'engineering',
+  }),
+  node({
+    id: s('set-notation'),
+    title: 'E19 Intervall- und Mengenschreibweise',
+    canDo: 'Intervalle, Vereinigung und Schnitt, \\(\\{x\\in\\mathbb{R}\\mid\\ldots\\}\\) lesen und schreiben',
+    prerequisites: [s('ineq-linear')],
+    typicalBugs: [b('interval-bracket')],
+    labs: [eqLab('number-line')],
+  }),
+  node({
+    id: s('bisection'),
+    title: 'E20 Bisektionsverfahren (Ing.)',
+    canDo: 'Vorzeichenwechsel prüfen, Intervall halbieren, Genauigkeit nach k Schritten',
+    prerequisites: [s('set-notation')],
+    typicalBugs: [],
+    labs: [eqLab('newton')],
+    track: 'engineering',
+  }),
+];
