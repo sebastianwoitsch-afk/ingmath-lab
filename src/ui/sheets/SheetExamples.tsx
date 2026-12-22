@@ -5,7 +5,7 @@ import { asLatex } from '@core/math/types';
 import { MathStatic } from '../math/MathStatic';
 import { SheetText } from './SheetText';
 
-const isStatement = (s: SheetStep) => /=|\\lor(?![a-z])|\\leq?(?![a-z])|\\geq?(?![a-z])|</.test(s.latex);
+const isStatement = (s: SheetStep) => /=|\\lor(?![a-z])|\\leq?(?![a-z])|\\geq?(?![a-z])|[<>]/.test(s.latex);
 /** Gleichungen folgen mit ⇔ aufeinander, Terme mit =. */
 const mark = (s: SheetStep) => (s.rel === 'implies' ? '⇒' : s.rel === 'skip' ? '→' : isStatement(s) ? '⇔' : '=');
 
@@ -15,9 +15,11 @@ export function StepLines({ steps, visible = steps.length }: { steps: readonly S
     <div>
       {steps.map((s, i) => (
         <div key={i} className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="min-w-0 max-w-full overflow-x-auto overflow-y-hidden py-1.5">
-            {i > 0 && <span className="mr-1.5 text-muted">{mark(s)}</span>}
-            {i < visible ? <MathStatic latex={s.approx ? asLatex(`${s.latex}\\approx ${s.approx.replace('.', '{,}')}`) : s.latex} /> : <span className="rounded border border-dashed border-line px-6 text-muted">?</span>}
+          <span className="flex min-w-0 max-w-full items-center py-1.5">
+            {i > 0 && <span className="mr-1.5 shrink-0 text-muted">{mark(s)}</span>}
+            <span className="min-w-0">
+            {i < visible ? <MathStatic latex={s.approx ? asLatex(`${s.latex}\\approx ${s.approx.replace('.', '{,}')}`) : s.latex} fit /> : <span className="rounded border border-dashed border-line px-6 text-muted">?</span>}
+            </span>
           </span>
           {s.why && i < visible && (
             <span className="ml-auto text-right text-xs text-muted">
@@ -71,7 +73,7 @@ export function LifeView({ b }: { b: Extract<SheetBlock, { kind: 'life' }> }) {
           <SheetText text={b.model} />
           {b.formula && (
             <div className="mt-1 overflow-x-auto overflow-y-hidden rounded-lg bg-surface2 px-3 py-3 text-center">
-              <MathStatic latex={b.formula} />
+              <MathStatic latex={b.formula} fit />
             </div>
           )}
         </div>

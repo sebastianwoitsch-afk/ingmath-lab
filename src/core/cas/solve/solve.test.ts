@@ -94,3 +94,32 @@ describe('Lineare Gleichungssysteme 2×2', () => {
     expect(solveSystem(parseLatex('x+y=1\\land 2x+2y=3'), 'x', 'y')?.kind).toBe('none');
   });
 });
+
+describe('Lösungen weit außerhalb von ±50', () => {
+  const rel = (a: string, b: string) => checkEquivalence(parseLatex(a), parseLatex(b), { domain: { variables: [] } }).relation;
+  it.each([
+    ['1{,}19x=238', 'x=200', 'equivalent'],
+    ['1{,}19x=238', 'x=201', 'not-equivalent'],
+    ['150=\\frac{30000}{x}', 'x=200', 'equivalent'],
+    ['150=\\frac{30000}{x}', 'x=201', 'not-equivalent'],
+    ['0{,}2x<60', 'x<300', 'equivalent'],
+    ['0{,}2x<60', 'x<301', 'not-equivalent'],
+    ['\\left|x-180\\right|\\le 8', '172\\le x\\le 188', 'equivalent'],
+    ['\\left|x-180\\right|\\le 8', '172\\le x\\le 189', 'not-equivalent'],
+    ['x^2=40000', 'x=200\\lor x=-200', 'equivalent'],
+    ['x^2=40000', 'x=200', 'lost-solutions'],
+    ['x^2-400x+40000=0', 'x=200', 'equivalent'],
+    ['\\sqrt{x}=20', 'x=400', 'equivalent'],
+    ['\\sqrt{x}=20', 'x=401', 'not-equivalent'],
+    ['\\ln x=6', 'x=e^{6}', 'equivalent'],
+    ['\\ln x=6', 'x=404', 'not-equivalent'],
+    ['e^x>5', 'x>\\ln 5', 'equivalent'],
+    ['\\frac{1}{2^x}\\le 0{,}01', '2^x\\ge 100', 'equivalent'],
+    ['3^x=2^{x+1}', 'x\\cdot\\ln 3=(x+1)\\cdot\\ln 2', 'equivalent'],
+    ['e^{-0{,}001x}=0{,}5', 'x=1000\\ln 2', 'equivalent'],
+    ['210000=\\frac{x}{0{,}5}', 'x=105000', 'equivalent'],
+    ['\\sin x=1', '2\\sin x=2', 'equivalent'],
+  ])('%s → %s: %s', (a, b, r) => {
+    expect(rel(a, b)).toBe(r);
+  });
+});

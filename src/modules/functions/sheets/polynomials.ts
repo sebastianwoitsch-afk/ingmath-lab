@@ -1,0 +1,155 @@
+/** Themenkarte Polynome und rationale Funktionen: Verlauf, Vielfachheit, Asymptoten, Lücken. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, table, ul, wrong } from '@core/knowledge/sheet-build';
+import { FN, fnLaw as L, fnSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const POLYNOMIALS_SHEET = sheet({
+  id: 'fn/polynomials',
+  moduleId: FN,
+  title: 'Polynome und rationale Funktionen',
+  icon: '✈️',
+  minutes: 15,
+  skills: [S('polynomials'), S('rational')],
+  lead: r`Mit zwei Fragen kannst du fast jeden Graphen skizzieren: Wo ist die Funktion null, und wohin läuft sie ganz außen?`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'der Blick aus dem Flugzeug',
+        r`Aus 10 000 m Höhe siehst du von einer Landschaft nur noch die großen Linien: das Gebirge, den Fluss. Häuser und Bäume verschwinden. Genauso ist es bei Polynomen: Für sehr große x zählt **nur die höchste Potenz**. Erst wenn du landest (kleine x), siehst du Nullstellen, Hügel und Täler.`,
+        [
+          ['das Gebirge, von ganz oben sichtbar', r`die höchste Potenz, z. B. \(2x^3\)`],
+          ['Häuser und Bäume', r`die kleineren Potenzen, z. B. \(-5x+1\)`],
+          ['der Blick von ganz oben', r`Verhalten für \(x\to\pm\infty\)`],
+          ['die Landung', r`Nullstellen und Hochpunkte bei kleinen x`],
+        ],
+        r`Der Blick von oben verrät nichts über die Nullstellen. Beides zusammen ergibt erst das Bild.`,
+      ),
+      steps(r`Wie wenig der Rest zählt: \(x^3-5x\) bei \(x=100\)`, [r`100^3-5\cdot 100`, r`1000000-500`, r`999500`]),
+      p(r`Der kleine Teil macht hier nur 0,05 % aus. Bei \(x=2\) dagegen entscheidet er alles: \(8-10=-2\).`),
+    ]),
+    sec('prereq', 'Was du schon kennen musst', [
+      ul(r`**Grad:** der höchste Exponent. \(4x^3-x+7\) hat Grad 3, der **Leitkoeffizient** ist 4.`, r`**Nullprodukt:** Ein Produkt ist genau dann 0, wenn ein Faktor 0 ist.`, r`**Ausklammern und binomische Formeln**, zum Beispiel \(x^3-4x=x(x-2)(x+2)\).`),
+    ]),
+    sec('end', 'Ganz außen: Woher, wohin?', [
+      show(r`f(x)\approx a_n x^n\quad\text{für }x\to\pm\infty`, L('end-behavior')),
+      table(['Grad, Vorfaktor', 'links', 'rechts'], [r`gerade, \(a>0\)`, 'oben', 'oben'], [r`gerade, \(a<0\)`, 'unten', 'unten'], [r`ungerade, \(a>0\)`, 'unten', 'oben'], [r`ungerade, \(a<0\)`, 'oben', 'unten']),
+      p(r`Auswendig lernen musst du das nicht: Setze in Gedanken 100 und \(-100\) in die höchste Potenz ein und schau aufs Vorzeichen.`),
+    ], S('polynomials')),
+    sec('multiplicity', 'Nullstellen: durchgehen oder abprallen', [
+      show(r`(x-x_0)^k:\quad k\text{ gerade: berührt}\quad k\text{ ungerade: schneidet}`, L('multiplicity')),
+      p(r`**Warum?** \((x-2)^2\) ist links und rechts von 2 positiv. Das Vorzeichen wechselt nicht, der Graph prallt an der x-Achse ab wie ein Ball. \((x-2)\) dagegen ist links negativ und rechts positiv: Der Graph geht durch.`),
+      table(['Faktor', 'Vielfachheit', 'An der x-Achse'], [r`\((x-2)\)`, 'einfach', 'geht schräg durch'], [r`\((x-2)^2\)`, 'doppelt', 'berührt und dreht um'], [r`\((x-2)^3\)`, 'dreifach', 'geht durch, dort flach']),
+      h('Skizze in vier Schritten'),
+      ol(r`Faktorisieren und Nullstellen eintragen.`, r`Außen schauen: Von wo kommt der Graph?`, r`An jeder Nullstelle entscheiden: durch oder abprallen.`, r`\(f(0)\) als Kontrollpunkt einzeichnen.`),
+      steps(r`\(x^3-6x^2+9x\) faktorisieren`, [r`x^3-6x^2+9x`, r`x\cdot(x^2-6x+9) # x ausklammern`, r`x\cdot(x-3)^2 # 2. Binom rückwärts`]),
+      p(r`Also: von links unten kommend, durch 0 hindurch, hoch, wieder runter, bei 3 **berühren**, dann nach oben weg.`),
+    ]),
+    sec('rational', 'Brüche mit x im Nenner: Pol oder Lücke', [
+      p(r`Wo der Nenner null ist, darf man nicht einsetzen. Was dort passiert, verrät der Zähler:`),
+      show(r`\text{Zähler}\neq0:\ \text{Pol}\qquad\text{Faktor kürzt sich weg}:\ \text{Lücke}`, L('rational-gaps')),
+      p(r`**Warum schießt der Graph am Pol weg?** Teile durch immer kleinere Zahlen: \(1:0{,}1=10\), \(1:0{,}01=100\), \(1:0{,}001=1000\). Je näher der Nenner an 0, desto riesiger das Ergebnis.`),
+      steps(r`\(\frac{x^2-9}{x-3}\): Pol oder Lücke bei 3?`, [r`\frac{x^2-9}{x-3}`, r`\frac{(x-3)(x+3)}{x-3} # 3. Binom`, r`x+3 # kürzen, x ≠ 3`]),
+      p(r`Der Faktor kürzt sich, also nur eine **Lücke**: Der Graph ist die Gerade \(x+3\) mit einem Loch bei \((3\mid6)\).`),
+      h('Vorzeichen am Pol'),
+      p(r`Einfacher Pol wie \(\frac{1}{x-2}\): links nach unten, rechts nach oben. Doppelter Pol wie \(\frac{1}{(x-2)^2}\): beide Seiten nach oben. Es ist dieselbe Regel wie bei den Nullstellen.`),
+    ], S('rational')),
+    sec('asymptotes', 'Asymptoten: Woran schmiegt sich der Graph an?', [
+      p(r`Eine **Asymptote** ist eine Gerade, der sich der Graph beliebig nähert. Vergleiche die Grade von Zähler (Z) und Nenner (N):`),
+      show(r`Z<N:\ y=0\qquad Z=N:\ y=\frac{a_Z}{a_N}\qquad Z=N+1:\ \text{schräg}`, L('asymptote-degrees')),
+      p(r`Das ist wieder der Blick aus dem Flugzeug: Bei \(\frac{6x^2+x}{2x^2-5}\) bleibt außen nur \(\frac{6x^2}{2x^2}=3\).`),
+      h('Trick für einfache Brüche'),
+      show(r`\frac{x+a}{x+b}=1+\frac{a-b}{x+b}`, L('asymptote-shortcut')),
+      steps(r`\(\frac{2x+3}{x-1}\) zerlegen`, [r`\frac{2x+3}{x-1}`, r`\frac{2\cdot(x-1)+5}{x-1} # 2x + 3 = 2(x − 1) + 5`, r`2+\frac{5}{x-1} # Asymptote y = 2`]),
+      p(r`So siehst du die Hyperbel \(\frac5x\), um 1 nach rechts und 2 nach oben verschoben.`),
+    ]),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`\frac{x^2+4}{x^2}=4`, r`\frac{2^2+4}{2^2}=4`, r`Aus Summen darf man nicht kürzen: Für \(x=2\) kommt 2 heraus.`, r`\frac{x^2+4}{x^2}=1+\frac{4}{x^2}`),
+      wrong(r`x^3=4x\Rightarrow x^2=4`, r`2^2=0`, r`Beim Teilen durch x geht die Lösung \(x=0\) verloren: \(0^3=4\cdot0\) stimmt.`, r`x^3-4x=x\cdot(x-2)\cdot(x+2)`),
+      ul(r`**„Eine Asymptote darf nie berührt werden“** stimmt nur für senkrechte. \(\frac{x}{x^2+1}\) schneidet seine waagerechte Asymptote \(y=0\) bei \(x=0\).`, r`Kürzen und die Lücke vergessen: \(\frac{x^2-9}{x-3}\) ist bei 3 trotzdem **nicht** definiert.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Erste Nullstelle raten:** Teste \(\pm1,\pm2\), also die Teiler der Zahl ohne x.`, r`**Schneller Test auf 1:** Ist die Summe aller Koeffizienten 0, ist \(x=1\) eine Nullstelle: \(x^2+3x-4\) → \(1+3-4=0\) ✓`, r`**Höchstens n Nullstellen:** Ein Polynom vom Grad n kreuzt die x-Achse höchstens n-mal.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🍕',
+      title: 'Pizza-Party: Kosten pro Person',
+      situation: r`Ihr mietet einen Partyraum für 120 € und bestellt für jeden eine Pizza für 8 €. Was zahlt jeder bei 10 Leuten? Und was, wenn sehr viele kommen?`,
+      model: r`Gesamtkosten durch Personenzahl. Der Raum wird verteilt, die Pizza bleibt.`,
+      formula: r`k(x)=\frac{120+8x}{x}`,
+      calc: { 'Umformen': [r`\frac{120+8x}{x}`, r`\frac{120}{x}+8 # einzeln teilen`], '10 Personen': [r`\frac{120}{10}+8`, r`20`] },
+      result: r`Bei 10 Leuten zahlt jeder **20 €**. Je mehr kommen, desto näher rückt der Preis an **8 €**.`,
+      insight: r`Die 8 € sind die waagerechte Asymptote. Billiger als eine Pizza wird es nie, egal wie viele mitfeiern.`,
+    }),
+    life({
+      icon: '📦',
+      title: 'Karton basteln: Wie groß ist das Volumen?',
+      situation: r`Aus einem Blatt von 20 cm × 30 cm schneidest du an jeder Ecke ein Quadrat mit der Seite x heraus und faltest die Ränder hoch. Welches Volumen hat die Schachtel bei \(x=4\)?`,
+      model: r`Der Boden wird auf beiden Seiten um x kürzer: \(20-2x\) und \(30-2x\). Die Höhe ist x.`,
+      formula: r`V(x)=x\cdot(20-2x)\cdot(30-2x)`,
+      calc: [r`4\cdot(20-2\cdot 4)\cdot(30-2\cdot 4)`, r`4\cdot 12\cdot 22`, r`1056`],
+      result: r`**1056 cm³**, etwas mehr als 1 Liter.`,
+      insight: r`Die Nullstellen erzählen die Geschichte: Bei \(x=0\) gibt es keinen Rand, bei \(x=10\) keinen Boden mehr. Dazwischen liegt das Maximum.`,
+    }),
+    life({
+      icon: '🚗',
+      title: 'Durchschnittstempo: Aufholen wird unmöglich',
+      situation: r`Du fährst 60 km mit 60 km/h. Wie schnell musst du die 60 km zurückfahren, damit der Schnitt insgesamt 80 km/h ist? Und geht auch ein Schnitt von 120 km/h?`,
+      model: r`Durchschnitt ist Gesamtweg durch Gesamtzeit. Hinweg 1 Stunde, Rückweg \(\frac{60}{x}\) Stunden.`,
+      formula: r`v(x)=\frac{120}{1+\frac{60}{x}}=\frac{120x}{x+60}`,
+      calc: { 'Schnitt 80': [r`\frac{120x}{x+60}=80`, r`120x=80x+4800 # ·(x+60)`, r`40x=4800`, r`x=120`] },
+      domain: { x: 'R+' },
+      result: r`Für 80 km/h brauchst du schon **120 km/h** zurück. Ein Schnitt von 120 km/h ist **unmöglich**.`,
+      insight: r`120 ist die Asymptote: Selbst unendlich schnell zurück bleibt die eine Stunde vom Hinweg.`,
+    }),
+    life({
+      icon: '🥤',
+      title: 'Sirup verdünnen: Wie süß wird es?',
+      situation: r`In einem Glas sind 50 ml Sirup. Du gießt x ml Wasser dazu. Wie hoch ist der Sirupanteil bei 200 ml Wasser?`,
+      model: r`Anteil ist Sirup durch gesamte Menge.`,
+      formula: r`a(x)=\frac{50}{50+x}`,
+      calc: [r`\frac{50}{50+200}`, r`\frac{1}{5}`, r`0{,}2`],
+      result: r`**20 %** Sirup.`,
+      insight: r`Mit immer mehr Wasser nähert sich der Anteil 0, wird aber nie ganz 0: Zählergrad kleiner als Nennergrad.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🔍',
+      title: 'Linse: Warum das Bild ins Unendliche springt',
+      situation: r`Eine Linse hat 5 cm Brennweite. Der Abstand des Bildes ist \(b(g)=\frac{5g}{g-5}\), wobei g der Abstand des Gegenstands ist. Wo entsteht das Bild bei \(g=15\) cm, und was passiert bei \(g=5\) cm?`,
+      model: r`Einsetzen und den Nenner prüfen.`,
+      calc: { 'g = 15': [r`\frac{5\cdot 15}{15-5}`, r`\frac{75}{10}`, r`7{,}5`] },
+      result: r`Bei **7,5 cm**. Bei \(g=5\) cm wird der Nenner 0: Dort ist ein **Pol**, es entsteht kein scharfes Bild.`,
+      insight: r`Für sehr weite Gegenstände (\(g\to\infty\)) nähert sich b der 5: Die waagerechte Asymptote ist die Brennweite.`,
+    }),
+    life({
+      icon: '🏗️',
+      title: 'Träger: Wie stark biegt er sich?',
+      situation: r`Die Durchbiegung eines Kragarms wächst mit der dritten Potenz seiner Länge. Du verlängerst ihn von 1 m auf 2 m. Wievielmal stärker biegt er sich bei gleicher Last?`,
+      model: r`\(w=c\cdot l^3\). Verglichen wird das Verhältnis, die Konstante c kürzt sich.`,
+      calc: [r`\frac{c\cdot 2^3}{c\cdot 1^3}`, r`8`],
+      result: r`**8-mal** so stark.`,
+      insight: r`Bei Grad 3 wird aus „doppelt so lang“ gleich „achtmal so viel“. Hohe Potenzen verzeihen nichts.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Faktorisiere \(x^3-9x\).`, 1, [r`x^3-9x`, r`x\cdot(x^2-9) # x ausklammern`, r`x\cdot(x-3)\cdot(x+3) # 3. Binom`]),
+    faded('Zwei Zeilen fehlen', r`Zerlege \(\frac{3x-1}{x+2}\) und lies die Asymptote ab.`, 2, [r`\frac{3x-1}{x+2}`, r`\frac{3\cdot(x+2)-7}{x+2} # 3x − 1 = 3(x + 2) − 7`, r`3-\frac{7}{x+2} # Asymptote y = 3`]),
+    faded('Drei Zeilen fehlen', r`Alle Nullstellen von \(2x^3-8x^2+8x\).`, 3, [r`2x^3-8x^2+8x=0`, r`2x\cdot(x^2-4x+4)=0 # 2x ausklammern`, r`2x\cdot(x-2)^2=0 # 2. Binom`, r`x=0\lor x=2 # 0 einfach, 2 doppelt`]),
+  ],
+  quiz: quiz(
+    [r`Grad von \(5x^4-x^7+2\)?`, r`7`],
+    [r`Wohin läuft \(-2x^3\) für \(x\to\infty\)?`, r`\text{nach }-\infty`],
+    [r`Was macht der Graph von \((x+1)^2(x-4)\) bei \(-1\)?`, r`\text{er berührt die x-Achse}`],
+    [r`Waagerechte Asymptote von \(\frac{4x+1}{2x-3}\)?`, r`y=2`],
+    [r`Waagerechte Asymptote von \(\frac{x}{x^2+1}\)?`, r`y=0`],
+    [r`\(\frac{x^2-1}{x-1}\) bei \(x=1\): Pol oder Lücke?`, r`\text{Lücke bei }(1\mid2)`],
+  ),
+  summary: [
+    box(r`\text{außen zählt nur }a_nx^n`, r`\text{einfache Nullstelle: durch, doppelte: berühren}`, r`\text{Nenner}=0:\ \text{Pol, wenn nicht kürzbar, sonst Lücke}`, r`Z<N:\ y=0\qquad Z=N:\ y=\frac{a_Z}{a_N}`),
+    p(r`**Merksatz:** Erst aus dem Flugzeug schauen, dann landen.`),
+  ],
+});

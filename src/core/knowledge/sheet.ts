@@ -51,7 +51,7 @@ export type SheetBlock =
   /** Vorgerechnetes Beispiel: jede Zeile folgt aus der vorigen. */
   | { readonly kind: 'steps'; readonly title: string; readonly steps: readonly SheetStep[]; readonly domain?: SheetDomain }
   /** Falsche Regel mit Gegenbeispiel: `instance` muss falsch sein, `right` richtig. */
-  | { readonly kind: 'wrong'; readonly wrong: Latex; readonly instance: Latex; readonly counter: string; readonly right: Latex; readonly domain?: SheetDomain }
+  | { readonly kind: 'wrong'; readonly wrong: Latex; readonly instance: Latex; readonly counter: string; readonly right: Latex; readonly rightShow?: Latex; readonly domain?: SheetDomain }
   /** Leitbild: Alltagssituation, Übersetzung in die Formel und die Grenze des Bildes. */
   | { readonly kind: 'analogy'; readonly title: string; readonly picture: string; readonly map: readonly (readonly [picture: string, math: string])[]; readonly limit: string }
   /** Ausführliches Beispiel zum Aufklappen. */

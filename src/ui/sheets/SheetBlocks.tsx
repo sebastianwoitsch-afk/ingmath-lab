@@ -25,7 +25,7 @@ function Quiz({ items }: { items: Extract<SheetBlock, { kind: 'quiz' }>['items']
           </div>
           {open.has(i) && (
             <div className="mt-1 border-t border-line pt-1">
-              <MathStatic latex={q.answer} />
+              <MathStatic latex={q.answer} fit />
             </div>
           )}
         </li>
@@ -83,11 +83,11 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
     case 'formula':
       return b.law ? (
         <button type="button" onClick={() => nav.openLaw(b.law!)} className="block w-full overflow-x-auto overflow-y-hidden rounded-xl border border-accent/30 bg-accent/5 px-3 py-3 text-center active:bg-accent/10" aria-label="Formel – Wissenskarte öffnen">
-          <MathStatic latex={b.latex} className="text-lg" />
+          <MathStatic latex={b.latex} className="text-lg" fit />
         </button>
       ) : (
         <div className="overflow-x-auto overflow-y-hidden rounded-xl bg-surface2 px-3 py-3 text-center">
-          <MathStatic latex={b.latex} className="text-lg" />
+          <MathStatic latex={b.latex} className="text-lg" fit />
         </div>
       );
     case 'steps':
@@ -110,14 +110,18 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
         <div className="rounded-xl border border-bad/30 bg-bad/5 p-3 text-sm">
           <div className="flex items-center gap-2">
             <span className="text-bad">✗</span>
-            <MathStatic latex={b.wrong} />
+            <span className="min-w-0 flex-1">
+              <MathStatic latex={b.wrong} fit />
+            </span>
           </div>
           <div className="mt-1 text-muted">
             <SheetText text={b.counter} />
           </div>
           <div className="mt-1 flex items-center gap-2">
             <span className="text-ok">✓</span>
-            <MathStatic latex={b.right} />
+            <span className="min-w-0 flex-1">
+              <MathStatic latex={b.rightShow ?? b.right} fit />
+            </span>
           </div>
         </div>
       );
@@ -134,7 +138,7 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
         <div className="space-y-1.5 rounded-xl border-2 border-accent/40 bg-accent/5 p-3">
           {b.lines.map((l, i) => (
             <div key={i} className="overflow-x-auto overflow-y-hidden py-1.5">
-              <MathStatic latex={l} />
+              <MathStatic latex={l} fit />
             </div>
           ))}
         </div>

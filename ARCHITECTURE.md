@@ -454,3 +454,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - Neue Bausteine in `core/knowledge/sheet.ts`: `analogy` (Leitbild mit Übersetzung und Grenze), `life` (Situation → Modell → Rechnung → Ergebnis → Erkenntnis, zum Aufklappen), `faded` (Lückenbeispiel, Zeilen einzeln aufdecken); `approx` an Rechenzeilen und `numbers` für gerundete Werte.
 - `verify-sheet.ts` prüft zusätzlich gerundete Werte auf alle angegebenen Stellen. Zentraler Test `app/services/sheets.test.ts` für alle Karten (Rechnung, Verweise, Pflichtbausteine, Formelauszeichnung).
 - Karten: Potenzen, Wurzeln, Logarithmus (`modules/powers-roots/sheets`), Exponentialgleichungen (`modules/equations/sheets`), Exponentialfunktion und Wachstum (`modules/functions/sheets`); Beispiele jeweils in `*-life.ts`.
+
+## 31. Themenkarten Paket B–D, Löser für große Zahlen (2.0.0-p13)
+
+- 26 neue Karten: Funktionen (7), Stochastik (7), Brüche/Terme (4), Gleichungen (7), Zahlensysteme (1). Zusammen 31; ein Test verlangt für jeden Skill eine Karte.
+- `core/knowledge/sheet-build.ts`: Kurzschreibweise (`sheet`, `sec`, `steps`, `life`, `faded` …). Rechenzeile = „LaTeX # Begründung # Rundung“, `⇒` folgernd, `→` ungeprüft; Abschnitte werden automatisch nummeriert.
+- Jedes Modul bündelt seine Karten in `sheets/index.ts` in Lernreihenfolge. ⋮-Menü und Wissen gruppieren nach Bereich (`sheetGroups`).
+- `cas/solve/solve.ts`: `farPoints` sucht Nullstellen und Ränder auch außerhalb von ±50 (bis 10⁷, Schrittweite 0,4 %). Vorher waren solche Lösungen unsichtbar, und falsche Zeilen wie 1,19x = 238 → x = 201 galten als gleichwertig. Periodische Terme sind ausgenommen, bei x im Exponenten endet die Suche vor dem Über- oder Unterlauf.

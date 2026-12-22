@@ -44,7 +44,7 @@ function holds(latex: string, d?: SheetDomain): 'yes' | 'no' | 'unreadable' {
     return n === undefined ? 'unreadable' : n ? 'yes' : 'no';
   }
   const rel = checkEquivalence(s[0], s[1], { domain: domainOf(s, d), samples: 30 }).relation;
-  return rel === 'equivalent' ? 'yes' : 'no';
+  return rel === 'equivalent' || rel === 'equivalent-restricted' ? 'yes' : 'no'; // Kürzen: gleich auf der Definitionsmenge
 }
 
 /** Stimmt der angegebene Wert auf alle angegebenen Stellen (richtig gerundet)? */
@@ -88,7 +88,9 @@ function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain |
       ok = x !== undefined && y !== undefined && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x));
     } else {
       const r = checkEquivalence(prev, node, { domain: domainOf([prev, node], d), samples: 30 }).relation;
-      ok = r === 'equivalent' || (rel === 'implies' && (r === 'implied' || r === 'equivalent-restricted'));
+      // Kürzen eines Bruchterms gilt auf der Definitionsmenge – bei Termen erlaubt, bei Aussagen nur als Folgerung
+      const isStatement = node.kind === 'op' && /^(Equal|Less|Greater|LessEqual|GreaterEqual|NotEqual|And|Or)$/.test(node.op);
+      ok = r === 'equivalent' || (r === 'equivalent-restricted' && (!isStatement || rel === 'implies')) || (rel === 'implies' && r === 'implied');
     }
     if (!ok) add(`${title}: Zeile ${k + 1} folgt nicht aus Zeile ${k} (${steps[k - 1]!.latex} → ${s.latex})`);
   });

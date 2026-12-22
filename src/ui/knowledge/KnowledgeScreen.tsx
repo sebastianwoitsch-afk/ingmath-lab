@@ -14,8 +14,8 @@ import { Chip, SectionTitle } from '../primitives';
 import { KIND_LABEL } from './LawCard';
 import { useKnowledgeNav } from './nav';
 import { Lexicon } from './Lexicon';
-import { allSheets } from '../../app/services/sheets';
-import { SheetCard, sheetMatches } from '../sheets/SheetList';
+import { sheetGroups } from '../../app/services/sheets';
+import { SheetGroups, sheetMatches } from '../sheets/SheetList';
 
 type Filter = 'all' | 'sheets' | Law['kind'] | 'klausur';
 const FILTERS: [Filter, string][] = [
@@ -82,7 +82,9 @@ function Cards() {
       .allLaws()
       .filter((l) => filter !== 'sheets' && !isLawHidden(l, settings) && (filter === 'all' || (filter === 'klausur' ? l.tags.includes('klausur') : filter === 'shortcut' ? l.kind === 'shortcut' || !!l.replaces : l.kind === filter)) && (!needle || haystack(l).includes(needle)));
   }, [q, filter, settings]);
-  const sheets = useMemo(() => (filter === 'all' || filter === 'sheets' ? allSheets().filter((s) => sheetMatches(s, q.trim().toLowerCase())) : []), [q, filter]);
+  const sheets = useMemo(() => (filter === 'all' || filter === 'sheets' ? sheetGroups((s) => sheetMatches(s, q.trim().toLowerCase())) : []), [q, filter]);
+
+  const sheetCount = sheets.reduce((n, g) => n + g.sheets.length, 0);
 
   return (
     <div>
@@ -109,12 +111,8 @@ function Cards() {
 
       {sheets.length > 0 && (
         <div data-testid="sheet-section">
-          <SectionTitle aside={<span className="text-xs text-muted">{sheets.length} {sheets.length === 1 ? 'Karte' : 'Karten'}</span>}>Themenkarten</SectionTitle>
-          <div className="space-y-2">
-            {sheets.map((s) => (
-              <SheetCard key={s.id} sheet={s} />
-            ))}
-          </div>
+          <SectionTitle aside={<span className="text-xs text-muted">{sheetCount} {sheetCount === 1 ? 'Karte' : 'Karten'}</span>}>Themenkarten</SectionTitle>
+          <SheetGroups groups={sheets} open={filter === 'sheets' || q.trim() !== ''} />
         </div>
       )}
 

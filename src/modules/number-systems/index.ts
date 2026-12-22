@@ -13,6 +13,7 @@ import { NS_KEYPAD } from './keypad';
 import { NS_LAWS } from './knowledge';
 import { bitsLab } from './labs/bits';
 import { NS_RULES } from './rules';
+import { NS_SHEETS } from './sheets';
 import { NS_SKILLS } from './skills';
 import { NS_TARGET_FORMS } from './target-forms';
 
@@ -39,6 +40,7 @@ export const numberSystemsModule: ModulePlugin = {
   keypad: NS_KEYPAD,
   labs: [bitsLab],
   laws: NS_LAWS,
+  sheets: NS_SHEETS,
   numberPolicy: nsNumberPolicy,
   solvers: NS_SOLVERS,
   glossary: NS_GLOSSARY,

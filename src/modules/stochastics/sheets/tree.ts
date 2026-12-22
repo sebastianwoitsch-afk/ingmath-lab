@@ -1,0 +1,155 @@
+/** Themenkarte Baumdiagramme und Pfadregeln. */
+import { analogy, box, faded, h, law, life, p, quiz, sec, sheet, show, steps, tip, ul, wrong } from '@core/knowledge/sheet-build';
+import { ST, stLaw as L, stSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const TREE_SHEET = sheet({
+  id: 'st/tree',
+  moduleId: ST,
+  title: 'Baumdiagramme und Pfadregeln',
+  icon: '🌳',
+  minutes: 14,
+  skills: [S('tree'), S('no-replacement'), S('at-least-once'), S('reliability')],
+  lead: r`Passiert mehreres nacheinander, zeichne einen Baum. Danach gibt es nur zwei Regeln: am Ast entlang malnehmen, verschiedene Äste zusammenzählen.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'Wasser in verzweigten Rohren',
+        r`Oben fließt 1 Liter Wasser hinein. An jeder Gabelung teilt es sich auf: 30 % links, 70 % rechts. An der nächsten Gabelung teilt sich **das, was angekommen ist**, wieder auf. Unten stehen Eimer. Wie viel in einem Eimer landet, ist seine Wahrscheinlichkeit.`,
+        [
+          ['1 Liter am Anfang', r`Gesamtwahrscheinlichkeit 1`],
+          ['Anteil an einer Gabelung', r`Zahl am Ast`],
+          ['Anteil vom Anteil', r`entlang des Pfads malnehmen`],
+          ['mehrere Eimer zusammengießen', r`Pfade addieren`],
+          ['kein Tropfen geht verloren', r`an jeder Gabelung ist die Summe 1`],
+        ],
+        r`Wasser fließt überall gleichzeitig, der Zufall wählt nur einen Weg. Die Mengen zeigen, wie oft er welchen Weg nimmt.`,
+      ),
+    ]),
+    sec('rules', 'Die zwei Pfadregeln', [
+      h('1. Entlang malnehmen'),
+      show(r`P(A\cap B)=P(A)\cdot P(B\mid A)`, L('path-product')),
+      p(r`\(P(B\mid A)\), gesprochen „P von B, wenn A“, ist die Zahl am zweiten Ast: die Wahrscheinlichkeit für B, **nachdem** A passiert ist.`),
+      p(r`**Warum malnehmen?** Weil du einen Anteil vom Anteil nimmst: 30 % von 40 % sind \(0{,}3\cdot0{,}4=0{,}12\), also 12 %.`),
+      h('2. Verschiedene Pfade addieren'),
+      show(r`P(B)=P(A\cap B)+P(\overline{A}\cap B)`, L('path-sum')),
+      steps('Zweimal Würfeln: genau eine Sechs', [r`\frac{1}{6}\cdot\frac{5}{6}+\frac{5}{6}\cdot\frac{1}{6} # 6 zuerst oder 6 danach`, r`2\cdot\frac{5}{36}`, r`\frac{5}{18}`]),
+      tip(r`**Signalwörter:** „und dann“ → malnehmen. „Oder“ → addieren.`),
+    ], S('tree')),
+    sec('replacement', 'Mit oder ohne Zurücklegen', [
+      p(r`In einem Beutel sind 3 rote und 2 grüne Bonbons. Isst du das erste auf, sind danach nur noch 4 da. **Der Nenner schrumpft, und der Zähler der gezogenen Farbe auch.**`),
+      steps('Ohne Zurücklegen: beide rot', [r`\frac{3}{5}\cdot\frac{2}{4}`, r`\frac{3}{10}`]),
+      steps('Mit Zurücklegen: beide rot', [r`\frac{3}{5}\cdot\frac{3}{5}`, r`\frac{9}{25}`]),
+      p(r`Zieht man **gleichzeitig** zwei Stück, rechnest du wie ohne Zurücklegen.`),
+      steps('Ohne Zurücklegen: verschiedene Farben', [r`\frac{3}{5}\cdot\frac{2}{4}+\frac{2}{5}\cdot\frac{3}{4} # rot-grün oder grün-rot`, r`\frac{6}{20}+\frac{6}{20}`, r`\frac{3}{5}`]),
+      p(r`Probe: beide rot \(\frac{3}{10}\), beide grün \(\frac{1}{10}\), verschieden \(\frac{6}{10}\), zusammen 1 ✓`),
+    ], S('no-replacement')),
+    sec('at-least', 'Mindestens einmal: der große Abkürzer', [
+      p(r`„Mindestens eine Sechs in 4 Würfen“ kann auf 15 verschiedenen Pfaden passieren. Das Gegenteil, „gar keine Sechs“, hat nur **einen** Pfad.`),
+      show(r`P(\text{mindestens ein Treffer})=1-(1-p)^n`, L('at-least-once')),
+      steps('4 Würfe, mindestens eine Sechs', [r`1-\left(\frac{5}{6}\right)^4 # Gegenteil: viermal keine`, r`1-\frac{625}{1296}`, r`\frac{671}{1296} # # 0.518`]),
+      p(r`Etwas mehr als die Hälfte. Dass die Formel stimmt, siehst du an \(n=1\): \(1-(1-p)=p\).`),
+    ], S('at-least-once')),
+    sec('reliability', 'Zuverlässigkeit: Kette oder Reserve', [
+      p(r`R steht für „Reliability“, die Wahrscheinlichkeit, dass ein Teil funktioniert.`),
+      ul(r`**Reihe (Kette):** Alle Teile müssen halten. Malnehmen: \(R_1\cdot R_2\). Die Kette ist schwächer als ihr schwächstes Glied.`, r`**Parallel (Reserve):** Ein Teil genügt. Das System fällt nur aus, wenn **alle** ausfallen.`),
+      law(r`1-(1-R_1)(1-R_2)=R_1+R_2-R_1R_2`, L('reliability'), undefined, r`1-(1-a)(1-b)=a+b-ab`),
+      steps('Zwei Teile mit je 90 % in Reihe', [r`0{,}9\cdot 0{,}9`, r`0{,}81`]),
+      steps('Dieselben Teile parallel', [r`1-(1-0{,}9)^2`, r`1-0{,}01`, r`0{,}99`]),
+    ], S('reliability')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`P(\text{eine 6 in 4 Würfen})=4\cdot\frac{1}{6}`, r`1-\left(\frac{5}{6}\right)^4=\frac{4}{6}`, r`Dann wären es bei 7 Würfen \(\frac76\), also über 100 %.`, r`1-\left(\frac{5}{6}\right)^4=\frac{671}{1296}`),
+      wrong(r`\frac{3}{5}\cdot\frac{3}{5}\text{ (ohne Zurücklegen)}`, r`\frac{3}{5}\cdot\frac{3}{5}=\frac{3}{10}`, r`Nach dem ersten Zug fehlt eine Kugel: Der zweite Bruch heißt \(\frac24\).`, r`\frac{3}{5}\cdot\frac{2}{4}=\frac{3}{10}`),
+      ul(r`Einen Pfad vergessen: „Genau eine“ hat bei zwei Zügen zwei Pfade, bei drei Zügen drei.`, r`Gegenteil von „mindestens eine“ ist „keine“, nicht „höchstens eine“.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Erst kürzen, dann malnehmen:** \(\frac{4}{10}\cdot\frac{3}{9}=\frac25\cdot\frac13=\frac{2}{15}\).`, r`**Kontrolle:** Alle Pfadenden zusammen müssen 1 ergeben.`, r`**Nicht den ganzen Baum zeichnen:** Nur die Äste, die du brauchst.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🚦',
+      title: 'Zwei Ampeln auf dem Schulweg',
+      situation: r`Die erste Ampel ist zu 40 % grün, die zweite unabhängig davon zu 50 %. Wie wahrscheinlich kommst du ohne Halt durch, und wie wahrscheinlich musst du mindestens einmal warten?`,
+      model: r`Beide grün: entlang malnehmen. Mindestens einmal warten ist genau das Gegenteil.`,
+      calc: { 'Beide grün': [r`0{,}4\cdot 0{,}5`, r`0{,}2`], 'Mindestens einmal warten': [r`1-0{,}2`, r`0{,}8`] },
+      result: r`Nur an **einem von fünf Tagen** kommst du ohne Halt durch.`,
+      insight: r`Viele kleine Hürden hintereinander machen den glatten Durchlauf schnell unwahrscheinlich.`,
+    }),
+    life({
+      icon: '🍬',
+      title: 'Bonbontüte: Bekommst du zwei gleiche?',
+      situation: r`In der Tüte sind noch 4 Erdbeer- und 6 Zitronenbonbons. Du nimmst blind zwei. Wie wahrscheinlich sind beide gleich?`,
+      model: r`Zwei Pfade: beide Erdbeer oder beide Zitrone. Ohne Zurücklegen, also schrumpfen die Zahlen.`,
+      calc: [r`\frac{4}{10}\cdot\frac{3}{9}+\frac{6}{10}\cdot\frac{5}{9}`, r`\frac{12}{90}+\frac{30}{90}`, r`\frac{7}{15} # # 0.467`],
+      result: r`Rund **47 %**.`,
+      insight: r`Weniger als die Hälfte: Zwei verschiedene sind wahrscheinlicher als zwei gleiche.`,
+    }),
+    life({
+      icon: '🎁',
+      title: 'Überraschungseier: Wie oft muss man kaufen?',
+      situation: r`In jedem 7. Ei ist eine Figur. Du kaufst 7 Eier. Bekommst du sicher eine?`,
+      model: r`„Mindestens eine“ über das Gegenteil: siebenmal keine.`,
+      calc: [r`1-\left(\frac{6}{7}\right)^7 # # 0.66`],
+      result: r`Nur zu **66 %**. In einem von drei Fällen gehst du leer aus.`,
+      insight: r`„Jedes siebte“ heißt nicht „in sieben ist eines“. Bei \(\frac1n\) und n Versuchen liegt die Chance immer um 63 bis 67 %, sobald n nicht ganz klein ist.`,
+    }),
+    life({
+      icon: '⏰',
+      title: 'Zwei Wecker gegen das Verschlafen',
+      situation: r`Dein Handywecker versagt in 5 % der Fälle (leerer Akku, stumm), der alte Wecker in 10 %. Du stellst beide. Wie wahrscheinlich verschläfst du?`,
+      model: r`Parallelschaltung: Du verschläfst nur, wenn **beide** versagen.`,
+      calc: { 'Beide versagen': [r`0{,}05\cdot 0{,}1`, r`0{,}005`], 'Mindestens einer klingelt': [r`1-0{,}005`, r`0{,}995`] },
+      result: r`Nur noch zu **0,5 %**, statt 5 %.`,
+      insight: r`Reserve wirkt stark, wenn die Ausfälle unabhängig sind. Zwei Wecker an derselben Steckdose helfen bei Stromausfall nicht.`,
+    }),
+    life({
+      icon: '🛫',
+      title: 'Anschlussflug: Klappt die Reise?',
+      situation: r`Dein erster Flug ist zu 80 % pünktlich, dann erreichst du den Anschluss sicher. Bei Verspätung klappt es nur noch zu 30 %. Wie wahrscheinlich kommst du an?`,
+      model: r`Zwei Pfade zum Ziel: pünktlich und geschafft, oder verspätet und trotzdem geschafft.`,
+      calc: [r`0{,}8\cdot 1+0{,}2\cdot 0{,}3`, r`0{,}8+0{,}06`, r`0{,}86`],
+      result: r`Zu **86 %**.`,
+      insight: r`Die Zahl am zweiten Ast hängt davon ab, was vorher passiert ist. Genau das bedeutet der senkrechte Strich in \(P(B\mid A)\).`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '⛓️',
+      title: 'Montagelinie: 20 Schritte mit je 99 %',
+      situation: r`Ein Gerät durchläuft 20 Arbeitsschritte. Jeder gelingt zu 99 %. Wie viele Geräte sind am Ende fehlerfrei?`,
+      model: r`Reihe: alle Schritte müssen gelingen.`,
+      calc: [r`0{,}99^{20} # # 0.818`],
+      result: r`Nur rund **82 %**.`,
+      insight: r`99 % klingt gut, reicht aber bei vielen Schritten nicht. Darum strebt die Industrie Fehlerquoten im Millionstelbereich an.`,
+    }),
+    life({
+      icon: '🖥️',
+      title: 'Server mit Reserve',
+      situation: r`Ein Server ist zu 98 % verfügbar. Wie viele braucht man parallel, damit mindestens einer zu 99,99 % läuft?`,
+      model: r`Ausfall aller Server: \(0{,}02^n\). Das darf höchstens 0,0001 sein. Probiere n durch.`,
+      calc: { 'Zwei Server': [r`1-0{,}02^2`, r`0{,}9996`], 'Drei Server': [r`1-0{,}02^3`, r`0{,}999992`] },
+      result: r`Zwei reichen knapp nicht, **drei** genügen.`,
+      insight: r`Jeder weitere Server macht den Ausfall 50-mal seltener. Das ist die Macht der Parallelschaltung.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Urne mit 2 weißen und 6 schwarzen Kugeln, ohne Zurücklegen: beide weiß.`, 1, [r`\frac{2}{8}\cdot\frac{1}{7} # Nenner schrumpft`, r`\frac{1}{28}`]),
+    faded('Zwei Zeilen fehlen', r`Ein Schütze trifft zu 70 %. Mindestens ein Treffer bei 3 Schüssen?`, 2, [r`1-(1-0{,}7)^3 # Gegenteil: dreimal daneben`, r`1-0{,}3^3`, r`0{,}973`]),
+    faded('Drei Zeilen fehlen', r`Münze dreimal: genau zweimal Kopf.`, 3, [r`3\cdot\frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{2} # drei Pfade: KKZ, KZK, ZKK`, r`3\cdot\left(\frac{1}{2}\right)^3`, r`3\cdot\frac{1}{8}`, r`\frac{3}{8}`]),
+  ],
+  quiz: quiz(
+    [r`Münze zweimal: beide Kopf?`, r`\frac12\cdot\frac12=\frac14`, r`\frac{1}{2}\cdot\frac{1}{2}=\frac{1}{4}`],
+    [r`3 rote, 1 blaue Kugel, zwei ohne Zurücklegen: beide rot?`, r`\frac34\cdot\frac23=\frac12`, r`\frac{3}{4}\cdot\frac{2}{3}=\frac{1}{2}`],
+    [r`Gegenteil von „mindestens ein Treffer“?`, r`\text{kein Treffer}`],
+    [r`Zwei Würfe: mindestens eine Sechs?`, r`1-\frac{25}{36}=\frac{11}{36}`, r`1-\frac{25}{36}=\frac{11}{36}`],
+    [r`Reihe: 0,8 und 0,5?`, r`0{,}4`, r`0{,}8\cdot 0{,}5=0{,}4`],
+    [r`Parallel: 0,8 und 0,5?`, r`1-0{,}2\cdot0{,}5=0{,}9`, r`1-0{,}2\cdot 0{,}5=0{,}9`],
+  ),
+  summary: [
+    box(r`\text{entlang: }\cdot\qquad\text{verschiedene Pfade: }+`, r`\text{ohne Zurücklegen: Zahlen schrumpfen}`, r`P(\text{mind. einer})=1-(1-p)^n`, r`\text{Reihe: }R_1R_2\qquad\text{Parallel: }1-(1-R_1)(1-R_2)`),
+    p(r`**Merksatz:** „Und“ geht den Ast entlang, „oder“ springt auf den nächsten.`),
+  ],
+  facts: [r`\frac{3}{10}+\frac{1}{10}+\frac{6}{10}=1`, r`\frac{2}{5}\cdot\frac{1}{4}=\frac{1}{10}`, r`\frac{4}{10}\cdot\frac{3}{9}=\frac{2}{15}`],
+});

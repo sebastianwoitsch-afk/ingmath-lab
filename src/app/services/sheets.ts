@@ -6,6 +6,19 @@ import { registry } from '../registry';
 
 export const allSheets = (): readonly TopicSheet[] => registry.modules().flatMap((m) => [...(m.sheets ?? [])]);
 
+export interface SheetGroup {
+  readonly id: string;
+  readonly title: string;
+  readonly sheets: readonly TopicSheet[];
+}
+
+/** Karten nach Bereich, in Lernreihenfolge der Module. */
+export const sheetGroups = (keep: (s: TopicSheet) => boolean = () => true): readonly SheetGroup[] =>
+  registry
+    .modules()
+    .map((m) => ({ id: m.manifest.id, title: m.manifest.title, sheets: (m.sheets ?? []).filter(keep) }))
+    .filter((g) => g.sheets.length > 0);
+
 export const sheetById = (id: string): TopicSheet | undefined => allSheets().find((s) => s.id === id);
 
 /** Karte, vor deren Skills sie beim ersten Mal erscheint. */

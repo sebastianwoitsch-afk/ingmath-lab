@@ -13,6 +13,7 @@ import { FR_LAWS } from './knowledge';
 import { areaModelLab } from './labs/area-model';
 import { fractionGridLab } from './labs/fraction-grid';
 import { FR_RULES } from './rules';
+import { FRACTION_SHEETS } from './sheets';
 import { FR_SKILLS } from './skills';
 import { FR_TARGET_FORMS } from './target-forms';
 
@@ -39,6 +40,7 @@ export const fractionsTermsModule: ModulePlugin = {
   keypad: FR_KEYPAD,
   labs: [fractionGridLab, areaModelLab],
   laws: FR_LAWS,
+  sheets: FRACTION_SHEETS,
   numberPolicy: frNumberPolicy,
   solvers: FR_SOLVERS,
   glossary: FR_GLOSSARY,

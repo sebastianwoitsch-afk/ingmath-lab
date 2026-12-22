@@ -11,7 +11,7 @@ async def main():
         await pg.get_by_role('button', name='Überspringen').click(); await pg.wait_for_timeout(400)
         await pg.get_by_test_id('three-dot').first.click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path='/tmp/tour/sh-menu.png')
-        await pg.get_by_test_id('menu-sheet-pr/logarithm').click(); await pg.wait_for_selector('[data-testid=sheet-screen]')
+        await pg.get_by_test_id('menu-group-pr').click(); await pg.get_by_test_id('menu-sheet-pr/logarithm').click(); await pg.wait_for_selector('[data-testid=sheet-screen]')
         await pg.wait_for_timeout(800)
         await pg.screenshot(path='/tmp/tour/sh-top.png')
         sc = pg.locator('[data-testid=sheet-screen] .overflow-y-auto').first

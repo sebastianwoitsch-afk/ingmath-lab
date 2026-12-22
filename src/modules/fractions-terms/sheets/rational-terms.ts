@@ -1,0 +1,153 @@
+/** Themenkarte Bruchterme und Partialbruchzerlegung. */
+import { analogy, box, faded, h, life, p, quiz, sec, sheet, show, steps, ul, warn, wrong } from '@core/knowledge/sheet-build';
+import { FR, frLaw as L, frSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const RATIONAL_TERMS_SHEET = sheet({
+  id: 'fr/rational-terms',
+  moduleId: FR,
+  title: 'Bruchterme und Partialbrüche',
+  icon: '🎼',
+  minutes: 14,
+  skills: [S('rational-reduce'), S('rational-add'), S('partial-fractions'), S('partial-fractions-double')],
+  lead: r`Bruchterme sind ganz normale Brüche, in denen Buchstaben stehen. Alle Regeln bleiben gleich. Neu ist nur der Rückweg: einen großen Bruch in kleine zerlegen.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'ein Akkord und seine einzelnen Töne',
+        r`Drückst du drei Klaviertasten zugleich, hörst du einen Akkord. Ein geübtes Ohr hört die einzelnen Töne wieder heraus. Zusammensetzen ist leicht (**Bruchterme addieren**), zerlegen braucht einen Trick (**Partialbruchzerlegung**).`,
+        [
+          ['einzelne Töne', r`\(\frac{2}{x-1}\) und \(\frac{3}{x+1}\)`],
+          ['zusammen angeschlagen', r`\(\frac{5x-1}{(x-1)(x+1)}\)`],
+          ['die Töne heraushören', r`Partialbruchzerlegung`],
+          ['welche Tasten beteiligt sind', r`Faktoren des Nenners`],
+          ['wie laut jede Taste ist', r`Zähler A und B`],
+        ],
+        r`Ein Akkord kann mehrdeutig klingen. Die Zerlegung ist immer **eindeutig**.`,
+      ),
+      p(r`**Wozu zerlegen?** Kleine Brüche kann man integrieren und leicht ausrechnen, große nicht. In der Regelungstechnik zerlegt man so eine komplizierte Schwingung in einfache Teile.`),
+    ]),
+    sec('reduce', 'Kürzen: erst zerlegen, dann streichen', [
+      p(r`**Nur Faktoren darf man kürzen, nie Summanden.** Darum steht am Anfang immer: oben und unten faktorisieren.`),
+      steps(r`\(\frac{x^2-9}{x^2+3x}\)`, [r`\frac{x^2-9}{x^2+3x}`, r`\frac{(x-3)(x+3)}{x\cdot(x+3)} # 3. Binom, x ausklammern`, r`\frac{x-3}{x} # (x+3) kürzen`]),
+      p(r`**Definitionsmenge:** Im ursprünglichen Nenner sind \(x=0\) und \(x=-3\) verboten. Das bleibt auch nach dem Kürzen so.`),
+      h('Umgedrehte Differenz'),
+      p(r`\(3-x\) und \(x-3\) unterscheiden sich nur im Vorzeichen: \(3-x=-(x-3)\).`),
+      steps(r`\(\frac{3-x}{x^2-9}\)`, [r`\frac{3-x}{x^2-9}`, r`\frac{-(x-3)}{(x-3)(x+3)}`, r`-\frac{1}{x+3}`]),
+    ], S('rational-reduce')),
+    sec('add', 'Addieren: der Hauptnenner', [
+      p(r`Wie bei \(\frac16+\frac14\): Gesucht ist das Kleinste, in das beide passen. Faktorisiere die Nenner und nimm **jeden Faktor so oft, wie er höchstens vorkommt**.`),
+      steps(r`\(\frac{2}{x-1}+\frac{3}{x+1}\)`, [r`\frac{2}{x-1}+\frac{3}{x+1}`, r`\frac{2(x+1)+3(x-1)}{(x-1)(x+1)} # jeden mit dem fehlenden Faktor erweitern`, r`\frac{5x-1}{(x-1)(x+1)}`]),
+      steps(r`Gemeinsamer Faktor: \(\frac{1}{x}+\frac{4}{x(x+2)}\)`, [r`\frac{1}{x}+\frac{4}{x(x+2)}`, r`\frac{x+2+4}{x(x+2)} # nur den ersten erweitern`, r`\frac{x+6}{x(x+2)}`]),
+      warn(r`Beim Minus eine **Klammer** um den ganzen zweiten Zähler setzen: \(\frac{5}{x}-\frac{x-2}{x}=\frac{5-(x-2)}{x}=\frac{7-x}{x}\).`),
+    ], S('rational-add')),
+    sec('partial', 'Partialbrüche: rückwärts zerlegen', [
+      show(r`\frac{5x-1}{(x-1)(x+1)}=\frac{A}{x-1}+\frac{B}{x+1}`, L('partial-fractions')),
+      p(r`A und B sind unbekannte Zahlen. **Voraussetzung:** Der Zähler hat einen kleineren Grad als der Nenner, sonst erst Polynomdivision.`),
+      h('Weg A – Zuhalten (am schnellsten)'),
+      p(r`Willst du A? Halte im großen Bruch den Faktor \((x-1)\) mit dem Finger zu und setze in den Rest seine Nullstelle \(x=1\) ein.`),
+      show(r`A=\frac{p(a)}{a-b}`, L('cover-up')),
+      steps(r`A: \((x-1)\) zuhalten, \(x=1\)`, [r`\frac{5\cdot 1-1}{1+1}`, r`2`]),
+      steps(r`B: \((x+1)\) zuhalten, \(x=-1\)`, [r`\frac{5\cdot(-1)-1}{-1-1}`, r`3`]),
+      p(r`**Warum klappt das?** Multipliziere die ganze Gleichung mit \((x-1)\): Links verschwindet der Faktor, rechts steht A allein, und bei B steht der Faktor \((x-1)\) noch dabei. Setzt du \(x=1\) ein, wird der B-Teil 0. Übrig bleibt A.`),
+      h('Weg B – Hauptnenner und einsetzen'),
+      p(r`Multipliziere mit dem ganzen Nenner: \(5x-1=A(x+1)+B(x-1)\). Setze \(x=1\) ein: \(4=2A\). Setze \(x=-1\) ein: \(-6=-2B\). Dasselbe Ergebnis.`),
+      steps('Probe durch Zusammenfügen', [r`\frac{2}{x-1}+\frac{3}{x+1}`, r`\frac{5x-1}{(x-1)(x+1)}`]),
+    ], S('partial-fractions')),
+    sec('double', 'Doppelte Nullstelle: ein Bruch mehr', [
+      p(r`Steht im Nenner ein Quadrat, brauchst du **beide** Stufen: \(\frac{A}{x-2}+\frac{B}{(x-2)^2}\).`),
+      p(r`**Warum?** Aus \((x-2)^2\) im Hauptnenner kann man nicht sehen, ob auch ein einfacher Bruch dabei war, so wie man \(\frac14\) nicht ansieht, ob es aus Halben entstand.`),
+      p(r`Beispiel \(\frac{3x-1}{(x-2)^2}\). Schnellster Weg: Schreibe den Zähler mit \((x-2)\):`),
+      steps('Zerlegen', [r`\frac{3x-1}{(x-2)^2}`, r`\frac{3(x-2)+5}{(x-2)^2} # 3x − 1 = 3(x − 2) + 5`, r`\frac{3}{x-2}+\frac{5}{(x-2)^2} # einzeln teilen, kürzen`]),
+      p(r`B findest du auch durch Zuhalten: \(3\cdot2-1=5\) ✓. A bekommst du danach, indem du eine bequeme Zahl wie \(x=0\) einsetzt.`),
+      steps(r`A mit \(x=0\): links \(-\frac14\), rechts \(\frac{A}{-2}+\frac54\)`, [r`-\frac{1}{4}=-\frac{A}{2}+\frac{5}{4}`, r`-\frac{3}{2}=-\frac{A}{2} # −5/4`, r`A=3 # ·(−2)`]),
+    ], S('partial-fractions-double')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`\frac{x+3}{x+5}=\frac{3}{5}`, r`\frac{1+3}{1+5}=\frac{3}{5}`, r`Für \(x=1\) sind es \(\frac46\). Summanden kürzt man nicht!`, r`\frac{3x}{5x}=\frac{3}{5}`),
+      wrong(r`\frac{1}{x}+\frac{1}{2}=\frac{2}{x+2}`, r`\frac{1}{2}+\frac{1}{2}=\frac{2}{4}`, r`Für \(x=2\) müsste 1 herauskommen.`, r`\frac{1}{x}+\frac{1}{2}=\frac{x+2}{2x}`),
+      ul(r`Bei der doppelten Nullstelle nur \(\frac{B}{(x-2)^2}\) ansetzen: Dann geht die Gleichung meist nicht auf.`, r`Beim Zuhalten das falsche Vorzeichen einsetzen: Zu \((x+1)\) gehört \(x=-1\).`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Probe mit \(x=0\):** Links und rechts muss dasselbe stehen. Oft reicht das.`, r`**A + B prüfen:** Bei zwei einfachen Nullstellen ist \(A+B\) die Zahl vor dem x im Zähler: \(2+3=5\) ✓`, r`**Musterfall:** \(\frac{1}{x(x+1)}=\frac1x-\frac{1}{x+1}\).`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🚴',
+      title: 'Hin mit Gegenwind, zurück mit Rückenwind',
+      situation: r`Du fährst 24 km hin und zurück. Ohne Wind schaffst du 20 km/h, der Wind ändert das um 4 km/h. Wie lange brauchst du?`,
+      model: r`Zeit ist Weg durch Tempo. Mit Windstärke w ergibt sich eine Summe zweier Bruchterme.`,
+      calc: { 'Allgemein': [r`\frac{24}{20-w}+\frac{24}{20+w}`, r`\frac{24(20+w)+24(20-w)}{(20-w)(20+w)}`, r`\frac{960}{400-w^2} # 3. Binom`], 'Mit w = 4': [r`\frac{960}{400-16}`, r`2{,}5`] },
+      result: r`**2,5 Stunden**, ohne Wind wären es 2,4.`,
+      insight: r`Der Rückenwind gleicht den Gegenwind **nie** ganz aus: \(w^2\) verkleinert immer den Nenner.`,
+    }),
+    life({
+      icon: '🍫',
+      title: 'Schokolade: Einer mehr am Tisch',
+      situation: r`Eine Tafel wird unter x Leuten geteilt. Kommt noch einer dazu, wird jedes Stück kleiner. Um wie viel?`,
+      model: r`Differenz der Anteile.`,
+      calc: { 'Allgemein': [r`\frac{1}{x}-\frac{1}{x+1}`, r`\frac{x+1-x}{x(x+1)}`, r`\frac{1}{x(x+1)}`], 'Von 4 auf 5 Leute': [r`\frac{1}{4\cdot 5}`, r`0{,}05`] },
+      result: r`Von 4 auf 5 Leute verliert jeder **5 %** der Tafel.`,
+      insight: r`Bei 20 Leuten fällt ein weiterer kaum auf: \(\frac{1}{420}\). Der Nenner wächst quadratisch.`,
+    }),
+    life({
+      icon: '➕',
+      title: 'Eine lange Summe im Kopf',
+      situation: r`Wie viel ist \(\frac{1}{1\cdot2}+\frac{1}{2\cdot3}+\frac{1}{3\cdot4}+\frac{1}{4\cdot5}\)?`,
+      model: r`Zerlege jeden Bruch: \(\frac{1}{n(n+1)}=\frac1n-\frac1{n+1}\). Dann hebt sich fast alles auf.`,
+      calc: [r`1-\frac{1}{2}+\frac{1}{2}-\frac{1}{3}+\frac{1}{3}-\frac{1}{4}+\frac{1}{4}-\frac{1}{5}`, r`1-\frac{1}{5}`, r`\frac{4}{5}`],
+      result: r`\(\frac45\).`,
+      insight: r`Man nennt das Teleskopsumme, weil sie sich zusammenschiebt wie ein Fernrohr. Ohne Zerlegung müsstest du den Hauptnenner 60 suchen.`,
+      numbers: [r`\frac{1}{2}+\frac{1}{6}+\frac{1}{12}+\frac{1}{20} # 0.8`],
+    }),
+    life({
+      icon: '🧹',
+      title: 'Zu zweit aufräumen',
+      situation: r`Du brauchst allein x Stunden, dein Bruder 3 Stunden mehr. Welchen Anteil schafft ihr zusammen pro Stunde, und wie lange dauert es bei \(x=6\)?`,
+      model: r`Leistungen addieren, dann den Kehrwert nehmen.`,
+      calc: { 'Pro Stunde': [r`\frac{1}{x}+\frac{1}{x+3}`, r`\frac{2x+3}{x(x+3)}`], 'Zeit bei x = 6': [r`\frac{6\cdot 9}{2\cdot 6+3}`, r`\frac{54}{15}`, r`3{,}6`] },
+      result: r`Zusammen **3,6 Stunden**.`,
+      insight: r`Eine Formel für alle Fälle: Du setzt nur noch x ein.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🔌',
+      title: 'Parallelwiderstand als Formel',
+      situation: r`Leite aus \(\frac1R=\frac1a+\frac1b\) die bekannte Formel „Produkt durch Summe“ her und rechne sie für 20 Ω und 30 Ω aus.`,
+      model: r`Rechte Seite auf Hauptnenner, dann umdrehen.`,
+      calc: { 'Kehrwerte addieren': [r`\frac{1}{a}+\frac{1}{b}`, r`\frac{a+b}{a\cdot b}`], 'Umgedreht mit Zahlen': [r`\frac{20\cdot 30}{20+30}`, r`12`] },
+      domain: { a: 'R+', b: 'R+' },
+      result: r`\(R=\frac{ab}{a+b}\), hier **12 Ω**.`,
+      insight: r`Die Formel gilt nur für zwei Widerstände. Bei dreien addierst du wieder Kehrwerte.`,
+    }),
+    life({
+      icon: '🎛️',
+      title: 'Regelungstechnik: Antwort eines Systems',
+      situation: r`Ein System hat die Übertragungsfunktion \(\frac{6}{(s+1)(s+3)}\). Zerlege sie in zwei einfache Anteile.`,
+      model: r`Zuhalten: für \((s+1)\) die \(-1\), für \((s+3)\) die \(-3\) einsetzen.`,
+      calc: { 'A': [r`\frac{6}{-1+3}`, r`3`], 'B': [r`\frac{6}{-3+1}`, r`-3`], 'Probe': [r`\frac{3}{s+1}-\frac{3}{s+3}`, r`\frac{6}{(s+1)(s+3)}`] },
+      result: r`\(\frac{3}{s+1}-\frac{3}{s+3}\).`,
+      insight: r`Jeder Anteil steht für ein Abklingen: \(3e^{-t}-3e^{-3t}\). So liest man aus einem Bruch ab, wie sich eine Maschine beruhigt.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Kürze \(\frac{2x+8}{x^2-16}\).`, 1, [r`\frac{2x+8}{x^2-16}`, r`\frac{2(x+4)}{(x-4)(x+4)} # faktorisieren`, r`\frac{2}{x-4}`]),
+    faded('Zwei Zeilen fehlen', r`Fasse zusammen: \(\frac{5}{x}-\frac{2}{x+1}\).`, 2, [r`\frac{5}{x}-\frac{2}{x+1}`, r`\frac{5(x+1)-2x}{x(x+1)} # Hauptnenner`, r`\frac{3x+5}{x(x+1)}`]),
+    faded('Drei Zeilen fehlen', r`Zerlege \(\frac{2x+1}{(x-1)^2}\).`, 3, [r`\frac{2x+1}{(x-1)^2}`, r`\frac{2(x-1)+3}{(x-1)^2} # Zähler mit (x − 1) schreiben`, r`\frac{2(x-1)}{(x-1)^2}+\frac{3}{(x-1)^2}`, r`\frac{2}{x-1}+\frac{3}{(x-1)^2}`]),
+  ],
+  quiz: quiz(
+    [r`Kürze \(\frac{x^2-x}{x}\).`, r`x-1`, r`\frac{x^2-x}{x}=x-1`],
+    [r`Hauptnenner von \(\frac{1}{x}\) und \(\frac{1}{x^2}\)?`, r`x^2`],
+    [r`\(\frac{4}{x}+\frac{x}{4}\)?`, r`\frac{16+x^2}{4x}`, r`\frac{4}{x}+\frac{x}{4}=\frac{16+x^2}{4x}`],
+    [r`\(\frac{x-7}{7-x}\)?`, r`-1`, r`\frac{x-7}{7-x}=-1`],
+    [r`A in \(\frac{8}{(x-3)(x+1)}=\frac{A}{x-3}+\frac{B}{x+1}\)?`, r`\frac{8}{3+1}=2`, r`\frac{8}{3+1}=2`],
+    [r`Ansatz für \(\frac{x}{(x+5)^2}\)?`, r`\frac{A}{x+5}+\frac{B}{(x+5)^2}`],
+  ),
+  summary: [
+    box(r`\text{kürzen: erst faktorisieren}`, r`\frac{a}{b}+\frac{c}{d}=\frac{ad+bc}{bd}`, r`\frac{p(x)}{(x-a)(x-b)}=\frac{A}{x-a}+\frac{B}{x-b}`, r`A:\ (x-a)\text{ zuhalten},\ x=a\text{ einsetzen}`, r`(x-a)^2:\ \frac{A}{x-a}+\frac{B}{(x-a)^2}`),
+    p(r`**Merksatz:** Nur Faktoren kürzen. Zum Zerlegen den Finger drauf und einsetzen.`),
+  ],
+  facts: [r`3\cdot 2-1=5`],
+});

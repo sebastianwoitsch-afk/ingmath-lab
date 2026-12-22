@@ -1,0 +1,156 @@
+/** Themenkarte lineare Gleichungen, Bruchzahlen in Gleichungen und Formeln umstellen. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, ul, warn, wrong } from '@core/knowledge/sheet-build';
+import { EQ, eqLaw as L, eqSkill as S } from '../ids';
+
+const r = String.raw;
+const POS = { U: 'R+', R: 'R+', I: 'R+', v: 'R+', s: 'R+', t: 'R+', a: 'R+', b: 'R+', f: 'R+', g: 'R+', m: 'R+', E: 'R+', A: 'R+', h: 'R+' } as const;
+
+export const LINEAR_EQ_SHEET = sheet({
+  id: 'eq/linear',
+  moduleId: EQ,
+  title: 'Lineare Gleichungen und Formeln umstellen',
+  icon: '⚖️',
+  minutes: 13,
+  skills: [S('linear'), S('fractions'), S('formulas')],
+  lead: r`Eine Gleichung ist eine Waage im Gleichgewicht. Du darfst alles tun, solange du es auf **beiden Seiten** tust.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'eine Balkenwaage',
+        r`Auf der linken Schale liegen drei gleiche Päckchen und zwei 1-kg-Gewichte, rechts liegen 14 kg. Die Waage steht gerade. Nimmst du links **und** rechts 2 kg weg, bleibt sie gerade. Drei Päckchen wiegen also 12 kg, eines wiegt 4 kg. Du hast gerade \(3x+2=14\) gelöst.`,
+        [
+          ['ein Päckchen mit unbekanntem Gewicht', r`\(x\)`],
+          ['linke und rechte Schale', r`linke und rechte Seite`],
+          ['Waage steht gerade', r`Gleichheitszeichen`],
+          ['auf beiden Seiten 2 kg wegnehmen', r`\(-2\)`],
+          ['auf beiden Seiten dritteln', r`\(:3\)`],
+        ],
+        r`Auf einer Waage gibt es keine negativen Gewichte. In Gleichungen schon, und die Regeln bleiben dieselben.`,
+      ),
+      steps('Dasselbe geschrieben', [r`3x+2=14`, r`3x=12 # −2`, r`x=4 # :3`]),
+      p(r`Der senkrechte Strich rechts mit \(-2\) heißt: „Das mache ich gleich mit beiden Seiten.“`),
+    ]),
+    sec('rules', 'Was ist erlaubt?', [
+      show(r`a=b\iff a+c=b+c`, L('add-both')),
+      show(r`a=b\iff c\cdot a=c\cdot b\quad(c\neq0)`, L('multiply-both')),
+      p(r`Das Zeichen \(\iff\) heißt „**gleichwertig**“: Man kann vor und zurück, keine Lösung geht verloren, keine kommt dazu. Mal 0 ist verboten, denn dann stünde immer \(0=0\) da.`),
+      ol(r`**Aufräumen:** Klammern auflösen, zusammenfassen.`, r`**Sortieren:** alle x auf eine Seite, alle Zahlen auf die andere.`, r`**Teilen** durch die Zahl vor dem x.`, r`**Probe** in der ersten Gleichung.`),
+      steps(r`\(7x-3=4x+9\)`, [r`7x-3=4x+9`, r`3x-3=9 # −4x`, r`3x=12 # +3`, r`x=4 # :3`]),
+      steps(r`Mit Klammer: \(2(x-5)=3x+1\)`, [r`2\cdot(x-5)=3x+1`, r`2x-10=3x+1`, r`-10=x+1 # −2x`, r`x=-11 # −1`]),
+      p(r`**Allgemein:** \(ax+b=0\) hat die Lösung \(-\frac ba\).`),
+      show(r`a\cdot x+b=0\iff x=-\frac{b}{a}\quad(a\neq0)`, L('linear-solution')),
+      h('Zwei Sonderfälle'),
+      ul(r`Am Ende steht \(0=5\): **keine Lösung**. Die Waage kann nie gerade stehen.`, r`Am Ende steht \(0=0\): **jede Zahl** ist Lösung.`),
+      warn(r`Teile nie einfach durch x, denn x könnte 0 sein. Aus \(x^2=5x\) wird sonst nur \(x=5\), und die Lösung 0 ist weg. Klammere stattdessen aus.`),
+      show(r`x\cdot f=x\cdot g\iff x=0\lor f=g`, L('factor-not-divide')),
+    ], S('linear')),
+    sec('fractions', 'Mit Brüchen: Nenner loswerden', [
+      p(r`Multipliziere **beide Seiten** mit dem Hauptnenner. Danach gibt es keine Brüche mehr.`),
+      steps(r`\(\frac x3+\frac x4=7\)`, [r`\frac{x}{3}+\frac{x}{4}=7`, r`4x+3x=84 # ·12`, r`7x=84`, r`x=12 # :7`]),
+      warn(r`Wirklich **jeden** Teil malnehmen, auch die Zahlen ohne Bruch. Aus der 7 wird 84.`),
+      steps(r`Mit Summe im Zähler: \(\frac{x+1}{2}=\frac{2x-1}{3}\)`, [r`\frac{x+1}{2}=\frac{2x-1}{3}`, r`3\cdot(x+1)=2\cdot(2x-1) # ·6, Klammern setzen!`, r`3x+3=4x-2`, r`x=5 # −3x, +2`]),
+    ], S('fractions')),
+    sec('formulas', 'Formeln umstellen: Alles nur Buchstaben', [
+      p(r`Behandle die gesuchte Größe wie x und alle anderen Buchstaben wie Zahlen. **Frag dich: Was ist mit der gesuchten Größe passiert?** Mach es rückwärts rückgängig, das Letzte zuerst.`),
+      steps(r`\(U=R\cdot I\) nach I`, [r`U=R\cdot I`, r`I=\frac{U}{R} # :R`], POS),
+      steps(r`\(s=\frac12at^2\) nach t`, [r`s=\frac{1}{2}a\cdot t^2`, r`2s=a\cdot t^2 # ·2`, r`\frac{2s}{a}=t^2 # :a`, r`t=\sqrt{\frac{2s}{a}} # Wurzel, t ist positiv`], POS),
+      p(r`**Gesuchte Größe im Nenner:** Erst mit ihr malnehmen, um sie nach oben zu holen.`),
+      steps(r`\(v=\frac st\) nach t`, [r`v=\frac{s}{t}`, r`v\cdot t=s # ·t`, r`t=\frac{s}{v} # :v`], POS),
+      p(r`**Kommt sie zweimal vor?** Alles mit ihr auf eine Seite, ausklammern, teilen.`),
+      steps(r`\(a\cdot b=f\cdot(a+b)\) nach b`, [r`a\cdot b=f\cdot a+f\cdot b # Klammer auflösen`, r`a\cdot b-f\cdot b=f\cdot a # −f·b`, r`b\cdot(a-f)=f\cdot a # b ausklammern`, r`⇒ b=\frac{f\cdot a}{a-f} # :(a − f), a ≠ f`], POS),
+    ], S('formulas')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`3x+2=14\iff x+2=\frac{14}{3}`, r`4+2=\frac{14}{3}`, r`Beim Teilen muss **jeder** Teil geteilt werden, auch die 2. Darum erst die 2 wegnehmen, dann teilen.`, r`\frac{3x+2}{3}=x+\frac{2}{3}`),
+      wrong(r`x-5=3\iff x=3-5`, r`-2-5=3`, r`Die Gegenrechnung zu \(-5\) ist \(+5\): \(x=8\).`, r`8-5=3`, undefined, r`x-5=3\iff x=8`),
+      ul(r`Bei \(\frac{x+1}{2}\cdot6\) die Klammer vergessen: Es ist \(3(x+1)=3x+3\), nicht \(3x+1\).`, r`\(-x=4\) für fertig halten: Es fehlt noch „mal \(-1\)“, also \(x=-4\).`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Kleineres x wegnehmen:** Bei \(7x\ldots=4x\ldots\) ziehst du \(4x\) ab. So bleibt der Vorfaktor positiv.`, r`**Vorher teilen:** \(20x+40=100\) erst durch 20: \(x+2=5\).`, r`**Dreieckstrick:** Bei \(U=R\cdot I\) die gesuchte Größe zuhalten. Nebeneinander heißt mal, übereinander heißt geteilt.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🏋️',
+      title: 'Fitnessstudio oder Einzelkarten?',
+      situation: r`Das Studio kostet 25 € im Monat plus 40 € Anmeldung. Du willst höchstens 240 € ausgeben. Wie viele Monate sind drin?`,
+      model: r`Anmeldung einmal, dazu 25 € je Monat.`,
+      calc: [r`25x+40=240`, r`25x=200 # −40`, r`x=8 # :25`],
+      result: r`**8 Monate**.`,
+      insight: r`Erst das Einmalige abziehen, dann durch das Regelmäßige teilen. So rechnest du es auch im Kopf.`,
+    }),
+    life({
+      icon: '🧾',
+      title: 'Preis ohne Mehrwertsteuer',
+      situation: r`Ein Gerät kostet 238 € einschließlich 19 % Mehrwertsteuer. Wie hoch ist der Nettopreis?`,
+      model: r`Auf den Nettopreis x kommen 19 % drauf: zusammen \(1{,}19x\).`,
+      calc: [r`x+0{,}19x=238`, r`1{,}19x=238`, r`x=200 # :1,19`],
+      result: r`**200 €**.`,
+      insight: r`Nicht 19 % von 238 abziehen! Die Prozente beziehen sich auf den kleineren Nettopreis.`,
+    }),
+    life({
+      icon: '🎁',
+      title: 'Gemeinsames Geschenk',
+      situation: r`Ein Geschenk kostet 96 €. Zwei Freunde springen ab, deshalb zahlt jeder der übrigen 16 €. Wie viele waren anfangs dabei?`,
+      model: r`\(x-2\) Leute zahlen je 16 €.`,
+      calc: [r`16\cdot(x-2)=96`, r`x-2=6 # :16`, r`x=8 # +2`],
+      result: r`**8 Leute**.`,
+      insight: r`Erst teilen, dann addieren: Du musst die Klammer gar nicht auflösen.`,
+    }),
+    life({
+      icon: '🚲',
+      title: 'Einholen: Wann treffen sie sich?',
+      situation: r`Lena fährt mit 15 km/h los. Eine halbe Stunde später fährt Tom mit 20 km/h hinterher. Wann holt er sie ein?`,
+      model: r`Wenn Tom t Stunden fährt, ist Lena \(t+0{,}5\) Stunden unterwegs. Beide Wege sind dann gleich.`,
+      calc: [r`20t=15\cdot(t+0{,}5)`, r`20t=15t+7{,}5`, r`5t=7{,}5 # −15t`, r`t=1{,}5 # :5`],
+      result: r`Nach **1,5 Stunden**, das sind 30 km.`,
+      insight: r`Der Vorsprung (7,5 km) geteilt durch den Tempounterschied (5 km/h). Das ist die ganze Gleichung in einem Satz.`,
+    }),
+    life({
+      icon: '🌡️',
+      title: 'Fahrenheit-Formel umstellen',
+      situation: r`Die Formel lautet \(f=\frac95c+32\). Stell sie nach c um und rechne 212 °F um.`,
+      model: r`Rückwärts: erst \(-32\), dann mal \(\frac59\).`,
+      calc: { 'Umstellen': [r`f=\frac{9}{5}c+32`, r`f-32=\frac{9}{5}c # −32`, r`c=\frac{5}{9}\cdot(f-32) # ·5/9`], '212 °F': [r`\frac{5}{9}\cdot(212-32)`, r`\frac{5}{9}\cdot 180`, r`100`] },
+      result: r`**100 °C**, der Siedepunkt von Wasser.`,
+      insight: r`Einmal umgestellt, kannst du beliebig viele Werte einsetzen.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🔩',
+      title: 'Zugstab: Welcher Querschnitt ist nötig?',
+      situation: r`Die Spannung in einem Stab ist Kraft durch Fläche: \(\sigma=\frac FA\). Erlaubt sind 150 N/mm², die Kraft beträgt 30 000 N. Wie groß muss die Fläche sein?`,
+      model: r`Nach A umstellen: A steht im Nenner, also erst mit A malnehmen.`,
+      calc: [r`150=\frac{30000}{A}`, r`150A=30000 # ·A`, r`A=200 # :150`],
+      domain: POS,
+      result: r`**200 mm²**, zum Beispiel 10 mm × 20 mm.`,
+      insight: r`Formeln umstellen ist das tägliche Brot im Maschinenbau: Die Formel sagt σ, gebraucht wird A.`,
+    }),
+    life({
+      icon: '🌡️',
+      title: 'Wärme: Wie heiß wird das Wasser?',
+      situation: r`2 kg Wasser bekommen 84 kJ Wärme. Pro Kilogramm und Grad braucht Wasser 4,2 kJ. Es hat anfangs 20 °C. Wie warm wird es?`,
+      model: r`\(Q=m\cdot c\cdot(T_2-T_1)\) mit \(m=2\), \(c=4{,}2\).`,
+      calc: [r`84=2\cdot 4{,}2\cdot(x-20)`, r`84=8{,}4\cdot(x-20)`, r`10=x-20 # :8,4`, r`x=30 # +20`],
+      result: r`**30 °C**.`,
+      insight: r`Die Klammer zuletzt öffnen: erst teilen, dann plus 20.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`\(5x+8=2x-7\)`, 1, [r`5x+8=2x-7`, r`3x+8=-7 # −2x`, r`3x=-15 # −8`, r`x=-5 # :3`]),
+    faded('Zwei Zeilen fehlen', r`\(\frac{x}{2}-\frac{x}{5}=6\)`, 2, [r`\frac{x}{2}-\frac{x}{5}=6`, r`5x-2x=60 # ·10`, r`3x=60`, r`x=20 # :3`]),
+    faded('Drei Zeilen fehlen', r`Stell \(E=\frac12mv^2\) nach v um.`, 3, [r`E=\frac{1}{2}m\cdot v^2`, r`2E=m\cdot v^2 # ·2`, r`\frac{2E}{m}=v^2 # :m`, r`v=\sqrt{\frac{2E}{m}} # Wurzel, v > 0`], POS),
+  ],
+  quiz: quiz(
+    [r`\(x+9=4\)?`, r`x=-5`, r`-5+9=4`],
+    [r`\(\frac x6=3\)?`, r`x=18`, r`\frac{18}{6}=3`],
+    [r`\(4x-1=11\)?`, r`x=3`, r`4\cdot 3-1=11`],
+    [r`\(3(x+2)=3x+6\)?`, r`\text{jede Zahl}`],
+    [r`\(2x+1=2x+5\)?`, r`\text{keine Lösung}`],
+    [r`\(F=m\cdot a\) nach a?`, r`a=\frac{F}{m}`],
+  ),
+  summary: [
+    box(r`\text{beide Seiten: }+c,\ -c,\ \cdot c,\ :c\ (c\neq0)`, r`\text{aufräumen}\to\text{sortieren}\to\text{teilen}\to\text{Probe}`, r`\text{Brüche: mal Hauptnenner, jeden Teil}`, r`\text{Formel: das Letzte zuerst rückgängig machen}`),
+    p(r`**Merksatz:** Was links geschieht, geschieht rechts.`),
+  ],
+});

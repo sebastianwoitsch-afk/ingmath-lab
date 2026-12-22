@@ -31,7 +31,7 @@ import { BackStackProvider, useBackLayer } from '../ui/nav/backstack';
 import { Onboarding } from '../ui/onboarding/Onboarding';
 import type { SessionSnapshot } from './services/resume';
 import { registry, warmUp } from './registry';
-import { allSheets, sheetById } from './services/sheets';
+import { sheetGroups, sheetById } from './services/sheets';
 import { SheetScreen } from '../ui/sheets/SheetScreen';
 import { ThreeDotMenu } from '../ui/nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../ui/knowledge/nav';
@@ -296,7 +296,12 @@ function MainTabs({
 function MainMenu({ onKnowledge }: { onKnowledge: () => void }) {
   const nav = useKnowledgeNav();
   const items = [
-    ...allSheets().map((s) => ({ icon: s.icon, label: s.title, hint: `ca. ${s.minutes} Min.`, onSelect: () => nav.openSheet(s.id), testId: `menu-sheet-${s.id}` })),
+    ...sheetGroups().map((g) => ({
+      label: g.title,
+      hint: g.sheets.length === 1 ? '1 Karte' : `${g.sheets.length} Karten`,
+      testId: `menu-group-${g.id}`,
+      items: g.sheets.map((s) => ({ icon: s.icon, label: s.title, hint: `ca. ${s.minutes} Min.`, onSelect: () => nav.openSheet(s.id), testId: `menu-sheet-${s.id}` })),
+    })),
     { icon: '📚', label: 'Alle Karten in Wissen', onSelect: onKnowledge },
   ];
   return <ThreeDotMenu title="Themenkarten" items={items} />;

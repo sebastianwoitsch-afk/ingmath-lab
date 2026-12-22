@@ -24,6 +24,11 @@ describe('Themenkarten', () => {
     }
   });
 
+  it('jeder Skill hat eine Themenkarte', () => {
+    const covered = new Set(allSheets().flatMap((s) => s.skills));
+    expect(registry.modules().flatMap((m) => m.skills.map((s) => s.id)).filter((id) => !covered.has(id))).toEqual([]);
+  });
+
   it.each(allSheets().map((s) => [s.title, s] as const))('%s hat Leitbild, Alltagsbeispiele und Lückenbeispiele', (_t, sheet) => {
     const kinds = sheet.sections.flatMap((s) => s.blocks.map((b) => b.kind));
     expect(kinds.filter((k) => k === 'analogy').length).toBeGreaterThanOrEqual(1);

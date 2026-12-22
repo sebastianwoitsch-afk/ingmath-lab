@@ -1,6 +1,6 @@
 {
   "name": "ingmath-lab",
-  "version": "2.0.0-phase12",
+  "version": "2.0.0-phase13",
   "private": true,
   "type": "module",
   "description": "IngMath Lab 2.0 – offline-fähiges, mobiles Rechen-, Intuitions- und Diagnosesystem für Ingenieurmathematik",

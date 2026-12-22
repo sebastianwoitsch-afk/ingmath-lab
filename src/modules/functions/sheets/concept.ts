@@ -1,0 +1,156 @@
+/** Themenkarte Funktionsbegriff: Funktion, Definitions- und Wertemenge, injektiv/surjektiv/bijektiv. */
+import { analogy, box, faded, h, life, p, quiz, sec, sheet, show, steps, table, ul, warn, wrong } from '@core/knowledge/sheet-build';
+import { FN, fnLaw as L, fnSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const CONCEPT_SHEET = sheet({
+  id: 'fn/concept',
+  moduleId: FN,
+  title: 'Funktionsbegriff',
+  icon: '🥤',
+  minutes: 13,
+  skills: [S('function-concept'), S('max-domain'), S('bijective')],
+  lead: r`Eine Funktion ist eine Maschine mit einer festen Regel: Du gibst eine Zahl hinein und bekommst **genau eine** heraus.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'ein Getränkeautomat',
+        r`Du drückst Taste 5, und es kommt immer dasselbe Getränk heraus. Ein Automat, der bei Taste 5 mal Cola und mal Wasser liefert, ist kaputt. Genau das ist die Regel für Funktionen: **ein Eingabewert, ein Ergebnis**.`,
+        [
+          ['Taste, die du drückst', r`Eingabe \(x\)`],
+          ['Getränk, das herauskommt', r`Ergebnis \(f(x)\)`],
+          ['alle Tasten, die es gibt', r`Definitionsmenge \(D\)`],
+          ['alle Getränke, die herauskommen können', r`Wertemenge \(W\)`],
+          ['zwei Tasten liefern beide Cola: erlaubt', r`\(f(-2)=f(2)\) ist in Ordnung`],
+        ],
+        r`Ein Automat hat wenige Tasten, eine Funktion oft unendlich viele Eingaben. Deshalb schreibt man die Regel als Term auf, statt eine Liste zu machen.`,
+      ),
+      p(r`**Lies \(f(3)\) so:** „Setze überall, wo x steht, die 3 ein.“ Setze negative Zahlen immer in Klammern.`),
+      steps(r`\(f(x)=x^2-4x\) an der Stelle \(-2\)`, [r`(-2)^2-4\cdot(-2) # einsetzen, mit Klammern`, r`4+8`, r`12`]),
+    ], S('function-concept')),
+    sec('definition', 'Definition und Schreibweisen', [
+      show(r`f\colon D\to\mathbb{R},\ x\mapsto f(x)`, L('function')),
+      p(r`Gesprochen: „f bildet D nach R ab, x wird auf f von x abgebildet.“`),
+      table(['Schreibweise', 'Bedeutung'], [r`\(f\)`, 'die Maschine selbst'], [r`\(f(x)\)`, r`das Ergebnis für die Eingabe x, auch **y-Wert**`], [r`\(f(x)=0\)`, r`gesucht sind die Nullstellen: Welche Eingabe liefert 0?`], [r`\(D\)`, 'alle erlaubten Eingaben'], [r`\(W\)`, 'alle Ergebnisse, die wirklich vorkommen']),
+      h('Im Bild prüfen: der senkrechte Strich'),
+      p(r`Fahr mit einem senkrechten Lineal über das Bild. Trifft es den Graphen irgendwo **zweimal**, ist es keine Funktion. Ein Kreis ist deshalb kein Funktionsgraph, eine Parabel schon.`),
+      warn(r`\(f(x+1)\) und \(f(x)+1\) sind verschieden: Bei \(f(x+1)\) ändert sich die **Eingabe**, bei \(f(x)+1\) das **Ergebnis**.`),
+      steps(r`\(f(x)=x^2\), gesucht \(f(x+1)\)`, [r`(x+1)^2 # x durch (x+1) ersetzen`, r`x^2+2x+1 # 1. Binom`]),
+    ]),
+    sec('domain', 'Was darf ich einsetzen? Der maximale Definitionsbereich', [
+      show(r`\text{Nenner}\neq 0,\ \text{Radikand}\geq 0,\ \text{ln-Argument}>0`, L('max-domain')),
+      p(r`Es gibt nur **drei Stoppschilder**. Kommt keines vor, ist jede reelle Zahl erlaubt.`),
+      table(['Du siehst', 'Verboten ist', 'Bedingung'], ['einen Bruch', 'Nenner 0', r`Nenner \(\neq0\)`], ['eine Quadratwurzel', 'Negatives darunter', r`Radikand \(\geq0\)`], [r`\(\ln\) oder \(\log\)`, '0 und Negatives', r`Argument \(>0\)`]),
+      steps(r`\(\sqrt{2x-6}\)`, [r`2x-6\ge 0 # Bedingung`, r`2x\ge 6 # +6`, r`x\ge 3 # :2`]),
+      steps(r`\(\ln(4-x)\)`, [r`4-x>0 # Bedingung`, r`-x>-4 # −4`, r`x<4 # ·(−1), Zeichen dreht sich`]),
+      p(r`**Mehrere Stoppschilder:** Alle Bedingungen müssen gleichzeitig gelten. Bei \(\frac{\sqrt{x+1}}{x-2}\) gilt \(x\geq-1\) **und** \(x\neq2\), also \(D=[-1;2[\ \cup\ ]2;\infty[\).`),
+    ], S('max-domain')),
+    sec('range', 'Und was kommt heraus? Die Wertemenge', [
+      p(r`Frag nach dem kleinsten und größten Ergebnis. Bei \(f(x)=x^2+3\) ist \(x^2\) mindestens 0, also ist das Ergebnis mindestens 3: \(W=[3;\infty[\).`),
+      p(r`Ist eine Zahl c in der Wertemenge? Dann muss \(f(x)=c\) lösbar sein. \(x^2+3=1\) hieße \(x^2=-2\), das geht nicht. Also gehört 1 nicht zu W.`),
+    ]),
+    sec('bijective', 'Injektiv, surjektiv, bijektiv', [
+      p(r`Stell dir ein Kino vor: Die Eingaben sind die Besucher, die Zielmenge sind die Sitze.`),
+      table(['Wort', 'Im Kino', 'Heißt'], ['injektiv', 'kein Sitz ist doppelt besetzt', 'jedes Ergebnis kommt höchstens einmal vor'], ['surjektiv', 'kein Sitz bleibt leer', 'jede Zahl der Zielmenge kommt mindestens einmal vor'], ['bijektiv', 'jeder Sitz genau einmal besetzt', 'beides zugleich: umkehrbar']),
+      show(r`f\colon D\to Z\ \text{bijektiv}\iff\text{injektiv und surjektiv}`, L('bijective')),
+      p(r`**Beispiel \(x^2\) von \(\mathbb{R}\) nach \(\mathbb{R}\):** nicht injektiv, denn \((-2)^2=2^2\). Nicht surjektiv, denn \(-1\) kommt nie heraus. Beschränkst du aber auf \(x\geq0\) und die Zielmenge auf \(y\geq0\), ist sie bijektiv. **D und Z gehören also zur Antwort dazu.**`),
+      p(r`Im Bild: Ein **waagerechter** Strich trifft den Graphen bei injektiven Funktionen höchstens einmal.`),
+      steps(r`Ist \(f(x)=3x-5\) injektiv? Aus gleichen Ergebnissen müssen gleiche Eingaben folgen:`, [r`3a-5=3b-5`, r`3a=3b # +5`, r`a=b # :3, also injektiv`]),
+    ], S('bijective')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`f(a+b)=f(a)+f(b)`, r`(1+2)^2=1^2+2^2`, r`Mit \(f(x)=x^2\): \(9\), aber \(1+4=5\). Eine Funktion darf man nicht verteilen.`, r`(a+b)^2=a^2+2ab+b^2`),
+      wrong(r`f(-x)=-f(x)`, r`(-3)^2=-9`, r`Mit \(f(x)=x^2\): \((-3)^2=9\). Das gilt nur bei punktsymmetrischen Funktionen wie \(x^3\).`, r`(-x)^3=-x^3`),
+      ul(r`\(\sqrt{x}\) mit \(x>0\) statt \(x\geq0\): Die Null ist unter der Wurzel **erlaubt**, nur im Nenner und im Logarithmus nicht.`, r`Bei \(\frac{1}{\sqrt{x}}\) gelten beide Schilder, zusammen \(x>0\).`, r`Vor dem Bestimmen von D kürzen: \(\frac{x^2-4}{x-2}\) ist bei \(x=2\) nicht definiert, auch wenn sich der Bruch kürzen lässt.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Definitionslücke:** Setze den Nenner null und lies die verbotenen Zahlen ab: \(\frac{1}{(x-3)(x+5)}\) → 3 und −5.`, r`**Immer positiv:** \(x^2+1\) wird nie 0. Als Nenner oder im ln macht es keine Probleme.`, r`**Injektiv auf einen Blick:** Steigt oder fällt eine Funktion ständig, ist sie injektiv.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🅿️',
+      title: 'Parkhaus: Ist die Gebühr eine Funktion der Zeit?',
+      situation: r`Im Parkhaus kostet jede **angefangene** Stunde 2 €. Du parkst 2 Stunden und 30 Minuten. Was zahlst du?`,
+      model: r`Zu jeder Parkdauer gehört genau ein Preis, also ist der Preis eine Funktion der Zeit. Es wird auf volle Stunden aufgerundet: 2,5 Stunden sind 3 angefangene Stunden.`,
+      calc: [r`3\cdot 2`, r`6`],
+      result: r`**6 €**.`,
+      insight: r`Umgekehrt ist die Zeit **keine** Funktion des Preises: 6 € können 2 Stunden und 5 Minuten oder genau 3 Stunden gewesen sein. Die Funktion ist nicht injektiv.`,
+    }),
+    life({
+      icon: '🍎',
+      title: 'Obstwaage: Was bedeutet die Definitionsmenge?',
+      situation: r`Äpfel kosten 2,50 € pro Kilo. Die Waage zeigt höchstens 6 kg an. Welche Eingaben sind sinnvoll, welche Preise möglich?`,
+      model: r`Die Regel ist \(f(x)=2{,}5x\). Rechnerisch könntest du \(-3\) einsetzen, aber negative Äpfel gibt es nicht. Der Zusammenhang schränkt D ein: \(0\leq x\leq6\).`,
+      calc: { 'Größter Preis': [r`2{,}5\cdot 6`, r`15`] },
+      result: r`\(D=[0;6]\) und \(W=[0;15]\) in Euro.`,
+      insight: r`In Sachaufgaben ist D oft kleiner als mathematisch möglich. Frag immer: Welche Zahlen ergeben hier Sinn?`,
+    }),
+    life({
+      icon: '🌡️',
+      title: 'Fahrenheit: Eine Maschine in beide Richtungen',
+      situation: r`Im Urlaub in den USA zeigt das Thermometer 68 °F. Wie viel Grad Celsius sind das?`,
+      model: r`Die Umrechnung ist eine Funktion: \(f(c)=1{,}8c+32\). Gesucht ist die Eingabe, die 68 liefert.`,
+      calc: [r`1{,}8c+32=68`, r`1{,}8c=36 # −32`, r`c=20 # :1,8`],
+      result: r`Angenehme **20 °C**.`,
+      insight: r`Jede Temperatur in Fahrenheit gehört zu genau einer in Celsius. Die Funktion ist bijektiv, deshalb klappt das Zurückrechnen eindeutig.`,
+    }),
+    life({
+      icon: '🐇',
+      title: 'Hasengehege: Welche Längen sind erlaubt?',
+      situation: r`Du hast 20 m Zaun für ein rechteckiges Gehege. Eine Seite ist x Meter lang. Wie groß ist die Fläche, und welche x sind möglich?`,
+      model: r`Zwei Seiten zusammen sind die Hälfte des Zauns, also 10 m. Die andere Seite ist \(10-x\). Beide Seiten müssen positiv sein.`,
+      formula: r`A(x)=x\cdot(10-x)`,
+      calc: { 'Bedingung für die zweite Seite': [r`10-x>0`, r`x<10`], 'Fläche für x = 4': [r`4\cdot(10-4)`, r`24`] },
+      result: r`\(D=]0;10[\). Bei 4 m Seitenlänge sind es **24 m²**.`,
+      insight: r`Hier kommt die Einschränkung nicht aus einem Bruch oder einer Wurzel, sondern aus der Wirklichkeit.`,
+    }),
+    life({
+      icon: '🎟️',
+      title: 'Garderobe: Warum die Nummern bijektiv sein müssen',
+      situation: r`An der Garderobe bekommt jede Jacke eine Marke. Es gibt 80 Haken mit 80 Marken, und 65 Jacken werden abgegeben. Ist die Zuordnung injektiv, surjektiv, bijektiv?`,
+      model: r`Eingaben sind die Jacken, Zielmenge sind die Haken.`,
+      calc: { 'Leere Haken': [r`80-65`, r`15`] },
+      result: r`**Injektiv ja** (kein Haken doppelt), **surjektiv nein** (15 Haken leer), also nicht bijektiv.`,
+      insight: r`Injektiv ist hier das Wichtige: Wären zwei Jacken unter einer Nummer, bekämst du vielleicht die falsche zurück. Zurückrechnen braucht Eindeutigkeit.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '📟',
+      title: 'Temperatursensor: Kennlinie lesen',
+      situation: r`Ein Sensor liefert die Spannung \(u=0{,}5+0{,}01\cdot t\) in Volt (t in °C). Dein Messgerät zeigt 0,75 V. Welche Temperatur ist das?`,
+      model: r`Die Kennlinie ist eine Funktion Temperatur → Spannung. Weil sie ständig steigt, ist sie injektiv, und zu jeder Spannung gehört genau eine Temperatur.`,
+      calc: [r`0{,}5+0{,}01t=0{,}75`, r`0{,}01t=0{,}25 # −0,5`, r`t=25 # ·100`],
+      result: r`**25 °C**.`,
+      insight: r`Ein Sensor mit nicht injektiver Kennlinie wäre unbrauchbar: Eine Spannung könnte zu zwei Temperaturen gehören.`,
+    }),
+    life({
+      icon: '🏭',
+      title: 'Fahrzeit: Warum die Geschwindigkeit nie null sein darf',
+      situation: r`Ein Förderband ist 60 m lang. Wie lange braucht ein Paket bei 1,5 m/s, und welche Geschwindigkeiten darf man einsetzen?`,
+      model: r`Zeit gleich Weg durch Geschwindigkeit. Im Nenner steht v, also muss \(v\neq0\) sein, und rückwärts läuft das Band auch nicht: \(v>0\).`,
+      formula: r`t(v)=\frac{60}{v}`,
+      calc: [r`\frac{60}{1{,}5}`, r`40`],
+      result: r`**40 Sekunden**.`,
+      insight: r`Das Stoppschild „Nenner nicht 0“ hat hier eine klare Bedeutung: Steht das Band, kommt das Paket nie an.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Berechne \(f(-3)\) für \(f(x)=2x^2+x\).`, 1, [r`2\cdot(-3)^2+(-3) # einsetzen`, r`2\cdot 9-3 # erst quadrieren`, r`15`]),
+    faded('Zwei Zeilen fehlen', r`Bestimme D für \(\sqrt{10-5x}\).`, 2, [r`10-5x\ge 0 # Radikand ≥ 0`, r`-5x\ge -10 # −10`, r`x\le 2 # :(−5), Zeichen dreht sich`]),
+    faded('Drei Zeilen fehlen', r`Für welches x liefert \(f(x)=\frac{12}{x-1}\) den Wert 4?`, 3, [r`\frac{12}{x-1}=4`, r`12=4\cdot(x-1) # ·(x−1), x ≠ 1`, r`3=x-1 # :4`, r`x=4 # +1`]),
+  ],
+  quiz: quiz(
+    [r`\(f(x)=x^2-1\). Wie groß ist \(f(-4)\)?`, r`16-1=15`, r`(-4)^2-1=15`],
+    [r`Welche Zahlen sind bei \(\frac{5}{x+7}\) verboten?`, r`x=-7`],
+    [r`D von \(\ln(x-2)\)?`, r`x>2`],
+    [r`Gehört \(-1\) zur Wertemenge von \(\sqrt{x}\)?`, r`\text{Nein, }\sqrt{x}\geq0`],
+    [r`Ist \(x^3\) von \(\mathbb{R}\) nach \(\mathbb{R}\) bijektiv?`, r`\text{Ja: steigt ständig, trifft jede Zahl}`],
+    [r`\(f(x)=2x\). Was ist \(f(x+3)\)?`, r`2(x+3)=2x+6`, r`2(x+3)=2x+6`],
+  ),
+  summary: [
+    box(r`\text{Ein }x\ \rightarrow\ \text{genau ein }f(x)`, r`\frac{1}{\square}:\ \square\neq0\qquad\sqrt{\square}:\ \square\geq0\qquad\ln\square:\ \square>0`, r`\text{injektiv: jedes Ergebnis höchstens einmal}`, r`\text{surjektiv: jedes Ergebnis mindestens einmal}`, r`\text{bijektiv: jedes genau einmal}`),
+    p(r`**Merksatz:** Erst fragen, was hinein darf, dann rechnen.`),
+  ],
+});

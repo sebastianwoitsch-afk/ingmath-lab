@@ -19,6 +19,9 @@ const SCAN_MIN = -50;
 const SCAN_MAX = 50;
 const SCAN_STEP = 0.01;
 const ZERO_TOL = 1e-9;
+/** Suche außerhalb des feinen Rasters: bis 10⁷, Schrittweite 0,4 % des Werts. */
+const FAR_MAX = 1e7;
+const FAR_RATIO = 1.004;
 
 interface Pt {
   readonly v: number;
@@ -200,7 +203,59 @@ function criticalPoints(f: ExprNode, x: VarName): Pt[] {
     prevX = cx;
     prev = cur;
   }
+  if (!isPeriodic(f, x)) out.push(...farPoints(f, x, 1), ...farPoints(f, x, -1));
   return out;
+}
+
+/** sin, cos, tan von x: unendlich viele Stellen – dort bleibt es beim Suchbereich. */
+const isPeriodic = (e: ExprNode, x: VarName): boolean =>
+  e.kind === 'op' && (((e.op === 'Sin' || e.op === 'Cos' || e.op === 'Tan') && variables(e).has(x)) || e.args.some((a) => isPeriodic(a, x)));
+
+/** Teilterme mit x im Exponenten: Sie sprengen als Erste den Zahlenbereich. */
+const growthTerms = (e: ExprNode, x: VarName): ExprNode[] => {
+  if (e.kind !== 'op') return [];
+  const own = e.op === 'Exp' || e.op === 'Sinh' || e.op === 'Cosh' || (e.op === 'Power' && variables(e.args[1]!).has(x));
+  return [...(own && variables(e).has(x) ? [e] : []), ...e.args.flatMap((a) => growthTerms(a, x))];
+};
+
+/**
+ * Stellen weit außerhalb des feinen Rasters (Formeln mit großen Zahlen: 1,19x = 238, σ = F/A …).
+ * Die Schrittweite wächst mit x. Wo der Term über- oder unterläuft (eˣ), endet die Suche.
+ */
+function farPoints(f: ExprNode, x: VarName, dir: 1 | -1): Pt[] {
+  const out: Pt[] = [];
+  const push = (v: number | undefined) => v !== undefined && out.push(exactify(f, x, v));
+  const growth = growthTerms(f, x);
+  let prevX = dir * SCAN_MAX;
+  let prev = fAt(f, x, prevX);
+  let prevAbs = prev === undefined ? Infinity : Math.abs(prev);
+  let prevPrevAbs = 0;
+  for (let v = SCAN_MAX * FAR_RATIO; v <= FAR_MAX; v *= FAR_RATIO) {
+    const cx = dir * v;
+    const cur = fAt(f, x, cx);
+    const curAbs = cur === undefined ? Infinity : Math.abs(cur);
+    if (growth.some((g) => !(Math.abs(fAt(g, x, cx) ?? NaN) < 1e100 && Math.abs(fAt(g, x, cx)!) > 1e-100))) break;
+    if ((prev === undefined) !== (cur === undefined)) push(refineDefinedness(f, x, prevX, cx, prev !== undefined));
+    else if (prev !== undefined && cur !== undefined && Math.sign(prev) !== Math.sign(cur) && prev !== 0) push(cur === 0 ? cx : bisect(f, x, prevX, cx, prev));
+    else if (prevAbs < prevPrevAbs && prevAbs < curAbs) push(goldenMin(f, x, prevX / FAR_RATIO, cx, 1e-10 * (v / SCAN_MAX) ** 2));
+    prevPrevAbs = prevAbs;
+    prevAbs = curAbs;
+    prevX = cx;
+    prev = cur;
+  }
+  return out;
+}
+
+/** Nächstliegende Zahl p/q einsetzen: Ist sie exakt Nullstelle oder Lücke, gilt der exakte Wert. */
+function exactify(f: ExprNode, x: VarName, v: number): Pt {
+  for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 20, 25, 50, 100, 1000]) {
+    const n = Math.round(v * d);
+    if (Math.abs(n / d - v) > 1e-6 * Math.abs(v)) continue;
+    const r = Q.rat(n, d);
+    const y = evaluate(f, { [x]: r });
+    if (!y || (y.exact && Q.isZero(y.value))) return { v: n / d, r };
+  }
+  return { v };
 }
 
 function bisect(f: ExprNode, x: VarName, a0: number, b0: number, fa0: number): number {
@@ -229,7 +284,7 @@ function refineDefinedness(f: ExprNode, x: VarName, a0: number, b0: number, left
   return leftDefined ? a : b;
 }
 
-function goldenMin(f: ExprNode, x: VarName, a0: number, b0: number): number | undefined {
+function goldenMin(f: ExprNode, x: VarName, a0: number, b0: number, tol = 1e-10): number | undefined {
   const g = (Math.sqrt(5) - 1) / 2;
   let a = a0;
   let b = b0;
@@ -241,7 +296,7 @@ function goldenMin(f: ExprNode, x: VarName, a0: number, b0: number): number | un
     else a = c;
   }
   const m = (a + b) / 2;
-  return h(m) < 1e-10 ? m : undefined;
+  return h(m) < tol ? m : undefined;
 }
 
 /** Punkte entdoppeln; exakte Werte gewinnen. */

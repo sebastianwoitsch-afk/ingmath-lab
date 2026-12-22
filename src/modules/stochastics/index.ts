@@ -19,6 +19,7 @@ import { treeLab } from './labs/tree';
 import { bellLab } from './labs/bell';
 import { testLab } from './labs/test';
 import { ST_RULES } from './rules';
+import { STOCHASTICS_SHEETS } from './sheets';
 import { ST_SKILLS } from './skills';
 import { ST_TARGET_FORMS } from './target-forms';
 
@@ -45,6 +46,7 @@ export const stochasticsModule: ModulePlugin = {
   keypad: ST_KEYPAD,
   labs: [treeLab, fourfoldLab, galtonLab, bellLab, testLab],
   laws: ST_LAWS,
+  sheets: STOCHASTICS_SHEETS,
   numberPolicy: stNumberPolicy,
   solvers: ST_SOLVERS,
   glossary: ST_GLOSSARY,

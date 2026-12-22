@@ -1,0 +1,153 @@
+/** Themenkarte Ungleichungen, Intervall- und Mengenschreibweise. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, table, tip, ul, wrong } from '@core/knowledge/sheet-build';
+import { EQ, eqLaw as L, eqSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const INEQUALITIES_SHEET = sheet({
+  id: 'eq/inequalities',
+  moduleId: EQ,
+  title: 'Ungleichungen und Intervalle',
+  icon: '🪞',
+  minutes: 13,
+  skills: [S('ineq-linear'), S('ineq-quadratic'), S('set-notation')],
+  lead: r`Eine Ungleichung hat meist nicht eine Lösung, sondern einen ganzen Bereich. Gerechnet wird wie bei Gleichungen, mit **einer** Ausnahme: Mal minus dreht das Zeichen.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'ein Spiegel am Nullpunkt',
+        r`Anna hat 2 € auf dem Konto, Ben 5 €. Ben hat mehr. Jetzt drehst du alles um: Anna hat 2 € **Schulden**, Ben 5 € Schulden. Auf einmal steht Anna besser da. Mit einem Minus wird der Zahlenstrahl an der Null **gespiegelt**, und rechts wird links.`,
+        [
+          ['Ben hat mehr als Anna', r`\(2<5\)`],
+          ['alles wird zu Schulden', r`\(\cdot(-1)\)`],
+          ['jetzt steht Anna besser da', r`\(-2>-5\)`],
+          ['beide bekommen 10 € dazu', r`\(+10\): Reihenfolge bleibt`],
+        ],
+        r`Nur Malnehmen und Teilen mit negativen Zahlen dreht. Eine negative Zahl **addieren** verschiebt bloß und dreht nichts.`,
+      ),
+      p(r`**Zeichen:** \(<\) kleiner, \(\leq\) kleiner oder gleich. Die Spitze zeigt immer auf das Kleinere.`),
+    ]),
+    sec('linear', 'Lineare Ungleichungen', [
+      show(r`a<b\iff a+c<b+c`, L('ineq-add')),
+      show(r`a<b\iff c\cdot a<c\cdot b\quad(c>0)`, L('ineq-mult-pos')),
+      show(r`a<b\iff c\cdot a>c\cdot b\quad(c<0)`, L('ineq-mult-neg')),
+      steps(r`\(5-2x<11\)`, [r`5-2x<11`, r`-2x<6 # −5`, r`x>-3 # :(−2), Zeichen dreht sich`]),
+      tip(r`**Drehen vermeiden:** Bring x auf die Seite, wo es positiv ist. \(5-2x<11\) → \(5<11+2x\) → \(-6<2x\) → \(-3<x\).`),
+      steps(r`Kette: \(-1\leq2x+3<9\)`, [r`-1\le 2x+3<9`, r`-4\le 2x<6 # −3 überall`, r`-2\le x<3 # :2 überall`]),
+      h('Kehrwert'),
+      show(r`0<a<b\implies\frac1a>\frac1b`, L('ineq-reciprocal')),
+      p(r`Auch der Kehrwert dreht (bei positiven Zahlen): Aus \(2<4\) wird \(\frac12>\frac14\). Durch mehr Leute teilen gibt kleinere Stücke.`),
+    ], S('ineq-linear')),
+    sec('quadratic', 'Quadratische Ungleichungen', [
+      p(r`\(x^2-4x+3\leq0\) fragt: **Wo liegt die Parabel unter der x-Achse?** Finde die Nullstellen, dann schau auf das Bild.`),
+      ol(r`Alles auf eine Seite, rechts steht 0.`, r`Nullstellen bestimmen.`, r`Parabel skizzieren: offen nach oben oder unten?`, r`Ablesen: unter der Achse (\(<0\)) oder darüber (\(>0\)).`),
+      steps(r`\(x^2-4x+3\leq0\)`, [r`x^2-4x+3\le 0`, r`(x-1)(x-3)\le 0 # Nullstellen 1 und 3`, r`1\le x\le 3 # nach oben offen: unten ist zwischen den Nullstellen`]),
+      steps(r`\(x^2>9\)`, [r`x^2>9`, r`(x-3)(x+3)>0`, r`x<-3\lor x>3`]),
+      p(r`**Ohne Bild, mit Vorzeichen:** Ein Produkt ist positiv, wenn beide Faktoren dasselbe Vorzeichen haben.`),
+      show(r`a\cdot b>0\iff(a>0\land b>0)\lor(a<0\land b<0)`, L('sign-product')),
+      table(['Bereich', r`\(x-1\)`, r`\(x-3\)`, 'Produkt'], [r`\(x<1\)`, '−', '−', '+'], ['1 bis 3', '+', '−', '−'], [r`\(x>3\)`, '+', '+', '+']),
+      p(r`Diese **Vorzeichentabelle** klappt auch bei drei und mehr Faktoren und bei Brüchen.`),
+    ], S('ineq-quadratic')),
+    sec('notation', 'Intervalle und Mengen schreiben', [
+      p(r`Eine **eckige Klammer zur Zahl hin** \([\,\) nimmt die Zahl mit, **von der Zahl weg** \(]\,\) lässt sie draußen. Stell sie dir als Hände vor, die die Zahl festhalten oder loslassen.`),
+      table(['Ungleichung', 'Intervall'], [r`\(2\leq x\leq5\)`, r`\([2;5]\)`], [r`\(2<x<5\)`, r`\(]2;5[\)`], [r`\(2\leq x<5\)`, r`\([2;5[\)`], [r`\(x\geq2\)`, r`\([2;\infty[\)`], [r`\(x<5\)`, r`\(]-\infty;5[\)`]),
+      p(r`\(\infty\) („unendlich“) ist keine Zahl, deshalb steht dort immer die offene Klammer. In manchen Büchern schreibt man \((2;5)\) statt \(]2;5[\).`),
+      h('Mengenzeichen'),
+      table(['Zeichen', 'Bedeutung', 'Beispiel'], [r`\(\cup\)`, 'oder, zusammen', r`\(]-\infty;-3[\ \cup\ ]3;\infty[\)`], [r`\(\cap\)`, 'und, gemeinsam', r`\([0;5]\cap[3;8]=[3;5]\)`], [r`\(\setminus\)`, 'ohne', r`\(\mathbb{R}\setminus\{2\}\)`], [r`\(\in\)`, 'liegt in', r`\(3\in[2;5]\)`]),
+      p(r`Ausführlich: \(L=\{x\in\mathbb{R}\mid x>3\}\), gelesen „die Menge aller reellen x mit x größer 3“. \(L=\emptyset\) heißt: keine Lösung.`),
+    ], S('set-notation')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`-2x<6\iff x<-3`, r`\left|-4-(-3)\right|=-1`, r`Probe mit \(x=-4\): \(-2\cdot(-4)=8\), und \(8<6\) ist falsch. Das Zeichen muss sich drehen: \(x>-3\).`, r`\frac{-2x}{-2}=x`, undefined, r`-2x<6\iff x>-3`),
+      wrong(r`x^2>9\iff x>3`, r`(-4)^2=-16`, r`Auch \(-4\) passt: \((-4)^2=16>9\). Es fehlt der linke Teil \(x<-3\).`, r`(-4)^2=16`, undefined, r`x^2>9\iff x<-3\lor x>3`),
+      ul(r`\(x^2<9\iff x<\pm3\): Das gibt es nicht. Richtig ist \(-3<x<3\).`, r`Mit einem Term malnehmen, dessen Vorzeichen man nicht kennt: \(\frac1x<2\) nicht einfach mal x! Fälle unterscheiden: \(x>0\) und \(x<0\).`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Testzahl:** Setze eine Zahl aus dem Ergebnis ein, am liebsten 0. Stimmt die erste Ungleichung? Dann ist die Richtung richtig.`, r`**Merksatz Parabel (nach oben offen):** kleiner 0 ist innen, größer 0 ist außen.`, r`**Immer positiv:** \(x^2+5>0\) gilt für alle x, da brauchst du nichts zu rechnen.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '💶',
+      title: 'Urlaubsbudget',
+      situation: r`Du hast 500 € und willst mindestens 80 € übrig behalten. Ein Tag kostet 60 €. Wie viele Tage sind möglich?`,
+      model: r`Rest nach x Tagen: \(500-60x\geq80\).`,
+      calc: [r`500-60x\ge 80`, r`-60x\ge -420 # −500`, r`x\le 7 # :(−60), Zeichen dreht sich`],
+      result: r`Höchstens **7 Tage**.`,
+      insight: r`Aus „mindestens übrig“ wird „höchstens Tage“. Das Drehen des Zeichens ist hier völlig einleuchtend.`,
+    }),
+    life({
+      icon: '🎢',
+      title: 'Wer darf mitfahren?',
+      situation: r`Auf dem Schild steht: ab 1,20 m, bis unter 1,95 m, Mindestalter 8. Schreib die erlaubten Größen als Intervall.`,
+      model: r`„Ab“ nimmt die Zahl mit, „unter“ nicht.`,
+      calc: { 'Breite des Bereichs in m': [r`1{,}95-1{,}20`, r`0{,}75`] },
+      result: r`\([1{,}20;1{,}95[\) Meter.`,
+      insight: r`Wer genau 1,95 m groß ist, muss draußen bleiben. Ob die Klammer offen oder zu ist, kann also wichtig sein.`,
+    }),
+    life({
+      icon: '🚗',
+      title: 'Mietwagen: Flatrate oder nach Kilometern?',
+      situation: r`Angebot A: 90 € ohne Kilometerbegrenzung. Angebot B: 30 € plus 0,20 € pro Kilometer. Wann ist B günstiger?`,
+      model: r`B kleiner als A.`,
+      calc: [r`30+0{,}2x<90`, r`0{,}2x<60 # −30`, r`x<300 # :0,2`],
+      result: r`Unter **300 km**.`,
+      insight: r`Eine Ungleichung beantwortet „wann ist besser“, eine Gleichung nur „wann ist gleich“.`,
+    }),
+    life({
+      icon: '🎆',
+      title: 'Rakete: Wie lange ist sie hoch genug?',
+      situation: r`Eine Rakete hat die Höhe \(-5t^2+40t\) Meter. Wie lange ist sie höher als 60 m?`,
+      model: r`Quadratische Ungleichung, alles auf eine Seite, durch \(-5\) teilen (dreht!).`,
+      calc: [r`-5t^2+40t>60`, r`-5t^2+40t-60>0`, r`t^2-8t+12<0 # :(−5), Zeichen dreht sich`, r`(t-2)(t-6)<0`, r`2<t<6 # nach oben offen, kleiner 0: innen`],
+      result: r`Von Sekunde 2 bis 6, also **4 Sekunden** lang.`,
+      insight: r`Die Nullstellen sind die Momente, in denen sie genau 60 m hoch ist: einmal hinauf, einmal hinunter.`,
+    }),
+    life({
+      icon: '🧮',
+      title: 'Notenschnitt retten',
+      situation: r`Du hast die Noten 2, 3 und 4. Welche Note brauchst du in der vierten Prüfung, damit der Schnitt besser als 2,8 wird?`,
+      model: r`Besser heißt kleiner.`,
+      calc: [r`\frac{2+3+4+x}{4}<2{,}8`, r`9+x<11{,}2 # ·4`, r`x<2{,}2 # −9`],
+      result: r`Mindestens eine **2**.`,
+      insight: r`Mal 4 ist positiv, also bleibt das Zeichen. Nur beim Malnehmen mit Minuszahlen wird gedreht.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🏗️',
+      title: 'Kran: Zulässige Last',
+      situation: r`Ein Seil trägt höchstens 12 000 N. Der Haken wiegt 500 N, und es wird mit fünffacher Sicherheit gerechnet. Welche Last ist erlaubt?`,
+      model: r`Fünfmal (Last + Haken) muss unter der Tragkraft bleiben.`,
+      calc: [r`5\cdot(x+500)\le 12000`, r`x+500\le 2400 # :5`, r`x\le 1900 # −500`],
+      result: r`Höchstens **1900 N** (etwa 190 kg).`,
+      insight: r`Auslegung heißt fast immer Ungleichung: „darf höchstens“, „muss mindestens“.`,
+    }),
+    life({
+      icon: '📐',
+      title: 'Welche Stabbreiten sind erlaubt?',
+      situation: r`Ein quadratischer Stab mit Seite a soll mindestens 144 mm² Querschnitt haben, aber höchstens 15 mm breit sein.`,
+      model: r`Zwei Bedingungen gleichzeitig: Schnittmenge.`,
+      calc: [r`a^2\ge 144\land a\le 15`, r`a\ge 12\land a\le 15 # Wurzel, a > 0`, r`12\le a\le 15`],
+      domain: { a: 'R+' },
+      result: r`\([12;15]\) in mm.`,
+      insight: r`Das „und“ ist der Schnitt \(\cap\) zweier Intervalle: \([12;\infty[\ \cap\ ]0;15]\).`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`\(7-3x\geq1\)`, 1, [r`7-3x\ge 1`, r`-3x\ge -6 # −7`, r`x\le 2 # :(−3), dreht`]),
+    faded('Zwei Zeilen fehlen', r`\(x^2-2x-8<0\)`, 2, [r`x^2-2x-8<0`, r`(x-4)(x+2)<0 # Vieta`, r`-2<x<4 # innen`]),
+    faded('Drei Zeilen fehlen', r`\(4(x-1)>6x+2\)`, 3, [r`4\cdot(x-1)>6x+2`, r`4x-4>6x+2`, r`-2x>6 # −6x, +4`, r`x<-3 # :(−2), dreht`]),
+  ],
+  quiz: quiz(
+    [r`\(-x>4\)?`, r`x<-4`],
+    [r`\(x+3\leq1\)?`, r`x\leq-2`],
+    [r`\(x^2<25\)?`, r`-5<x<5`],
+    [r`\(3<x\leq8\) als Intervall?`, r`{]3;8]}`],
+    [r`\([1;6]\cap[4;9]\)?`, r`[4;6]`],
+    [r`\(x^2+1<0\)?`, r`\emptyset\ \text{(keine Lösung)}`],
+  ),
+  summary: [
+    box(r`\cdot\text{ oder }:\text{ negativ}\ \Rightarrow\ \text{Zeichen dreht sich}`, r`(x-1)(x-3)<0:\ \text{innen, }1<x<3`, r`(x-1)(x-3)>0:\ \text{außen}`, r`[a;b]\text{ mit Rand}\qquad{]a;b[}\text{ ohne Rand}`),
+    p(r`**Merksatz:** Schulden drehen die Reihenfolge um.`),
+  ],
+});

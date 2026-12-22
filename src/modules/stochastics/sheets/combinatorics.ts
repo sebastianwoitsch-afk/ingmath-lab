@@ -1,0 +1,163 @@
+/** Themenkarte Kombinatorik. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, table, tip, ul, warn, wrong } from '@core/knowledge/sheet-build';
+import { ST, stLaw as L, stSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const COMBINATORICS_SHEET = sheet({
+  id: 'st/combinatorics',
+  moduleId: ST,
+  title: 'Kombinatorik: geschickt zählen',
+  icon: '🔐',
+  minutes: 14,
+  skills: [S('product-rule'), S('permutation'), S('combination'), S('laplace-combin')],
+  lead: r`Wie viele Möglichkeiten gibt es? Zwei Fragen entscheiden alles: **Zählt die Reihenfolge? Darf sich etwas wiederholen?**`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'Zahlenschloss gegen Lottoschein',
+        r`Beim **Zahlenschloss** ist 123 etwas anderes als 321: Die Reihenfolge zählt, und Ziffern dürfen sich wiederholen. Beim **Lotto** ist es egal, welche Kugel zuerst fällt, und keine kommt doppelt. Fast jede Aufgabe ist entweder ein Schloss, ein Lottoschein oder eine Warteschlange.`,
+        [
+          ['Zahlenschloss mit 3 Rädern', r`\(10\cdot10\cdot10=10^3\)`],
+          ['Warteschlange aus 5 Leuten', r`\(5!=5\cdot4\cdot3\cdot2\cdot1\)`],
+          ['Podest: Gold, Silber, Bronze', r`\(\frac{n!}{(n-3)!}\)`],
+          ['Lottoschein', r`\(\binom{49}{6}\)`],
+        ],
+        r`Ein „Kombinationsschloss“ heißt mathematisch falsch: Bei einer Kombination ist die Reihenfolge egal, beim Schloss gerade nicht.`,
+      ),
+    ]),
+    sec('product', 'Die Produktregel: Möglichkeiten malnehmen', [
+      p(r`3 Hosen und 4 T-Shirts: Zu **jeder** Hose passen alle 4 Shirts. Also \(4+4+4=3\cdot4=12\) Outfits.`),
+      show(r`N=n_1\cdot n_2\cdot\ldots\cdot n_k`, L('product-rule')),
+      p(r`**So gehst du vor:** Zeichne für jede Entscheidung ein Kästchen und schreib hinein, wie viele Möglichkeiten dort noch übrig sind. Dann alles malnehmen.`),
+      steps('Vierstellige PIN, keine Ziffer doppelt', [r`10\cdot 9\cdot 8\cdot 7 # jedes Mal eine weniger`, r`5040`]),
+    ], S('product-rule')),
+    sec('permutation', 'Alle anordnen: Fakultät', [
+      p(r`Das Ausrufezeichen heißt **Fakultät** und ist nur eine Abkürzung: \(5!=5\cdot4\cdot3\cdot2\cdot1=120\). Für den ersten Platz gibt es 5 Leute, für den zweiten noch 4, dann 3, 2, 1.`),
+      show(r`n!=n\cdot(n-1)!`, L('permutation')),
+      p(r`\(0!=1\), denn nichts anordnen geht auf genau eine Weise. Das passt auch zur Formel: \(1!=1\cdot0!\).`),
+      table(['n', 'n!'], ['3', '6'], ['4', '24'], ['5', '120'], ['6', '720'], ['10', '3 628 800']),
+      h('Nur einige Plätze: Podest'),
+      p(r`8 Läufer, 3 Medaillen: \(8\cdot7\cdot6\). Man hört nach drei Faktoren auf. Mit Fakultäten geschrieben: Der Rest wird weggekürzt.`),
+      show(r`\frac{n!}{(n-k)!}=n\cdot(n-1)\cdot\ldots\cdot(n-k+1)`, L('variation')),
+      steps('8 Läufer, 3 Medaillen', [r`\frac{8!}{5!}`, r`8\cdot 7\cdot 6 # 5! kürzt sich`, r`336`]),
+    ], S('permutation')),
+    sec('combination', 'Auswählen ohne Reihenfolge: n über k', [
+      p(r`Du wählst 3 von 8 Leuten für ein Team. Beim Podest waren es 336 Möglichkeiten, aber jetzt ist es egal, wer zuerst genannt wird. Jedes Team wurde \(3!=6\)-mal gezählt. Also durch 6 teilen: \(336:6=56\).`),
+      show(r`\binom{n}{k}=\frac{n!}{k!\,(n-k)!}`, L('combination')),
+      p(r`Gesprochen **„n über k“**. Es ist **kein Bruch**, obwohl es ähnlich aussieht. Name: Binomialkoeffizient.`),
+      h('So rechnest du ihn schnell'),
+      p(r`Oben k Faktoren ab n abwärts, unten k! – und **vor** dem Malnehmen kürzen:`),
+      steps(r`\(\binom{10}{3}\)`, [r`\frac{10\cdot 9\cdot 8}{3\cdot 2\cdot 1}`, r`10\cdot 3\cdot 4 # 9 : 3 und 8 : 2`, r`120`]),
+      h('Zwei Gesetze, die Arbeit sparen'),
+      show(r`\binom{n}{k}=\binom{n}{n-k}`, L('binomial-symmetry')),
+      p(r`3 von 10 mitnehmen heißt, 7 zu Hause lassen. Also \(\binom{10}{7}=\binom{10}{3}=120\).`),
+      show(r`\binom{n}{k}=\binom{n-1}{k-1}+\binom{n-1}{k}`, L('pascal')),
+      p(r`Das ist das **Pascal-Dreieck**: Jede Zahl ist die Summe der beiden darüber. Warum? Entweder ist Anna im Team (dann wähle noch \(k-1\) aus den anderen) oder nicht (dann alle k aus den anderen).`),
+    ], S('combination')),
+    sec('laplace', 'Zählen und Laplace zusammen', [
+      p(r`Oft brauchst du beides: günstige Auswahlen durch alle Auswahlen.`),
+      steps('Aus 6 Frauen und 4 Männern 3 auslosen: genau 2 Frauen', [r`\frac{\binom{6}{2}\cdot\binom{4}{1}}{\binom{10}{3}} # 2 aus 6 und 1 aus 4`, r`\frac{15\cdot 4}{120}`, r`\frac{1}{2}`]),
+      tip(r`**Kontrolle:** Oben müssen die Zahlen zusammenpassen: \(6+4=10\) und \(2+1=3\).`),
+      warn(r`Zähler und Nenner müssen **gleich zählen**: entweder beide mit Reihenfolge oder beide ohne.`),
+    ], S('laplace-combin')),
+    sec('decide', 'Welche Formel? Der Entscheidungsweg', [
+      ol(r`Zählt die Reihenfolge? **Ja** → weiter mit 2. **Nein** → \(\binom nk\).`, r`Darf sich etwas wiederholen? **Ja** → \(n^k\). **Nein** → weiter mit 3.`, r`Werden alle n benutzt? **Ja** → \(n!\). **Nein** → \(\frac{n!}{(n-k)!}\).`),
+      p(r`**Test für die Reihenfolge:** Vertausche in Gedanken zwei. Ist es danach etwas anderes? Dann zählt sie.`),
+    ]),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`\binom{8}{3}=\frac{8}{3}`, r`\binom{8}{3}=\frac{8}{3}`, r`„n über k“ ist kein Bruch, sondern eine Anzahl: 56.`, r`\binom{8}{3}=56`),
+      wrong(r`\frac{8!}{4!}=2!`, r`\frac{8!}{4!}=2!`, r`Fakultäten darf man nicht einfach teilen: \(8\cdot7\cdot6\cdot5=1680\).`, r`\frac{8!}{4!}=1680`),
+      wrong(r`3!+2!=5!`, r`3!+2!=5!`, r`\(6+2=8\), aber \(5!=120\).`, r`3!+2!=8`),
+      ul(r`Addieren statt malnehmen: Mehrere Entscheidungen **nacheinander** werden malgenommen, nur echte Alternativen („oder“) addiert.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Paare zählen:** \(\binom n2=\frac{n(n-1)}{2}\). 10 Leute, jeder gibt jedem die Hand: 45.`, r`**Randwerte:** \(\binom n0=\binom nn=1\), \(\binom n1=n\).`, r`**Das kleinere k nehmen:** \(\binom{20}{18}=\binom{20}{2}=190\).`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🍦',
+      title: 'Eisdiele: Wie viele Becher sind möglich?',
+      situation: r`Es gibt 12 Sorten. Du nimmst 3 **verschiedene** Kugeln im Becher. Wie viele Becher gibt es? Und wie viele Eistüten, wenn es auf die Reihenfolge von oben nach unten ankommt?`,
+      model: r`Im Becher ist die Reihenfolge egal: Kombination. In der Tüte zählt sie: Variation.`,
+      calc: { 'Becher': [r`\binom{12}{3}`, r`\frac{12\cdot 11\cdot 10}{6}`, r`220`], 'Tüte': [r`12\cdot 11\cdot 10`, r`1320`] },
+      result: r`**220** Becher, aber **1320** Tüten.`,
+      insight: r`Der Unterschied ist genau der Faktor \(3!=6\): So oft kann man drei Kugeln umstapeln.`,
+    }),
+    life({
+      icon: '📱',
+      title: 'Handy-PIN: Wie sicher sind 4 Ziffern?',
+      situation: r`Wie viele vierstellige PINs gibt es, und wie viele sechsstellige? Ein Dieb hat 3 Versuche. Wie wahrscheinlich errät er vier Ziffern?`,
+      model: r`Reihenfolge zählt, Wiederholung erlaubt: \(10^k\).`,
+      calc: { 'Vierstellig': [r`10^4`, r`10000`], 'Sechsstellig': [r`10^6`, r`1000000`], 'Chance bei 3 Versuchen': [r`\frac{3}{10000}`, r`0{,}0003`] },
+      result: r`**10 000** gegen **1 000 000**. Der Dieb rät zu **0,03 %** richtig.`,
+      insight: r`Jede weitere Stelle macht es 10-mal schwerer. In echt sind PINs wie 1234 oder das Geburtsjahr viel häufiger, darum ist der Dieb erfolgreicher als gedacht.`,
+    }),
+    life({
+      icon: '🥂',
+      title: 'Anstoßen: Wie oft klirrt es?',
+      situation: r`8 Leute stoßen an, jeder mit jedem einmal. Wie oft klingen die Gläser?`,
+      model: r`Jedes Klirren ist ein Paar. Anna mit Ben ist dasselbe wie Ben mit Anna: 2 aus 8 ohne Reihenfolge.`,
+      calc: [r`\binom{8}{2}`, r`\frac{8\cdot 7}{2}`, r`28`],
+      result: r`**28-mal**.`,
+      insight: r`Dieselbe Rechnung steckt hinter der Zahl der Spiele in einer Liga (ohne Rückrunde).`,
+    }),
+    life({
+      icon: '🎱',
+      title: 'Lotto: 6 aus 49',
+      situation: r`Wie viele Tippreihen gibt es, und wie lange müsstest du bei einer Reihe pro Woche spielen, um im Schnitt einmal alle sechs Richtigen zu haben?`,
+      model: r`Reihenfolge egal, keine Wiederholung: \(\binom{49}{6}\). Geteilt durch 52 Wochen ergibt Jahre.`,
+      calc: { 'Tippreihen': [r`\binom{49}{6}`, r`13983816`], 'Jahre': [r`\frac{13983816}{52} # # 268920`] },
+      result: r`Fast **14 Millionen** Reihen, das sind rund **269 000 Jahre**.`,
+      insight: r`Und das ohne Superzahl. Die Reihe 1, 2, 3, 4, 5, 6 ist genauso wahrscheinlich wie jede andere, nur müsstest du den Gewinn mit vielen teilen.`,
+    }),
+    life({
+      icon: '👥',
+      title: 'Geburtstagsproblem in der Klasse',
+      situation: r`Wie wahrscheinlich haben von 23 Leuten mindestens zwei am selben Tag Geburtstag?`,
+      model: r`Über das Gegenteil: alle verschieden. Der Erste hat 365 freie Tage, der Zweite 364 und so weiter.`,
+      calc: { 'Kleiner Fall mit 3 Leuten: alle verschieden': [r`\frac{365\cdot 364\cdot 363}{365^3} # # 0.992`], '23 Leute: alle verschieden': [r`\frac{\binom{365}{23}\cdot 23!}{365^{23}} # # 0.493`] },
+      result: r`Zu rund **51 %** gibt es ein gemeinsames Datum.`,
+      insight: r`Überraschend viel! Der Grund: Es gibt \(\binom{23}{2}=253\) Paare, und jedes ist eine Chance.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🧪',
+      title: 'Versuchsplan: Wie viele Einstellungen testen?',
+      situation: r`Eine Spritzgussmaschine hat 3 Temperaturen, 4 Drücke und 2 Kühlzeiten. Wie viele Versuche deckt ein vollständiger Plan ab, wenn jeder dreimal wiederholt wird?`,
+      model: r`Produktregel, die Wiederholung ist einfach ein weiterer Faktor.`,
+      calc: [r`3\cdot 4\cdot 2\cdot 3`, r`72`],
+      result: r`**72 Versuche**.`,
+      insight: r`Mit jeder weiteren Einstellung wächst die Zahl explosionsartig. Deshalb gibt es Teilfaktorpläne, die geschickt weglassen.`,
+    }),
+    life({
+      icon: '📦',
+      title: 'Stichprobe: Findet man das defekte Teil?',
+      situation: r`Unter 20 Teilen sind 2 defekt. Du prüfst 4 zufällige. Wie wahrscheinlich findest du keines der defekten?`,
+      model: r`Alle 4 müssen aus den 18 guten kommen.`,
+      calc: [r`\frac{\binom{18}{4}}{\binom{20}{4}}`, r`\frac{3060}{4845}`, r`\frac{12}{19} # # 0.632`],
+      result: r`Zu **63 %** bemerkst du nichts.`,
+      insight: r`Kleine Stichproben sind schwache Detektive. Um defekte Teile sicher zu finden, muss man viel mehr prüfen, als das Gefühl sagt.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Berechne \(\binom{7}{2}\).`, 1, [r`\frac{7\cdot 6}{2\cdot 1} # zwei Faktoren oben und unten`, r`21`]),
+    faded('Zwei Zeilen fehlen', r`Wie viele Autokennzeichen aus 2 Buchstaben (26) und 3 Ziffern gibt es?`, 2, [r`26^2\cdot 10^3 # Wiederholung erlaubt`, r`676\cdot 1000`, r`676000`]),
+    faded('Drei Zeilen fehlen', r`5 rote, 3 blaue Kugeln, 2 gleichzeitig: beide rot.`, 3, [r`\frac{\binom{5}{2}}{\binom{8}{2}}`, r`\frac{\frac{5\cdot 4}{2}}{\frac{8\cdot 7}{2}}`, r`\frac{10}{28}`, r`\frac{5}{14}`]),
+  ],
+  quiz: quiz(
+    [r`4 Bücher auf einem Regal anordnen?`, r`4!=24`, r`4!=24`],
+    [r`3-stelliges Schloss mit Ziffern 0 bis 9?`, r`10^3=1000`, r`10^3=1000`],
+    [r`\(\binom{6}{2}\)?`, r`15`, r`\binom{6}{2}=15`],
+    [r`\(\binom{9}{8}\)?`, r`9`, r`\binom{9}{8}=9`],
+    [r`Klassensprecher und Vertreter aus 20?`, r`20\cdot19=380`, r`20\cdot 19=380`],
+    [r`2 Leute zum Tafelputzen aus 20?`, r`\binom{20}{2}=190`, r`\binom{20}{2}=190`],
+  ),
+  summary: [
+    box(r`\text{Reihenfolge, mit Wiederholung: }n^k`, r`\text{Reihenfolge, ohne: }\frac{n!}{(n-k)!}`, r`\text{alle anordnen: }n!`, r`\text{Reihenfolge egal: }\binom{n}{k}=\frac{n!}{k!(n-k)!}`),
+    p(r`**Merksatz:** Schloss, Schlange, Podest oder Lotto?`),
+  ],
+  facts: [r`\binom{10}{7}=120`, r`\binom{8}{3}=\binom{7}{2}+\binom{7}{3}`, r`10!=3628800`, r`6!=720`, r`\binom{20}{18}=190`, r`\binom{10}{2}=45`, r`\binom{23}{2}=253`],
+});

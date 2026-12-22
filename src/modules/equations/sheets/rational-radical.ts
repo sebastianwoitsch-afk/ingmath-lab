@@ -1,0 +1,143 @@
+/** Themenkarte Bruchgleichungen und Wurzelgleichungen. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, tip, ul, wrong } from '@core/knowledge/sheet-build';
+import { EQ, eqLaw as L, eqSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const RATIONAL_RADICAL_SHEET = sheet({
+  id: 'eq/rational-radical',
+  moduleId: EQ,
+  title: 'Bruch- und Wurzelgleichungen',
+  icon: '🧪',
+  minutes: 12,
+  skills: [S('rational'), S('radical')],
+  lead: r`Hier darfst du etwas Gefährliches tun: mit einem Term malnehmen oder quadrieren. Dabei können falsche Lösungen entstehen. Die **Probe** gehört deshalb zur Rechnung.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'ein zu grobes Sieb',
+        r`Du suchst Goldkörner und benutzt ein grobes Sieb. Alle Goldkörner fallen durch, aber auch ein paar Kieselsteine. Danach musst du jedes Korn einzeln anschauen. Quadrieren ist so ein Sieb: Keine echte Lösung geht verloren, aber es kann eine falsche mit hindurchfallen.`,
+        [
+          ['Goldkörner', r`echte Lösungen`],
+          ['Kieselsteine', r`Scheinlösungen`],
+          ['das grobe Sieb', r`Quadrieren, mal \((x-2)\)`],
+          ['jedes Korn anschauen', r`Probe in der ersten Gleichung`],
+        ],
+        r`Manchmal bleibt nach der Probe gar nichts übrig. Dann hat die Gleichung keine Lösung, und das ist ein richtiges Ergebnis.`,
+      ),
+      p(r`**Warum fällt beim Quadrieren etwas Falsches durch?** \(-3=3\) ist falsch, aber \((-3)^2=3^2\) ist richtig. Quadrieren löscht das Vorzeichen.`),
+      show(r`a=b\implies a^2=b^2`, L('square-implication')),
+      p(r`Der Pfeil \(\implies\) heißt „daraus folgt“ und gilt nur in **eine** Richtung, anders als \(\iff\).`),
+    ]),
+    sec('rational', 'Bruchgleichungen: x im Nenner', [
+      ol(r`**Definitionsmenge:** Welche x machen einen Nenner 0? Verbieten.`, r`**Mal Hauptnenner,** jeden Teil.`, r`Gleichung lösen.`, r`**Vergleichen:** Ist eine Lösung verboten? Streichen.`),
+      show(r`D=\left\{x\in\mathbb{R}\mid\text{Nenner}\neq0,\ \text{Radikand}\ge0\right\}`, L('domain')),
+      p(r`Gelesen: „alle reellen x, für die kein Nenner null und unter keiner Wurzel etwas Negatives steht“. \(\mathbb{R}\setminus\{2\}\) heißt „alle Zahlen außer 2“.`),
+      steps(r`\(\frac{6}{x-2}=3\), verboten: \(x=2\)`, [r`\frac{6}{x-2}=3`, r`6=3\cdot(x-2) # ·(x−2), x ≠ 2`, r`2=x-2 # :3`, r`x=4 # +2`]),
+      h('Mit Scheinlösung'),
+      p(r`\(\frac{x}{x-3}=\frac{3}{x-3}\): Malnehmen mit \((x-3)\) ergibt \(x=3\). Aber 3 ist **verboten**, denn der Nenner wird 0. Also: keine Lösung.`),
+      show(r`\frac{f}{g}=\frac{h}{g}\implies f=h`, L('multiply-term')),
+      steps(r`Zwei Nenner: \(\frac1x+\frac{1}{x+2}=\frac34\), verboten: 0 und −2`, [r`\frac{1}{x}+\frac{1}{x+2}=\frac{3}{4}`, r`4(x+2)+4x=3x(x+2) # ·4x(x+2)`, r`8x+8=3x^2+6x`, r`3x^2-2x-8=0`, r`x=2\lor x=-\frac{4}{3} # abc-Formel, beide erlaubt`]),
+    ], S('rational')),
+    sec('radical', 'Wurzelgleichungen', [
+      ol(r`**Wurzel allein** auf eine Seite bringen.`, r`**Beide Seiten quadrieren** (die ganze Seite, mit Klammer!).`, r`Lösen.`, r`**Probe** in der allerersten Gleichung.`),
+      steps(r`\(\sqrt{x+7}-1=x\)`, [r`\sqrt{x+7}-1=x`, r`\sqrt{x+7}=x+1 # +1, Wurzel allein`, r`⇒ x+7=(x+1)^2 # quadrieren`, r`x+7=x^2+2x+1`, r`x^2+x-6=0`, r`x=2\lor x=-3 # Vieta`]),
+      show(r`\text{Folgerung}\implies\text{Probe in der Ausgangsgleichung}`, L('probe')),
+      steps(r`Probe \(x=2\)`, [r`\sqrt{2+7}-1`, r`3-1`, r`2 # ✓ stimmt`]),
+      steps(r`Probe \(x=-3\)`, [r`\sqrt{-3+7}-1`, r`2-1`, r`1 # ✗ sollte −3 sein`]),
+      p(r`Nur \(x=2\) ist echt. Die \(-3\) war ein Kieselstein.`),
+      tip(r`**Abkürzung:** Steht die Wurzel allein und rechts etwas Negatives, gibt es sofort keine Lösung: \(\sqrt{x}=-4\) geht nie.`),
+      h('Zwei Wurzeln'),
+      p(r`Eine Wurzel auf jede Seite, quadrieren. Steht danach noch eine da, wieder allein stellen und noch einmal quadrieren.`),
+      steps(r`\(\sqrt{2x-1}=\sqrt{x+4}\)`, [r`\sqrt{2x-1}=\sqrt{x+4}`, r`⇒ 2x-1=x+4 # quadrieren`, r`x=5 # Probe: beide Seiten √9 = 3 ✓`]),
+    ], S('radical')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`(x+1)^2=x^2+1`, r`(2+1)^2=2^2+1`, r`Beim Quadrieren der rechten Seite das Binom vergessen: \(9\), aber \(5\).`, r`(x+1)^2=x^2+2x+1`),
+      wrong(r`\sqrt{x+9}=\sqrt x+3`, r`\sqrt{16+9}=\sqrt{16}+3`, r`\(5\), aber \(7\). Aus Summen zieht man die Wurzel nicht einzeln.`, r`(\sqrt{x}+3)^2=x+6\sqrt{x}+9`, { x: 'R+' }),
+      wrong(r`\frac{12}{x+4}=\frac{12}{x}+\frac{12}{4}`, r`\frac{12}{2+4}=\frac{12}{2}+\frac{12}{4}`, r`Der Nenner lässt sich nicht aufteilen, nur der Zähler: \(2\), aber \(9\).`, r`\frac{x+4}{12}=\frac{x}{12}+\frac{4}{12}`),
+      ul(r`Quadrieren, bevor die Wurzel allein steht: Dann bleibt in der Mitte des Binoms wieder eine Wurzel übrig.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Bruch gleich Bruch:** über Kreuz malnehmen. \(\frac3x=\frac{5}{x+4}\) → \(3(x+4)=5x\) → \(x=6\).`, r`**Kehrwert auf beiden Seiten:** Aus \(\frac1x=\frac25\) wird sofort \(x=\frac52\).`, r`**Zähler null:** Ein Bruch ist nur 0, wenn der Zähler 0 ist. \(\frac{x-4}{x^2+1}=0\) → \(x=4\).`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🚗',
+      title: 'Zeit sparen auf der Autobahn',
+      situation: r`Für 120 km willst du 15 Minuten weniger brauchen als sonst. Sonst fährst du 96 km/h. Wie schnell musst du fahren?`,
+      model: r`Zeit ist Weg durch Tempo. 15 Minuten sind \(\frac14\) Stunde.`,
+      calc: [r`\frac{120}{x}=\frac{120}{96}-\frac{1}{4}`, r`\frac{120}{x}=1`, r`x=120 # ·x`],
+      result: r`**120 km/h**.`,
+      insight: r`25 % schneller spart nur 20 % der Zeit. Je schneller du schon bist, desto weniger bringt es.`,
+      numbers: [r`100\cdot\frac{120-96}{96} # 25`, r`100\cdot\frac{0{,}25}{1{,}25} # 20`],
+    }),
+    life({
+      icon: '🧃',
+      title: 'Wie viel Sirup nachgießen?',
+      situation: r`In 200 ml Schorle sind 20 ml Sirup. Sie soll zu einem Viertel aus Sirup bestehen. Wie viel Sirup kommt dazu?`,
+      model: r`Sirup und Gesamtmenge wachsen beide um x.`,
+      calc: [r`\frac{20+x}{200+x}=\frac{1}{4}`, r`4\cdot(20+x)=200+x # ·4(200+x)`, r`80+4x=200+x`, r`3x=120`, r`x=40`],
+      domain: { x: 'R+' },
+      result: r`**40 ml**.`,
+      insight: r`Nicht 30 ml! Denn mit dem Sirup wächst auch die Gesamtmenge, und davon soll es ein Viertel sein.`,
+    }),
+    life({
+      icon: '🏊',
+      title: 'Zwei Pumpen am Pool',
+      situation: r`Zusammen füllen zwei Pumpen den Pool in 6 Stunden. Die kleine braucht allein 5 Stunden länger als die große. Wie lange braucht die große allein?`,
+      model: r`Leistungen pro Stunde addieren.`,
+      calc: [r`\frac{1}{x}+\frac{1}{x+5}=\frac{1}{6}`, r`6(x+5)+6x=x(x+5) # ·6x(x+5)`, r`x^2-7x-30=0`, r`(x-10)(x+3)=0`, r`x=10\lor x=-3`],
+      result: r`**10 Stunden**, die kleine 15.`,
+      insight: r`Die \(-3\) ist rechnerisch eine echte Lösung, aber keine sinnvolle Zeit.`,
+    }),
+    life({
+      icon: '🪨',
+      title: 'Wie tief ist der Brunnen?',
+      situation: r`Du lässt einen Stein in einen Brunnen fallen. Nach 2 Sekunden platscht es. Die Fallzeit ist \(\sqrt{\frac{s}{5}}\) (mit g ≈ 10, ohne Schalllaufzeit). Wie tief ist er?`,
+      model: r`Wurzel steht schon allein: quadrieren.`,
+      calc: [r`\sqrt{\frac{s}{5}}=2`, r`\frac{s}{5}=4 # quadrieren`, r`s=20 # ·5`],
+      result: r`**20 Meter**. Probe: \(\sqrt{\frac{20}{5}}=2\) ✓`,
+      insight: r`Doppelte Fallzeit bedeutet vierfache Tiefe, weil die Zeit unter dem Quadrat steht.`,
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🔌',
+      title: 'Welcher Widerstand parallel dazu?',
+      situation: r`Ein Widerstand hat 30 Ω. Du brauchst 20 Ω. Welchen Widerstand schaltest du parallel?`,
+      model: r`\(\frac{1}{30}+\frac1x=\frac{1}{20}\).`,
+      calc: [r`\frac{1}{30}+\frac{1}{x}=\frac{1}{20}`, r`2x+60=3x # ·60x`, r`x=60`],
+      result: r`**60 Ω**.`,
+      insight: r`Mit dem Hauptnenner \(60x\) verschwinden alle drei Brüche in einem Schritt.`,
+    }),
+    life({
+      icon: '🕰️',
+      title: 'Pendeluhr: Wie lang muss das Pendel sein?',
+      situation: r`Eine Schwingung dauert \(2\pi\sqrt{\frac{l}{9{,}81}}\) Sekunden (l in Metern). Sie soll genau 2 Sekunden dauern. Wie lang ist das Pendel?`,
+      model: r`Wurzel allein stellen, quadrieren.`,
+      calc: [r`2\pi\cdot\sqrt{\frac{l}{9{,}81}}=2`, r`\sqrt{\frac{l}{9{,}81}}=\frac{1}{\pi} # :2π`, r`\frac{l}{9{,}81}=\frac{1}{\pi^2} # quadrieren`, r`l=\frac{9{,}81}{\pi^2} # ·9,81 # 0.994`],
+      domain: { l: 'R+' },
+      result: r`Rund **99,4 cm**.`,
+      insight: r`Fast genau ein Meter: Im 18. Jahrhundert wollte man den Meter tatsächlich so festlegen.`,
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`\(\frac{10}{x+1}=2\), \(x\neq-1\)`, 1, [r`\frac{10}{x+1}=2`, r`10=2\cdot(x+1) # ·(x+1)`, r`5=x+1 # :2`, r`x=4`]),
+    faded('Zwei Zeilen fehlen', r`\(\sqrt{3x+4}=5\)`, 2, [r`\sqrt{3x+4}=5`, r`3x+4=25 # quadrieren`, r`3x=21`, r`x=7 # Probe: √25 = 5 ✓`]),
+    faded('Drei Zeilen fehlen', r`\(\sqrt{x+6}=x\)`, 3, [r`\sqrt{x+6}=x`, r`⇒ x+6=x^2 # quadrieren`, r`x^2-x-6=0`, r`x=3\lor x=-2 # Probe: nur 3 stimmt`]),
+  ],
+  quiz: quiz(
+    [r`Verbotene x bei \(\frac{1}{x^2-4}\)?`, r`x=2,\ x=-2`],
+    [r`\(\frac8x=2\)?`, r`x=4`, r`\frac{8}{4}=2`],
+    [r`\(\sqrt x=9\)?`, r`x=81`, r`\sqrt{81}=9`],
+    [r`\(\sqrt{x-1}=-2\)?`, r`\text{keine Lösung}`],
+    [r`\(\frac{x-5}{x+2}=0\)?`, r`x=5`, r`\frac{5-5}{5+2}=0`],
+    [r`Nach welchem Schritt ist die Probe Pflicht?`, r`\text{Quadrieren}`],
+  ),
+  summary: [
+    box(r`\text{Bruch: }D\to\cdot\text{Hauptnenner}\to\text{lösen}\to\text{vergleichen}`, r`\text{Wurzel: allein}\to(\ )^2\to\text{lösen}\to\text{Probe}`, r`a=b\implies a^2=b^2\quad\text{(nicht umkehrbar)}`),
+    p(r`**Merksatz:** Wer quadriert, muss probieren.`),
+  ],
+  facts: [r`\sqrt{2\cdot 5-1}=3`, r`3\cdot(6+4)=5\cdot 6`],
+});

@@ -1,0 +1,153 @@
+/** Themenkarte Grenzwerte und Stetigkeit, einschließlich ε-δ. */
+import { analogy, box, faded, h, life, ol, p, quiz, sec, sheet, show, steps, table, tip, ul, wrong } from '@core/knowledge/sheet-build';
+import { FN, fnLaw as L, fnSkill as S } from '../ids';
+
+const r = String.raw;
+
+export const LIMITS_SHEET = sheet({
+  id: 'fn/limits',
+  moduleId: FN,
+  title: 'Grenzwerte und Stetigkeit',
+  icon: '🎯',
+  minutes: 15,
+  skills: [S('limits'), S('continuity'), S('epsilon-delta')],
+  lead: r`Ein Grenzwert beantwortet die Frage: **Worauf läuft es hinaus?** Was an der Stelle selbst passiert, ist dabei egal.`,
+  sections: [
+    sec('idea', 'Worum geht es?', [
+      analogy(
+        'auf eine Brücke mit Loch zugehen',
+        r`Du gehst von links auf eine Stelle zu, an der eine Holzplanke fehlt. Betreten kannst du sie nicht. Trotzdem weißt du genau, auf welcher **Höhe** sie liegen müsste, denn die Brücke läuft von beiden Seiten darauf zu. Diese Höhe ist der Grenzwert.`,
+        [
+          ['auf die Stelle zugehen, ohne sie zu betreten', r`\(x\to2\)`],
+          ['die Höhe, auf die die Brücke zuläuft', r`\(\lim_{x\to2}f(x)\)`],
+          ['eine fehlende Planke', r`Definitionslücke`],
+          ['Planke auf der richtigen Höhe eingesetzt', r`Funktion ist dort stetig`],
+          ['Brücke setzt drüben höher fort', r`Sprung, kein Grenzwert`],
+        ],
+        r`Man kann beliebig nah herangehen, nicht nur auf Schrittlänge. Wie genau „beliebig nah“ gemeint ist, klärt der Abschnitt zu ε und δ.`,
+      ),
+      h('Mit Zahlen anfühlen'),
+      p(r`\(f(x)=\frac{x^2-4}{x-2}\) bei \(x=2\): Einsetzen gibt \(\frac00\), also nichts. Aber nähere dich an:`),
+      table([r`\(x\)`, r`\(f(x)\)`], ['1,9', '3,9'], ['1,99', '3,99'], ['2,01', '4,01'], ['2,1', '4,1']),
+      p(r`Von beiden Seiten läuft es auf **4** hinaus. Man schreibt \(\lim_{x\to2}f(x)=4\), gesprochen „Limes für x gegen 2“. Limes ist lateinisch für Grenze.`),
+    ], S('limits')),
+    sec('compute', 'Grenzwerte berechnen', [
+      ol(r`**Einsetzen.** Kommt eine Zahl heraus, bist du fertig.`, r`**Kommt \(\frac00\):** faktorisieren und kürzen, dann einsetzen.`, r`**Kommt \(\frac{\text{Zahl}}{0}\):** Der Betrag wird riesig. Vorzeichen links und rechts einzeln prüfen.`, r`**Bei \(x\to\infty\):** durch die höchste Potenz teilen.`),
+      steps(r`Fall \(\frac00\): \(\frac{x^2-4}{x-2}\) für \(x\to2\)`, [r`\frac{x^2-4}{x-2}`, r`\frac{(x-2)(x+2)}{x-2} # 3. Binom`, r`x+2 # kürzen, x ≠ 2`]),
+      p(r`Jetzt 2 einsetzen: \(2+2=4\). Kürzen ist erlaubt, weil x der 2 nur nahe kommt, sie aber nie erreicht.`),
+      steps(r`Fall \(x\to\infty\): \(\frac{3x^2+x}{x^2-5}\)`, [r`\frac{3x^2+x}{x^2-5}`, r`\frac{3+\frac{1}{x}}{1-\frac{5}{x^2}} # oben und unten durch x² teilen`]),
+      p(r`\(\frac1x\) und \(\frac5{x^2}\) gehen gegen 0. Übrig bleibt \(\frac31=3\).`),
+      steps(r`Mit Wurzel: \(\frac{\sqrt{x}-3}{x-9}\) für \(x\to9\)`, [r`\frac{\sqrt{x}-3}{x-9}`, r`\frac{\sqrt{x}-3}{(\sqrt{x}-3)(\sqrt{x}+3)} # 3. Binom für den Nenner`, r`\frac{1}{\sqrt{x}+3} # bei 9: ein Sechstel`], { x: 'R+' }),
+    ]),
+    sec('one-sided', 'Von links und von rechts', [
+      show(r`\lim_{x\to a}f(x)=g\iff\lim_{x\to a^-}f(x)=\lim_{x\to a^+}f(x)=g`, L('one-sided')),
+      p(r`\(a^-\) heißt „von links, etwas kleiner als a“, \(a^+\) „von rechts, etwas größer“. Einen Grenzwert gibt es nur, wenn **beide Seiten dasselbe** sagen.`),
+      p(r`**Gegenbeispiel \(\frac1x\) bei 0:** links \(\frac{1}{-0{,}01}=-100\), rechts \(\frac{1}{0{,}01}=100\). Die Seiten laufen auseinander, es gibt keinen Grenzwert.`),
+    ]),
+    sec('continuity', 'Stetigkeit: ohne Absetzen zeichnen', [
+      p(r`**Faustregel:** Stetig ist, was du ohne Absetzen zeichnen kannst. **Genau:** Der Grenzwert existiert und ist der Funktionswert.`),
+      show(r`\lim_{x\to a}f(x)=f(a)`, L('continuity')),
+      ol(r`Von links rechnen.`, r`Von rechts rechnen.`, r`Funktionswert \(f(a)\) rechnen.`, r`Alle drei gleich? Dann stetig.`),
+      p(r`**Typische Aufgabe:** \(f(x)=x+k\) für \(x<3\) und \(f(x)=2x-1\) für \(x\geq3\). Für welches k ist f stetig? Beide Stücke müssen sich bei 3 treffen:`),
+      steps('Anschluss bei x = 3', [r`3+k=2\cdot 3-1`, r`3+k=5`, r`k=2`]),
+      ul(r`**Hebbare Lücke:** Es fehlt nur ein Punkt, man kann ihn ergänzen.`, r`**Sprung:** links und rechts verschiedene Höhen.`, r`**Pol:** läuft ins Unendliche.`),
+      tip(r`Polynome, Sinus, Kosinus und e-Funktion sind überall stetig. Prüfen musst du nur an Nahtstellen und Lücken.`),
+    ], S('continuity')),
+    sec('epsilon', 'ε und δ: „beliebig nah“ genau gemacht', [
+      p(r`Zwei griechische Buchstaben, zwei Toleranzen: **ε** (Epsilon) ist die erlaubte Abweichung beim **Ergebnis**. **δ** (Delta) ist die erlaubte Abweichung beim **Eingang**.`),
+      p(r`Stell dir einen Kunden und eine Werkstatt vor. Der Kunde sagt: „Das Ergebnis darf höchstens ε abweichen.“ Die Werkstatt antwortet: „Dann muss ich den Eingang auf δ genau einstellen.“ **Stetig heißt: Die Werkstatt findet zu jeder noch so strengen Forderung ein passendes δ.**`),
+      show(r`\left|x-a\right|<\delta\ \Rightarrow\ \left|f(x)-f(a)\right|<\varepsilon`, L('epsilon-delta')),
+      p(r`\(\left|x-a\right|\) ist einfach der Abstand zwischen x und a.`),
+      h('Rechenbeispiel'),
+      p(r`\(f(x)=3x+1\) bei \(a=2\), also \(f(2)=7\). Gefordert ist \(\varepsilon=0{,}6\). Wie genau muss x sein? Forme den Abstand der Ergebnisse um:`),
+      steps('Abstand der Ergebnisse', [r`\left|3x+1-7\right|`, r`\left|3x-6\right|`, r`3\cdot\left|x-2\right| # 3 ausklammern`]),
+      steps(r`Das soll kleiner als 0,6 sein`, [r`3\cdot\left|x-2\right|<0{,}6`, r`\left|x-2\right|<0{,}2 # :3`]),
+      p(r`Also \(\delta=0{,}2\). Allgemein: **\(\delta=\frac\varepsilon3\)**, bei Geraden immer ε geteilt durch den Betrag der Steigung.`),
+    ], S('epsilon-delta')),
+    sec('mistakes', 'Typische Fehler', [
+      wrong(r`\frac{0}{0}=1`, r`\frac{2^2-4}{1}=1`, r`\(\frac00\) ist kein Ergebnis, sondern ein Auftrag: umformen! Bei \(\frac{x^2-4}{x-2}\) kommt 4 heraus, bei \(\frac{5x}{x}\) kommt 5.`, r`\frac{(x-2)(x+2)}{x-2}=x+2`),
+      wrong(r`\lim_{x\to\infty}\frac{2x+7}{x}=2+7`, r`\frac{2\cdot 1000+7}{1000}=9`, r`Für \(x=1000\) steht dort 2,007. Die 7 wird durch x geteilt und verschwindet.`, r`\frac{2x+7}{x}=2+\frac{7}{x}`),
+      ul(r`„Der Grenzwert ist der Funktionswert.“ Nur bei stetigen Funktionen. Bei einer Lücke gibt es gar keinen Funktionswert.`, r`Nur von einer Seite rechnen: Bei zusammengesetzten Funktionen immer beide Seiten.`),
+    ]),
+    sec('tricks', 'Kopfrechentricks', [
+      ul(r`**Höchste Potenz vergleichen:** Bei \(x\to\infty\) reicht der Blick auf die größten Exponenten. Oben kleiner → 0, gleich → Verhältnis der Vorfaktoren, oben größer → \(\pm\infty\).`, r`**Wer ist schneller?** \(\ln x\) verliert gegen jede Potenz, jede Potenz verliert gegen \(e^x\). Also \(\frac{x^5}{e^x}\to0\).`, r`**Probezahl:** Setze 0,01 daneben ein. Das bestätigt dein Ergebnis in Sekunden.`),
+    ]),
+  ],
+  everyday: [
+    life({
+      icon: '🍰',
+      title: 'Immer die Hälfte vom Kuchen',
+      situation: r`Du isst jeden Tag die Hälfte vom **Rest** eines Kuchens. Wie viel ist nach 5 Tagen insgesamt weg? Isst du ihn je ganz auf?`,
+      model: r`Übrig bleibt jeden Tag die Hälfte: nach n Tagen \(\left(\frac12\right)^n\).`,
+      calc: { 'Übrig nach 5 Tagen': [r`\left(\frac{1}{2}\right)^5`, r`\frac{1}{32}`], 'Gegessen': [r`1-\frac{1}{32}`, r`\frac{31}{32}`] },
+      result: r`Nach 5 Tagen sind **\(\frac{31}{32}\)** weg. Rechnerisch bleibt immer ein Krümel, aber der Grenzwert ist **1 ganzer Kuchen**.`,
+      insight: r`Ein Grenzwert muss nie erreicht werden. Es genügt, dass man ihm beliebig nahe kommt.`,
+    }),
+    life({
+      icon: '✉️',
+      title: 'Briefporto: Eine Funktion mit Sprung',
+      situation: r`Ein Brief bis 20 g kostet 0,95 €, bis 50 g kostet er 1,10 € (Beispielpreise). Dein Brief wiegt 20 g. Was passiert bei einem Gramm mehr?`,
+      model: r`Von links kommt man auf 0,95 €, von rechts auf 1,10 €. Die beiden Seiten passen nicht zusammen.`,
+      calc: { 'Höhe des Sprungs': [r`1{,}10-0{,}95`, r`0{,}15`] },
+      result: r`Der Preis **springt um 15 Cent**. Bei 20 g hat die Funktion keinen Grenzwert, sie ist dort unstetig.`,
+      insight: r`Unstetig heißt: Eine winzige Änderung vorne macht eine große hinten. Darum lohnt es sich, den Brief genau zu wiegen.`,
+    }),
+    life({
+      icon: '🧾',
+      title: 'Steuer: Warum mehr Lohn nie weniger Netto heißt',
+      situation: r`Ein stark vereinfachtes Steuermodell: Bis 12 000 € zahlst du nichts, darüber 20 % **auf den Teil über 12 000 €**. Bricht dein Netto bei 12 001 € ein?`,
+      model: r`Prüfe die Nahtstelle: links 0 €, rechts \(0{,}2\cdot(x-12000)\).`,
+      calc: { 'Steuer bei 12 000 von rechts': [r`0{,}2\cdot(12000-12000)`, r`0`], 'Steuer bei 12 001': [r`0{,}2\cdot(12001-12000)`, r`0{,}2`] },
+      result: r`Kein Sprung: Für einen Euro mehr zahlst du nur **20 Cent**.`,
+      insight: r`Die Steuerfunktion ist stetig gebaut, damit sich Mehrarbeit immer lohnt. Der Steuersatz gilt nur für den zusätzlichen Teil.`,
+    }),
+    life({
+      icon: '🚗',
+      title: 'Tacho: Geschwindigkeit in einem Augenblick',
+      situation: r`Ein Roller hat nach t Sekunden den Weg \(t^2\) Meter zurückgelegt. Wie schnell ist er **genau** bei \(t=3\)?`,
+      model: r`Eine Geschwindigkeit braucht eigentlich eine Zeitspanne h. Rechne den Durchschnitt über h und lass h dann gegen 0 gehen.`,
+      calc: [r`\frac{(3+h)^2-3^2}{h}`, r`\frac{6h+h^2}{h} # ausmultiplizieren, 9 hebt sich weg`, r`6+h # kürzen, h ≠ 0`],
+      result: r`Für \(h\to0\) bleiben **6 m/s**, das sind 21,6 km/h.`,
+      insight: r`Genau das ist die Ableitung. Der Grenzwert ist der Trick, mit dem aus \(\frac00\) eine brauchbare Zahl wird.`,
+      numbers: [r`6\cdot 3{,}6 # 21.6`],
+    }),
+  ],
+  engineering: [
+    life({
+      icon: '🔧',
+      title: 'Fertigungstoleranz: ε und δ in der Werkstatt',
+      situation: r`Ein Hebel überträgt eine Einstellung im Verhältnis 1 zu 4: Drehst du 1 mm, bewegt sich das Werkzeug 4 mm. Das Werkstück darf höchstens 0,1 mm abweichen. Wie genau musst du einstellen?`,
+      model: r`Ergebnisabweichung ist \(4\cdot\) Einstellabweichung. Das soll höchstens \(\varepsilon=0{,}1\) sein.`,
+      calc: [r`4d\le 0{,}1`, r`d\le 0{,}025 # :4`],
+      result: r`Auf **0,025 mm** genau. Das ist das δ.`,
+      insight: r`Je steiler die Übersetzung, desto genauer musst du einstellen. ε-δ ist nichts als Toleranzrechnung.`,
+    }),
+    life({
+      icon: '🔋',
+      title: 'Kondensator: Wann ist er voll?',
+      situation: r`Die Spannung beim Laden ist \(12\cdot(1-e^{-t})\) Volt, t in Sekunden. Welche Spannung hat er nach 3 s, und wo endet es?`,
+      model: r`Einsetzen. Für große t geht \(e^{-t}\) gegen 0.`,
+      calc: { 'Nach 3 s': [r`12\cdot(1-e^{-3}) # # 11.4`] },
+      result: r`Nach 3 s etwa **11,4 V**, Grenzwert **12 V**.`,
+      insight: r`Mathematisch wird er nie ganz voll. In der Praxis gilt er nach fünf Zeitkonstanten als geladen, dann fehlt weniger als 1 %.`,
+      numbers: [r`100\cdot e^{-5} # 0.67`],
+    }),
+  ],
+  practice: [
+    faded('Eine Zeile fehlt', r`Grenzwert von \(\frac{x^2-25}{x-5}\) für \(x\to5\).`, 1, [r`\frac{x^2-25}{x-5}`, r`\frac{(x-5)(x+5)}{x-5} # 3. Binom`, r`x+5 # einsetzen: 10`]),
+    faded('Zwei Zeilen fehlen', r`Zu \(f(x)=5x\) bei \(a=1\) und \(\varepsilon=0{,}1\): Finde δ.`, 2, [r`\left|5x-5\right|<0{,}1`, r`5\cdot\left|x-1\right|<0{,}1 # 5 ausklammern`, r`\left|x-1\right|<0{,}02 # δ = 0,02`]),
+    faded('Drei Zeilen fehlen', r`Für welches a ist f stetig: \(ax+1\) für \(x<2\), \(x^2+3\) für \(x\geq2\)?`, 3, [r`2a+1=2^2+3 # beide Stücke bei 2 gleichsetzen`, r`2a+1=7`, r`2a=6 # −1`, r`a=3 # :2`]),
+  ],
+  quiz: quiz(
+    [r`\(\lim_{x\to3}(x^2+1)\)?`, r`10`, r`3^2+1=10`],
+    [r`\(\lim_{x\to\infty}\frac{5x-1}{x+4}\)?`, r`5`],
+    [r`\(\lim_{x\to\infty}\frac{7}{x}\)?`, r`0`],
+    [r`\(\lim_{x\to0}\frac{x^2+6x}{x}\)?`, r`x+6\to6`, r`\frac{x^2+6x}{x}=x+6`],
+    [r`Links läuft f gegen 2, rechts gegen 5. Grenzwert?`, r`\text{gibt es nicht (Sprung)}`],
+    [r`\(f(x)=2x\), \(\varepsilon=0{,}4\). Welches δ?`, r`\delta=0{,}2`, r`\frac{0{,}4}{2}=0{,}2`],
+  ),
+  summary: [
+    box(r`\text{einsetzen}\to\text{bei }\frac00\text{ kürzen}\to\text{einsetzen}`, r`x\to\infty:\ \text{durch die höchste Potenz teilen}`, r`\text{Grenzwert}\iff\text{links}=\text{rechts}`, r`\text{stetig}\iff\lim_{x\to a}f(x)=f(a)`, r`\text{Gerade: }\delta=\frac{\varepsilon}{\left|m\right|}`),
+    p(r`**Merksatz:** Der Grenzwert fragt, worauf es hinausläuft, nicht was dort steht.`),
+  ],
+});
