@@ -1,0 +1,117 @@
+/** Alltags- und Technikbeispiele der Themenkarte Wurzeln. */
+import type { SheetBlock } from '@core/knowledge/sheet';
+import { tex } from '../knowledge/helpers';
+
+const r = String.raw;
+
+export const ROOTS_EVERYDAY: readonly SheetBlock[] = [
+  {
+    kind: 'life',
+    icon: '🚶',
+    title: 'Abkürzung über die Wiese',
+    situation: r`Der Weg führt 300 m geradeaus und dann im rechten Winkel 400 m weiter. Quer über die Wiese gehst du direkt. Wie viel sparst du?`,
+    model: r`Beide Wege und die Abkürzung bilden ein rechtwinkliges Dreieck. Nach Pythagoras ist das Quadrat der Abkürzung die Summe der beiden Quadrate. Die Wurzel macht aus dem Quadrat wieder eine Länge.`,
+    calc: [{ steps: [{ latex: tex`\sqrt{300^2+400^2}` }, { latex: tex`\sqrt{90000+160000}`, why: 'erst quadrieren, dann addieren' }, { latex: tex`\sqrt{250000}` }, { latex: tex`500` }] }],
+    result: r`500 m statt 700 m: **200 m gespart**.`,
+    insight: r`Aus \(\sqrt{300^2+400^2}\) darfst du **nicht** \(300+400\) machen – sonst gäbe es keine Abkürzungen auf der Welt.`,
+  },
+  {
+    kind: 'life',
+    icon: '🚪',
+    title: 'Schrank aufstellen: Passt er hoch?',
+    situation: r`Du baust einen Schrank liegend auf: 2,00 m hoch, 0,60 m tief. Das Zimmer ist 2,10 m hoch. Lässt er sich aufrichten?`,
+    model: r`Beim Aufrichten steht kurz die Diagonale der Seitenwand senkrecht. Sie ist die längste Strecke und muss unter die Decke passen.`,
+    calc: [{ steps: [{ latex: tex`\sqrt{2^2+0{,}6^2}` }, { latex: tex`\sqrt{4{,}36}`, approx: '2.09' }] }],
+    result: r`Die Diagonale ist etwa 2,09 m. Er passt **ganz knapp**, mit rund 1 cm Luft.`,
+    insight: r`Im Kopf: \(2{,}1^2=4{,}41\) ist größer als 4,36, also ist die Wurzel kleiner als 2,1. Oft reicht der Vergleich der Quadrate, ganz ohne Wurzelziehen.`,
+    numbers: [[tex`2{,}1^2`, '4.41']],
+  },
+  {
+    kind: 'life',
+    icon: '🚗',
+    title: 'Bremsspur: Wie schnell war das Auto?',
+    situation: r`Nach einem Unfall misst die Polizei einen Bremsweg von 64 m. Wie schnell ist das Auto nach der Fahrschul-Faustformel gefahren?`,
+    model: r`Die Faustformel für den Bremsweg lautet: Geschwindigkeit durch 10, das Ergebnis mit sich selbst malnehmen. Hier ist der Weg bekannt und die Geschwindigkeit gesucht.`,
+    formula: tex`s=\left(\frac{v}{10}\right)^2`,
+    calc: [{ steps: [{ latex: tex`\left(\frac{v}{10}\right)^2=64` }, { latex: tex`\frac{v}{10}=\sqrt{64}`, why: 'Wurzel; v ist positiv' }, { latex: tex`\frac{v}{10}=8` }, { latex: tex`v=80`, why: '·10' }] }],
+    domain: { v: 'R+' },
+    result: r`Etwa **80 km/h**.`,
+    insight: r`Vierfacher Bremsweg bedeutet nur doppelte Geschwindigkeit. Andersherum gelesen: Wer doppelt so schnell fährt, braucht viermal so viel Weg.`,
+  },
+  {
+    kind: 'life',
+    icon: '🖨️',
+    title: 'Kopierer: Warum 141 % und 71 %?',
+    situation: r`Am Kopierer steht für A4 auf A3 „141 %“ und für A3 auf A4 „71 %“. Woher kommen diese krummen Zahlen?`,
+    model: r`A3 hat die **doppelte Fläche** von A4. Werden beide Seiten um den Faktor k länger, wächst die Fläche um \(k^2\). Es muss also \(k^2=2\) gelten.`,
+    calc: [
+      { title: 'Vergrößern', steps: [{ latex: tex`k^2=2` }, { latex: tex`k=\sqrt{2}`, approx: '1.41' }] },
+      { title: 'Verkleinern ist der Kehrwert', steps: [{ latex: tex`\frac{1}{\sqrt{2}}` }, { latex: tex`\frac{\sqrt{2}}{2}`, why: 'mit √2 erweitern', approx: '0.71' }] },
+    ],
+    domain: { k: 'R+' },
+    result: r`\(\sqrt2\approx1{,}41\) sind **141 %**, \(\frac{\sqrt2}{2}\approx0{,}71\) sind **71 %**.`,
+    insight: r`Hier siehst du, wozu man den Nenner rational macht: 1 geteilt durch 1,414… ist im Kopf mühsam, 1,414 halbieren ist leicht.`,
+  },
+  {
+    kind: 'life',
+    icon: '🪨',
+    title: 'Stein im Brunnen: Wie lange fällt er?',
+    situation: r`Du lässt einen Stein in einen 45 m tiefen Brunnen fallen. Wie lange dauert es, bis er unten ankommt? Und bei 20 m Tiefe?`,
+    model: r`Beim freien Fall gilt (gerundet, ohne Luftwiderstand) Fallweg = 5 mal Zeit zum Quadrat, in Metern und Sekunden.`,
+    formula: tex`h=5\cdot t^2`,
+    calc: [
+      { title: '45 m', steps: [{ latex: tex`5\cdot t^2=45` }, { latex: tex`t^2=9`, why: ':5' }, { latex: tex`t=3`, why: 'Wurzel, t ist positiv' }] },
+      { title: '20 m', steps: [{ latex: tex`5\cdot t^2=20` }, { latex: tex`t^2=4` }, { latex: tex`t=2` }] },
+    ],
+    domain: { t: 'R+' },
+    result: r`**3 Sekunden** bei 45 m, **2 Sekunden** bei 20 m.`,
+    insight: r`Rechnerisch gibt es auch \(t=-3\). Die Rechnung kennt beide Lösungen, aber nur die positive passt zur Situation.`,
+  },
+  {
+    kind: 'life',
+    icon: '🐠',
+    title: 'Würfel-Aquarium: Welche Kante für 27 Liter?',
+    situation: r`Ein würfelförmiges Aquarium soll 27 Liter fassen. Wie lang ist die Innenkante?`,
+    model: r`1 Liter ist 1 dm³. Das Volumen eines Würfels ist Kante hoch 3, gesucht ist die Kante: die dritte Wurzel.`,
+    calc: [{ steps: [{ latex: tex`\sqrt[3]{27}` }, { latex: tex`\sqrt[3]{3^3}`, why: '27 = 3·3·3' }, { latex: tex`3` }] }],
+    result: r`3 dm, also **30 cm**.`,
+    insight: r`Für das achtfache Volumen brauchst du nur die doppelte Kante, denn \(\sqrt[3]{8}=2\).`,
+  },
+  {
+    kind: 'life',
+    icon: '📈',
+    title: 'Miete: Wie viel Prozent pro Jahr waren das?',
+    situation: r`Eine Miete ist in 3 Jahren von 1000 € auf 1331 € gestiegen, jedes Jahr um denselben Prozentsatz. Um wie viel Prozent pro Jahr?`,
+    model: r`Dreimal wurde mit demselben Faktor q malgenommen: \(1000\cdot q^3=1331\). Der Durchschnitt ist hier eine **dritte Wurzel**, nicht „durch drei teilen“.`,
+    calc: [{ steps: [{ latex: tex`1000\cdot q^3=1331` }, { latex: tex`q^3=1{,}331`, why: ':1000' }, { latex: tex`q=\sqrt[3]{1{,}331}` }, { latex: tex`q=1{,}1`, why: '1,1³ = 1,331' }] }],
+    domain: { q: 'R+' },
+    result: r`**10 % pro Jahr** – nicht 33,1 : 3 ≈ 11 %.`,
+    insight: r`Bei Prozenten, die aufeinander aufbauen, macht die Wurzel das Potenzieren rückgängig.`,
+    numbers: [[tex`\frac{33{,}1}{3}`, '11']],
+  },
+];
+
+export const ROOTS_ENGINEERING: readonly SheetBlock[] = [
+  {
+    kind: 'life',
+    icon: '🚰',
+    title: 'Zwei Rohre durch eines ersetzen',
+    situation: r`Zwei parallele Rohre mit je 50 mm Innendurchmesser sollen durch ein einziges mit gleichem Querschnitt ersetzt werden. Reichen 100 mm, oder ist das zu viel?`,
+    model: r`Die Querschnittsfläche hängt von \(d^2\) ab. Gleicher Querschnitt heißt \(d^2=50^2+50^2\); der Faktor \(\frac{\pi}{4}\) kürzt sich weg.`,
+    calc: [{ steps: [{ latex: tex`\sqrt{50^2+50^2}` }, { latex: tex`\sqrt{2\cdot 50^2}` }, { latex: tex`50\cdot\sqrt{2}`, why: 'teilweise Wurzel ziehen', approx: '70.7' }] }],
+    result: r`Rund **71 mm** genügen. Ein Rohr mit 100 mm hätte den doppelten Querschnitt der beiden kleinen zusammen.`,
+    insight: r`Durchmesser addieren sich nicht, Flächen schon.`,
+    numbers: [[tex`\frac{100^2}{2\cdot 50^2}`, '2.0']],
+  },
+  {
+    kind: 'life',
+    icon: '🪜',
+    title: 'Leiter: Wie hoch reicht sie?',
+    situation: r`Eine 5 m lange Anlegeleiter steht unten 1,50 m von der Wand entfernt. In welcher Höhe liegt sie an?`,
+    model: r`Die Leiter ist die lange Seite im rechtwinkligen Dreieck. Die Höhe ist die Wurzel aus der **Differenz** der Quadrate.`,
+    calc: [{ steps: [{ latex: tex`\sqrt{5^2-1{,}5^2}` }, { latex: tex`\sqrt{25-2{,}25}` }, { latex: tex`\sqrt{22{,}75}`, approx: '4.77' }] }],
+    result: r`In etwa **4,77 m** Höhe.`,
+    insight: r`Obwohl die Leiter 1,50 m absteht, verliert sie nur gut 20 cm Höhe. Auch hier gilt: \(\sqrt{5^2-1{,}5^2}\) ist nicht \(5-1{,}5\).`,
+    numbers: [[tex`5-\sqrt{22{,}75}`, '0.23']],
+  },
+];

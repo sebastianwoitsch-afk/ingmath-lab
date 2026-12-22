@@ -2,6 +2,7 @@
 import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
 import { FN_WHY } from './why';
 import { FN_USES } from './uses';
+import { GROWTH_SHEET } from './sheets/growth';
 import { EQ } from '../equations/ids';
 import { FR } from '../fractions-terms/ids';
 import { PR } from '../powers-roots/ids';
@@ -46,6 +47,7 @@ export const functionsModule: ModulePlugin = {
   keypad: FN_KEYPAD,
   labs: [transformLab, inverseLab, growthLab, sineLab, rationalLab, epsilonDeltaLab],
   laws: FN_LAWS,
+  sheets: [GROWTH_SHEET],
   numberPolicy: fnNumberPolicy,
   solvers: FN_SOLVERS,
   glossary: FN_GLOSSARY,

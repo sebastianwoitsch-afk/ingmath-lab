@@ -19,6 +19,26 @@ export interface SheetStep {
    * Entlogarithmieren mit Definitionsmenge), 'skip' nicht prüfen (Probe, Auswahl nach D).
    */
   readonly rel?: 'eq' | 'implies' | 'skip';
+  /** Gerundeter Wert der (rechten) Seite, z. B. '23.4' – wird als „≈ 23,4“ angezeigt und geprüft. */
+  readonly approx?: string;
+}
+
+/** Zahl aus dem Fließtext: Ausdruck und angegebener (gerundeter) Wert, z. B. ['10\\lg 2', '3.0']. */
+export type SheetNumber = readonly [expr: Latex, value: string];
+
+/** Alltags- oder Technikbeispiel: Situation → Modell → Rechnung → Ergebnis → Erkenntnis. */
+export interface LifeExample {
+  readonly icon: string;
+  readonly title: string;
+  readonly situation: string;
+  readonly model: string;
+  readonly formula?: Latex;
+  readonly calc: readonly { readonly title?: string; readonly steps: readonly SheetStep[] }[];
+  readonly domain?: SheetDomain;
+  readonly result: string;
+  readonly insight: string;
+  /** Alle weiteren Zahlen aus dem Text, die nachgerechnet werden. */
+  readonly numbers?: readonly SheetNumber[];
 }
 
 export type SheetBlock =
@@ -32,6 +52,12 @@ export type SheetBlock =
   | { readonly kind: 'steps'; readonly title: string; readonly steps: readonly SheetStep[]; readonly domain?: SheetDomain }
   /** Falsche Regel mit Gegenbeispiel: `instance` muss falsch sein, `right` richtig. */
   | { readonly kind: 'wrong'; readonly wrong: Latex; readonly instance: Latex; readonly counter: string; readonly right: Latex; readonly domain?: SheetDomain }
+  /** Leitbild: Alltagssituation, Übersetzung in die Formel und die Grenze des Bildes. */
+  | { readonly kind: 'analogy'; readonly title: string; readonly picture: string; readonly map: readonly (readonly [picture: string, math: string])[]; readonly limit: string }
+  /** Ausführliches Beispiel zum Aufklappen. */
+  | ({ readonly kind: 'life' } & LifeExample)
+  /** Lückenbeispiel: die letzten `hide` Zeilen sind verdeckt und werden einzeln aufgedeckt. */
+  | { readonly kind: 'faded'; readonly title: string; readonly task: string; readonly hide: number; readonly steps: readonly SheetStep[]; readonly domain?: SheetDomain }
   | { readonly kind: 'note'; readonly tone: 'tip' | 'warn'; readonly text: string }
   /** Mini-Übung: Frage und Lösung zum Aufdecken; `check` wird im Test nachgerechnet. */
   | { readonly kind: 'quiz'; readonly items: readonly { readonly q: string; readonly answer: Latex; readonly check?: Latex }[] }
@@ -62,4 +88,6 @@ export interface TopicSheet {
   readonly sections: readonly SheetSection[];
   /** Zahlenaussagen aus Tabellen und Text, die im Test nachgerechnet werden. */
   readonly facts?: readonly Latex[];
+  /** Gerundete Zahlen aus Tabellen und Text. */
+  readonly numbers?: readonly SheetNumber[];
 }

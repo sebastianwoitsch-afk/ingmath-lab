@@ -16,7 +16,7 @@ async def main():
         await pg.screenshot(path='/tmp/tour/sh-top.png')
         sc = pg.locator('[data-testid=sheet-screen] .overflow-y-auto').first
         for name, sec in [('lgln','lg-ln'),('laws','laws'),('methods','methods'),('quiz','quiz')]:
-            await pg.locator(f'[data-testid=sheet-screen] nav button').nth(['idea','prereq','definition','lg-ln','special','laws','methods','mistakes','tricks','quiz','summary'].index(sec)).click()
+            await pg.locator(f'[data-testid=sheet-screen] nav button').nth(['idea','prereq','definition','lg-ln','special','laws','methods','mistakes','tricks','life','faded','quiz','summary'].index(sec)).click()
             await pg.wait_for_timeout(700)
             if sec=='quiz':
                 await pg.get_by_role('button', name='Lösung').first.click(); await pg.wait_for_timeout(300)

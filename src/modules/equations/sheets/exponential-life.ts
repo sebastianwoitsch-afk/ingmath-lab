@@ -1,0 +1,101 @@
+/** Alltags- und Technikbeispiele der Themenkarte Exponentialgleichungen. */
+import type { SheetBlock } from '@core/knowledge/sheet';
+import { tex } from '../knowledge/helpers';
+
+const r = String.raw;
+
+export const EXP_EVERYDAY: readonly SheetBlock[] = [
+  {
+    kind: 'life',
+    icon: '🌙',
+    title: 'Koffein: Wann ist der Nachmittagskaffee abgebaut?',
+    situation: r`Du trinkst um 14 Uhr einen großen Kaffee mit 160 mg Koffein. Dein Körper baut in etwa 5 Stunden die Hälfte ab (das schwankt von Mensch zu Mensch). Wann sind nur noch 40 mg übrig?`,
+    model: r`Alle 5 Stunden wird halbiert. Nach t Stunden sind \(\frac t5\) Halbierungen vergangen.`,
+    formula: tex`K(t)=160\cdot\left(\frac{1}{2}\right)^{\frac{t}{5}}`,
+    calc: [{ steps: [{ latex: tex`160\cdot\left(\frac{1}{2}\right)^{\frac{t}{5}}=40` }, { latex: tex`\left(\frac{1}{2}\right)^{\frac{t}{5}}=\frac{1}{4}`, why: ':160' }, { latex: tex`\left(\frac{1}{2}\right)^{\frac{t}{5}}=\left(\frac{1}{2}\right)^2`, why: 'gleiche Basis' }, { latex: tex`\frac{t}{5}=2`, why: 'Exponenten vergleichen' }, { latex: tex`t=10` }] }],
+    result: r`Nach 10 Stunden, also erst um **Mitternacht**.`,
+    insight: r`Hier brauchst du keinen Logarithmus: Wer \(\frac14=\left(\frac12\right)^2\) sieht, ist sofort fertig. Prüfe immer zuerst, ob sich beide Seiten mit derselben Basis schreiben lassen.`,
+  },
+  {
+    kind: 'life',
+    icon: '🍗',
+    title: 'Hähnchensalat in der Sonne: Wann wird es kritisch?',
+    situation: r`Auf einem Hähnchensalat sitzen 100 Bakterien pro Gramm. Bei Wärme verdoppeln sie sich unter günstigen Bedingungen etwa alle 20 Minuten. Wann sind es rund 100 000?`,
+    model: r`Nach t Minuten hat es \(\frac{t}{20}\) Verdopplungen gegeben. Wir rechnen mit 102 400, weil das genau \(100\cdot2^{10}\) ist.`,
+    formula: tex`B(t)=100\cdot 2^{\frac{t}{20}}`,
+    calc: [{ steps: [{ latex: tex`100\cdot 2^{\frac{t}{20}}=102400` }, { latex: tex`2^{\frac{t}{20}}=1024`, why: ':100' }, { latex: tex`2^{\frac{t}{20}}=2^{10}` }, { latex: tex`\frac{t}{20}=10`, why: 'Exponenten vergleichen' }, { latex: tex`t=200` }] }],
+    result: r`Nach 200 Minuten, also gut **3 Stunden**: tausendmal so viele.`,
+    insight: r`Die ersten zwei Stunden sieht alles harmlos aus, dann geht es sehr schnell. Darum gehört Salat in die Kühltasche.`,
+    numbers: [[tex`100\cdot 2^{\frac{120}{20}}`, '6400']],
+  },
+  {
+    kind: 'life',
+    icon: '🚘',
+    title: 'Auto: Wann ist es nur noch die Hälfte wert?',
+    situation: r`Ein Auto kostet 24 000 € und verliert jedes Jahr 15 % seines aktuellen Werts. Wann ist es nur noch 12 000 € wert?`,
+    model: r`15 % weniger heißt: 85 % bleiben, also jedes Jahr mal 0,85.`,
+    formula: tex`W(t)=24000\cdot 0{,}85^t`,
+    calc: [{ steps: [{ latex: tex`24000\cdot 0{,}85^t=12000` }, { latex: tex`0{,}85^t=0{,}5`, why: ':24000' }, { latex: tex`t\cdot\ln 0{,}85=\ln 0{,}5`, why: 'ln, Potenzgesetz' }, { latex: tex`t=\frac{\ln 0{,}5}{\ln 0{,}85}`, why: ': ln 0,85', approx: '4.27' }] }],
+    result: r`Nach gut **4 Jahren** und 3 Monaten.`,
+    insight: r`Beide Logarithmen sind negativ, das Ergebnis ist positiv. Bekommst du eine negative Zeit heraus, prüf zuerst, ob oben und unten dasselbe Vorzeichen steht.`,
+  },
+  {
+    kind: 'life',
+    icon: '🎯',
+    title: 'Sparziel: Wann reicht es für den Führerschein?',
+    situation: r`Du hast 2000 € zu 4 % Zinsen pro Jahr angelegt und brauchst 3000 €. Wie lange musst du warten, wenn du nichts einzahlst?`,
+    model: r`Jedes Jahr mal 1,04. Gesucht ist die Zahl der Jahre im Exponenten.`,
+    calc: [{ steps: [{ latex: tex`2000\cdot 1{,}04^n=3000` }, { latex: tex`1{,}04^n=1{,}5`, why: ':2000' }, { latex: tex`n\cdot\ln 1{,}04=\ln 1{,}5`, why: 'ln, Potenzgesetz' }, { latex: tex`n=\frac{\ln 1{,}5}{\ln 1{,}04}`, approx: '10.3' }] }],
+    result: r`Nach **11 Jahren** (nach 10 fehlt noch ein bisschen).`,
+    insight: r`Wichtig ist die Reihenfolge: **erst** durch 2000 teilen, **dann** logarithmieren. Und am Ende überlegen, ob auf- oder abgerundet werden muss.`,
+    numbers: [[tex`2000\cdot 1{,}04^{10}`, '2960.49']],
+  },
+  {
+    kind: 'life',
+    icon: '🔋',
+    title: 'Handy-Akku: Nach wie vielen Ladungen sind es nur noch 80 %?',
+    situation: r`Angenommen, ein Akku verliert bei jeder vollen Ladung 0,04 % seiner aktuellen Kapazität. Nach wie vielen Ladungen hat er noch 80 %?`,
+    model: r`Pro Ladung bleiben 99,96 %, also mal 0,9996.`,
+    calc: [{ steps: [{ latex: tex`0{,}9996^n=0{,}8` }, { latex: tex`n\cdot\ln 0{,}9996=\ln 0{,}8`, why: 'ln, Potenzgesetz' }, { latex: tex`n=\frac{\ln 0{,}8}{\ln 0{,}9996}`, approx: '558' }] }],
+    result: r`Nach etwa **560 Ladungen**, bei täglichem Laden rund anderthalb Jahre.`,
+    insight: r`Im Kopf geht es fast genauso gut: Für sehr kleine Änderungen ist \(\ln(1-x)\approx-x\), also \(n\approx\frac{0{,}223}{0{,}0004}\approx558\).`,
+    numbers: [[tex`-\ln 0{,}8`, '0.223'], [tex`\frac{0{,}223}{0{,}0004}`, '558'], [tex`\frac{558}{365}`, '1.5']],
+  },
+  {
+    kind: 'life',
+    icon: '⛰️',
+    title: 'Bergsteigen: Wo ist der Luftdruck nur noch halb so groß?',
+    situation: r`Beim Aufstieg wird der Luftdruck immer kleiner. In welcher Höhe ist er halb so groß wie am Meer?`,
+    model: r`Der Luftdruck nimmt mit der Höhe exponentiell ab. Mit der Höhe h in Kilometern gilt näherungsweise:`,
+    formula: tex`p(h)=1013\cdot e^{-\frac{h}{8}}`,
+    calc: [{ steps: [{ latex: tex`e^{-\frac{h}{8}}=\frac{1}{2}`, why: 'durch 1013 geteilt' }, { latex: tex`-\frac{h}{8}=\ln\frac{1}{2}`, why: 'ln' }, { latex: tex`h=8\cdot\ln 2`, why: '·(−8), Kehrwertregel', approx: '5.5' }] }],
+    result: r`In etwa **5,5 km** Höhe. Auf dem Mount Everest ist es nur noch rund ein Drittel.`,
+    insight: r`Der Startwert 1013 kürzt sich weg. Die „Halbwertshöhe“ ist überall gleich: Alle 5,5 km halbiert sich der Druck erneut.`,
+    numbers: [[tex`e^{-\frac{8{,}8}{8}}`, '0.33']],
+  },
+];
+
+export const EXP_ENGINEERING: readonly SheetBlock[] = [
+  {
+    kind: 'life',
+    icon: '🔥',
+    title: 'Härten: Wann darf man das Werkstück anfassen?',
+    situation: r`Ein Werkstück kommt mit 820 °C aus dem Ofen und kühlt in einer 20 °C warmen Halle ab. Ab 60 °C darf man es mit Handschuhen weiterverarbeiten. Aus einer Messung kennst du \(k=0{,}1\) pro Minute.`,
+    model: r`Wie beim Kaffee nimmt der Unterschied zur Umgebung exponentiell ab, hier anfangs 800 Grad.`,
+    formula: tex`T(t)=20+800\cdot e^{-0{,}1t}`,
+    calc: [{ steps: [{ latex: tex`20+800\cdot e^{-0{,}1t}=60` }, { latex: tex`800\cdot e^{-0{,}1t}=40`, why: '−20' }, { latex: tex`e^{-0{,}1t}=\frac{1}{20}`, why: ':800' }, { latex: tex`-0{,}1t=-\ln 20`, why: 'ln, Kehrwertregel' }, { latex: tex`t=10\cdot\ln 20`, why: '·(−10)', approx: '30' }] }],
+    result: r`Nach rund **30 Minuten**.`,
+    insight: r`Reihenfolge wie beim Zwiebelschälen: erst plus 20, dann mal 800, zuletzt das e weg. Wer ln auf die ganze linke Seite loslässt, bevor die 20 weg ist, kommt nicht weiter.`,
+  },
+  {
+    kind: 'life',
+    icon: '🏘️',
+    title: 'Zwei Orte: Wann sind sie gleich groß?',
+    situation: r`Ort A hat 20 000 Einwohner und wächst um 3 % im Jahr. Ort B hat 30 000 und schrumpft um 1 %. Für die Planung der gemeinsamen Kläranlage willst du wissen: Wann sind beide gleich groß?`,
+    model: r`Zwei verschiedene Basen, also hilft kein Vergleich der Exponenten. Trick: Alles mit t auf eine Seite bringen und zu **einer** Potenz zusammenfassen.`,
+    calc: [{ steps: [{ latex: tex`20000\cdot 1{,}03^t=30000\cdot 0{,}99^t` }, { latex: tex`\frac{1{,}03^t}{0{,}99^t}=1{,}5`, why: ':20000, :0,99ᵗ' }, { latex: tex`\left(\frac{1{,}03}{0{,}99}\right)^t=1{,}5`, why: 'gleicher Exponent' }, { latex: tex`t=\frac{\ln 1{,}5}{\ln\frac{1{,}03}{0{,}99}}`, why: 'ln', approx: '10.2' }] }],
+    result: r`Nach gut **10 Jahren**, mit je etwa 27 000 Einwohnern.`,
+    insight: r`Auch Gleichungen mit zwei Basen lassen sich auf den Standardfall \(b^t=c\) zurückführen.`,
+    numbers: [[tex`\frac{20000\cdot 1{,}03^{10{,}24}}{1000}`, '27']],
+  },
+];

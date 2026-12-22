@@ -2,6 +2,7 @@
 import { EQ_CALCULATOR } from './calculator';
 import { EQ_WHY } from './why';
 import { EQ_USES } from './uses';
+import { EXPONENTIAL_EQ_SHEET } from './sheets/exponential';
 import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
 import { EQ_SOLVERS } from './solvers';
 import { EQ_GLOSSARY } from './glossary';
@@ -42,6 +43,7 @@ export const equationsModule: ModulePlugin = {
   keypad: EQ_KEYPAD,
   labs: [balanceLab, parabolaLab, numberLineLab, newtonLab],
   laws: EQ_LAWS,
+  sheets: [EXPONENTIAL_EQ_SHEET],
   numberPolicy: eqNumberPolicy,
   solvers: EQ_SOLVERS,
   glossary: EQ_GLOSSARY,

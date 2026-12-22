@@ -448,3 +448,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - `app/services/sheets.ts`; `settings.sheetsSeen` (geöffnet = gesehen).
 - UI: `ui/sheets/` (SheetScreen, Bausteine, Liste), `ui/nav/ThreeDotMenu.tsx` – ⋮ im App-Kopf und in jeder Aufgabe; Kategorie „📄 Themenkarten“ in Wissen; Knopf auf der Skill-Seite im Lexikon; Einstiegskarte vor dem ersten Üben eines Skills mit ungesehener Karte (auch beim freien Üben).
 - Parser: Malpunkt vor \lg und \log darf fehlen (2\lg 5).
+
+## 30. Themenkarten Paket A (2.0.0-p12)
+
+- Neue Bausteine in `core/knowledge/sheet.ts`: `analogy` (Leitbild mit Übersetzung und Grenze), `life` (Situation → Modell → Rechnung → Ergebnis → Erkenntnis, zum Aufklappen), `faded` (Lückenbeispiel, Zeilen einzeln aufdecken); `approx` an Rechenzeilen und `numbers` für gerundete Werte.
+- `verify-sheet.ts` prüft zusätzlich gerundete Werte auf alle angegebenen Stellen. Zentraler Test `app/services/sheets.test.ts` für alle Karten (Rechnung, Verweise, Pflichtbausteine, Formelauszeichnung).
+- Karten: Potenzen, Wurzeln, Logarithmus (`modules/powers-roots/sheets`), Exponentialgleichungen (`modules/equations/sheets`), Exponentialfunktion und Wachstum (`modules/functions/sheets`); Beispiele jeweils in `*-life.ts`.

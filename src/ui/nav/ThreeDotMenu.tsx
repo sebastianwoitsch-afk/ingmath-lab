@@ -15,7 +15,7 @@ function MenuPanel({ title, items, onClose }: { title?: string | undefined; item
   return (
     <>
       <button type="button" aria-label="Menü schließen" className="fixed inset-0 z-40 cursor-default" onClick={onClose} />
-      <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-line bg-surface shadow-xl">
+      <div role="menu" className="absolute right-0 top-full z-50 mt-1 w-72 max-w-[calc(100vw-1.5rem)] max-h-[70vh] overflow-y-auto rounded-2xl border border-line bg-surface shadow-xl">
         {title && <div className="border-b border-line px-3 py-2 text-xs text-muted">{title}</div>}
         {items.map((it, i) => (
           <button

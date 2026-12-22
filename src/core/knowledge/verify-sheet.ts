@@ -6,10 +6,10 @@
 import { parseLatex } from '../cas/adapter/latex-parser';
 import { checkEquivalence } from '../cas/equivalence';
 import { evalFloat } from '../math/evaluate';
-import { variables } from '../math/ast';
+import { isOp, variables } from '../math/ast';
 import type { DomainSpec, ExprNode } from '../math/types';
 import { splitEquation } from './verify';
-import type { SheetDomain, TopicSheet } from './sheet';
+import type { SheetDomain, SheetNumber, SheetStep, TopicSheet } from './sheet';
 
 export interface SheetIssue {
   readonly sheet: string;
@@ -47,6 +47,53 @@ function holds(latex: string, d?: SheetDomain): 'yes' | 'no' | 'unreadable' {
   return rel === 'equivalent' ? 'yes' : 'no';
 }
 
+/** Stimmt der angegebene Wert auf alle angegebenen Stellen (richtig gerundet)? */
+function roundsTo(x: number | undefined, value: string): boolean {
+  const digits = value.split('.')[1]?.length ?? 0;
+  return x !== undefined && Math.abs(x - Number(value)) <= 0.5 * 10 ** -digits + 1e-9;
+}
+
+function checkNumber([expr, value]: SheetNumber, add: (m: string) => void): void {
+  let x: number | undefined;
+  try {
+    x = evalFloat(parseLatex(expr), {});
+  } catch {
+    return add(`Zahl nicht lesbar: ${expr}`);
+  }
+  if (!roundsTo(x, value)) add(`${expr} ist ${x}, angegeben ist ${value}`);
+}
+
+function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain | undefined, add: (m: string) => void): void {
+  const asts: ExprNode[] = [];
+  for (const s of steps) {
+    try {
+      asts.push(parseLatex(s.latex));
+    } catch {
+      return add(`${title}: Zeile nicht lesbar: ${s.latex}`);
+    }
+  }
+  steps.forEach((s, k) => {
+    const node = asts[k]!;
+    if (s.approx) {
+      const x = evalFloat(isOp(node, 'Equal') ? node.args[1]! : node, {});
+      if (!roundsTo(x, s.approx)) add(`${title}: ${s.latex} ist ${x}, angegeben ist ${s.approx}`);
+    }
+    const rel = s.rel ?? 'eq';
+    if (k === 0 || rel === 'skip') return;
+    const prev = asts[k - 1]!;
+    let ok: boolean;
+    if (variables(prev).size + variables(node).size === 0) {
+      const x = evalFloat(prev, {});
+      const y = evalFloat(node, {});
+      ok = x !== undefined && y !== undefined && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x));
+    } else {
+      const r = checkEquivalence(prev, node, { domain: domainOf([prev, node], d), samples: 30 }).relation;
+      ok = r === 'equivalent' || (rel === 'implies' && (r === 'implied' || r === 'equivalent-restricted'));
+    }
+    if (!ok) add(`${title}: Zeile ${k + 1} folgt nicht aus Zeile ${k} (${steps[k - 1]!.latex} → ${s.latex})`);
+  });
+}
+
 export function verifySheet(sheet: TopicSheet): SheetIssue[] {
   const issues: SheetIssue[] = [];
   const add = (where: string, message: string) => issues.push({ sheet: sheet.id, where, message });
@@ -57,33 +104,14 @@ export function verifySheet(sheet: TopicSheet): SheetIssue[] {
         const r = holds(b.verifyAs ?? b.latex, b.domain);
         if (r !== 'yes') add(where, `Formel ${r === 'no' ? 'gilt nicht' : 'nicht lesbar'}: ${b.verifyAs ?? b.latex}`);
       }
-      if (b.kind === 'steps') {
-        const asts: ExprNode[] = [];
-        for (const s of b.steps) {
-          try {
-            asts.push(parseLatex(s.latex));
-          } catch {
-            add(where, `Zeile nicht lesbar: ${s.latex}`);
-            return;
-          }
-        }
-        for (let k = 1; k < asts.length; k++) {
-          const rel = b.steps[k]!.rel ?? 'eq';
-          if (rel === 'skip') continue;
-          const a = asts[k - 1]!;
-          const c = asts[k]!;
-          const vars = variables(a).size + variables(c).size;
-          let ok: boolean;
-          if (vars === 0) {
-            const x = evalFloat(a, {});
-            const y = evalFloat(c, {});
-            ok = x !== undefined && y !== undefined && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x));
-          } else {
-            const r = checkEquivalence(a, c, { domain: domainOf([a, c], b.domain), samples: 30 }).relation;
-            ok = r === 'equivalent' || (rel === 'implies' && (r === 'implied' || r === 'equivalent-restricted'));
-          }
-          if (!ok) add(where, `${b.title}: Zeile ${k + 1} folgt nicht aus Zeile ${k} (${b.steps[k - 1]!.latex} → ${b.steps[k]!.latex})`);
-        }
+      if (b.kind === 'steps') checkSteps(b.title, b.steps, b.domain, (m) => add(where, m));
+      if (b.kind === 'faded') {
+        checkSteps(b.title, b.steps, b.domain, (m) => add(where, m));
+        if (b.hide < 1 || b.hide >= b.steps.length) add(where, `${b.title}: mindestens eine Zeile muss sichtbar und eine verdeckt sein`);
+      }
+      if (b.kind === 'life') {
+        for (const c of b.calc) checkSteps(b.title, c.steps, b.domain, (m) => add(where, m));
+        for (const n of b.numbers ?? []) checkNumber(n, (m) => add(where, `${b.title}: ${m}`));
       }
       if (b.kind === 'wrong') {
         if (holds(b.instance) !== 'no') add(where, `falsche Regel ohne Gegenbeispiel: ${b.instance}`);
@@ -95,5 +123,6 @@ export function verifySheet(sheet: TopicSheet): SheetIssue[] {
     });
   }
   for (const f of sheet.facts ?? []) if (holds(f) !== 'yes') add('Zahlenaussagen', `stimmt nicht: ${f}`);
+  for (const n of sheet.numbers ?? []) checkNumber(n, (m) => add('Gerundete Zahlen', m));
   return issues;
 }

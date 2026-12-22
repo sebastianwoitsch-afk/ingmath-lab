@@ -14,7 +14,7 @@ interface TermIndex {
 }
 
 /** Zu allgemeine Wörter, die im Fließtext fast immer etwas anderes meinen. */
-const STOP = new Set(['zahlen', 'werte', 'menge', 'summe', 'gleich', 'teilen', 'faktor', 'kürzen', 'grenze', 'lösung', 'stelle', 'punkt', 'graph', 'term', 'terme', 'basis', 'probe', 'quadrat', 'wurzel', 'potenz', 'bruch', 'zähler', 'nenner', 'nicht', 'prozent', 'immer', 'keine', 'gleichung', 'variable', 'daraus folgt', 'wenn dann']);
+const STOP = new Set(['zahlen', 'werte', 'menge', 'summe', 'gleich', 'teilen', 'faktor', 'kürzen', 'grenze', 'lösung', 'stelle', 'punkt', 'graph', 'term', 'terme', 'basis', 'probe', 'quadrat', 'wurzel', 'potenz', 'bruch', 'zähler', 'nenner', 'nicht', 'prozent', 'immer', 'keine', 'gleichung', 'variable', 'minus', 'durch', 'gegen', 'geteilt', 'kleiner', 'kleiner als', 'größer', 'größer als', 'mindestens', 'höchstens', 'daraus folgt', 'wenn dann']);
 
 const usable = (p: string): boolean => {
   const t = p.trim();

@@ -99,6 +99,9 @@ math-field:focus-within {
   line-height: 1.6;
   overflow-x: auto;
   overflow-y: hidden;
+  /* Innenrand mit Gegen-Außenrand: Nenner und Klammern werden nicht abgeschnitten, die Zeilenhöhe bleibt gleich */
+  padding-block: 0.35em;
+  margin-block: -0.35em;
   max-width: 100%;
   scrollbar-width: none;
 }

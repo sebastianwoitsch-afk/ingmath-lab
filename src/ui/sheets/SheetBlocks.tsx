@@ -1,18 +1,11 @@
 /** Darstellung der Bausteine einer Themenkarte (Absatz, Tabelle, Formel, Rechenweg …). */
 import { useState } from 'react';
 import type { SheetBlock } from '@core/knowledge/sheet';
-import { MathStatic, RichText } from '../math/MathStatic';
+import { MathStatic } from '../math/MathStatic';
 import { useKnowledgeNav } from '../knowledge/nav';
+import { AnalogyView, FadedView, LifeView, StepLines } from './SheetExamples';
+import { SheetText } from './SheetText';
 
-/** RichText mit **fett**. */
-export function SheetText({ text, className = '' }: { text: string; className?: string }) {
-  const parts = text.split(/\*\*(.+?)\*\*/g);
-  return (
-    <span className={className}>
-      {parts.map((p, i) => (i % 2 === 1 ? <strong key={i} className="font-semibold"><RichText text={p} /></strong> : <RichText key={i} text={p} terms />))}
-    </span>
-  );
-}
 
 function Quiz({ items }: { items: Extract<SheetBlock, { kind: 'quiz' }>['items'] }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
@@ -89,11 +82,11 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
       );
     case 'formula':
       return b.law ? (
-        <button type="button" onClick={() => nav.openLaw(b.law!)} className="block w-full overflow-x-auto rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-center active:bg-accent/10" aria-label="Formel – Wissenskarte öffnen">
+        <button type="button" onClick={() => nav.openLaw(b.law!)} className="block w-full overflow-x-auto overflow-y-hidden rounded-xl border border-accent/30 bg-accent/5 px-3 py-3 text-center active:bg-accent/10" aria-label="Formel – Wissenskarte öffnen">
           <MathStatic latex={b.latex} className="text-lg" />
         </button>
       ) : (
-        <div className="overflow-x-auto rounded-xl bg-surface2 px-3 py-2 text-center">
+        <div className="overflow-x-auto overflow-y-hidden rounded-xl bg-surface2 px-3 py-3 text-center">
           <MathStatic latex={b.latex} className="text-lg" />
         </div>
       );
@@ -103,19 +96,15 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
           <div className="mb-1 text-xs text-muted">
             Beispiel: <SheetText text={b.title} />
           </div>
-          <div className="space-y-1">
-            {b.steps.map((s, i) => (
-              <div key={i} className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 overflow-x-auto">
-                  {i > 0 && <span className="mr-1 text-muted">{s.rel === 'implies' ? '⇒' : s.rel === 'skip' ? '→' : '='}</span>}
-                  <MathStatic latex={s.latex} />
-                </span>
-                {s.why && <span className="shrink-0 text-right text-xs text-muted">{s.why}</span>}
-              </div>
-            ))}
-          </div>
+          <StepLines steps={b.steps} />
         </div>
       );
+    case 'analogy':
+      return <AnalogyView b={b} />;
+    case 'life':
+      return <LifeView b={b} />;
+    case 'faded':
+      return <FadedView b={b} />;
     case 'wrong':
       return (
         <div className="rounded-xl border border-bad/30 bg-bad/5 p-3 text-sm">
@@ -144,7 +133,7 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
       return (
         <div className="space-y-1.5 rounded-xl border-2 border-accent/40 bg-accent/5 p-3">
           {b.lines.map((l, i) => (
-            <div key={i} className="overflow-x-auto">
+            <div key={i} className="overflow-x-auto overflow-y-hidden py-1.5">
               <MathStatic latex={l} />
             </div>
           ))}

@@ -8,7 +8,8 @@ import type { TopicSheet } from '@core/knowledge/sheet';
 import { Button } from '../primitives';
 import { useApp } from '../../app/context';
 import { isSheetSeen, withSheetSeen } from '../../app/services/sheets';
-import { SheetBlockView, SheetText } from './SheetBlocks';
+import { SheetBlockView } from './SheetBlocks';
+import { SheetText } from './SheetText';
 
 export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet: TopicSheet; section?: string; onClose: () => void; continueLabel?: string }) {
   const scroller = useRef<HTMLDivElement>(null);
@@ -38,7 +39,7 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
         </button>
         <div className="min-w-0 flex-1">
           <div className="text-xs text-muted">Themenkarte · ca. {sheet.minutes} Min.</div>
-          <h2 className="truncate text-lg font-semibold">
+          <h2 className="text-lg font-semibold leading-snug">
             {sheet.icon} {sheet.title}
           </h2>
         </div>
@@ -50,7 +51,7 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
         <nav aria-label="Inhalt" className="mt-3 flex flex-wrap gap-1.5">
           {sheet.sections.map((s) => (
             <button key={s.id} type="button" onClick={() => jump(s.id)} className="min-h-8 rounded-full border border-line px-2.5 text-xs text-muted active:bg-surface2">
-              {s.title.replace(/^\d+a?\.\s*/, '')}
+              {s.title.replace(/^\d+[a-z]?\.\s*/, '')}
             </button>
           ))}
         </nav>

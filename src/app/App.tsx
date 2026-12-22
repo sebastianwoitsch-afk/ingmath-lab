@@ -296,7 +296,7 @@ function MainTabs({
 function MainMenu({ onKnowledge }: { onKnowledge: () => void }) {
   const nav = useKnowledgeNav();
   const items = [
-    ...allSheets().map((s) => ({ icon: s.icon, label: `Themenkarte: ${s.title}`, hint: `ca. ${s.minutes} Min.`, onSelect: () => nav.openSheet(s.id), testId: `menu-sheet-${s.id}` })),
+    ...allSheets().map((s) => ({ icon: s.icon, label: s.title, hint: `ca. ${s.minutes} Min.`, onSelect: () => nav.openSheet(s.id), testId: `menu-sheet-${s.id}` })),
     { icon: '📚', label: 'Alle Karten in Wissen', onSelect: onKnowledge },
   ];
   return <ThreeDotMenu title="Themenkarten" items={items} />;

@@ -8,6 +8,7 @@ import { fnSkill } from '../../functions/ids';
 import type { TopicSheet } from '@core/knowledge/sheet';
 import { PR, prSkill } from '../ids';
 import { L, tex } from '../knowledge/helpers';
+import { LOG_ENGINEERING, LOG_EVERYDAY } from './logarithm-life';
 
 const r = String.raw;
 
@@ -16,7 +17,7 @@ export const LOGARITHM_SHEET: TopicSheet = {
   moduleId: PR,
   title: 'Logarithmus',
   icon: '🪜',
-  minutes: 10,
+  minutes: 15,
   skills: [prSkill('log-definition'), prSkill('log-laws')],
   related: [eqSkill('exp-equations'), fnSkill('exp')],
   lead: r`Der Logarithmus sucht den Exponenten: „Basis hoch wie viel ergibt die Zahl?“ Alle Logarithmengesetze sind Potenzgesetze, rückwärts gelesen.`,
@@ -26,6 +27,19 @@ export const LOGARITHM_SHEET: TopicSheet = {
       title: '1. Worum geht es?',
       forSkills: [prSkill('log-definition')],
       blocks: [
+        {
+          kind: 'analogy',
+          title: 'eine Stoppuhr für Wachstum',
+          picture: r`In einer Schale verdoppeln sich Bakterien jede Stunde. Die Potenz fragt: „Wie viele sind es nach 5 Stunden?“ Der Logarithmus fragt andersherum: „Jetzt sind es 32-mal so viele. **Wie lange hat das gedauert?**“`,
+          map: [
+            ['Verdopplung pro Stunde', r`Basis 2`],
+            ['es sind 32-mal so viele', r`\(x=32\)`],
+            ['vergangene Stunden', r`\(\log_2 32=5\)`],
+            ['erst 8-mal, dann noch 4-mal so viele: Zeiten addieren', r`\(\log_2(8\cdot4)=3+2\)`],
+            ['auf ein Viertel: die Uhr läuft rückwärts', r`\(\log_2rac14=-2\)`],
+          ],
+          limit: r`Eine negative Anzahl oder gar nichts erreichst du durch Verdoppeln nie, egal wie lange du wartest. Darum gibt es \(\log_2 0\) und \(\log_2(-4)\) nicht. Für ln stell dir statt Verdopplung stetiges Wachstum vor (Abschnitt 3a).`,
+        },
         { kind: 'p', text: r`Bei einer Potenz gibt es drei Größen: Basis, Exponent und Ergebnis. Jede Rechenart fragt nach einer anderen.` },
         {
           kind: 'table',
@@ -113,7 +127,7 @@ export const LOGARITHM_SHEET: TopicSheet = {
         },
         { kind: 'h', text: 'So hängen lg und ln zusammen' },
         { kind: 'formula', latex: tex`\ln x=\ln 10\cdot\lg x`, check: 'identity', domain: { x: 'R+' }, law: L('log-base-change') },
-        { kind: 'p', text: r`Also \(\ln x\approx2{,}303\cdot\lg x\) und \(\lg x\approx0{,}434\cdot\ln x\). Beispiel: \(\lg 1000=3\), also \(\ln 1000\approx 3\cdot2{,}303=6{,}908\).` },
+        { kind: 'p', text: r`Also \(\ln x\approx2{,}303\cdot\lg x\) und \(\lg x\approx0{,}434\cdot\ln x\). Beispiel: \(\lg 1000=3\), also \(\ln 1000\approx 3\cdot2{,}3026\approx6{,}908\).` },
         {
           kind: 'note',
           tone: 'warn',
@@ -219,13 +233,13 @@ export const LOGARITHM_SHEET: TopicSheet = {
       blocks: [
         {
           kind: 'table',
-          head: ['Fehler', 'Warum falsch', 'Richtig'],
+          head: ['Fehler', 'Warum, und wie es richtig ist'],
           rows: [
-            [r`\(\log_2 8=4\) (8 : 2 gerechnet)`, r`\(2^4=16\), nicht 8`, r`\(\log_2 8=3\), weil \(2^3=8\)`],
-            [r`\(3e^{2x}=12\Rightarrow\ln3+2x=12\)`, 'nur die linke Seite logarithmiert', r`\(\ln3+2x=\ln12\) – oder erst teilen: \(e^{2x}=4\)`],
-            [r`\(\lg(x-3)=\lg x-\lg 3\)`, 'Summen und Differenzen im Argument lassen sich nicht zerlegen', 'so stehen lassen'],
-            [r`\(x=-2\) bei \(\lg x+\lg(x-3)=1\) behalten`, r`\(\lg(-2)\) ist nicht definiert`, 'Definitionsmenge zuerst, Probe am Ende'],
-            [r`\(\ln(-x)=-\ln x\)`, r`das Minus gehört zum Argument; \(\ln(-x)\) gibt es nur für \(x<0\)`, r`\(-\ln x=\ln\frac1x\)`],
+            [r`\(\log_2 8=4\) (8 : 2 gerechnet)`, r`\(2^4=16\), nicht 8. **Richtig:** 3, weil \(2^3=8\)`],
+            [r`\(3e^{2x}=12\) wird zu \(\ln3+2x=12\)`, r`Nur die linke Seite logarithmiert. **Richtig:** \(\ln3+2x=\ln12\), oder erst teilen: \(e^{2x}=4\)`],
+            [r`\(\lg(x-3)\) wird zu \(\lg x-\lg 3\)`, r`Summen und Differenzen im Argument lassen sich nicht zerlegen. **Richtig:** stehen lassen`],
+            [r`\(x=-2\) bei \(\lg x+\lg(x-3)=1\) behalten`, r`\(\lg(-2)\) gibt es nicht. **Richtig:** Definitionsmenge zuerst, Probe am Ende`],
+            [r`\(\ln(-x)=-\ln x\)`, r`Das Minus gehört zum Argument. **Richtig:** \(-\ln x=\ln\frac1x\)`],
           ],
         },
       ],
@@ -247,8 +261,29 @@ export const LOGARITHM_SHEET: TopicSheet = {
       ],
     },
     {
+      id: 'life',
+      title: '9. Im Alltag und in der Technik',
+      blocks: [
+        { kind: 'p', text: r`Zum Aufklappen, vom Leichten zum Schweren. Einige Werte sind typische Annahmen, zum Beispiel die Reibungszahl des Taus.` },
+        { kind: 'h', text: 'Aus dem Alltag' },
+        ...LOG_EVERYDAY,
+        { kind: 'h', text: 'Aus der Technik' },
+        ...LOG_ENGINEERING,
+      ],
+    },
+    {
+      id: 'faded',
+      title: '10. Schritt für Schritt selbst',
+      blocks: [
+        { kind: 'p', text: r`Rechne die fehlenden Zeilen erst auf Papier, dann decke sie auf. Von Beispiel zu Beispiel fehlt mehr.` },
+        { kind: 'faded', title: 'Eine Zeile fehlt', task: r`Bestimme \(\log_2 48-\log_2 3\).`, hide: 1, steps: [{ latex: tex`\log_2 48-\log_2 3` }, { latex: tex`\log_2\frac{48}{3}`, why: 'Quotientengesetz' }, { latex: tex`\log_2 16` }, { latex: tex`4`, why: '16 = 2⁴' }] },
+        { kind: 'faded', title: 'Zwei Zeilen fehlen', task: r`Löse \(5\cdot 3^x=45\).`, hide: 2, steps: [{ latex: tex`5\cdot 3^x=45` }, { latex: tex`3^x=9`, why: ':5' }, { latex: tex`x=\log_3 9`, why: 'Definition' }, { latex: tex`x=2` }] },
+        { kind: 'faded', title: 'Drei Zeilen fehlen', task: r`Löse \(2\cdot e^{3x}=10\).`, hide: 3, steps: [{ latex: tex`2\cdot e^{3x}=10` }, { latex: tex`e^{3x}=5`, why: ':2' }, { latex: tex`3x=\ln 5`, why: 'ln auf beiden Seiten' }, { latex: tex`x=\frac{\ln 5}{3}`, why: ':3', approx: '0.54' }] },
+      ],
+    },
+    {
       id: 'quiz',
-      title: '9. Mini-Übung',
+      title: '11. Mini-Übung',
       blocks: [
         {
           kind: 'quiz',
@@ -265,7 +300,7 @@ export const LOGARITHM_SHEET: TopicSheet = {
     },
     {
       id: 'summary',
-      title: '10. Auf einen Blick',
+      title: '12. Auf einen Blick',
       blocks: [
         {
           kind: 'box',
@@ -280,6 +315,12 @@ export const LOGARITHM_SHEET: TopicSheet = {
         },
       ],
     },
+  ],
+  numbers: [
+    [tex`\lg 2`, '0.301'], [tex`\lg 3`, '0.477'], [tex`\ln 2`, '0.693'], [tex`\ln 3`, '1.099'], [tex`\ln 10`, '2.303'],
+    [tex`\frac{1}{\ln 10}`, '0.434'], [tex`\lg 5`, '0.699'], [tex`\lg 6`, '0.778'], [tex`\lg 4711`, '3.67'], [tex`\lg 0{,}5`, '-0.301'],
+    [tex`\lg 10+\lg 90`, '2.954'], [tex`\frac{\ln 20}{\ln 5}`, '1.861'], [tex`\ln 1000`, '6.908'],
+    [tex`\left(1+\frac{1}{12}\right)^{12}`, '2.61'], [tex`\left(1+\frac{1}{365}\right)^{365}`, '2.71'],
   ],
   facts: [
     tex`\log_2 32=5`,

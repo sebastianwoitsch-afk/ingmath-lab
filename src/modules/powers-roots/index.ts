@@ -1,5 +1,7 @@
 /** Referenzmodul „Potenz- & Wurzelgesetze“ als vollständiges ModulePlugin. */
 import { LOGARITHM_SHEET } from './sheets/logarithm';
+import { POWERS_SHEET } from './sheets/powers';
+import { ROOTS_SHEET } from './sheets/roots';
 import { PR_CALCULATOR } from './calculator';
 import { PR_WHY } from './why';
 import { PR_USES } from './uses';
@@ -42,7 +44,7 @@ export const powersRootsModule: ModulePlugin = {
   keypad: PR_KEYPAD,
   labs: [factorChainLab, rootSquareLab, powerStairsLab, logScaleLab],
   laws: PR_LAWS,
-  sheets: [LOGARITHM_SHEET],
+  sheets: [POWERS_SHEET, ROOTS_SHEET, LOGARITHM_SHEET],
   numberPolicy: prNumberPolicy,
   solvers: PR_SOLVERS,
   glossary: PR_GLOSSARY,
