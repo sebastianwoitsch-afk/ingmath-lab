@@ -35,6 +35,9 @@ export default defineConfig(({ mode }) => ({
           injectRegister: false, // Registrierung in src/pwa/register.ts
           manifest: false, // eigenes public/manifest.webmanifest
           workbox: {
+            // Ohne diese beiden wartet eine neue Version, bis alle Tabs der App geschlossen sind
+            skipWaiting: true,
+            clientsClaim: true,
             globPatterns: ['**/*.{js,css,html,woff2,svg,png,webmanifest}'],
             maximumFileSizeToCacheInBytes: 8 * 1024 * 1024, // Compute Engine ist groß
           },

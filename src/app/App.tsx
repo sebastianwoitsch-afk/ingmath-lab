@@ -30,6 +30,7 @@ import { ContentScreen, type ContentFocus } from '../ui/settings/ContentScreen';
 import { AutosaveProvider, useAutosave } from './autosave-context';
 import { AppProvider, useApp } from './context';
 import { BackupBanner } from '../ui/backup/BackupBanner';
+import { UpdateBanner } from '../ui/shell/UpdateBanner';
 import { BackStackProvider, useBackLayer } from '../ui/nav/backstack';
 import { Onboarding } from '../ui/onboarding/Onboarding';
 import type { SessionSnapshot } from './services/resume';
@@ -302,6 +303,7 @@ function MainTabs({
         </div>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto">
+        <UpdateBanner />
         {tab === 'train' && <BackupBanner />}
         {tab === 'train' && <Home onStart={onStart} onPlacement={onPlacement} onLaws={onLaws} onResume={onResume} onSolver={onSolver} onExam={onExam} onContent={onContent} />}
         {tab === 'city' && <CityScreen onJob={onJob} onJobs={onJobs} onResume={onResume} />}

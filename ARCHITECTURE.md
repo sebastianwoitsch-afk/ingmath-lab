@@ -489,3 +489,8 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - Hinweisstufe 2 heißt überall „Stelle“ (Stufe 1 nennt schon das Gesetz).
 - `eq/ineq-no-flip` erkennt auch v · ln q ≤ c und qᵛ ≤ c mit 0 < q < 1. Mutationen mit `exact` zählen nur bei genau gleicher Schreibweise.
 - Erweiterte Jagdaufgaben: ln 0 und lg 0, n über 0, V(X + b), Newton mit umgedrehtem Bruch (auch in der Newton-Tabelle). `TrapText.also` kann mit `'same'` dasselbe Fehlermuster tragen.
+
+### Nachtrag 2.0.0-p15.2
+
+- Aktualisieren: Der Service Worker übernimmt sofort (`skipWaiting`, `clientsClaim`). Vorher wartete er, bis alle Tabs geschlossen waren, und die alte Version blieb hängen. `pwa/register.ts` meldet die neue Version, `ui/shell/UpdateBanner.tsx` bietet „Jetzt laden“ an (nie mitten in einer Aufgabe). Unter „Mehr“ lässt sich von Hand suchen.
+- Geprüft mit `qa/update.py` (alte Version offen, neue liegt auf dem Server).

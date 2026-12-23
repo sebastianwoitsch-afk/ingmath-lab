@@ -364,7 +364,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         list: [
           'Im Browser über „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ – danach startet IngMath Lab wie eine normale App und funktioniert ohne Internet.',
           'Alternativ die Einzeldatei IngMath-Lab.html öffnen: Alles steckt in dieser einen Datei.',
-          'Updates: Eine neue Version ersetzt die alte; dein Lernstand bleibt erhalten. Zur Sicherheit vorher exportieren.',
+          'Updates: Die App sieht beim Öffnen mit Internet nach. Ist eine neue Version geladen, erscheint oben „Jetzt laden“. Unter Mehr kannst du auch von Hand suchen. Dein Lernstand bleibt erhalten. Die Einzeldatei aktualisiert sich nicht selbst.',
         ],
       },
     ],

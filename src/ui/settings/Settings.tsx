@@ -7,6 +7,7 @@ import { exportBackup, importBackup } from '@core/persistence/backup';
 import type { ImportStrategy, Settings as S } from '@core/persistence/schema';
 import { useApp } from '../../app/context';
 import { APP_VERSION, registry } from '../../app/registry';
+import { UpdateCheckButton } from '../shell/UpdateBanner';
 import { Button, Card, SectionTitle } from '../primitives';
 import { statusCounts } from '../../app/services/tracks';
 
@@ -283,6 +284,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
           .map((m) => `${m.manifest.shortTitle} ${m.manifest.version}`)
           .join(', ')}
       </p>
+      <UpdateCheckButton />
     </div>
   );
 }
