@@ -45,6 +45,8 @@ async def main():
 
         # 2 Adaptive Sitzung (Tagesplan) mit 6 Aufgaben
         await tab(page, 'Training')
+        if await page.get_by_role('button', name='Alle 3 aufnehmen').count():
+            await page.get_by_role('button', name='Alle 3 aufnehmen').click(); await page.wait_for_timeout(300)
         start = page.get_by_role('button', name='Sitzung starten', exact=False)
         n_label = await start.first.inner_text() if await start.count() else '-'
         await start.first.click(); await page.wait_for_timeout(1200)

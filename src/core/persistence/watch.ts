@@ -20,6 +20,7 @@ export function watchStore(store: ProgressStore, onWrite: () => void): ProgressS
     putAttempt: after(store.putAttempt),
     addBugEvents: after(store.addBugEvents),
     putSettings: after(store.putSettings),
+    putCity: after(store.putCity),
     replaceAll: after(store.replaceAll),
   };
 }

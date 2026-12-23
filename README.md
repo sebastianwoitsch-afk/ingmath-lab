@@ -1,6 +1,6 @@
 # IngMath Lab 2.0
 
-Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner: Schmierblatt mit Zeilenprüfung, Trainingsmodi, Klausur-Simulation, Wissenskarten, Themenkarten, Labs und automatische Sicherung.
+Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner: Schmierblatt mit Zeilenprüfung, Trainingsmodi, Klausur-Simulation, Wissenskarten, Themenkarten, Labs, automatische Sicherung und die Rechenstadt (freiwilliges Aufbauspiel, das vom Üben lebt).
 
 **App öffnen:** https://sebastianwoitsch-afk.github.io/ingmath-lab/ – am Handy über ⋮ → „App installieren“ auf den Startbildschirm legen.
 

@@ -2,6 +2,7 @@
  * Speicher-Port. Zwei Implementierungen: IndexedDB (Dexie) und In-Memory
  * (Tests + Rückfall, wenn der Browser IndexedDB verweigert).
  */
+import type { CityState } from '../city/types';
 import type { SkillId } from '../ids';
 import type { AttemptRow, BackupFile, BugEventRow, LawStateRow, ReviewLogRow, Settings, SkillStateRow } from './schema';
 
@@ -27,6 +28,8 @@ export interface ProgressStore {
   bugEvents(): Promise<BugEventRow[]>;
   settings(): Promise<Settings>;
   putSettings(s: Settings): Promise<void>;
+  city(): Promise<CityState | undefined>;
+  putCity(c: CityState): Promise<void>;
   dump(): Promise<BackupFile['data']>;
   replaceAll(data: BackupFile['data']): Promise<void>;
 }

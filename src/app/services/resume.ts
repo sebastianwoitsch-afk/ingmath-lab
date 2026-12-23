@@ -4,6 +4,7 @@
  * Speicher: localStorage (klein, synchron); in eingebetteten Ansichten kann er fehlen – dann
  * gibt es eben kein Fortsetzen, aber keinen Fehler.
  */
+import type { CityJob, JobEntry } from '@core/city';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
 
 const SESSION_KEY = 'ingmath.session.v1';
@@ -18,6 +19,10 @@ export interface SessionSnapshot {
   readonly results: readonly Rating[];
   /** Die gerade bearbeitete Aufgabe – damit sie nach dem Fortsetzen dieselbe ist. */
   readonly exercise?: Exercise;
+  /** Etappe der Rechenstadt, zu der die Sitzung gehört. */
+  readonly job?: CityJob;
+  /** Bisherige Aufgaben mit Lohn (Rechenstadt). */
+  readonly log?: readonly JobEntry[];
 }
 
 export interface Draft {

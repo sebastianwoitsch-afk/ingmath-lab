@@ -1,0 +1,66 @@
+/** Meilensteine der ersten Lieferung: klein, früh, immer drei in Sicht. */
+import { chainOf, weatherOf } from './income';
+import { PRICES } from './prices';
+import { ms } from './time';
+import type { CityState, CityWorld } from './types';
+
+export interface MilestoneContext {
+  readonly city: CityState;
+  readonly world: CityWorld;
+  readonly now: number;
+  /** Gerade wurde eine Etappe geschafft. */
+  readonly stageDone: boolean;
+}
+
+export interface Milestone {
+  readonly id: string;
+  readonly title: string;
+  readonly reward: string;
+  readonly coins?: number;
+  reached(c: MilestoneContext): boolean;
+}
+
+const clearHouses = ({ city, world, now }: MilestoneContext): number => Object.keys(city.houses).filter((id) => world.daily(id) && weatherOf(world, id, now) !== 'fog').length;
+
+const laneAtThree = ({ city, world }: MilestoneContext): boolean => {
+  const lanes = new Map<string, number[]>();
+  for (const s of world.skills) if (world.learning(s.id)) lanes.set(s.lane, [...(lanes.get(s.lane) ?? []), city.houses[s.id]?.level ?? 0]);
+  return [...lanes.values()].some((levels) => levels.every((l) => l >= 3));
+};
+
+const chainComplete = ({ city, world, now }: MilestoneContext): boolean =>
+  world.skills.some((s) => city.houses[s.id] && world.daily(s.id) && s.prerequisites.some((p) => city.houses[p]) && weatherOf(world, s.id, now) !== 'fog' && chainOf(city, world, s.id, now).state === 'ok');
+
+const age = (n: number, title: string, reward: string): Milestone => ({ id: `age-${n}`, title, reward, reached: ({ city }) => city.age >= n });
+
+export const MILESTONES: readonly Milestone[] = [
+  { id: 'first-house', title: 'Das erste Gebäude steht', reward: 'Brunnen auf dem Platz', reached: ({ city }) => Object.keys(city.houses).length > 0 },
+  { id: 'first-stage', title: 'Die erste Etappe ist geschafft', reward: `${PRICES.milestoneFirstStage} Münzen`, coins: PRICES.milestoneFirstStage, reached: ({ stageDone }) => stageDone },
+  { id: 'five-clear', title: '5 Gebäude sind nebelfrei', reward: 'Straßenlaternen', reached: (c) => clearHouses(c) >= 5 },
+  { id: 'first-chain', title: 'Eine Lieferkette ist komplett nebelfrei', reward: 'Fuhrwerke fahren durch die Stadt', reached: chainComplete },
+  age(1, 'Griechenland erreicht', 'Rathaus als Säulenhof'),
+  { id: 'first-pennant', title: 'Vier Übungstage in einer Woche', reward: 'ein Wimpel am Rathaus', reached: ({ city }) => city.pennants > 0 },
+  { id: 'lane-three', title: 'Eine ganze Gasse steht auf Stufe 3', reward: 'Bäume und Pflaster', reached: laneAtThree },
+  age(2, 'Bagdad erreicht', 'Rathaus als Kuppelbau'),
+  age(3, 'Aufklärung erreicht', 'Bürgerhaus mit Uhrturm'),
+  age(4, 'Industriezeit erreicht', 'Rathaus als Backsteinbau'),
+  age(5, 'Computerzeit erreicht', 'Rathaus als Glasbau'),
+];
+
+export const milestoneById = (id: string): Milestone | undefined => MILESTONES.find((m) => m.id === id);
+
+/** Prüft alle offenen Meilensteine und zahlt ihre Belohnung aus. */
+export function checkMilestones(city: CityState, world: CityWorld, now: number, stageDone = false): { readonly city: CityState; readonly reached: readonly Milestone[] } {
+  const reached = MILESTONES.filter((m) => city.milestones[m.id] === undefined && m.reached({ city, world, now, stageDone }));
+  if (!reached.length) return { city, reached };
+  return {
+    reached,
+    city: {
+      ...city,
+      coins: city.coins + reached.reduce((s, m) => s + (m.coins ?? 0), 0),
+      milestones: { ...city.milestones, ...Object.fromEntries(reached.map((m) => [m.id, ms(now)])) },
+    },
+  };
+}
+
+export const nextMilestones = (city: CityState, count = 3): readonly Milestone[] => MILESTONES.filter((m) => city.milestones[m.id] === undefined).slice(0, count);

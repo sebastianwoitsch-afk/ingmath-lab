@@ -1,6 +1,7 @@
 /** App-Shell: Kopfzeile, Inhalt, untere Navigation; Sitzungen und Labs als Vollbild. */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import type { LabId, LawId, ModuleId, SkillId } from '@core/ids';
+import type { CityJob } from '@core/city';
 import type { PlannedItem } from '@core/learning/types';
 import type { LabModel } from '@core/plugin/lab';
 import { Dashboard } from '../ui/dashboard/Dashboard';
@@ -14,7 +15,9 @@ import { TermLinkProvider, type TermLinker } from '../ui/math/term-links';
 import { linkTerms } from './services/term-links';
 import { AreaPage, EntryPage, SkillPage } from '../ui/knowledge/Lexicon';
 import { SymbolSheet, type SheetRequest } from '../ui/knowledge/SymbolSheet';
+import { cityWorld, jobItems } from './services/city';
 import { practiceItems } from './services/exercises';
+import { CityScreen } from '../ui/city/CityScreen';
 import { Home } from '../ui/home/Home';
 import { LabsScreen } from '../ui/labs/LabsScreen';
 import { LabView } from '../ui/labs/LabView';
@@ -36,7 +39,7 @@ import { SheetScreen } from '../ui/sheets/SheetScreen';
 import { ThreeDotMenu } from '../ui/nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../ui/knowledge/nav';
 
-type Tab = 'train' | 'dash' | 'know' | 'labs' | 'more';
+type Tab = 'train' | 'city' | 'dash' | 'know' | 'labs' | 'more';
 type Overlay =
   { kind: 'law'; id: LawId } | { kind: 'derive'; id: LawId } | { kind: 'lab'; id: LabId } | { kind: 'entry'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'area'; id: ModuleId } | { kind: 'sheet'; id: string; section?: string };
 const icon = (d: string) => (
@@ -46,6 +49,7 @@ const icon = (d: string) => (
 );
 const TABS: { id: Tab; icon: ReturnType<typeof icon>; label: string }[] = [
   { id: 'train', icon: icon('M18 4H6l6 8-6 8h12'), label: 'Training' },
+  { id: 'city', icon: icon('M3 21h18M5 21V10l5-3v14M10 21V4l5 2v15M15 21v-9l4 2v7M7.2 13v0M7.2 17v0M12.5 9v0M12.5 13v0M12.5 17v0'), label: 'Stadt' },
   {
     id: 'dash',
     icon: icon('M4 20V10M10 20V4M16 20v-7M22 20H2'),
@@ -69,6 +73,7 @@ const TABS: { id: Tab; icon: ReturnType<typeof icon>; label: string }[] = [
 ];
 const TITLE: Record<Tab, string> = {
   train: 'IngMath Lab',
+  city: 'Rechenstadt',
   dash: 'Dein Stand',
   know: 'Wissen & Formeln',
   labs: 'Visualisierungs-Labs',
@@ -117,10 +122,11 @@ function OverlayHost({ o, visible, onClose, onReplace }: { o: Overlay; visible: 
 interface SessionState {
   readonly items: readonly PlannedItem[];
   readonly resume?: SessionSnapshot;
+  readonly job?: CityJob;
 }
 
 function Shell() {
-  const { ready, states, settings } = useApp();
+  const { ready, states, settings, city } = useApp();
   const [tab, setTab] = useState<Tab>('train');
   const [session, setSession] = useState<SessionState>();
   const [lab, setLab] = useState<LabModel>();
@@ -184,6 +190,12 @@ function Shell() {
   useBackLayer(placing, () => setPlacing(false));
   useBackLayer(!!lab, () => setLab(undefined));
 
+  const startJob = (job: CityJob) => {
+    if (!city) return;
+    const items = jobItems(job, city, cityWorld(settings, states), settings);
+    if (items.length) setSession({ items, job });
+  };
+
   let base: ReactElement;
   if (lawSession) base = <LawSession onExit={() => setLawSession(false)} />;
   else if (solver) base = <SolverScreen onExit={() => setSolver(false)} />;
@@ -191,7 +203,7 @@ function Shell() {
   else if (docs) base = <DocsScreen onExit={() => setDocs(false)} />;
   else if (content) base = <ContentScreen focus={content} onExit={() => setContent(undefined)} />;
   else if (placing) base = <PlacementRunner onExit={() => setPlacing(false)} />;
-  else if (session) base = <SessionRunner items={session.items} {...(session.resume ? { resume: session.resume } : {})} onExit={() => setSession(undefined)} />;
+  else if (session) base = <SessionRunner key={session.items[0]?.skillId} items={session.items} {...(session.resume ? { resume: session.resume } : {})} {...(session.job ? { job: session.job } : {})} onTry={(skillId) => startJob({ kind: 'trial', skillId })} onExit={() => setSession(undefined)} />;
   else if (lab) base = <LabView model={lab} keypad={registry.module(lab.moduleId)!.keypad} onBack={() => setLab(undefined)} />;
   else
     base = (
@@ -199,6 +211,7 @@ function Shell() {
         tab={tab}
         setTab={setTab}
         ready={ready}
+        onJob={startJob}
         onStart={(items) => setSession({ items })}
         onResume={(resume) => setSession({ items: resume.items, resume })}
         onOpenLab={setLab}
@@ -237,6 +250,7 @@ function MainTabs({
   tab,
   setTab,
   ready,
+  onJob,
   onStart,
   onOpenLab,
   onPlacement,
@@ -250,6 +264,7 @@ function MainTabs({
   tab: Tab;
   setTab: (t: Tab) => void;
   ready: boolean;
+  onJob: (job: CityJob) => void;
   onStart: (i: PlannedItem[]) => void;
   onResume: (s: SessionSnapshot) => void;
   onOpenLab: (l: LabModel) => void;
@@ -275,16 +290,17 @@ function MainTabs({
       <main className="min-h-0 flex-1 overflow-y-auto">
         {tab === 'train' && <BackupBanner />}
         {tab === 'train' && <Home onStart={onStart} onPlacement={onPlacement} onLaws={onLaws} onResume={onResume} onSolver={onSolver} onExam={onExam} onContent={onContent} />}
+        {tab === 'city' && <CityScreen onJob={onJob} onResume={onResume} />}
         {tab === 'dash' && <Dashboard onStart={onStart} />}
         {tab === 'know' && <KnowledgeScreen />}
         {tab === 'labs' && <LabsScreen onOpen={onOpenLab} />}
         {tab === 'more' && <Settings onPlacement={onPlacement} onContent={() => onContent({})} onDocs={onDocs} />}
       </main>
-      <nav className="safe-bottom grid shrink-0 grid-cols-5 border-t border-line bg-bg/95 backdrop-blur">
+      <nav className="safe-bottom grid shrink-0 grid-cols-6 border-t border-line bg-bg/95 backdrop-blur">
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)} className={`flex min-h-14 flex-col items-center justify-center gap-0.5 ${tab === t.id ? 'text-accent' : 'text-muted'}`}>
             {t.icon}
-            <span className="text-[11px] font-medium">{t.label}</span>
+            <span className="text-[10.5px] font-medium">{t.label}</span>
           </button>
         ))}
       </nav>

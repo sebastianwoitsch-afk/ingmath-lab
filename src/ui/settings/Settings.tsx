@@ -196,7 +196,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
         </label>
         <label className="block">
           <div className="mb-1 flex justify-between text-sm">
-            <span>Neue Skills pro Sitzung</span>
+            <span>Neue Skills: Vorschläge und höchstens je Sitzung</span>
             <span className="font-semibold">{settings.newSkillsPerDay}</span>
           </div>
           <input
@@ -208,6 +208,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
             onChange={(e) => set({ newSkillsPerDay: Number(e.target.value) })}
             className="h-11 w-full accent-[var(--c-accent)]"
           />
+          <p className="text-xs text-muted">So viele Vorschläge zeigt die Startseite. In die tägliche Übung kommt nur, was du dort aufnimmst.</p>
         </label>
       </Card>
 

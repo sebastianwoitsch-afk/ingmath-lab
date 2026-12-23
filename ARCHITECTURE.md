@@ -461,3 +461,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - `core/knowledge/sheet-build.ts`: Kurzschreibweise (`sheet`, `sec`, `steps`, `life`, `faded` …). Rechenzeile = „LaTeX # Begründung # Rundung“, `⇒` folgernd, `→` ungeprüft; Abschnitte werden automatisch nummeriert.
 - Jedes Modul bündelt seine Karten in `sheets/index.ts` in Lernreihenfolge. ⋮-Menü und Wissen gruppieren nach Bereich (`sheetGroups`).
 - `cas/solve/solve.ts`: `farPoints` sucht Nullstellen und Ränder auch außerhalb von ±50 (bis 10⁷, Schrittweite 0,4 %). Vorher waren solche Lösungen unsichtbar, und falsche Zeilen wie 1,19x = 238 → x = 201 galten als gleichwertig. Periodische Terme sind ausgenommen, bei x im Exponenten endet die Suche vor dem Über- oder Unterlauf.
+
+## 32. Rechenstadt, Lieferung 1 „Die Stadt lebt“ (2.0.0-p14)
+
+- **Regelkern `core/city/`** ohne UI und ohne Uhr: `prices.ts` (alle Preise, Löhne, Schwellen – einzige Datei zum Nachstellen), `income.ts` (Dunst/Nebel, Lieferkette, Stadtstunde, Einkommen aus Zeitstempeln), `build.ts` (Ausbau, Startstadt, Zeitalter), `work.ts` (Lohn, Etappen, Bauaufträge, Prüfung), `milestones.ts`, `content.ts` (Viertel, Szenen). Lernstand und Inhalte kommen nur über `CityWorld` hinein.
+- **Einkommen:** `accrue` bucht bis jetzt ins Lager und muss vor jeder Änderung an Stadt oder Lernstand laufen. Nebel, der unterwegs aufzieht, wird stückweise gerechnet. Grenze: 48 Stunden seit dem Einsammeln.
+- **Änderungen** nur über `updateCity` im App-Kontext (arbeitet auf dem neuesten Stand, prüft Meilensteine, speichert). `saveSettings` bucht vorher, wenn sich ändert, was täglich geübt wird.
+- **Sitzungen:** `CityJob` an der Sitzung (`small`, `trial`, `build`, `exam`), im Fortsetzen-Speicher enthalten. Lohn wird je Aufgabe vor dem Lernstand gebucht; Abnahme und Prüfung zahlen erst beim Bestehen. `ui/session/limits.tsx` begrenzt dort die Hinweise auf den Denkanstoß. In Etappen gibt es keine eingeschobenen Lektionen oder Gesetzeskarten.
+- **Tägliche Übung nur von Hand:** `isDaily` = auf „Lernen“ und (aufgenommen oder schon gewertet geübt). Nur dann schreibt eine Sitzung Lernstand. `planSession` bekommt `newSkills` (aufgenommene, noch nie geübte Skills) statt selbst neue auszuwählen; `suggestSkills` liefert Vorschläge; der Einstufungstest endet mit einer Auswahlliste. `settings.accepted`, `settings.suggestLater`.
+- **Speicher:** Datenbank-Version 3 mit Tabelle `city` (eine Zeile), Sicherungsformat 3 (1 und 2 werden gelesen). Beim Zusammenführen gewinnt der jüngere Spielstand als Ganzes.
+- **Grafik:** `ui/city/art/iso.ts` ist ein kleiner Baukasten für schräg von oben gezeichnete Körper; Häuser (5 Formen × 6 Stile), 36 Leitgebäude und 6 Rathäuser sind reine Pfade, keine Bilddateien.
+- **Prüfung im Browser:** `qa/city.py` (Neuling, Fortgeschritten, Prüfung, Bauauftrag, Einsammeln, Herausnehmen, alle Zeitalter).

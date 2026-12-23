@@ -1,0 +1,162 @@
+/** Stadtkarte: sechs Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
+import { AGES, DISTRICTS, banners, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { Art } from './art/Art';
+import { houseShapes } from './art/houses';
+import { cartShapes, fountainShapes, landmarkShapes, lanternShapes, townHallShapes, treeShapes } from './art/landmarks';
+import { Mist, MistDefs } from './Plot';
+
+/** Mittelpunkte der Viertel im Uhrzeigersinn; das Rathaus steht in der Mitte. */
+const POS: Readonly<Record<string, readonly [number, number]>> = {
+  fr: [94, 74],
+  st: [266, 74],
+  ns: [68, 206],
+  fn: [292, 206],
+  pr: [94, 338],
+  eq: [266, 338],
+};
+const HALL = [180, 212] as const;
+const MINI: readonly (readonly [number, number])[] = [
+  [-40, 6],
+  [40, 6],
+  [-24, 17],
+  [24, 17],
+  [0, 26],
+];
+
+export interface DistrictStat {
+  readonly built: number;
+  readonly total: number;
+  readonly fog: number;
+  readonly haze: number;
+  readonly level: number;
+}
+
+export function districtStat(city: CityState, world: CityWorld, id: string, now: number): DistrictStat {
+  const skills = world.skills.filter((s) => s.district === id);
+  const houses = skills.filter((s) => city.houses[s.id] && !isResting(city, world, s.id));
+  const w = houses.map((s) => weatherOf(world, s.id, now));
+  return {
+    built: houses.length,
+    total: skills.filter((s) => world.learning(s.id)).length,
+    fog: w.filter((x) => x === 'fog').length,
+    haze: w.filter((x) => x === 'haze').length,
+    level: houses.length ? Math.round(houses.reduce((a, s) => a + city.houses[s.id]!.level, 0) / houses.length) : 0,
+  };
+}
+
+const plate = (x: number, y: number, r: number): string => `M${x} ${y - r / 2}L${x + r} ${y}L${x} ${y + r / 2}L${x - r} ${y}Z`;
+
+export function CityMap({ city, world, now, calm, onDistrict, onHall, burst }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; burst: { key: number; coins: number } | undefined }) {
+  const has = (m: string) => city.milestones[m] !== undefined;
+  const b = banners(city);
+  const press = (f: () => void) => ({
+    role: 'button',
+    tabIndex: 0,
+    onClick: f,
+    onKeyDown: (e: { key: string; preventDefault(): void }) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      f();
+    },
+    className: 'cursor-pointer outline-none [&:focus-visible>.plate]:stroke-[3]',
+  });
+  return (
+    <svg viewBox="0 0 360 410" className="block w-full select-none rounded-2xl" style={{ background: 'var(--city-land)' }} role="group" aria-label={`Stadtkarte von ${city.name}`}>
+      <MistDefs />
+      {/* Fluss */}
+      <path d="M-10 262C70 270 88 276 150 282S300 262 370 290" fill="none" stroke="#5aa9d6" strokeWidth={17} opacity={0.85} />
+      <path d="M-10 260C70 268 88 274 150 280S300 260 370 288" fill="none" stroke="#a9daf3" strokeWidth={2} opacity={0.6} />
+      {/* Straßen zum Rathaus */}
+      {Object.values(POS).map(([x, y]) => (
+        <path key={`${x}/${y}`} d={`M${HALL[0]} ${HALL[1] + 8}L${x} ${y + 10}`} stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
+      ))}
+      {[[16, 134], [344, 128], [180, 34], [16, 396], [346, 392], [180, 392], [150, 120], [212, 128]].map(([x, y]) => (
+        <g key={`${x}/${y}`} transform={`translate(${x} ${y})`}>
+          <Art shapes={treeShapes()} />
+        </g>
+      ))}
+      {DISTRICTS.map((d) => {
+        const [x, y] = POS[d.id]!;
+        const s = districtStat(city, world, d.id, now);
+        const minis = s.built ? Math.max(1, Math.ceil((s.built / Math.max(1, s.total)) * MINI.length)) : 0;
+        const label = `${s.built}/${s.total}`;
+        return (
+          <g key={d.id} {...press(() => onDistrict(d.id))} aria-label={`${d.name}: ${s.built} von ${s.total} Häusern${s.fog ? `, ${s.fog} im Nebel` : ''}`} data-district={d.id}>
+            <rect x={x - 66} y={y - 62} width={132} height={128} fill="transparent" />
+            <path className="plate" d={plate(x, y + 8, 64)} fill="var(--city-plate)" stroke="var(--city-road)" strokeWidth={1.5} />
+            <g transform={`translate(${x} ${y - 1}) scale(0.86)`} opacity={s.built ? 1 : 0.55}>
+              <Art shapes={landmarkShapes(d.id, city.age)} />
+            </g>
+            {MINI.slice(0, minis).map(([mx, my], i) => (
+              <g key={i} transform={`translate(${x + mx} ${y + my}) scale(0.46)`}>
+                <Art shapes={houseShapes(Math.max(1, s.level - (i % 2)), city.age)} />
+              </g>
+            ))}
+            {s.fog > 0 && (
+              <g transform={`translate(${x} ${y + 6}) scale(${1 + Math.min(1, s.fog / Math.max(1, s.built)) * 0.7})`}>
+                <Mist dense={s.fog / Math.max(1, s.built) > 0.25} calm={calm} />
+              </g>
+            )}
+            <g transform={`translate(${x} ${y + 50})`}>
+              <rect x={-66} y={-11} width={132} height={21} rx={10.5} fill="var(--c-surface)" stroke="var(--c-line)" />
+              <text x={-58} y={4} fontSize={11} fontWeight={600} fill="var(--c-text)">
+                {d.name}
+              </text>
+              <text x={58} y={4} fontSize={10} textAnchor="end" fill={s.fog ? 'var(--c-warn)' : 'var(--c-muted)'}>
+                {s.fog ? `☁${s.fog}` : label}
+              </text>
+            </g>
+          </g>
+        );
+      })}
+      <g {...press(onHall)} aria-label={`Rathaus: ${AGES[city.age]!.townHall}`} data-testid="town-hall">
+        <rect x={128} y={150} width={104} height={96} fill="transparent" />
+        <path className="plate" d={plate(HALL[0], HALL[1], 56)} fill="var(--city-square)" stroke="var(--city-road)" strokeWidth={1.5} />
+        <g transform={`translate(${HALL[0]} ${HALL[1] - 6})`}>
+          <Art shapes={townHallShapes(city.age)} />
+        </g>
+        {has('first-house') && (
+          <g transform={`translate(${HALL[0] - 30} ${HALL[1] + 13}) scale(0.9)`}>
+            <Art shapes={fountainShapes()} />
+          </g>
+        )}
+        {has('five-clear') &&
+          [[-46, 1], [46, 1], [22, 18]].map(([x, y]) => (
+            <g key={x} transform={`translate(${HALL[0] + x!} ${HALL[1] + y!})`}>
+              <Art shapes={lanternShapes()} />
+            </g>
+          ))}
+        {(b.pennants > 0 || b.banners > 0) && (
+          <g transform={`translate(${HALL[0] + 34} ${HALL[1] - 34})`}>
+            <path d="M0 0V34" stroke="#6b5a45" strokeWidth={1.4} />
+            {b.banners > 0 && <path d="M0 1h13v15l-6.5-4L0 16z" fill="#7c3aed" />}
+            {Array.from({ length: b.pennants }, (_, i) => (
+              <path key={i} d={`M0 ${(b.banners ? 18 : 2) + i * 6}l9 2.4l-9 2.4z`} fill="#38bdf8" />
+            ))}
+          </g>
+        )}
+        <g transform={`translate(${HALL[0]} ${HALL[1] + 41})`}>
+          <rect x={-38} y={-11} width={76} height={21} rx={10.5} fill="var(--c-accent)" />
+          <text y={4} fontSize={11.5} fontWeight={700} textAnchor="middle" fill="var(--c-accent-ink)">
+            Rathaus
+          </text>
+        </g>
+      </g>
+      {has('first-chain') &&
+        [[137, 285], [226, 289]].map(([x, y], i) => (
+          <g key={i} className={calm ? '' : i ? 'city-cart-b' : 'city-cart-a'}>
+            <g transform={`translate(${x} ${y})`}>
+              <Art shapes={cartShapes()} />
+            </g>
+          </g>
+        ))}
+      {burst && (
+        <g key={burst.key} className="city-burst" pointerEvents="none">
+          <text x={HALL[0]} y={HALL[1] - 62} textAnchor="middle" fontSize={22} fontWeight={800} fill="#ffd45e" stroke="#5a430c" strokeWidth={4} paintOrder="stroke">
+            +{new Intl.NumberFormat('de-DE').format(burst.coins)}
+          </text>
+        </g>
+      )}
+    </svg>
+  );
+}

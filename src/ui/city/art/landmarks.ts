@@ -1,0 +1,553 @@
+/** Leitgebäude der sechs Viertel (je Zeitalter eines) und die sechs Rathäuser. */
+import { Iso, shade, type Shape } from './iso';
+
+type Draw = (i: Iso) => void;
+
+const WATER = '#5aa9d6';
+const STONE = '#cfc6b4';
+const WOOD = '#a8743f';
+const BRICK = '#b9624a';
+const SAND = '#d8ae74';
+const GLASS = '#a9cfe2';
+
+const pond = (i: Iso, r = 27): void => void i.disc([4, 4, 0], r, r * 0.5, WATER);
+const columns = (i: Iso, x: number, y: number, w: number, z: number, h: number, n: number, c = '#f4ecdb'): void => {
+  for (let k = 0; k < n; k++) i.tube(x + (w / (n - 1)) * k, y, z, 1.5, h, c);
+};
+const boat = (i: Iso, x: number, y: number, sail?: string): void => {
+  i.poly([[x - 9, y, 3], [x + 9, y, 3], [x + 6, y + 3, 0], [x - 6, y + 3, 0]], '#8a5a34');
+  i.poly([[x - 9, y, 3], [x, y - 3, 3], [x + 9, y, 3], [x, y + 3, 3]], '#b27a48');
+  if (sail) {
+    i.line([[x, y, 3], [x, y, 26]], '#6b4a2c', 1.2);
+    i.poly([[x, y, 25], [x + 9, y, 9], [x, y, 8]], sail);
+    i.poly([[x, y, 22], [x - 6, y, 9], [x, y, 8]], shade(sail, -0.12));
+  }
+};
+/** Bogenbrücke entlang x über den Fluss (y-Richtung quer). */
+const arch = (i: Iso, c: string, arches: number, top = 13): void => {
+  i.poly([[-22, -5, top], [22, -5, top], [22, 5, top], [-22, 5, top]], shade(c, 0.2));
+  const pts: [number, number, number][] = [[-22, 5, 0], [-22, 5, top], [22, 5, top], [22, 5, 0]];
+  const step = 44 / arches;
+  for (let a = arches - 1; a >= 0; a--) {
+    const x0 = -22 + a * step + 2;
+    const w = step - 4;
+    for (let k = 0; k <= 8; k++) {
+      const t = Math.PI * (k / 8);
+      pts.push([x0 + w / 2 + (w / 2) * Math.cos(t), 5, Math.sin(t) * Math.min(top - 3, w / 2 + 1)]);
+    }
+  }
+  i.poly(pts, c);
+  i.line([[-22, 5, top + 2], [22, 5, top + 2]], shade(c, 0.35), 1.4);
+};
+/** Brücken stehen quer über dem Fluss: Fluss läuft in y, Brücke in x. */
+const bridge = (draw: Draw): Draw => (i) => {
+  i.poly([[-11, -28, 0], [11, -28, 0], [11, 28, 0], [-11, 28, 0]], WATER);
+  i.line([[-5, -20, 0], [-5, -6, 0]], '#bfe3f5', 1, 0.7);
+  i.line([[5, 14, 0], [5, 26, 0]], '#bfe3f5', 1, 0.7);
+  draw(i);
+};
+const smoke = (i: Iso, x: number, y: number, z: number): void => {
+  i.disc([x, y, z + 4], 3, 2.6, '#e8edf0', 0.75);
+  i.disc([x + 3, y - 2, z + 9], 4, 3.2, '#e8edf0', 0.55);
+  i.disc([x + 7, y - 4, z + 15], 5, 3.8, '#e8edf0', 0.35);
+};
+const wheel = (i: Iso, x: number, y: number, z: number, r: number, c = WOOD): void => {
+  i.ring([x, y, z], r, c, 2.4);
+  for (let k = 0; k < 4; k++) {
+    const t = (Math.PI / 4) * k;
+    // Rad liegt in der Bildebene: Speichen über z und (x − y) aufspannen
+    const dx = (Math.cos(t) * r) / 2;
+    const dz = Math.sin(t) * r;
+    i.line([[x + dx, y - dx, z + dz], [x - dx, y + dx, z - dz]], c, 1.4);
+  }
+};
+const stall = (i: Iso, x: number, y: number, c: string): void => {
+  i.box(x, y, 0, 9, 8, 5, WOOD);
+  i.poly([[x - 1, y - 1, 12], [x + 10, y - 1, 12], [x + 10, y + 10, 9], [x - 1, y + 10, 9]], c);
+  i.poly([[x + 2, y - 1, 12.1], [x + 4.6, y - 1, 12.1], [x + 4.6, y + 10, 9.1], [x + 2, y + 10, 9.1]], '#fff6e4');
+  i.poly([[x + 7, y - 1, 12.1], [x + 9.4, y - 1, 12.1], [x + 9.4, y + 10, 9.1], [x + 7, y + 10, 9.1]], '#fff6e4');
+};
+const windows = (i: Iso, x: number, y: number, w: number, d: number, h: number, rows: number, cw: number, cd: number, c: string): void => {
+  for (let r = 0; r < rows; r++) {
+    const z = 4 + (r * (h - 5)) / rows;
+    for (let k = 0; k < cw; k++) i.onLeft(x + (w / cw) * (k + 0.5) - 1.3, y + d, z, 2.6, 4, c);
+    for (let k = 0; k < cd; k++) i.onRight(x + w, y + (d / cd) * (k + 0.5) - 1.3, z, 2.6, 4, shade(c, -0.12));
+  }
+};
+
+const MARKET: readonly Draw[] = [
+  (i) => {
+    for (const [x, y] of [[-12, -10], [8, -12], [-8, 8], [11, 6]] as const) {
+      i.tube(x, y, 0, 8, 15, SAND);
+      i.dome(x, y, 15, 8.4, '#c49356', 0.7);
+      i.onLeft(x + 2.4, y + 4.5, 0, 3, 6, '#7d5430');
+    }
+  },
+  (i) => {
+    i.box(-20, -18, 0, 40, 34, 2, '#ded5c1');
+    i.box(-18, -16, 2, 36, 7, 12, '#efe5cf');
+    columns(i, -17, -6, 34, 2, 12, 6);
+    i.box(-19, -17, 14, 38, 13, 2, '#efe5cf');
+    i.gable(-19, -17, 16, 38, 13, 5, '#cc6a42', '#efe5cf');
+    stall(i, 4, 4, '#d0583f');
+    stall(i, -14, 5, '#3f86b5');
+  },
+  (i) => {
+    i.box(-18, -18, 0, 34, 12, 14, '#ebd3a2');
+    for (const x of [-12, -1, 10]) i.dome(x, -12, 14, 5.4, '#2f9c95');
+    stall(i, -18, -1, '#d0583f');
+    stall(i, -5, 0, '#e0a030');
+    stall(i, 8, 0, '#7a5bb0');
+    stall(i, -8, 13, '#3f86b5');
+  },
+  (i) => {
+    i.box(-14, -14, 0, 28, 24, 24, '#ecdcb9');
+    windows(i, -14, -14, 28, 24, 24, 2, 4, 3, '#f3d88a');
+    i.gable(-14, -14, 24, 28, 24, 14, '#4f6485', '#ecdcb9');
+    i.poly([[-12, 10, 9], [12, 10, 9], [12, 16, 6], [-12, 16, 6]], '#8f3b3b');
+    i.disc([-7, 18, 2], 3, 1.6, WOOD);
+    i.disc([6, 19, 2], 3, 1.6, WOOD);
+  },
+  (i) => {
+    i.box(-20, -16, 0, 40, 30, 3, STONE);
+    i.box(-16, -14, 3, 32, 22, 20, '#d9cdb6');
+    windows(i, -16, -14, 32, 22, 22, 1, 1, 3, '#54708a');
+    columns(i, -14, 11, 28, 3, 18, 6);
+    i.box(-18, -14, 21, 36, 27, 3, '#d9cdb6');
+    i.gable(-18, -14, 24, 36, 27, 8, '#5d6b62', '#d9cdb6');
+  },
+  (i) => {
+    i.box(-16, -14, 0, 15, 15, 46, GLASS);
+    windows(i, -16, -14, 15, 15, 46, 6, 2, 2, '#e9f7ff');
+    i.box(3, -10, 0, 14, 14, 34, '#8fbcd4');
+    windows(i, 3, -10, 14, 14, 34, 4, 2, 2, '#e9f7ff');
+    i.box(-10, 5, 0, 24, 11, 10, '#dfe8ee');
+    i.poly([[-6, 16, 5], [0, 16, 8], [5, 16, 4], [11, 16, 9], [11, 16, 7.6], [5, 16, 2.6], [0, 16, 6.6], [-6, 16, 3.6]], '#34a978');
+  },
+];
+
+const BRIDGES: readonly Draw[] = [
+  bridge((i) => {
+    for (const x of [-14, -4, 6, 15]) i.line([[x, 4, 0], [x, 4, 8]], '#7d5430', 1.8);
+    i.poly([[-24, -4, 7], [24, -4, 7], [24, 4, 7], [-24, 4, 7]], '#d5b56a');
+    for (let x = -20; x <= 20; x += 5) i.line([[x, -4, 7.2], [x, 4, 7.2]], '#a8853f', 0.8);
+    for (const [x, y] of [[-17, 14], [-14, 18], [15, -16], [18, -12]] as const) i.line([[x, y, 0], [x, y, 12]], '#8aa04f', 1.6);
+  }),
+  bridge((i) => arch(i, STONE, 2, 11)),
+  bridge((i) => {
+    for (const x of [-9, 0, 9]) i.poly([[x - 3, -9, 3], [x + 3, -9, 3], [x + 3, 9, 3], [x, 13, 2], [x - 3, 9, 3]], '#8a5a34');
+    i.poly([[-24, -4, 5], [24, -4, 5], [24, 4, 5], [-24, 4, 5]], '#c99257');
+    i.poly([[-24, 4, 3.4], [24, 4, 3.4], [24, 4, 5], [-24, 4, 5]], '#8a5a34');
+    i.tube(-20, 9, 0, 4, 16, '#ebd3a2');
+    i.dome(-20, 9, 16, 4.4, '#2f9c95');
+  }),
+  bridge((i) => {
+    arch(i, '#d9cdb6', 3, 16);
+    for (const x of [-20, 20]) {
+      i.box(x - 2, 2, 16, 4, 4, 7, '#cbbd9f');
+      i.hip(x - 2, 2, 23, 4, 4, 5, '#4f6485', 0.6);
+    }
+  }),
+  bridge((i) => {
+    i.poly([[-24, -5, 9], [24, -5, 9], [24, 5, 9], [-24, 5, 9]], '#8b8f94');
+    const truss = (y: number, c: string) => {
+      i.line([[-22, y, 9], [-16, y, 24], [16, y, 24], [22, y, 9]], c, 2);
+      for (let x = -16; x < 16; x += 8) i.line([[x, y, 24], [x + 4, y, 9], [x + 8, y, 24]], c, 1.3);
+      i.line([[-22, y, 9], [22, y, 9]], c, 2);
+    };
+    truss(-5, '#7a4034');
+    truss(5, '#a5503f');
+    i.box(-3, -5, 0, 6, 10, 8, STONE);
+  }),
+  bridge((i) => {
+    i.poly([[-27, -5, 9], [27, -5, 9], [27, 5, 9], [-27, 5, 9]], '#dfe5ea');
+    i.poly([[-27, 5, 7], [27, 5, 7], [27, 5, 9], [-27, 5, 9]], '#9fb0bd');
+    i.box(-1.5, -7, 0, 3, 3, 48, '#eef3f6');
+    i.box(-1.5, 5, 0, 3, 3, 48, '#eef3f6');
+    for (const x of [-25, -18, -11, 11, 18, 25]) {
+      i.line([[0, 6, 47], [x, 5, 9]], '#6f8697', 0.8);
+      i.line([[0, -6, 47], [x, -5, 9]], '#9db0bd', 0.6);
+    }
+    i.line([[-24, 0, 9.2], [24, 0, 9.2]], '#f2c14e', 0.9);
+  }),
+];
+
+const donkey = (i: Iso, x: number, y: number): void => {
+  i.box(x, y, 4, 8, 4, 5, '#8b8076');
+  i.line([[x + 1, y + 4, 0], [x + 1, y + 4, 4]], '#6e645b', 1.4);
+  i.line([[x + 7, y + 4, 0], [x + 7, y + 4, 4]], '#6e645b', 1.4);
+  i.box(x + 7, y + 0.5, 8, 4, 3, 4, '#8b8076');
+  i.line([[x + 8, y + 1, 12], [x + 8, y + 1, 15]], '#6e645b', 1.4);
+  i.box(x + 1.5, y - 1, 9, 5, 6, 4, '#c9713f');
+};
+
+const TRAFFIC: readonly Draw[] = [
+  (i) => {
+    i.poly([[-30, -4, 0], [30, -4, 0], [30, 7, 0], [-30, 7, 0]], '#d9c08c');
+    donkey(i, -22, -1);
+    donkey(i, -6, -1);
+    donkey(i, 10, -1);
+    i.tree(-14, -16, 1.2);
+    i.tree(14, 16, 1.1);
+  },
+  (i) => {
+    pond(i);
+    i.box(-24, -18, 0, 26, 9, 9, '#efe5cf');
+    i.gable(-24, -18, 9, 26, 9, 4, '#cc6a42', '#efe5cf');
+    i.poly([[-6, -8, 3], [0, -8, 3], [0, 14, 3], [-6, 14, 3]], '#b27a48');
+    boat(i, 12, 0);
+    for (const x of [6, 11, 16]) i.line([[x, 2, 4], [x - 1, 9, 0]], '#7d5430', 1);
+    boat(i, 6, 16);
+  },
+  (i) => {
+    i.box(-19, -19, 0, 38, 7, 13, '#ebd3a2');
+    i.box(-19, -12, 0, 7, 31, 13, '#ebd3a2');
+    i.poly([[-12, -12, 0], [19, -12, 0], [19, 19, 0], [-12, 19, 0]], '#dcc08a');
+    i.disc([3, 3, 0], 5, 2.5, WATER);
+    i.tree(-5, -4, 0.9);
+    i.dome(-15.5, -15.5, 13, 5, '#2f9c95');
+    for (const y of [-6, 2, 10]) i.onRight(-12, y, 0, 5, 9, '#8a4f2e');
+    donkey(i, 4, 10);
+  },
+  (i) => {
+    pond(i, 29);
+    i.box(-24, -20, 0, 15, 14, 14, '#ecdcb9');
+    i.gable(-24, -20, 14, 15, 14, 9, '#4f6485', '#ecdcb9');
+    i.poly([[-8, -8, 3], [-2, -8, 3], [-2, 16, 3], [-8, 16, 3]], '#b27a48');
+    boat(i, 12, -4, '#fdf6e6');
+    boat(i, 6, 14, '#e9d6b4');
+  },
+  (i) => {
+    i.poly([[-28, 6, 0], [28, 6, 0], [28, 16, 0], [-28, 16, 0]], '#8f887d');
+    i.line([[-28, 9, 0.2], [28, 9, 0.2]], '#4c4a48', 1.2);
+    i.line([[-28, 13, 0.2], [28, 13, 0.2]], '#4c4a48', 1.2);
+    i.box(-20, -16, 0, 40, 18, 15, BRICK);
+    windows(i, -20, -16, 40, 18, 15, 1, 5, 2, '#f0d79a');
+    i.gable(-20, -16, 15, 40, 18, 8, '#5d5a5c', BRICK);
+    i.box(-4, -2, 0, 8, 8, 28, '#c87459');
+    i.disc([0, 6, 23], 2.8, 2.8, '#fff6e4');
+    i.hip(-4, -2, 28, 8, 8, 8, '#5d5a5c');
+    i.box(6, 8, 1.5, 16, 6, 7, '#3f5f4f');
+    i.tube(19, 11, 8, 1.6, 6, '#2d3b36');
+    smoke(i, 19, 11, 14);
+  },
+  (i) => {
+    i.box(-20, -18, 0, 38, 20, 13, '#dfe8ee');
+    for (const x of [-16, -7, 2, 11]) i.onLeft(x, 2, 0, 6, 8, '#6c8799');
+    i.line([[-20, 2, 11], [18, 2, 11]], '#f2902e', 2);
+    i.box(-14, 6, 0, 14, 7, 7, '#f2902e');
+    i.box(0, 6, 0, 5, 7, 5, '#33475a');
+    i.box(9, 8, 0, 12, 6, 6, '#3f86b5');
+    i.line([[-8, -8, 30], [2, -8, 30]], '#5c6f7d', 1.4);
+    i.disc([-8, -8, 31], 4, 1.4, '#5c6f7d', 0.6);
+    i.disc([2, -8, 31], 4, 1.4, '#5c6f7d', 0.6);
+    i.box(-5, -10, 25, 4, 4, 4, '#c99257');
+  },
+];
+
+const jar = (i: Iso, x: number, y: number, c = '#c9713f'): void => {
+  i.disc([x, y, 3.6], 3, 3.8, c);
+  i.disc([x, y, 7.2], 1.7, 0.9, shade(c, -0.35));
+};
+
+const WORKSHOP: readonly Draw[] = [
+  (i) => {
+    i.box(-18, -16, 0, 20, 18, 12, SAND);
+    i.box(-19, -17, 12, 22, 20, 2, '#c49356');
+    i.onLeft(-10, 2, 0, 6, 9, '#7d5430');
+    i.tube(11, -8, 0, 7, 9, '#b5703c');
+    i.dome(11, -8, 9, 7, '#9c5a2c', 0.8);
+    smoke(i, 11, -8, 18);
+    jar(i, 6, 9);
+    jar(i, 13, 7, '#b85f33');
+    jar(i, 0, 14);
+    jar(i, -9, 12, '#d98a52');
+  },
+  (i) => {
+    i.box(-18, -18, 0, 26, 20, 3, '#ded5c1');
+    columns(i, -16, 0, 22, 3, 12, 4);
+    i.box(-18, -18, 15, 26, 20, 2, '#efe5cf');
+    i.gable(-18, -18, 17, 26, 20, 6, '#cc6a42', '#efe5cf');
+    i.box(10, 6, 0, 11, 9, 9, '#f2ece0');
+    i.box(-6, 9, 0, 8, 8, 6, '#e4dccb');
+    i.tube(16, -10, 0, 3.4, 15, '#f4ecdb');
+  },
+  (i) => {
+    i.poly([[-28, 8, 0], [28, 8, 0], [28, 18, 0], [-28, 18, 0]], WATER);
+    i.box(-16, -16, 0, 26, 22, 14, '#ebd3a2');
+    windows(i, -16, -16, 26, 22, 14, 1, 2, 3, '#3d6f80');
+    i.dome(-3, -5, 14, 10, '#2f9c95', 0.8);
+    wheel(i, 4, 12, 8, 9);
+    for (const [k, y] of [[0, -12], [1, -6]] as const) i.poly([[13, y, 5 + k], [22, y, 5 + k], [22, y + 5, 5 + k], [13, y + 5, 5 + k]], '#fbf5e4');
+  },
+  (i) => {
+    i.box(-15, -13, 0, 28, 22, 18, '#ecdcb9');
+    windows(i, -15, -13, 28, 22, 18, 1, 3, 3, '#f3d88a');
+    i.gable(-15, -13, 18, 28, 22, 13, '#4f6485', '#ecdcb9');
+    i.disc([0, 11, 22], 7.4, 7.4, '#8a6a2c');
+    i.disc([0, 11, 22], 6.2, 6.2, '#fff8e8');
+    i.line([[0, 11, 22], [0, 11, 27]], '#33302a', 1.4);
+    i.line([[0, 11, 22], [2.2, 8.8, 22]], '#33302a', 1.4);
+  },
+  (i) => {
+    i.box(-20, -14, 0, 36, 24, 13, BRICK);
+    windows(i, -20, -14, 36, 24, 13, 1, 5, 3, '#f0d79a');
+    for (let k = 0; k < 4; k++) {
+      const a = -20 + k * 9;
+      i.poly([[a, -14, 13], [a, 10, 13], [a, 10, 20], [a, -14, 20]], '#d7e4ea');
+      i.poly([[a, -14, 20], [a + 9, -14, 13], [a + 9, 10, 13], [a, 10, 20]], '#5d5a5c');
+      i.poly([[a, 10, 13], [a + 9, 10, 13], [a, 10, 20]], shade(BRICK, 0.06));
+    }
+    i.tube(19, -14, 0, 3.4, 40, '#a35540', 2.4);
+    smoke(i, 19, -14, 40);
+  },
+  (i) => {
+    i.box(-19, -15, 0, 36, 26, 14, '#dfe8ee');
+    i.onLeft(-14, 11, 2, 16, 9, '#5f7f95');
+    i.onLeft(-9, 11, 3, 6, 5, '#f2902e');
+    i.line([[-13, 11, 10], [1, 11, 10]], '#cfe6f2', 1);
+    i.onRight(17, -8, 3, 14, 7, '#7aa9c4');
+    i.box(-19, -15, 14, 36, 26, 1.5, '#f2f6f8');
+    for (const x of [-15, -4, 7]) i.poly([[x, -11, 16], [x + 8, -11, 16], [x + 8, 6, 16], [x, 6, 16]], '#2c4f74');
+  },
+];
+
+const ENERGY: readonly Draw[] = [
+  (i) => {
+    i.tube(0, 4, 0, 11, 8, '#cbb48c');
+    i.disc([0, 4, 8], 8.6, 4.3, WATER);
+    i.line([[-10, -8, 0], [-10, -8, 24]], '#7d5430', 2.4);
+    i.line([[-20, -8, 17], [6, 4, 27]], '#8a5a34', 2);
+    i.line([[6, 4, 27], [6, 4, 12]], '#c9b48a', 1);
+    i.box(4, 2, 8, 4, 4, 5, '#a8743f');
+    i.box(-24, -10, 13, 6, 5, 6, '#a9a39a');
+    i.tree(16, -12, 1.2);
+  },
+  (i) => {
+    i.poly([[-28, 7, 0], [28, 7, 0], [28, 18, 0], [-28, 18, 0]], WATER);
+    i.box(-16, -14, 0, 24, 19, 15, '#efe5cf');
+    windows(i, -16, -14, 24, 19, 15, 1, 2, 2, '#54708a');
+    i.gable(-16, -14, 15, 24, 19, 7, '#cc6a42', '#efe5cf');
+    wheel(i, 2, 11, 9, 11);
+  },
+  (i) => {
+    i.tube(0, 0, 0, 11, 28, '#ebd3a2', 8);
+    i.dome(0, 0, 28, 8.4, '#2f9c95', 0.8);
+    i.onLeft(0, 8, 0, 4, 8, '#8a4f2e');
+    const [x, y, z] = [3, 7, 29];
+    for (let k = 0; k < 4; k++) {
+      const t = Math.PI / 5 + (Math.PI / 2) * k;
+      const dx = (Math.cos(t) * 21) / 2;
+      const dz = Math.sin(t) * 21;
+      const px = (-Math.sin(t) * 5) / 2;
+      const pz = Math.cos(t) * 5;
+      i.poly([[x + dx * 0.2, y - dx * 0.2, z + dz * 0.2], [x + dx, y - dx, z + dz], [x + dx + px, y - dx - px, z + dz + pz], [x + dx * 0.2 + px, y - dx * 0.2 - px, z + dz * 0.2 + pz]], '#fbf1dc');
+      i.line([[x, y, z], [x + dx, y - dx, z + dz]], '#7d5430', 1.6);
+    }
+    i.disc([x, y, z], 2, 2, '#7d5430');
+  },
+  (i) => {
+    i.box(-18, -14, 0, 14, 22, 20, '#ecdcb9');
+    windows(i, -18, -14, 14, 22, 20, 1, 1, 2, '#f3d88a');
+    i.gable(-18, -14, 20, 14, 22, 9, '#4f6485', '#ecdcb9');
+    i.box(0, -6, 0, 18, 12, 9, '#4b5560');
+    i.box(0, -6, 9, 18, 12, 2, '#c99a3f');
+    wheel(i, 14, 11, 12, 10, '#6c3f32');
+    i.line([[-4, 2, 26], [12, 6, 24], [14, 11, 12]], '#c99a3f', 2.2);
+    i.tube(4, -12, 0, 2.6, 34, '#6d6a68', 2);
+    smoke(i, 4, -12, 34);
+  },
+  (i) => {
+    i.box(-20, -12, 0, 24, 24, 17, BRICK);
+    windows(i, -20, -12, 24, 24, 17, 1, 3, 3, '#f0d79a');
+    i.box(-21, -13, 17, 26, 26, 2, '#5d5a5c');
+    i.tube(-14, -14, 0, 3, 44, '#a35540', 2.2);
+    i.tube(-5, -16, 0, 3, 44, '#a35540', 2.2);
+    smoke(i, -14, -14, 44);
+    i.tube(15, 0, 0, 11, 14, '#d8dde0', 7);
+    i.tube(15, 0, 14, 7, 12, '#e4e8ea', 8.4);
+    i.disc([15, 0, 26], 6.6, 3.2, '#9aa5ab');
+  },
+  (i) => {
+    for (const [x, y] of [[-20, -18], [2, -18], [-20, 0], [2, 0]] as const) {
+      i.line([[x + 9, y + 8, 0], [x + 9, y + 8, 7]], '#6f7f8b', 2);
+      i.poly([[x, y, 12], [x + 18, y, 12], [x + 18, y + 13, 4], [x, y + 13, 4]], '#2c4f74');
+      i.line([[x + 6, y, 12], [x + 6, y + 13, 4]], '#7fb2d6', 0.7);
+      i.line([[x + 12, y, 12], [x + 12, y + 13, 4]], '#7fb2d6', 0.7);
+      i.line([[x, y + 6.5, 8], [x + 18, y + 6.5, 8]], '#7fb2d6', 0.7);
+    }
+    i.box(-6, 17, 0, 10, 7, 7, '#dfe8ee');
+  },
+];
+
+const POST: readonly Draw[] = [
+  (i) => {
+    i.box(-11, -11, 0, 22, 22, 9, SAND);
+    i.box(-7, -7, 9, 14, 14, 9, '#cfa268');
+    i.box(-4, -4, 18, 8, 8, 5, '#c49356');
+    i.poly([[-4, 4, 22], [1, -1, 40], [4, -2, 22]], '#f28a2e');
+    i.poly([[-2, 3, 22], [1, 0, 33], [3, -1, 22]], '#ffd45e');
+    smoke(i, 1, -2, 36);
+  },
+  (i) => {
+    i.box(-16, -10, 0, 32, 18, 3, '#ded5c1');
+    for (const x of [-10, 8]) {
+      i.box(x - 5, -7, 3, 10, 10, 22, '#efe5cf');
+      i.box(x - 6, -8, 25, 12, 12, 2, '#ded5c1');
+      for (const k of [-3, 0, 3]) {
+        i.line([[x + k, 2, 27], [x + k, 2, 32]], '#7d5430', 1.4);
+        i.disc([x + k, 2, 34], 1.6, 2.6, '#f28a2e');
+      }
+    }
+  },
+  (i) => {
+    i.tube(0, 0, 0, 10, 28, '#ebd3a2', 8.6);
+    for (const z of [10, 16, 22]) for (const x of [0, 4]) i.onLeft(x, 8 - x * 0.4, z, 2.2, 2.6, '#8a4f2e');
+    i.dome(0, 0, 28, 9.4, '#2f9c95', 0.8);
+    for (const [x, y, z] of [[-16, 6, 34], [14, -10, 38], [18, 4, 26]] as const) i.line([[x - 3, y + 3, z + 3], [x, y, z], [x + 3, y - 3, z + 3]], '#ffffff', 2);
+  },
+  (i) => {
+    i.box(-9, -9, 0, 18, 18, 24, '#ecdcb9');
+    windows(i, -9, -9, 18, 18, 24, 2, 2, 2, '#f3d88a');
+    i.hip(-9, -9, 24, 18, 18, 9, '#4f6485');
+    i.line([[0, 0, 31], [0, 0, 54]], '#5a4632', 2.4);
+    i.line([[-9, 9, 50], [9, -9, 50]], '#33302a', 2.4);
+    i.line([[-9, 9, 50], [-9, 9, 40]], '#33302a', 2.6);
+    i.line([[9, -9, 50], [12, -12, 58]], '#33302a', 2.6);
+  },
+  (i) => {
+    i.box(-15, -13, 0, 30, 24, 22, BRICK);
+    windows(i, -15, -13, 30, 24, 22, 2, 4, 3, '#f0d79a');
+    i.box(-16, -14, 22, 32, 26, 2, '#5d5a5c');
+    for (const x of [-10, 8]) {
+      i.line([[x, -2, 24], [x, -2, 42]], '#6b4a2c', 1.8);
+      i.line([[x - 4, 2, 39], [x + 4, -6, 39]], '#6b4a2c', 1.6);
+    }
+    for (const k of [-4, 0, 4]) i.line([[-10 + k, -2 - k, 39.6], [8 + k, -2 - k, 39.6]], '#2e2a28', 0.6);
+    i.onLeft(-4, 11, 0, 7, 9, '#4a342c');
+  },
+  (i) => {
+    i.box(-14, -12, 0, 26, 22, 20, '#33475a');
+    for (const z of [4, 9, 14]) {
+      i.line([[-12, 10, z], [10, 10, z]], '#5fd0f5', 1.2);
+      i.line([[12, 8, z], [12, -10, z]], '#3f9fc4', 1.2);
+    }
+    i.box(-15, -13, 20, 28, 24, 1.6, '#dfe8ee');
+    i.line([[4, -4, 21], [4, -4, 46]], '#c3d0d8', 2);
+    i.disc([4, -4, 46], 2.4, 2.4, '#f2566b');
+    i.poly([[-10, 2, 22], [-4, -4, 32], [-1, -1, 25]], '#eef3f6');
+    for (const [x, y, c] of [[14, 16, '#5fd0f5'], [6, 20, '#f2c14e'], [-6, 22, '#b48cf2']] as const) i.line([[0, 10, 1], [x * 0.6, y * 0.8, 0], [x, y, 0]], c, 1.6);
+  },
+];
+
+const HALLS: readonly Draw[] = [
+  (i) => {
+    i.box(-22, -22, 0, 44, 44, 8, SAND);
+    i.box(-16, -16, 8, 32, 32, 9, '#cfa268');
+    i.box(-10, -10, 17, 20, 20, 11, '#d8ae74');
+    i.box(-11, -11, 28, 22, 22, 2, '#c49356');
+    for (let k = 0; k < 4; k++) i.poly([[-4, 22 - k * 4, k * 4.4], [4, 22 - k * 4, k * 4.4], [4, 18 - k * 4, k * 4.4 + 4], [-4, 18 - k * 4, k * 4.4 + 4]], k % 2 ? '#f0d3a0' : '#e6c48c');
+    i.onLeft(-3, 10, 17, 6, 8, '#7d5430');
+    i.flag(0, 0, 30, 14, '#e0556b');
+  },
+  (i) => {
+    i.box(-24, -20, 0, 48, 40, 2.5, '#d6ccb8');
+    i.box(-22, -18, 2.5, 44, 36, 2.5, '#e3dac7');
+    i.box(-14, -12, 5, 28, 20, 18, '#e9dfca');
+    columns(i, 18, 14, 0.01, 5, 19, 2);
+    for (const y of [-12, -4, 4]) i.tube(18, y, 5, 1.7, 19, '#f4ecdb');
+    columns(i, -18, 14, 36, 5, 19, 7);
+    i.box(-21, -17, 24, 42, 34, 3, '#efe5cf');
+    i.gable(-21, -17, 27, 42, 34, 10, '#cc6a42', '#efe5cf');
+    i.flag(20, 0, 36, 12, '#38bdf8');
+  },
+  (i) => {
+    i.box(-20, -20, 0, 40, 40, 18, '#ebd3a2');
+    for (const x of [-14, 4]) i.onLeft(x, 20, 0, 9, 13, '#2f7f8a');
+    i.onLeft(-4, 20, 0, 7, 11, '#8a4f2e');
+    for (const y of [-14, -2, 10]) i.onRight(20, y, 2, 6, 11, '#2b7480');
+    i.box(-21, -21, 18, 42, 42, 2, '#f4e3bd');
+    i.dome(0, 0, 20, 16, '#2f9c95');
+    for (const [x, y] of [[-18, 18], [18, -18]] as const) {
+      i.tube(x, y, 18, 3, 24, '#f0dcb0');
+      i.dome(x, y, 42, 3.8, '#e0a030');
+    }
+    i.tube(18, 18, 0, 3, 40, '#f0dcb0');
+    i.dome(18, 18, 40, 3.8, '#e0a030');
+  },
+  (i) => {
+    i.box(-22, -14, 0, 44, 28, 24, '#ecdcb9');
+    windows(i, -22, -14, 44, 28, 24, 2, 6, 4, '#f3d88a');
+    i.gable(-22, -14, 24, 44, 28, 15, '#4f6485', '#ecdcb9');
+    i.box(-6, 6, 0, 12, 12, 46, '#f3e6c8');
+    i.disc([0, 18, 38], 4.4, 4.4, '#fff8e8');
+    i.line([[0, 18, 38], [0, 18, 41.4]], '#33302a', 1.2);
+    i.line([[0, 18, 38], [1.4, 16.6, 38]], '#33302a', 1.2);
+    i.onLeft(-3, 18, 0, 6, 9, '#6b4630');
+    i.hip(-6, 6, 46, 12, 12, 16, '#3f5474');
+    i.flag(0, 12, 61, 9, '#e0556b');
+  },
+  (i) => {
+    i.box(-24, -16, 0, 48, 32, 22, BRICK);
+    windows(i, -24, -16, 48, 32, 22, 2, 7, 4, '#f0d79a');
+    i.line([[-24, 16, 11.5], [24, 16, 11.5]], '#e8d7c2', 1.2);
+    i.box(-25, -17, 22, 50, 34, 2.5, '#e0cfb8');
+    i.hip(-22, -14, 24.5, 44, 28, 10, '#5d5a5c', 0);
+    for (const x of [-20, 10]) {
+      i.box(x, 8, 0, 11, 11, 38, '#c26c52');
+      i.onLeft(x + 3.6, 19, 26, 4, 7, '#f0d79a');
+      i.hip(x, 8, 38, 11, 11, 13, '#5d5a5c');
+    }
+    i.onLeft(-4, 16, 0, 8, 12, '#4a342c');
+  },
+  (i) => {
+    i.box(-22, -18, 0, 44, 36, 5, '#dfe8ee');
+    i.box(-16, -14, 5, 18, 18, 48, GLASS);
+    windows(i, -16, -14, 18, 18, 52, 7, 3, 3, '#e9f7ff');
+    i.box(4, -12, 5, 14, 14, 34, '#8fbcd4');
+    windows(i, 4, -12, 14, 14, 38, 5, 2, 2, '#e9f7ff');
+    i.box(-14, 6, 5, 32, 9, 9, '#c8dfeb');
+    i.line([[-14, 15, 10], [18, 15, 10]], '#38bdf8', 1.6);
+    i.line([[-7, -5, 53], [-7, -5, 68]], '#c3d0d8', 1.8);
+    i.disc([-7, -5, 68], 2, 2, '#f2566b');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST };
+
+const cache = new Map<string, readonly Shape[]>();
+function memo(key: string, draw: Draw): readonly Shape[] {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const i = new Iso();
+  draw(i);
+  cache.set(key, i.shapes);
+  return i.shapes;
+}
+
+export const landmarkShapes = (district: string, age: number): readonly Shape[] => memo(`${district}${age}`, (BY_DISTRICT[district] ?? MARKET)[age]!);
+export const townHallShapes = (age: number): readonly Shape[] => memo(`hall${age}`, HALLS[age]!);
+
+/** Schmuck aus Meilensteinen. */
+export const fountainShapes = (): readonly Shape[] =>
+  memo('fountain', (i) => {
+    i.tube(0, 0, 0, 9, 3.5, '#d6ccb8');
+    i.disc([0, 0, 3.5], 7.4, 3.7, '#7cc4e8');
+    i.tube(0, 0, 3, 1.4, 7, '#efe6d6');
+    i.line([[0, 0, 10], [-2, 2, 12], [-4, 4, 5]], '#d5effb', 1.1);
+    i.line([[0, 0, 10], [2, -2, 12], [4, -4, 5]], '#d5effb', 1.1);
+  });
+export const lanternShapes = (): readonly Shape[] =>
+  memo('lantern', (i) => {
+    i.line([[0, 0, 0], [0, 0, 11]], '#3a3f46', 1.4);
+    i.disc([0, 0, 12.5], 5, 5, '#ffe08a', 0.3);
+    i.disc([0, 0, 12.5], 2, 2.2, '#ffd45e');
+  });
+export const cartShapes = (): readonly Shape[] =>
+  memo('cart', (i) => {
+    i.box(-5, -3, 2.5, 10, 6, 4, WOOD);
+    i.box(-3, -2, 6.5, 6, 4, 3, '#d9b35e');
+    i.disc([-3, 3, 2], 1.9, 1.9, '#4a342c');
+    i.disc([3, 3, 2], 1.9, 1.9, '#4a342c');
+  });
+export const treeShapes = (): readonly Shape[] => memo('tree', (i) => void i.tree(0, 0, 1));

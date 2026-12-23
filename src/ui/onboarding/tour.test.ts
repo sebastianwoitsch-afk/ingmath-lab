@@ -18,7 +18,7 @@ describe('Einführung', () => {
 
   it('beschreibt alle Reiter, Modi und Werkzeuge', () => {
     const all = JSON.stringify(TOUR);
-    for (const w of ['Training', 'Dashboard', 'Wissen', 'Labs', 'Mehr', 'Schmierblatt', 'Bug-Hunt', 'Blitz', 'Zielform', 'Lückentext', 'Klausur-Simulation', 'Eigene Aufgabe lösen', 'Lernlandkarte', 'Fehler-Check', 'Mini-Lektion', 'Warum?', 'Probe', 'Lexikon', 'Tafeln', 'Einstufungstest', 'Lerninhalte', 'fx-87DE X', 'Sicherung', 'Dokumentation', 'offline'])
+    for (const w of ['Training', 'Stadt', 'Schnuppern', 'Dashboard', 'Wissen', 'Labs', 'Mehr', 'Schmierblatt', 'Bug-Hunt', 'Blitz', 'Zielform', 'Lückentext', 'Klausur-Simulation', 'Eigene Aufgabe lösen', 'Lernlandkarte', 'Fehler-Check', 'Mini-Lektion', 'Warum?', 'Probe', 'Lexikon', 'Tafeln', 'Einstufungstest', 'Lerninhalte', 'fx-87DE X', 'Sicherung', 'Dokumentation', 'offline'])
       expect(all, w).toContain(w);
   });
 });

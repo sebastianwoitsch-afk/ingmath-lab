@@ -3,6 +3,7 @@
  * antippen. Eine falsche Wahl wird gesperrt und erklärt (mit Fehlerbild); die richtige zeigt
  * die Begründung und die Regel. Tipp: eine falsche Option samt Begründung ausblenden.
  */
+import { useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useRef, useState } from 'react';
 import type { ScratchpadExercise } from '@core/learning/types';
@@ -42,9 +43,10 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
     signal('bad', settings);
   };
 
+  const limit = useHintLimit();
   const hint = () => {
     const candidates = c.options.map((_, i) => i).filter((i) => i !== correctIndex && !wrong.includes(i) && !hidden.includes(i));
-    if (!candidates.length) return;
+    if (!candidates.length || tracker.current.maxHintLevel >= limit.max) return;
     const level = Math.min(3, tracker.current.maxHintLevel + 1) as 1 | 2 | 3;
     tracker.current.hint(level);
     setHidden((h) => [...h, candidates[0]!]);
@@ -115,7 +117,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             </Button>
           </div>
         )}
-        {!done && !hideHints && (
+        {!done && !hideHints && limit.max > 1 && (
           <button type="button" className="mt-3 text-sm text-accent" onClick={hint}>
             💡 Tipp: eine falsche Antwort streichen
           </button>

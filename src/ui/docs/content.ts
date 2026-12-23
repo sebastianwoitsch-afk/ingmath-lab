@@ -33,10 +33,11 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Alle Aufgaben werden aus Bausteinen erzeugt – mit der Kopfrechen-Garantie: Zwischenergebnisse bleiben so, dass du sie ohne Rechner schaffst.',
         ],
       },
-      { p: 'Unten in der App findest du fünf Reiter:' },
+      { p: 'Unten in der App findest du sechs Reiter:' },
       {
         table: [
           ['Training', 'Tagesplan, Trainingsmodi, Skill-Liste, Klausur-Simulation, eigene Aufgabe lösen'],
+          ['Stadt', 'Die Rechenstadt: ein freiwilliges Aufbauspiel, das von deinem Üben lebt'],
           ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, häufige Fehler'],
           ['Wissen', 'Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
           ['Labs', 'Interaktive Experimente mit Reglern'],
@@ -53,9 +54,10 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       {
         steps: [
           'Einführung durchblättern: ein Rundgang mit je einem Bildschirm pro Bereich (beim ersten Start; später unter Mehr → „Einführung ansehen“). Über ☰ springst du direkt zu einem Thema.',
-          'Optional: Einstufungstest machen (Mehr → „Einstufungstest starten“). Er prüft ohne Hinweise, was du schon kannst, und markiert diese Skills als bekannt. Etwa 10–15 Minuten.',
+          'Optional: Einstufungstest machen (Mehr → „Einstufungstest starten“). Er prüft ohne Hinweise, was du schon kannst, und zeigt dir am Ende eine Liste. Du hakst ab, was davon in die tägliche Übung kommt. Etwa 10–15 Minuten.',
           'Lerninhalte festlegen (Mehr → Lerninhalte): Je Skill „Lernen“, „Test“ oder „Aus“. Ingenieur-Ergänzungen kannst du hier abschalten.',
-          'Im Reiter Training „Sitzung starten“ tippen – die App stellt aus fälligen Wiederholungen und neuen Skills einen Tagesplan zusammen.',
+          'Skills aufnehmen: Der Reiter Training schlägt neue Skills vor. Mit „Aufnehmen“ kommen sie in deine tägliche Übung, mit „Später“ verschwindet der Vorschlag für eine Woche.',
+          'Im Reiter Training „Sitzung starten“ tippen – die App stellt aus fälligen Wiederholungen und neu aufgenommenen Skills einen Tagesplan zusammen.',
         ],
       },
       { tip: 'Lieber jeden Tag 15 Minuten als einmal pro Woche zwei Stunden: Die Wiederholungsplanung wirkt am besten bei kurzen, regelmäßigen Sitzungen.' },
@@ -69,7 +71,8 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       { p: 'Eine Sitzung besteht aus mehreren Aufgaben. Oben siehst du, welcher Skill dran ist, in welchem Modus und auf welcher Stufe. Eine angefangene Sitzung kannst du später fortsetzen.' },
       {
         list: [
-          'Fällige Wiederholungen kommen zuerst, dann neue Skills (Anzahl unter Mehr → Neue Skills pro Sitzung).',
+          'Fällige Wiederholungen kommen zuerst, dann neu aufgenommene Skills.',
+          'Täglich geübt wird nur, was du selbst aufnimmst. Probierst du etwas anderes aus, wird nichts gewertet und nichts fällig; am Ende fragt die App, ob du es aufnehmen willst. Herausnehmen geht jederzeit unter Mehr → Lerninhalte oder am Haus in der Stadt, der Lernstand bleibt gespeichert.',
           'Nach jeder Aufgabe bewertet die App, wie sicher du warst (z. B. „Nochmal üben“, „Gut“), und plant danach die nächste Wiederholung.',
           'Zwischendurch erscheinen Gesetzeskarten: Du ordnest ein Gesetz zu oder vervollständigst es – so bleibt die Formelsammlung im Kopf.',
           'Wird ein Skill neu eingeführt, steht oben „Wofür?“ – ein Satz, wo du das im Maschinenbau brauchst.',
@@ -175,6 +178,35 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     ],
   },
   {
+    id: 'city',
+    icon: '🏙️',
+    title: 'Die Rechenstadt',
+    blocks: [
+      { p: 'Im Reiter Stadt baust du Numera auf. Jeder Skill ist ein Haus, und jedes Haus verdient stündlich Münzen. Die Stadt ist freiwillig: Training, Karten und Hinweise funktionieren ohne sie genauso. Gründest du sie später, stehen für alles, was du schon übst, gleich Häuser da.' },
+      {
+        table: [
+          ['Freies Grundstück', 'Skill, den du nicht übst. „Schnuppern“ sind 3 leichte Aufgaben mit Lohn, die nicht für den Lernstand zählen und nie fällig werden.'],
+          ['Zelt', 'Hier hast du geschnuppert. Verpflichtet zu nichts.'],
+          ['Bauplatz', 'In die tägliche Übung aufgenommen. Nach der ersten Übung baust du die Hütte für 50 Münzen.'],
+          ['Haus, Stufe 1 bis 5', 'Verdient 1, 2, 4, 7 oder 12 Münzen je Stunde. Für den Ausbau brauchst du Münzen und den passenden Lernstand, ab Stufe 4 auch ausgebaute Voraussetzungen.'],
+          ['Ruhendes Haus', 'Aus der täglichen Übung genommen: kein Einkommen, kein Nebel, Stufe und Lernstand bleiben.'],
+        ],
+      },
+      {
+        list: [
+          'Dunst und Nebel: Am Tag der Fälligkeit zieht nur Dunst auf. Ab dem nächsten Tag ist es Nebel, und das Haus verdient die Hälfte. Eine Aufgabe zu diesem Skill vertreibt beides, egal ob im Training oder in der Stadt.',
+          'Lieferkette: Sind ein Haus und seine Voraussetzungen frei von dichtem Nebel, gibt es 15 % mehr. Das gelbe Zeichen am Haus heißt: Ein Zulieferer liegt im Nebel.',
+          'Einsammeln: Das Lager fasst 48 Stunden. Danach kommt nichts mehr dazu, bis du einsammelst.',
+          'Lohn: Jede richtig gelöste Aufgabe zahlt in Stadtstunden, also so viel, wie deine Stadt in dieser Zeit verdient: ¾, 1, 1½, 2 oder 3, je nach Stufe. Mit „Nächste Zeile“ gibt es die Hälfte, ebenso ab der vierten Aufgabe zum selben Skill am selben Tag. Fällige Aufgaben sind davon ausgenommen.',
+          'Kleinauftrag: 3 Aufgaben zu einem Haus. Bauauftrag: 2 bis 3 Etappen mit je 3 Aufgaben, am Ende die Abnahme bei Frau Null (2 von 3 richtig, je zwei Versuche, nur Denkanstoß). Dazu kommt ein Abschlussbonus, und ganz ohne Hilfe 25 % Meisterbonus.',
+          'Zeitalter: Stehen genug Häuser, tippst du aufs Rathaus und legst eine Prüfung in drei Etappen ab. Durchfallen kostet nichts, bestandene Etappen bleiben.',
+          'Woche: Vier Übungstage bringen einen Wimpel ans Rathaus. Verpasste Tage nehmen nichts weg.',
+        ],
+      },
+      { tip: 'Der Name der Stadt und die Szenen mit Balduin, Mira und Frau Null lassen sich im Rathaus ändern oder abschalten. Der Spielstand steckt in deiner Sicherungsdatei.' },
+    ],
+  },
+  {
     id: 'exam',
     icon: '📝',
     title: 'Klausur-Simulation',
@@ -250,9 +282,9 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '🗂',
     title: 'Bereiche und Inhalte',
     blocks: [
-      { p: 'Die Inhalte sind in Bereiche gegliedert, jeder Bereich in Skills (kleine, klar abgegrenzte Fähigkeiten). Skills bauen aufeinander auf – neue Skills werden erst freigegeben, wenn ihre Voraussetzungen sitzen.' },
+      { p: 'Die Inhalte sind in Bereiche gegliedert, jeder Bereich in Skills (kleine, klar abgegrenzte Fähigkeiten). Skills bauen aufeinander auf – vorgeschlagen werden neue Skills erst, wenn ihre Voraussetzungen sitzen.' },
       { modules: true },
-      { p: 'Unter Mehr → Lerninhalte legst du je Skill fest: Lernen (kommt in den Tagesplan), Test (nur in Einstufung und Klausur) oder Aus. Skills mit dem Zusatz „Ingenieur“ gehen über den Schulstoff hinaus (z. B. Hyperbelfunktionen, ε-δ, Partialbruchzerlegung).' },
+      { p: 'Unter Mehr → Lerninhalte legst du je Skill fest: Lernen (gehört zu deinem Stoff und wird vorgeschlagen; täglich geübt wird es nach „Aufnehmen“), Test (nur selbst üben, nichts wird gespeichert) oder Aus (überall ausgeblendet). Skills mit dem Zusatz „Ingenieur“ gehen über den Schulstoff hinaus (z. B. Hyperbelfunktionen, ε-δ, Partialbruchzerlegung).' },
     ],
   },
   {
@@ -282,7 +314,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Formelgröße', 'Normal, Groß, Sehr groß'],
           ['Intervalle', 'Hochschule \\((a, b)\\) oder Schule \\(]a; b[\\)'],
           ['Ziel-Behaltensquote', '80–95 %; höher heißt häufigere Wiederholungen'],
-          ['Neue Skills pro Sitzung', '1–6'],
+          ['Neue Skills', '1–6: so viele Vorschläge zeigt die Startseite, und höchstens so viele neu aufgenommene kommen je Sitzung dran'],
         ],
       },
     ],

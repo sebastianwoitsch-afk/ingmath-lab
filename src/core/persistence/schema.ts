@@ -15,10 +15,11 @@ import type {
 import type { Latex } from '../math/types';
 import type { StepVerdict } from '../cas/types';
 import type { FSRSState, ReviewLog, TrainingMode } from '../learning/types';
+import type { CityState } from '../city/types';
 
 export const DB_NAME = 'ingmath-lab';
-/** Version 2 (Phase 6): Tabelle lawStates für Gesetzeskarten. */
-export const DB_VERSION = 2;
+/** Version 2 (Phase 6): Tabelle lawStates für Gesetzeskarten · Version 3 (p14): Tabelle city für die Rechenstadt. */
+export const DB_VERSION = 3;
 
 export interface SkillStateRow {
   readonly skillId: SkillId;
@@ -102,6 +103,13 @@ export interface Settings {
   readonly abiturOnly?: boolean;
   /** Lernstatus je Skill; fehlt ein Eintrag, gilt 'learn'. */
   readonly skillStatus?: Readonly<Record<string, SkillStatus>>;
+  /**
+   * In die tägliche Übung aufgenommene Skills, die noch nie geübt wurden (p14). Sobald ein
+   * Lernstand existiert, gilt der Skill ohnehin als aufgenommen – siehe `isDaily`.
+   */
+  readonly accepted?: readonly string[];
+  /** Vorschläge für neue Skills, die bis zu diesem Zeitpunkt nicht mehr erscheinen („Später“). */
+  readonly suggestLater?: Readonly<Record<string, number>>;
   /** Abgewählte Aufgabentypen (Generator-IDs). */
   readonly disabledGenerators?: readonly string[];
   /** Skills, die die App beim letzten Start kannte – Grundlage für „neue Skills“. */
@@ -143,6 +151,7 @@ export const DEXIE_STORES = {
   bugEvents: '++id, patternId, at, attemptId, *skillIds',
   settings: 'key',
   lawStates: 'lawId, fsrs.due',
+  city: 'key',
 } as const satisfies Record<string, string>;
 
 /** Tabellen der Version 1 (für die Dexie-Migration). */
@@ -154,12 +163,15 @@ export const DEXIE_STORES_V1 = {
   settings: DEXIE_STORES.settings,
 } as const;
 
+/** Tabellen der Version 2. */
+export const DEXIE_STORES_V2 = { ...DEXIE_STORES_V1, lawStates: DEXIE_STORES.lawStates } as const;
+
 /* ───────────────────────── JSON-Backup ───────────────────────── */
 
 export const BACKUP_FORMAT = 'ingmath-lab-backup' as const;
-export const BACKUP_SCHEMA_VERSION = 2 as const;
+export const BACKUP_SCHEMA_VERSION = 3 as const;
 /** Ältere Sicherungen werden weiter eingelesen (fehlende Tabellen = leer). */
-export const SUPPORTED_BACKUP_VERSIONS: readonly number[] = [1, 2];
+export const SUPPORTED_BACKUP_VERSIONS: readonly number[] = [1, 2, 3];
 
 export interface BackupFile {
   readonly format: typeof BACKUP_FORMAT;
@@ -180,6 +192,8 @@ export interface BackupFile {
     readonly bugEvents: readonly BugEventRow[];
     readonly settings: readonly SettingsRow[];
     readonly lawStates: readonly LawStateRow[];
+    /** Rechenstadt: höchstens eine Zeile, fehlt vor Version 3. */
+    readonly city: readonly CityState[];
   };
 }
 

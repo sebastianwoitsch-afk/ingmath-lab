@@ -1,0 +1,105 @@
+/** Ein Viertel von nahem: Gassen (Themenkarten) mit ihren Häusern. */
+import { districtById, type CityState, type CityWorld } from '@core/city';
+import type { SkillId } from '@core/ids';
+import { useApp } from '../../app/context';
+import { registry } from '../../app/registry';
+import { sheetById } from '../../app/services/sheets';
+import { isSkillHidden } from '../../app/services/tracks';
+import { useBackLayer } from '../nav/backstack';
+import { Art } from './art/Art';
+import { landmarkShapes, lanternShapes, treeShapes } from './art/landmarks';
+import { districtStat } from './CityMap';
+import { MistDefs, PlotArt, plotKind } from './Plot';
+
+const KIND_LABEL = { empty: 'frei', tent: 'Zelt', ready: 'Bauplatz', house: 'Haus', resting: 'ruht' } as const;
+
+export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: { id: string; city: CityState; world: CityWorld; now: number; calm: boolean; onHouse: (id: SkillId) => void; onClose: () => void }) {
+  useBackLayer(true, onClose);
+  const { settings } = useApp();
+  const d = districtById(id)!;
+  const stat = districtStat(city, world, id, now);
+  // Ganz ausgeblendete Skills erscheinen nur, wenn dort schon ein Haus steht
+  const skills = world.skills.filter((s) => s.district === id && (city.houses[s.id] || !isSkillHidden(s.id, settings)));
+  const lanes = [...new Set(skills.map((s) => s.lane))].sort((a, b) => laneIndex(a) - laneIndex(b));
+  const decorated = city.milestones['lane-three'] !== undefined;
+  return (
+    <div className="flex h-full flex-col" data-testid="district">
+      <div className="flex shrink-0 items-center gap-1 px-2 pt-1">
+        <button type="button" onClick={onClose} aria-label="Zur Stadtkarte" className="flex h-11 w-11 items-center justify-center rounded-xl text-2xl text-muted">
+          ‹
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-semibold">{d.name}</div>
+          <div className="text-xs text-muted">
+            {registry.modules().find((m) => m.manifest.id === id)?.manifest.title} · {stat.built} von {stat.total} Häusern
+            {stat.fog > 0 && ` · ${stat.fog} im Nebel`}
+            {stat.haze > 0 && ` · ${stat.haze} im Dunst`}
+          </div>
+        </div>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-2">
+        <figure className="relative overflow-hidden rounded-2xl" style={{ background: 'var(--city-land)' }}>
+          <svg viewBox="0 0 340 116" className="block w-full" aria-hidden>
+            <path d="M170 6L330 62L170 118L10 62Z" fill="var(--city-plate)" />
+            <g transform="translate(170 66) scale(1.25)">
+              <Art shapes={landmarkShapes(id, city.age)} />
+            </g>
+            {[[40, 60], [300, 62], [86, 34], [262, 92]].map(([x, y]) => (
+              <g key={x} transform={`translate(${x} ${y}) scale(1.2)`}>
+                <Art shapes={treeShapes()} />
+              </g>
+            ))}
+          </svg>
+          <figcaption className="absolute left-3 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs">{d.landmarks[city.age]}</figcaption>
+        </figure>
+        {lanes.map((lane) => {
+          const sheet = sheetById(lane);
+          const inLane = skills.filter((s) => s.lane === lane);
+          return (
+            <section key={lane} className="mt-3 rounded-2xl p-2" style={{ background: 'var(--city-land)' }} aria-label={sheet?.title ?? d.name}>
+              <div className="flex items-center gap-2 px-1">
+                <span className="rounded-md bg-surface/90 px-2 py-0.5 text-xs font-semibold">
+                  {sheet?.icon} {sheet?.title ?? d.name}
+                </span>
+                {decorated && (
+                  <svg viewBox="-20 -18 40 22" className="h-6" aria-hidden>
+                    <g transform="translate(-9 0)">
+                      <Art shapes={treeShapes()} />
+                    </g>
+                    <g transform="translate(9 0)">
+                      <Art shapes={lanternShapes()} />
+                    </g>
+                  </svg>
+                )}
+              </div>
+              <div className="mt-1 grid grid-cols-4 gap-x-0.5 gap-y-1">
+                {inLane.map((s) => {
+                  const kind = plotKind(city, world, s.id);
+                  const title = registry.skill(s.id)!.title;
+                  return (
+                    <button key={s.id} type="button" onClick={() => onHouse(s.id)} data-house={s.id} data-kind={kind} aria-label={`${title}: ${KIND_LABEL[kind]}${city.houses[s.id] ? ` Stufe ${city.houses[s.id]!.level}` : ''}`} className="flex min-w-0 flex-col items-center rounded-xl pb-1 active:bg-black/10">
+                      <svg viewBox="-38 -43 76 69" className="w-full max-w-28 overflow-visible" aria-hidden>
+                        <MistDefs />
+                        <PlotArt city={city} world={world} id={s.id} now={now} calm={calm} />
+                      </svg>
+                      <span className="line-clamp-2 w-full hyphens-auto break-words px-0.5 text-center text-[11px] font-medium leading-tight" lang="de" style={{ color: 'var(--city-ink)' }}>
+                        {title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+        <p className="mt-3 px-1 text-xs text-muted">Zelt: nur geschnuppert, zählt nicht. Bauplatz: in der täglichen Übung, Hütte noch nicht gebaut. Punkte unter dem Haus zeigen die Stufe.</p>
+      </div>
+    </div>
+  );
+}
+
+const order = new Map<string, number>();
+function laneIndex(lane: string): number {
+  if (!order.size) registry.modules().flatMap((m) => m.sheets ?? []).forEach((s, i) => order.set(s.id, i));
+  return order.get(lane) ?? 999;
+}

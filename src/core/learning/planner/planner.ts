@@ -30,6 +30,8 @@ export interface PlannerInput {
   readonly bugProfile: readonly BugProfileEntry[];
   readonly modes: readonly TrainingMode[];
   readonly newSkillsLimit: number;
+  /** Von Hand aufgenommene neue Skills: Nur diese kommen dazu, ohne Prüfung der Voraussetzungen. */
+  readonly newSkills?: readonly SkillId[];
   readonly rng: Rng;
   /** Anteil der Bug-Fokus-Aufgaben (0…1). */
   readonly bugFocusShare?: number;
@@ -95,12 +97,12 @@ export function planSession(input: PlannerInput): PlannedItem[] {
     if (skill && push(skill, 'bug-focus', entry.patternId)) focusCount++;
   }
 
-  // 4. neue Skills (Voraussetzungen sitzen)
+  // 4. neue Skills (von Hand aufgenommen; ohne diese Liste: alle, deren Voraussetzungen sitzen)
   let fresh = 0;
-  for (const id of graph.order) {
+  for (const id of input.newSkills ?? graph.order) {
     if (fresh >= input.newSkillsLimit) break;
     if (states.has(id) && states.get(id)!.phase !== 'new') continue;
-    if (isUnlocked(graph, id, (p) => R(p) ?? 0)) {
+    if (input.newSkills || isUnlocked(graph, id, (p) => R(p) ?? 0)) {
       if (push(id, 'new-skill')) fresh++;
     }
   }

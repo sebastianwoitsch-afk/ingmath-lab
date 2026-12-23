@@ -1,0 +1,100 @@
+/** Auftragsbrett: offene Bauaufträge, Angebote des Tages und das dringendste Haus. */
+import { STAGE, byUrgency, orderOffers, takeOrder, wageFor, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import type { SkillId } from '@core/ids';
+import { useApp } from '../../app/context';
+import { registry } from '../../app/registry';
+import { orderTitles } from '../../app/services/city';
+import { Button, SectionTitle } from '../primitives';
+import { Coins } from './coins';
+
+const title = (id: string): string => registry.skill(id as SkillId)?.title ?? id;
+
+function OrderCard({ order, wage, action }: { order: BuildOrder; wage: (id: string) => number; action: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-3" data-testid="order">
+      <div className="text-[15px] font-semibold">{order.title}</div>
+      <ol className="mt-2 space-y-1.5 text-sm">
+        {order.stages.map((s, i) => (
+          <li key={i} className={`flex items-baseline gap-2 ${i < order.done ? 'text-muted' : ''}`}>
+            <span className={`w-4 shrink-0 text-center ${i < order.done ? 'text-ok' : i === order.done ? 'text-accent' : 'text-muted'}`}>{i < order.done ? '✓' : i + 1}</span>
+            <span className="min-w-0 flex-1">
+              {s.final ? 'Abnahme: ' : ''}
+              {STAGE.tasks} × {title(s.skillId)}
+            </span>
+            <span className="shrink-0 text-xs text-muted">
+              je <Coins n={wage(s.skillId)} />
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3">{action}</div>
+    </div>
+  );
+}
+
+export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CityState; world: CityWorld; now: number; onJob: (j: CityJob) => void; onHouse: (id: SkillId) => void }) {
+  const { updateCity } = useApp();
+  const houses = workHouses(city, world);
+  const wage = (id: string) => wageFor(city, world, city.houses[id]?.level ?? 1, now);
+  const urgent = byUrgency(world, houses, now).filter((id) => weatherOf(world, id, now) !== 'clear');
+  const offers = orderOffers(city, world, orderTitles, now);
+  const full = city.orders.length >= STAGE.maxOpenOrders;
+  return (
+    <div data-testid="orders">
+      {urgent.length > 0 && (
+        <>
+          <SectionTitle>Heute dran</SectionTitle>
+          <div className="space-y-2">
+            {urgent.slice(0, 3).map((id) => (
+              <button key={id} type="button" onClick={() => onHouse(id)} className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3 text-left text-sm active:bg-surface2">
+                <span className="min-w-0 truncate font-medium">{title(id)}</span>
+                <span className={`shrink-0 text-xs ${weatherOf(world, id, now) === 'fog' ? 'text-warn' : 'text-muted'}`}>{weatherOf(world, id, now) === 'fog' ? 'im Nebel' : 'im Dunst'} ›</span>
+              </button>
+            ))}
+            {urgent.length > 3 && <p className="px-1 text-xs text-muted">und {urgent.length - 3} weitere. Im Training stellt „Sitzung starten“ sie dir zusammen.</p>}
+          </div>
+        </>
+      )}
+      {city.orders.length > 0 && (
+        <>
+          <SectionTitle>Offene Bauaufträge</SectionTitle>
+          <div className="space-y-2">
+            {city.orders.map((o) => (
+              <OrderCard
+                key={o.id}
+                order={o}
+                wage={wage}
+                action={
+                  <Button className="w-full" onClick={() => onJob({ kind: 'build', orderId: o.id, stage: o.done })} data-testid="stage">
+                    {o.stages[o.done]!.final ? 'Zur Abnahme bei Frau Null' : `Etappe ${o.done + 1} von ${o.stages.length} beginnen`}
+                  </Button>
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {offers.length > 0 && (
+        <>
+          <SectionTitle>Angebote von heute</SectionTitle>
+          {full && <p className="mb-2 px-1 text-xs text-muted">Drei Bauaufträge sind das Höchste. Schließ erst einen ab, offene verfallen nie.</p>}
+          <div className="space-y-2">
+            {offers.map((o) => (
+              <OrderCard
+                key={o.id}
+                order={o}
+                wage={wage}
+                action={
+                  <Button tone="ghost" className="w-full" disabled={full} onClick={() => void updateCity((c, _w, t) => takeOrder(c, o, t))} data-testid="take">
+                    Annehmen
+                  </Button>
+                }
+              />
+            ))}
+          </div>
+        </>
+      )}
+      {houses.length < 2 && <p className="mt-4 rounded-2xl border border-dashed border-line p-3 text-sm text-muted">Bauaufträge gibt es ab zwei Häusern. Kleinaufträge findest du direkt am Haus.</p>}
+    </div>
+  );
+}

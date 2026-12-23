@@ -12,19 +12,26 @@ import { DEFAULT_SETTINGS } from '@core/persistence/store';
 import { registry } from '../registry';
 import { practiceItems } from './exercises';
 import {
+  acceptedNew,
   canDisableGenerator,
   generatorsFor,
   inactivePrerequisites,
+  isDaily,
   isLawHidden,
   isLawOutOfPlan,
   isLawTest,
   learnGraph,
   learnStates,
+  openPrerequisites,
   reconcileContent,
   statusCounts,
   statusOf,
+  suggestSkills,
+  withDaily,
   withGenerator,
+  withoutDaily,
   withSkillStatus,
+  withSuggestLater,
 } from './tracks';
 
 const S = (id: string) => id as SkillId;
@@ -163,5 +170,55 @@ describe('Lerninhalte: Filter', () => {
     expect(restored.skillStatus).toEqual({ 'eq.gauss': 'test' });
     expect(restored.disabledGenerators).toEqual(['eq.gauss-special']);
     expect(restored.knownSkills).toHaveLength(skills.length);
+  });
+});
+
+describe('Tägliche Übung: nur von Hand', () => {
+  const NOW = 1_800_000_000_000 as EpochMs;
+  const st = (stability = 20): FSRSState => ({ phase: 'review', stability, difficulty: 5, due: NOW, lastReview: NOW, reps: 1, lapses: 0, learningStep: 0 });
+  const none = new Map<SkillId, FSRSState>();
+  const scheduler = createScheduler(DEFAULT_FSRS_PARAMETERS, () => 0.5);
+  const R = (s: FSRSState) => scheduler.retrievability(s, NOW);
+
+  it('„Lernen“ allein genügt nicht; aufgenommen oder schon geübt schon', () => {
+    const s = settled();
+    const a = S('fr.distribute');
+    expect(isDaily(a, s, none)).toBe(false);
+    expect(isDaily(a, s, new Map([[a, st()]]))).toBe(true);
+    expect(isDaily(a, withDaily(s, [a]), none)).toBe(true);
+    // aufgenommen hebt „Test“ auf, herausnehmen setzt „Test“ und lässt den Lernstand in Ruhe
+    const test = withSkillStatus(s, [a], 'test');
+    expect(isDaily(a, test, new Map([[a, st()]]))).toBe(false);
+    expect(statusOf(a, withDaily(test, [a]))).toBe('learn');
+    const out = withoutDaily(withDaily(s, [a]), a);
+    expect(isDaily(a, out, new Map([[a, st()]]))).toBe(false);
+    expect(out.accepted).toEqual([]);
+  });
+
+  it('der Tagesplan nimmt von allein nichts Neues dazu', () => {
+    const s = settled();
+    const plan = (x: Settings, states = none) =>
+      planSession({ now: NOW, size: 6, graph: learnGraph(x), states, scheduler, generatorsFor: (id) => generatorsFor(id, x), bugProfile: [], modes: ['scratchpad', 'gap-fill', 'blitz'], newSkillsLimit: 3, newSkills: acceptedNew(x, states), rng: createRng(1) });
+    expect(plan(s)).toEqual([]);
+    const known = new Map([[S('fr.distribute'), st()]]);
+    expect(new Set(plan(s, known).map((i) => i.skillId))).toEqual(new Set(['fr.distribute']));
+    // aufgenommen: kommt dran, auch wenn Voraussetzungen fehlen
+    const hard = S('st.bayes');
+    expect(plan(withDaily(s, [hard])).some((i) => i.skillId === hard && i.reason === 'new-skill')).toBe(true);
+    // nach der ersten Übung ist er kein neuer Skill mehr
+    expect(acceptedNew(withDaily(s, [hard]), new Map([[hard, st()]]))).toEqual([]);
+  });
+
+  it('Vorschläge: nur mit sitzenden Voraussetzungen, „Später“ blendet eine Woche aus', () => {
+    const s = settled();
+    const first = suggestSkills(s, none, R, NOW, 3);
+    expect(first).toHaveLength(3);
+    for (const id of first) expect(registry.skill(id)!.prerequisites).toHaveLength(0);
+    const later = withSuggestLater(s, [first[0]!], NOW);
+    expect(suggestSkills(later, none, R, NOW, 3)).not.toContain(first[0]);
+    expect(suggestSkills(later, none, R, NOW + 8 * 86_400_000, 3)).toContain(first[0]);
+    expect(suggestSkills(withDaily(s, [first[0]!]), none, R, NOW, 3)).not.toContain(first[0]);
+    const deep = skills.find((x) => x.prerequisites.length > 0)!;
+    expect(openPrerequisites(deep.id, s, none)).toEqual(deep.prerequisites);
   });
 });

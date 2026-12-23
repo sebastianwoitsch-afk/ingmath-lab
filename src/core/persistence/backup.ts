@@ -60,6 +60,11 @@ export function validateBackupShape(x: unknown): string | undefined {
     if (!Array.isArray(laws)) return 'Tabelle „lawStates“ ist ungültig';
     for (const l of laws) if (!isObj(l) || typeof l.lawId !== 'string' || !isObj(l.fsrs)) return 'Ungültiger Gesetzes-Eintrag';
   }
+  const city = (x.data as Record<string, unknown>).city;
+  if (city !== undefined) {
+    if (!Array.isArray(city)) return 'Tabelle „city“ ist ungültig';
+    for (const c of city) if (!isObj(c) || c.key !== 'city' || typeof c.coins !== 'number' || !isObj(c.houses) || typeof c.accruedAt !== 'number') return 'Ungültige Rechenstadt';
+  }
   return undefined;
 }
 
@@ -86,6 +91,8 @@ function mergeNewer(current: BackupFile['data'], incoming: BackupFile['data']): 
       }
       return [...laws.values()];
     })(),
+    // Die Stadt ist ein Spielstand: der jüngere gewinnt ganz, Münzen werden nicht zusammengezählt
+    city: [...current.city, ...incoming.city].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 1),
   };
 }
 
@@ -106,8 +113,8 @@ export async function parseBackup(text: string): Promise<ParsedBackup> {
   }
   const raw = parsed as BackupFile;
   const expected = await checksum(JSON.stringify(raw.data));
-  // Version-1-Sicherungen haben noch keine Gesetzeskarten
-  const file: BackupFile = { ...raw, data: { ...raw.data, lawStates: raw.data.lawStates ?? [] } };
+  // Version 1 hat noch keine Gesetzeskarten, Version 2 noch keine Rechenstadt
+  const file: BackupFile = { ...raw, data: { ...raw.data, lawStates: raw.data.lawStates ?? [], city: raw.data.city ?? [] } };
   const algo = raw.checksum.split(':')[0];
   if (algo === expected.split(':')[0] && raw.checksum !== expected) {
     return { ok: false, reason: 'checksum-mismatch', detail: 'Die Prüfsumme stimmt nicht – Datei beschädigt oder verändert.' };
@@ -133,6 +140,7 @@ export async function importBackup(store: ProgressStore, text: string, strategy:
       bugEvents: data.bugEvents.length,
       settings: data.settings.length,
       lawStates: data.lawStates.length,
+      city: data.city.length,
     },
   };
 }

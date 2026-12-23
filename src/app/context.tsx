@@ -1,5 +1,6 @@
 /** App-weiter Zustand: Speicher, FSRS-Zustände, Einstellungen. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { accrue, checkMilestones, newCity, type CityState, type CityWorld, type Milestone } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { DEFAULT_FSRS_PARAMETERS } from '@core/learning/fsrs/params';
 import { createScheduler, type Scheduler } from '@core/learning/fsrs/scheduler';
@@ -9,6 +10,7 @@ import type { LawStateRow, Settings } from '@core/persistence/schema';
 import { DEFAULT_SETTINGS, type ProgressStore } from '@core/persistence/store';
 import { watchStore } from '@core/persistence/watch';
 import { registry } from './registry';
+import { cityWorld } from './services/city';
 import { emitStoreWrite } from './services/store-events';
 import { reconcileContent } from './services/tracks';
 
@@ -20,6 +22,16 @@ export interface AppState {
   readonly bugEvents: readonly { patternId: BugPatternId; at: EpochMs }[];
   readonly settings: Settings;
   readonly lawStates: readonly LawStateRow[];
+  /** Rechenstadt; fehlt, bis die Stadt zum ersten Mal geöffnet wurde. */
+  readonly city: CityState | undefined;
+  readonly cityWorld: CityWorld;
+  /** Gründet die Stadt aus dem Lernstand (nur, wenn es noch keine gibt). */
+  foundCity(): Promise<void>;
+  /**
+   * Einzige Stelle, die die Stadt ändert: arbeitet immer auf dem neuesten Stand, prüft danach
+   * die Meilensteine und speichert. Ohne Stadt passiert nichts.
+   */
+  updateCity(change: (c: CityState, world: CityWorld, now: EpochMs) => CityState, stageDone?: boolean): Promise<readonly Milestone[]>;
   reload(): Promise<void>;
   saveSettings(s: Settings): Promise<void>;
 }
@@ -32,6 +44,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [bugEvents, setBugEvents] = useState<AppState['bugEvents']>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [lawStates, setLawStates] = useState<readonly LawStateRow[]>([]);
+  const [city, setCity] = useState<CityState>();
+  // Neuester Stand für aufeinanderfolgende Änderungen innerhalb desselben Render-Durchgangs
+  const live = useRef<{ states: ReadonlyMap<SkillId, FSRSState>; settings: Settings; city: CityState | undefined }>({ states: new Map(), settings: DEFAULT_SETTINGS, city: undefined });
 
   const scheduler = useMemo(
     () => createScheduler({ ...DEFAULT_FSRS_PARAMETERS, requestRetention: settings.requestRetention }),
@@ -40,15 +55,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     if (!store) return;
-    const [rows, events, s, laws] = await Promise.all([store.skillStates(), store.bugEvents(), store.settings(), store.lawStates()]);
+    const [rows, events, s, laws, town] = await Promise.all([store.skillStates(), store.bugEvents(), store.settings(), store.lawStates(), store.city()]);
     setLawStates(laws);
-    setStates(new Map(rows.map((r) => [r.skillId, r.fsrs])));
+    const map = new Map(rows.map((r) => [r.skillId, r.fsrs]));
+    setStates(map);
     setBugEvents(events);
     // Lerninhalte abgleichen: erster Start → Umrechnung „Nur Abiturstoff“; neue Skills → „Test“
     const next = reconcileContent(s, registry.allSkills());
     if (next) await store.putSettings(next);
     setSettings(next ?? s);
+    setCity(town);
+    live.current = { states: map, settings: next ?? s, city: town };
   }, [store]);
+
+  const putCity = useCallback(
+    async (c: CityState) => {
+      const saved = { ...c, updatedAt: Date.now() as EpochMs };
+      live.current.city = saved;
+      setCity(saved);
+      await store?.putCity(saved);
+    },
+    [store],
+  );
+  const foundCity = useCallback(async () => {
+    if (!store || live.current.city) return;
+    if (await store.city()) return void (await reload()); // schon gegründet, nur noch nicht geladen
+    const world = cityWorld(live.current.settings, live.current.states);
+    await putCity(checkMilestones(newCity(world, Date.now()), world, Date.now()).city);
+  }, [store, putCity, reload]);
+  const updateCity = useCallback<AppState['updateCity']>(
+    async (change, stageDone = false) => {
+      const cur = live.current.city;
+      if (!cur) return [];
+      const now = Date.now() as EpochMs;
+      const world = cityWorld(live.current.settings, live.current.states);
+      const { city: next, reached } = checkMilestones(change(cur, world, now), world, now, stageDone);
+      if (next !== cur) await putCity(next);
+      return reached;
+    },
+    [putCity],
+  );
 
   useEffect(() => {
     void openStore().then((s) => setStore(watchStore(s, emitStoreWrite)));
@@ -68,13 +114,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const saveSettings = useCallback(
     async (s: Settings) => {
+      const old = live.current.settings;
+      // Ändert sich, was täglich geübt wird, zählt die Zeit davor noch mit dem alten Stand
+      if (live.current.city && (s.skillStatus !== old.skillStatus || s.accepted !== old.accepted)) await putCity(accrue(live.current.city, cityWorld(old, live.current.states), Date.now()));
+      live.current.settings = s;
       setSettings(s);
       await store?.putSettings(s);
     },
-    [store],
+    [store, putCity],
   );
 
-  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, reload, saveSettings };
+  const world = useMemo(() => cityWorld(settings, states), [settings, states]);
+  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, city, cityWorld: world, foundCity, updateCity, reload, saveSettings };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

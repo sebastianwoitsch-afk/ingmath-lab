@@ -151,3 +151,75 @@ math-field:focus-within {
   outline-offset: 1px;
   border-radius: 3px;
 }
+
+/* Rechenstadt */
+:root {
+  --city-land: #35523f;
+  --city-plate: #44684e;
+  --city-road: #8f8468;
+  --city-square: #7f8f78;
+  --city-ink: #eef5ea;
+}
+.light {
+  --city-land: #b7d397;
+  --city-plate: #c9e0ab;
+  --city-road: #dccda6;
+  --city-square: #e4dcc3;
+  --city-ink: #22351f;
+}
+@keyframes city-drift {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(5px);
+  }
+}
+.city-mist {
+  animation: city-drift 6s ease-in-out infinite alternate;
+}
+@keyframes city-cart-a {
+  from {
+    transform: translate(-11px, 16px);
+  }
+  to {
+    transform: translate(11px, -16px);
+  }
+}
+@keyframes city-cart-b {
+  from {
+    transform: translate(-11px, -16px);
+  }
+  to {
+    transform: translate(11px, 16px);
+  }
+}
+.city-cart-a {
+  animation: city-cart-a 9s ease-in-out infinite alternate;
+}
+.city-cart-b {
+  animation: city-cart-b 11s ease-in-out infinite alternate-reverse;
+}
+@keyframes city-burst {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-34px);
+    opacity: 0;
+  }
+}
+.city-burst {
+  animation: city-burst 1.6s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-mist,
+  .city-cart-a,
+  .city-cart-b {
+    animation: none;
+  }
+}

@@ -14,6 +14,7 @@ import { VisualPanel } from './VisualPanel';
 import { calculatorRecipe } from '../../app/services/calculator';
 import { CalculatorSheet } from '../calculator/CalculatorSheet';
 import { isSkillLearning } from '../../app/services/tracks';
+import { useHintLimit } from '../session/limits';
 import { isStatement } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import { signal, signalFor } from '../feedback/signal';
@@ -67,6 +68,7 @@ export function Scratchpad(props: ExerciseProps<ScratchpadExercise | TargetChall
 /** hideHints: Einstufungstest – keine Hinweise, keine Lösung, keine Warum-Fragen. */
 function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<ScratchpadExercise | TargetChallengeExercise> & { hideHints?: boolean }) {
   const { settings } = useApp();
+  const limit = useHintLimit();
   const plugin = registry.module(exercise.moduleId)!;
   const generator = registry.generator(exercise.generatorId)!;
   const bugPatterns = useMemo(() => registry.activeBugPatterns([exercise.moduleId]), [exercise.moduleId]);
@@ -219,6 +221,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
 
   const nextHint = () => {
     if (solved) return;
+    if ((hint?.level ?? 0) >= limit.max) return; // Abnahme: beim Denkanstoß ist Schluss
     const level = Math.min(3, (hint?.level ?? 0) + 1) as HintLevel;
     tracker.current.hint(level);
     if ((phase === 'domain' || phase === 'set') && referenceSets) {
@@ -471,7 +474,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
                   ✓ Probe
                 </Button>
                 <Button tone="quiet" className="text-sm" onClick={() => setRevealed(true)}>
-                  Lösung zeigen
+                  {limit.reveal}
                 </Button>
               </div>
             )}

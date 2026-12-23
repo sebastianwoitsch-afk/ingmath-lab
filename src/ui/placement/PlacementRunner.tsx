@@ -39,6 +39,8 @@ export function PlacementRunner({ onExit }: { onExit: () => void }) {
   const [skill, setSkill] = useState<SkillId>();
   const [round, setRound] = useState(0);
   const [saving, setSaving] = useState(false);
+  /** Skills, die nicht in die tägliche Übung sollen. */
+  const [skip, setSkip] = useState<ReadonlySet<SkillId>>(new Set());
 
   const exercise = useMemo<Exercise | undefined>(() => {
     if (!skill) return undefined;
@@ -82,7 +84,12 @@ export function PlacementRunner({ onExit }: { onExit: () => void }) {
   const finish = async () => {
     const { known } = placement.current.result();
     setSaving(true);
-    if (store) await applyPlacement(store, scheduler, known, nowMs());
+    if (store) await applyPlacement(
+        store,
+        scheduler,
+        known.filter((id) => !skip.has(id)),
+        nowMs(),
+      );
     await saveSettings({ ...settings, placementDoneAt: Date.now() });
     await reload();
     setSaving(false);
@@ -116,7 +123,7 @@ export function PlacementRunner({ onExit }: { onExit: () => void }) {
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
               <li>Keine Hinweise – ehrlich bleiben lohnt sich.</li>
               <li>„Kann ich (noch) nicht“ ist eine gute Antwort.</li>
-              <li>Was du schon kannst, wird zur Wiederholung eingeplant statt neu erklärt.</li>
+              <li>Am Ende entscheidest du, was davon in deine tägliche Übung kommt.</li>
             </ul>
             <Button className="mt-4 w-full" onClick={start}>
               Einstufung starten
@@ -136,23 +143,36 @@ export function PlacementRunner({ onExit }: { onExit: () => void }) {
         <div className="flex-1 overflow-y-auto px-4 py-4">
           <div className="text-xl font-semibold">Einstufung fertig</div>
           <p className="mt-1 text-sm text-muted">
-            {placement.current.asked} Aufgaben, {r.known.length} Skills sitzen, {r.unknown.length} werden neu eingeführt.
+            {placement.current.asked} Aufgaben, {r.known.length} Skills sitzen, {r.unknown.length} sind noch offen.
           </p>
           {r.known.length > 0 && (
             <Card className="mt-3">
-              <div className="text-sm font-semibold text-ok">Sitzt – kommt zur Wiederholung</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {title(r.known).map((t) => (
-                  <Chip key={t} tone="ok">
-                    {t}
-                  </Chip>
-                ))}
+              <div className="text-sm font-semibold text-ok">Das sitzt – was soll in die tägliche Übung?</div>
+              <p className="mt-1 text-xs text-muted">Angehaktes kommt zur Wiederholung dran. Den Rest kannst du jederzeit später aufnehmen.</p>
+              <div className="mt-1 grid grid-cols-2 gap-2">
+                <Button tone="quiet" className="text-sm" onClick={() => setSkip(new Set())}>
+                  Alle
+                </Button>
+                <Button tone="quiet" className="text-sm" onClick={() => setSkip(new Set(r.known))}>
+                  Keine
+                </Button>
               </div>
+              {r.known.map((id) => (
+                <label key={id} className="flex min-h-11 items-center justify-between gap-3 border-t border-line text-sm">
+                  <span>{registry.skill(id)?.title ?? id}</span>
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5 shrink-0 accent-[var(--c-accent)]"
+                    checked={!skip.has(id)}
+                    onChange={(e) => setSkip((s) => (e.target.checked ? new Set([...s].filter((x) => x !== id)) : new Set([...s, id])))}
+                  />
+                </label>
+              ))}
             </Card>
           )}
           {r.unknown.length + r.untested.length > 0 && (
             <Card className="mt-3">
-              <div className="text-sm font-semibold">Wird Schritt für Schritt eingeführt</div>
+              <div className="text-sm font-semibold">Noch offen – die App schlägt es dir nach und nach vor</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {title([...r.unknown, ...r.untested]).map((t) => (
                   <Chip key={t}>{t}</Chip>

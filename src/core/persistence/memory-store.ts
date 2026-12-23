@@ -6,7 +6,7 @@ type Data = { -readonly [K in keyof BackupFile['data']]: BackupFile['data'][K][n
 const clone = <T>(x: T): T => structuredClone(x);
 
 export function createMemoryStore(): ProgressStore {
-  let d: Data = { skillStates: [], reviewLogs: [], attempts: [], bugEvents: [], settings: [], lawStates: [] };
+  let d: Data = { skillStates: [], reviewLogs: [], attempts: [], bugEvents: [], settings: [], lawStates: [], city: [] };
   let seq = 1;
   return {
     kind: 'memory',
@@ -29,9 +29,13 @@ export function createMemoryStore(): ProgressStore {
     putSettings: async (value) => {
       d.settings = [{ key: 'settings', value: clone(value) }];
     },
+    city: async () => clone(d.city[0]),
+    putCity: async (row) => {
+      d.city = [clone(row)];
+    },
     dump: async () => clone(d),
     replaceAll: async (data) => {
-      d = clone({ ...data, lawStates: data.lawStates ?? [] }) as Data;
+      d = clone({ ...data, lawStates: data.lawStates ?? [], city: data.city ?? [] }) as Data;
     },
   };
 }

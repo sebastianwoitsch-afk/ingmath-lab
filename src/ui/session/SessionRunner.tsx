@@ -1,8 +1,14 @@
 /** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
-import { isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
+import { finishJob, isStrict, payTask, taskPassed, type CityJob, type JobEntry, type JobSummary, type Milestone, type TaskResult } from '@core/city';
+import { isDaily, isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
+import { jobTitle } from '../../app/services/city';
+import { Coins } from '../city/coins';
+import { AcceptCard } from './AcceptCard';
+import { JobResult, ReachedList } from './JobResult';
+import { StrictProvider } from './limits';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BugPatternId } from '@core/ids';
+import type { BugPatternId, SkillId } from '@core/ids';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
@@ -76,19 +82,44 @@ function ExerciseView({ exercise, onDone }: { exercise: Exercise; onDone: (o: Ex
 }
 
 function safeGenerate(item: PlannedItem): Exercise | undefined {
-  try {
-    return exerciseFromPlan(item);
-  } catch (e) {
-    console.warn('Aufgabe konnte nicht erzeugt werden', item, e);
-    return undefined;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return exerciseFromPlan(item);
+    } catch (e) {
+      if (attempt < 3) continue; // anderer Zufallswert
+      console.warn('Aufgabe konnte nicht erzeugt werden', item, e);
+      return undefined;
+    }
   }
 }
 
 const LESSON_THRESHOLD = 3;
 const LESSON_WINDOW_MS = 14 * 86_400_000;
 
-export function SessionRunner({ items: initial, resume, onExit }: { items: readonly PlannedItem[]; resume?: SessionSnapshot; onExit: () => void }) {
-  const { store, scheduler, reload, states, settings, saveSettings } = useApp();
+export function SessionRunner({
+  items: initial,
+  resume,
+  job: startJob,
+  onExit,
+  onTry,
+}: {
+  items: readonly PlannedItem[];
+  resume?: SessionSnapshot;
+  /** Etappe der Rechenstadt (fehlt = normales Training). */
+  job?: CityJob;
+  onExit: () => void;
+  /** Nach dem Schnuppern: fehlende Grundlage ausprobieren. */
+  onTry?: (id: SkillId) => void;
+}) {
+  const { store, scheduler, reload, states, settings, saveSettings, city, updateCity } = useApp();
+  const job = resume?.job ?? startJob;
+  // Für die Dauer der Sitzung fest: Nach dem Abschluss ist der Auftrag schon aus der Stadt verschwunden
+  const [strict] = useState(() => isStrict(city, job));
+  const [log, setLog] = useState<readonly JobEntry[]>(resume?.log ?? []);
+  const [summary, setSummary] = useState<JobSummary>();
+  const [reached, setReached] = useState<readonly Milestone[]>([]);
+  const [tried, setTried] = useState<readonly SkillId[]>([]);
+  const [heading] = useState(() => (job ? jobTitle(job, city) : undefined));
   const nav = useKnowledgeNav();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [introAt, setIntroAt] = useState<number>();
@@ -114,7 +145,7 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
   // Themenkarte vor dem ersten Skill eines neuen Themas
   // neu = im Tagesplan als neuer Skill eingeplant oder noch nie geübt (auch beim freien Üben)
   const isNewSkill = !!item && (item.reason === 'new-skill' || !states.get(item.skillId) || states.get(item.skillId)!.phase === 'new');
-  const introSheet = item && isNewSkill && !settings.focusMode ? sheetForSkill(item.skillId) : undefined;
+  const introSheet = item && isNewSkill && !strict && !settings.focusMode ? sheetForSkill(item.skillId) : undefined;
   const needsIntro = !!introSheet && !isSheetSeen(settings, introSheet.id);
   const markSeen = () => {
     if (introSheet) void saveSettings(withSheetSeen(settings, introSheet.id));
@@ -122,7 +153,7 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
     setIntroAt(index);
   };
   // Weitere Skills eines schon gesehenen Themas: Hinweis auf den passenden Abschnitt
-  const hintSheet = item && isNewSkill && !settings.focusMode && !needsIntro && introAt !== index ? sheetsAround(item.skillId).find((sh) => sectionForSkill(sh, item.skillId)) : undefined;
+  const hintSheet = item && isNewSkill && !strict && !settings.focusMode && !needsIntro && introAt !== index ? sheetsAround(item.skillId).find((sh) => sectionForSkill(sh, item.skillId)) : undefined;
   const hintSection = hintSheet && item ? sectionForSkill(hintSheet, item.skillId) : undefined;
   const menuItems: MenuItem[] = item
     ? [
@@ -141,9 +172,9 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
 
   // Fortschritt laufend sichern; fertige Sitzung löschen
   useEffect(() => {
-    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}) });
+    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}), ...(job ? { job } : {}), ...(log.length ? { log } : {}) });
     else clearSession();
-  }, [items, index, results, exercise, item]);
+  }, [items, index, results, exercise, item, job, log]);
 
   // Zurück-Geste: Sitzung nicht einfach schließen, sondern nachfragen
   const finished = !item;
@@ -152,11 +183,54 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
     setConfirmExit(true);
     return true;
   });
+  const busy = useRef(false);
+  /** Nur Skills in der täglichen Übung werden gewertet. */
+  const counts = (s: SkillId) => isDaily(s, settings, states);
   const askExit = () => (finished ? onExit() : setConfirmExit(true));
 
+  /** Lohn der Rechenstadt. Läuft vor dem Speichern des Lernstands: Bis hierher zählt der alte Stand. */
+  const payCity = async (o: ExerciseOutcome): Promise<void> => {
+    if (!exercise || !item || !city) return;
+    const before = states.get(item.skillId);
+    const r: TaskResult = {
+      skillId: item.skillId,
+      level: exercise.difficulty,
+      solved: o.solved,
+      wrongSteps: o.wrongSteps,
+      hint: o.maxHintLevel,
+      due: isDaily(item.skillId, settings, states) && !!before && before.phase !== 'new' && before.due <= o.finishedAt,
+    };
+    let entries: readonly JobEntry[] = log;
+    let result: JobSummary | undefined;
+    const last = index + 1 >= items.length;
+    const news = await updateCity((c, world, now) => {
+      const paid = payTask(c, world, r, strict, now);
+      entries = [...log, { skillId: r.skillId, passed: strict ? taskPassed(r) : r.solved, hint: r.hint, pay: paid.pay }];
+      if (!job || !last) return paid.city;
+      const f = finishJob(paid.city, world, job, entries, now);
+      result = f.summary;
+      return f.city;
+    }, last && !!job && job.kind !== 'trial');
+    setLog(entries);
+    if (result) setSummary(result);
+    if (news.length) setReached((x) => [...x, ...news]);
+  };
+
   const done = async (o: ExerciseOutcome) => {
-    // Test-Skills: üben ja, speichern nein (kein FSRS, keine Statistik, kein Fehlerprofil)
-    if (exercise && !exercise.skills.some((s) => isSkillLearning(s, settings))) {
+    if (busy.current) return; // Doppeltipp auf „Weiter“
+    busy.current = true;
+    try {
+      await finishTask(o);
+    } finally {
+      busy.current = false;
+    }
+  };
+
+  const finishTask = async (o: ExerciseOutcome) => {
+    await payCity(o);
+    // Nicht in der täglichen Übung: üben ja, speichern nein (kein FSRS, keine Statistik, kein Fehlerprofil)
+    if (exercise && !exercise.skills.some(counts)) {
+      if (item && !tried.includes(item.skillId)) setTried((x) => [...x, item.skillId]);
       setTested((n) => n + 1);
       setLastRating(undefined);
       setLastTest(true);
@@ -166,13 +240,14 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
     }
     setLastTest(false);
     if (store && exercise) {
-      const learned = exercise.skills.filter((s) => isSkillLearning(s, settings));
+      const learned = exercise.skills.filter(counts);
       const r = await recordAttempt(store, scheduler, learned.length === exercise.skills.length ? exercise : { ...exercise, skills: learned }, o);
       setResults((x) => [...x, r.rating]);
       setLastRating(r.rating);
       // Mini-Lektion, wenn ein Fehlermuster zum dritten Mal in 14 Tagen auftritt
       let lessonOpened = false;
-      if (o.bugs.length) {
+      // Etappen bleiben kurz: keine eingeschobenen Lektionen und Karten
+      if (!job && o.bugs.length) {
         const events = await store.bugEvents();
         for (const b of o.bugs) {
           const count = events.filter((e) => e.patternId === b && o.finishedAt - e.at <= LESSON_WINDOW_MS).length;
@@ -185,14 +260,14 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
         }
       }
       // Sonst: kurzer Fehler-Check mit einer ähnlichen Aufgabe direkt danach (nicht im Bug-Hunt – dort ist der Fehler vorgegeben)
-      const own = exercise.mode !== 'bug-hunt' ? o.bugs.find((b) => !quickShown.current.has(b) && !lessonsShown.current.has(b) && registry.bugPattern(b)) : undefined;
+      const own = !job && exercise.mode !== 'bug-hunt' ? o.bugs.find((b) => !quickShown.current.has(b) && !lessonsShown.current.has(b) && registry.bugPattern(b)) : undefined;
       if (!lessonOpened && own && settings.bugCheck !== false) {
         quickShown.current.add(own);
         setQuick(own);
       }
       // Gesetzeskarten: Fehlermuster ziehen ihre Karte vor; danach höchstens 2 passende Karten einstreuen
       await bringLawsForward(store, o.bugs, o.finishedAt);
-      if (lawsShown.current < MAX_LAWS_PER_SESSION) {
+      if (!job && lawsShown.current < MAX_LAWS_PER_SESSION) {
         const skillStates = new Map([...states, ...r.states]);
         const related = dueLaws(await store.lawStates(), skillStates, nowMs(), 1, 50, (l) => isLawOutOfPlan(l, settings)).find((d) => d.law.skills.some((s) => exercise.skills.includes(s)));
         if (related) {
@@ -201,6 +276,9 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
         }
       }
       await reload();
+      // Der neue Lernstand kann Meilensteine auslösen (Nebel vertrieben)
+      const news = await updateCity((c) => c);
+      if (news.length) setReached((x) => [...x, ...news]);
     }
     clearDraft();
     setIndex((i) => i + 1);
@@ -238,13 +316,15 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
         ✕
       </button>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{title ?? (item ? MODE_LABEL[item.mode] : 'Fertig')}</div>
+        <div className="truncate text-sm font-semibold">{title ?? (heading ? heading.title : item ? MODE_LABEL[item.mode] : 'Fertig')}</div>
         <div className={`truncate text-xs text-muted ${settings.focusMode ? 'hidden' : ''}`}>
           {subtitle ??
             (item
-              ? isSkillLearning(item.skillId, settings)
-                ? `${registry.skill(item.skillId)?.title ?? ''} · ${REASON_LABEL[item.reason]} · Stufe ${item.difficulty}`
-                : `Test – nicht gewertet · ${registry.skill(item.skillId)?.title ?? ''}`
+              ? heading
+                ? `${heading.sub} · ${registry.skill(item.skillId)?.title ?? ''} · Stufe ${item.difficulty}`
+                : counts(item.skillId)
+                  ? `${registry.skill(item.skillId)?.title ?? ''} · ${REASON_LABEL[item.reason]} · Stufe ${item.difficulty}`
+                  : `${isSkillLearning(item.skillId, settings) ? 'Ausprobieren' : 'Test'} – nicht gewertet · ${registry.skill(item.skillId)?.title ?? ''}`
               : 'Sitzung abgeschlossen')}
         </div>
       </div>
@@ -260,7 +340,7 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
   const dialog = confirmExit && (
     <ConfirmDialog
       title="Sitzung beenden?"
-      text="Erledigte Aufgaben und dein Entwurf sind gespeichert. Auf der Startseite kannst du dort weitermachen, wo du aufgehört hast."
+      text="Erledigte Aufgaben und dein Entwurf sind gespeichert. Auf der Startseite im Training machst du dort weiter, wo du aufgehört hast."
       confirm="Beenden"
       cancel="Weiter üben"
       onConfirm={() => {
@@ -311,18 +391,35 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
 
   if (!item) {
     const good = results.filter((r) => r >= 3).length;
+    const earned = log.reduce((s, e) => s + e.pay, 0);
+    if (summary)
+      return (
+        <div className="flex h-full flex-col">
+          {header('Etappe beendet', heading?.title)}
+          <JobResult summary={summary} strict={strict} reached={reached} onExit={onExit} {...(onTry ? { onTry } : {})} />
+        </div>
+      );
     return (
       <div className="flex h-full flex-col">
         {dialog}
         {header()}
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 py-6 text-center [justify-content:safe_center]">
           <div className="text-5xl">🎯</div>
           <div className="text-xl font-semibold">Sitzung geschafft</div>
           <p className="text-muted">
             {results.length > 0 && `${good} von ${results.length} Aufgaben sicher gelöst. Die Wiederholungen sind neu geplant.`}
             {results.length > 0 && tested > 0 && ' '}
-            {tested > 0 && `${tested} Test-Aufgabe${tested === 1 ? '' : 'n'} – nicht gewertet, nichts gespeichert.`}
+            {tested > 0 && `${tested} Aufgabe${tested === 1 ? '' : 'n'} nur ausprobiert – nicht gewertet, nichts wird fällig.`}
           </p>
+          {city && earned > 0 && (
+            <p className="text-sm" data-testid="session-coins">
+              {city.name}: <Coins n={earned} plus className="font-semibold" />
+            </p>
+          )}
+          <ReachedList reached={reached} />
+          {tried.map((id) => (
+            <AcceptCard key={id} skill={id} />
+          ))}
           <Button className="mt-2 w-full max-w-xs" onClick={onExit}>
             Zurück
           </Button>
@@ -336,7 +433,7 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
       {dialog}
       {header()}
       {(lastRating !== undefined || lastTest) && index > 0 && !settings.focusMode && (
-        <div className="shrink-0 bg-surface2 px-4 py-1 text-xs text-muted">Letzte Aufgabe: {lastTest || lastRating === undefined ? 'Test – nicht gewertet' : RATING_LABEL[lastRating]}</div>
+        <div className="shrink-0 bg-surface2 px-4 py-1 text-xs text-muted">Letzte Aufgabe: {lastTest || lastRating === undefined ? 'nur ausprobiert – nicht gewertet' : RATING_LABEL[lastRating]}</div>
       )}
       {item?.reason === 'new-skill' && !settings.focusMode && practiceUse(item.skillId) && (
         <div className="shrink-0 border-b border-line bg-violet/5 px-4 py-1.5 text-xs" data-testid="skill-use">
@@ -372,7 +469,9 @@ export function SessionRunner({ items: initial, resume, onExit }: { items: reado
         ) : exercise ? (
           <SwipeArea className="h-full">
             <FormulaPressArea className="h-full">
-              <ExerciseView exercise={exercise} onDone={(o) => void done(o)} />
+              <StrictProvider value={strict}>
+                <ExerciseView exercise={exercise} onDone={(o) => void done(o)} />
+              </StrictProvider>
             </FormulaPressArea>
           </SwipeArea>
         ) : (

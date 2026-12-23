@@ -52,7 +52,7 @@ describe('JSON-Backup', () => {
     const a = createMemoryStore();
     await a.putLawState({ lawId: 'pr/zero-exponent' as never, fsrs: row('x', 1, 4).fsrs, updatedAt: 3 as EpochMs, lastKind: 'complete' });
     const file = await exportBackup(a, '2.0.0', {});
-    expect(file.schemaVersion).toBe(2);
+    expect(file.schemaVersion).toBe(3);
     const b = createMemoryStore();
     expect(await importBackup(b, JSON.stringify(file), 'replace')).toMatchObject({ ok: true, imported: { lawStates: 1 } });
     expect((await b.lawStates())[0]!.lastKind).toBe('complete');
@@ -62,5 +62,29 @@ describe('JSON-Backup', () => {
     const v1 = { ...file, schemaVersion: 1, data: v1data, checksum: await checksum(JSON.stringify(v1data)) };
     const c = createMemoryStore();
     expect(await importBackup(c, JSON.stringify(v1), 'merge-newer')).toMatchObject({ ok: true, imported: { lawStates: 0 } });
+  });
+
+  it('die Rechenstadt wandert mit, beim Zusammenführen gewinnt der jüngere Spielstand', async () => {
+    const town = (coins: number, updatedAt: number) => ({ key: 'city', v: 1, coins, updatedAt, accruedAt: 1, houses: {} }) as never;
+    const a = createMemoryStore();
+    await a.putCity(town(500, 10));
+    const file = JSON.stringify(await exportBackup(a, '2.0.0', {}));
+    const b = createMemoryStore();
+    expect(await importBackup(b, file, 'replace')).toMatchObject({ ok: true, imported: { city: 1 } });
+    expect((await b.city())!.coins).toBe(500);
+    await b.putCity(town(900, 20));
+    await importBackup(b, file, 'merge-newer');
+    expect((await b.city())!.coins).toBe(900);
+    await b.putCity(town(1, 5));
+    await importBackup(b, file, 'merge-newer');
+    expect((await b.city())!.coins).toBe(500);
+
+    // Version-2-Sicherung: ohne Stadt, die vorhandene bleibt beim Zusammenführen stehen
+    const raw = JSON.parse(file) as { data: Record<string, unknown> };
+    const { city: _c, ...v2data } = raw.data;
+    const v2 = { ...raw, schemaVersion: 2, data: v2data, checksum: await checksum(JSON.stringify(v2data)) };
+    expect(await importBackup(b, JSON.stringify(v2), 'merge-newer')).toMatchObject({ ok: true, imported: { city: 1 } });
+    const broken = { ...raw, data: { ...raw.data, city: [{ key: 'city' }] } };
+    expect(await importBackup(b, JSON.stringify(broken), 'replace')).toMatchObject({ ok: false, reason: 'schema-violation' });
   });
 });

@@ -1,0 +1,141 @@
+/** Texte der Rechenstadt: Zeitalter, Viertel, Figuren, Szenen, Auftragsnamen. */
+import type { Age } from './prices';
+
+export interface AgeInfo {
+  readonly id: Age;
+  readonly name: string;
+  readonly fact: string;
+  readonly townHall: string;
+}
+
+export const AGES: readonly AgeInfo[] = [
+  { id: 0, name: 'Babylon', fact: 'rechnete zur Basis 60, daher unsere 60 Minuten', townHall: 'Tontafel-Palast' },
+  { id: 1, name: 'Griechenland', fact: 'Beweise statt Rezepte, Satz des Pythagoras', townHall: 'Säulenhof' },
+  { id: 2, name: 'Bagdad', fact: 'al-Chwarizmi; von „al-dschabr“ kommt „Algebra“', townHall: 'Kuppelbau' },
+  { id: 3, name: 'Aufklärung', fact: 'Logarithmen, die Zahl e, erste Wahrscheinlichkeitsrechnung', townHall: 'Bürgerhaus mit Uhrturm' },
+  { id: 4, name: 'Industriezeit', fact: 'Maschinen, Statik, Normalverteilung', townHall: 'Backsteinbau' },
+  { id: 5, name: 'Computerzeit', fact: 'Zweiersystem, Näherungsverfahren', townHall: 'Glasbau' },
+];
+
+export interface District {
+  /** Modul-ID der App. */
+  readonly id: string;
+  readonly name: string;
+  /** Leitgebäude je Zeitalter. */
+  readonly landmarks: readonly [string, string, string, string, string, string];
+  /** Namen für Bauaufträge. */
+  readonly orders: readonly string[];
+}
+
+export const DISTRICTS: readonly District[] = [
+  {
+    id: 'st',
+    name: 'Marktviertel',
+    landmarks: ['Kornspeicher', 'Agora', 'Basar', 'Kaffeehaus der Versicherer', 'Börse', 'Handelszentrum'],
+    orders: ['Der große Markttag', 'Die Schiffsversicherung', 'Das Losfest', 'Die Ernteschätzung', 'Der Vorrat für den Winter', 'Die Warenprüfung'],
+  },
+  {
+    id: 'eq',
+    name: 'Brückenviertel',
+    landmarks: ['Schilfsteg', 'Steinbrücke', 'Schiffbrücke', 'Gewölbebrücke', 'Fachwerkbrücke', 'Schrägseilbrücke'],
+    orders: ['Die Kettenbrücke', 'Der Pfeiler im Fluss', 'Die Waage am Zoll', 'Das Schleusentor', 'Der Steg zum Nordufer', 'Die gleiche Last'],
+  },
+  {
+    id: 'fn',
+    name: 'Verkehrsviertel',
+    landmarks: ['Eselskarawane', 'Ruderhafen', 'Karawanserei', 'Segelhafen', 'Bahnhof', 'Logistikzentrum'],
+    orders: ['Der neue Fahrplan', 'Die Hafeneinfahrt', 'Die Steigung am Hang', 'Ebbe und Flut', 'Der Weg nach Osten', 'Die Kurve am Berg'],
+  },
+  {
+    id: 'fr',
+    name: 'Werkstattviertel',
+    landmarks: ['Töpferei', 'Steinmetzhütte', 'Papiermühle', 'Uhrmacherei', 'Maschinenfabrik', '3D-Druck-Halle'],
+    orders: ['Das Zahnrad der Turmuhr', 'Der passende Zuschnitt', 'Die Mischung für den Mörtel', 'Das Maß des Meisters', 'Die Werkbank', 'Die Ersatzteile'],
+  },
+  {
+    id: 'pr',
+    name: 'Energieviertel',
+    landmarks: ['Schöpfbrunnen', 'Wassermühle', 'Windmühle', 'Dampfmaschine', 'Kraftwerk', 'Solarpark'],
+    orders: ['Der höhere Damm', 'Das Mühlrad', 'Licht für die Gassen', 'Der Druck im Kessel', 'Der Vorratsspeicher', 'Der starke Wind'],
+  },
+  {
+    id: 'ns',
+    name: 'Botenviertel',
+    landmarks: ['Feuerzeichen', 'Fackeltelegraf', 'Brieftaubenpost', 'Flügeltelegraf', 'Telegrafenamt', 'Glasfaserknoten'],
+    orders: ['Die geheime Nachricht', 'Die Signalkette', 'Der eilige Bote', 'Das neue Zeichenbuch', 'Die Prüfziffer', 'Der Turm am Horizont'],
+  },
+];
+
+export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);
+
+export type Speaker = 'balduin' | 'mira' | 'null' | 'story';
+
+export const SPEAKERS: Readonly<Record<Speaker, { readonly name: string; readonly role: string }>> = {
+  balduin: { name: 'Balduin Bruch', role: 'Polier' },
+  mira: { name: 'Mira Winkel', role: 'Archivarin' },
+  null: { name: 'Frau Null', role: 'Prüferin' },
+  story: { name: 'Numera', role: '' },
+};
+
+export interface SceneLine {
+  readonly who: Speaker;
+  /** Höchstens drei Sätze. */
+  readonly text: string;
+}
+
+export interface Scene {
+  readonly id: string;
+  readonly lines: readonly SceneLine[];
+}
+
+export const SCENES: readonly Scene[] = [
+  {
+    id: 'intro',
+    lines: [
+      { who: 'story', text: 'Früher wusste in {stadt} jeder, wie man Brücken berechnet und Vorräte teilt. Dann kam der Nebel, und mit ihm das Vergessen: Was niemand mehr übte, verschwand darin.' },
+      { who: 'balduin', text: 'Na endlich, der neue Stadtbaumeister! Ich bin Balduin, der Polier. Jeder Skill, den du übst, ist hier ein Haus – und jedes Haus verdient Münzen.' },
+      { who: 'mira', text: 'Ich bin Mira aus dem Archiv. Wird ein Skill fällig, zieht erst Dunst auf und am nächsten Tag dichter Nebel. Eine einzige Aufgabe vertreibt ihn.' },
+      { who: 'null', text: 'Frau Null, Prüferin. Ich nehme die Bauten ab und prüfe, ob du für das nächste Zeitalter bereit bist. Ob es dir leichtfällt, interessiert mich nicht.' },
+    ],
+  },
+  { id: 'fog', lines: [{ who: 'balduin', text: 'Siehst du den Nebel da vorn? Das Haus verdient jetzt nur die Hälfte. Lös eine Aufgabe dazu, dann ist die Luft wieder klar.' }] },
+  { id: 'tent', lines: [{ who: 'balduin', text: 'Das Zelt bleibt stehen, so lange du willst. Schnuppern verpflichtet zu nichts. Erst wenn du „Aufnehmen“ sagst, wird daraus ein Bauplatz.' }] },
+  {
+    id: 'age-1',
+    lines: [
+      { who: 'null', text: 'Bestanden. Das ist die höchste Form des Lobes, die ich kenne.' },
+      { who: 'mira', text: 'Die Griechen fragten als Erste nicht nur, ob etwas stimmt, sondern warum. Darum heißt es bis heute: Beweis es mir.' },
+    ],
+  },
+  {
+    id: 'age-2',
+    lines: [
+      { who: 'mira', text: 'In Bagdad schrieb al-Chwarizmi das Buch, von dem die Algebra ihren Namen hat. „Al-dschabr“ heißt: etwas Zerbrochenes wieder einrichten.' },
+      { who: 'balduin', text: 'Zerbrochenes einrichten? Das mache ich jeden Tag. Nur ohne Kuppel.' },
+    ],
+  },
+  {
+    id: 'age-3',
+    lines: [
+      { who: 'mira', text: 'Mit den Logarithmen wurde aus Malnehmen plötzlich Zusammenzählen. Die Seefahrer sollen geweint haben vor Glück.' },
+      { who: 'null', text: 'Und jemand kam auf die Idee, den Zufall auszurechnen. Endlich Ordnung im Glücksspiel.' },
+    ],
+  },
+  {
+    id: 'age-4',
+    lines: [
+      { who: 'balduin', text: 'Hörst du das? Dampf, Zahnräder, Nieten! Ab jetzt muss jede Rechnung halten, sonst fällt uns die Brücke in den Fluss.' },
+      { who: 'null', text: 'Dafür gibt es Toleranzen, Herr Bruch. Und mich.' },
+    ],
+  },
+  {
+    id: 'age-5',
+    lines: [
+      { who: 'mira', text: 'Alles, was wir je aufgeschrieben haben, passt jetzt in Nullen und Einsen.' },
+      { who: 'null', text: 'Ich habe immer gewusst, dass ich einmal wichtig werde.' },
+      { who: 'balduin', text: 'Der Nebel ist noch da, Stadtbaumeister. Aber vor dir hat er inzwischen Respekt.' },
+    ],
+  },
+];
+
+export const sceneById = (id: string): Scene | undefined => SCENES.find((s) => s.id === id);

@@ -1,0 +1,77 @@
+/** Ein Grundstück: leer, Zelt, Bauplatz oder Haus – mit Dunst, Nebel oder ruhend. */
+import { chainOf, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { Art } from './art/Art';
+import { houseShapes, plotShapes, tentShapes } from './art/houses';
+
+export type PlotKind = 'empty' | 'tent' | 'ready' | 'house' | 'resting';
+
+export function plotKind(city: CityState, world: CityWorld, id: string): PlotKind {
+  if (city.houses[id]) return isResting(city, world, id) ? 'resting' : 'house';
+  if (world.daily(id)) return 'ready';
+  return city.tents.includes(id) ? 'tent' : 'empty';
+}
+
+/** Nebelschwaden über einem Haus. */
+export function Mist({ dense, calm }: { dense: boolean; calm: boolean }) {
+  const puffs: [number, number, number, number][] = [
+    [-14, -4, 26, 11],
+    [15, -10, 24, 10],
+    [0, -20, 28, 12],
+    [-4, 4, 30, 10],
+  ];
+  return (
+    <g className={calm ? '' : 'city-mist'} opacity={dense ? 0.95 : 0.4}>
+      {(dense ? puffs : puffs.slice(0, 2)).map(([x, y, rx, ry], i) => (
+        <ellipse key={i} cx={x} cy={y} rx={rx} ry={ry} fill="url(#mist)" />
+      ))}
+    </g>
+  );
+}
+
+export const MistDefs = () => (
+  <defs>
+    <radialGradient id="mist">
+      <stop offset="0" stopColor="#f4f7fa" stopOpacity="0.95" />
+      <stop offset="0.6" stopColor="#e3e9ef" stopOpacity="0.7" />
+      <stop offset="1" stopColor="#dbe3ea" stopOpacity="0" />
+    </radialGradient>
+  </defs>
+);
+
+export function PlotArt({ city, world, id, now, calm }: { city: CityState; world: CityWorld; id: string; now: number; calm: boolean }) {
+  const kind = plotKind(city, world, id);
+  const weather = kind === 'house' ? weatherOf(world, id, now) : 'clear';
+  const level = city.houses[id]?.level ?? 0;
+  const disturbed = kind === 'house' && weather !== 'fog' && chainOf(city, world, id, now).state === 'fog';
+  return (
+    <>
+      {kind === 'house' && <Art shapes={houseShapes(level, city.age)} />}
+      {kind === 'resting' && (
+        <g opacity={0.5} style={{ filter: 'grayscale(1)' }}>
+          <Art shapes={houseShapes(level, city.age)} />
+        </g>
+      )}
+      {kind === 'tent' && <Art shapes={tentShapes()} />}
+      {(kind === 'empty' || kind === 'ready') && <Art shapes={plotShapes(kind === 'ready')} />}
+      {weather !== 'clear' && <Mist dense={weather === 'fog'} calm={calm} />}
+      {kind === 'resting' && (
+        <text x={14} y={-22} fontSize={13} fontWeight={700} fill="#ffffff" stroke="#33404d" strokeWidth={3} paintOrder="stroke">
+          Zz
+        </text>
+      )}
+      {disturbed && (
+        <g transform="translate(24 -26)">
+          <circle r={7.5} fill="#fbbf24" stroke="#3a2a05" strokeWidth={1} />
+          <path d="M-3.4 0h2.4M1 0h2.4M-1 -2.6L1 2.6" stroke="#3a2a05" strokeWidth={1.5} strokeLinecap="round" />
+        </g>
+      )}
+      {level > 0 && kind === 'house' && (
+        <g transform={`translate(${-(level - 1) * 3.4} 21)`}>
+          {Array.from({ length: level }, (_, i) => (
+            <circle key={i} cx={i * 6.8} cy={0} r={2.2} fill="#ffe08a" stroke="#5a430c" strokeWidth={0.8} />
+          ))}
+        </g>
+      )}
+    </>
+  );
+}

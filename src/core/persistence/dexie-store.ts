@@ -1,11 +1,13 @@
 /** IndexedDB-Speicher über Dexie. Fällt bei Fehlern auf den Memory-Store zurück. */
 import Dexie, { type Table } from 'dexie';
+import type { CityState } from '../city/types';
 import { createMemoryStore } from './memory-store';
 import {
   DB_NAME,
   DB_VERSION,
   DEXIE_STORES,
   DEXIE_STORES_V1,
+  DEXIE_STORES_V2,
   type AttemptRow,
   type LawStateRow,
   type BugEventRow,
@@ -22,11 +24,13 @@ class IngMathDb extends Dexie {
   bugEvents!: Table<BugEventRow, number>;
   settings!: Table<SettingsRow, string>;
   lawStates!: Table<LawStateRow, string>;
+  city!: Table<CityState, string>;
 
   constructor() {
     super(DB_NAME);
-    // Migration: Version 1 → 2 legt nur die neue Tabelle an, bestehende Daten bleiben
+    // Migration: Jede Version legt nur neue Tabellen an, bestehende Daten bleiben
     this.version(1).stores(DEXIE_STORES_V1);
+    this.version(2).stores(DEXIE_STORES_V2);
     this.version(DB_VERSION).stores(DEXIE_STORES);
   }
 }
@@ -36,7 +40,7 @@ export async function openStore(): Promise<ProgressStore> {
     if (typeof indexedDB === 'undefined') throw new Error('kein IndexedDB');
     const db = new IngMathDb();
     await db.open();
-    const tables = [db.skillStates, db.reviewLogs, db.attempts, db.bugEvents, db.settings, db.lawStates];
+    const tables = [db.skillStates, db.reviewLogs, db.attempts, db.bugEvents, db.settings, db.lawStates, db.city];
     return {
       kind: 'indexeddb',
       skillStates: () => db.skillStates.toArray(),
@@ -53,6 +57,8 @@ export async function openStore(): Promise<ProgressStore> {
       bugEvents: () => db.bugEvents.toArray(),
       settings: async () => (await db.settings.get('settings'))?.value ?? DEFAULT_SETTINGS,
       putSettings: async (value) => void (await db.settings.put({ key: 'settings', value })),
+      city: () => db.city.get('city'),
+      putCity: async (row) => void (await db.city.put(row)),
       dump: async () => ({
         skillStates: await db.skillStates.toArray(),
         reviewLogs: await db.reviewLogs.toArray(),
@@ -60,6 +66,7 @@ export async function openStore(): Promise<ProgressStore> {
         bugEvents: await db.bugEvents.toArray(),
         settings: await db.settings.toArray(),
         lawStates: await db.lawStates.toArray(),
+        city: await db.city.toArray(),
       }),
       replaceAll: (data) =>
         db.transaction('rw', tables, async () => {
@@ -70,6 +77,7 @@ export async function openStore(): Promise<ProgressStore> {
           await db.bugEvents.bulkPut([...data.bugEvents]);
           await db.settings.bulkPut([...data.settings]);
           await db.lawStates.bulkPut([...(data.lawStates ?? [])]);
+          await db.city.bulkPut([...(data.city ?? [])]);
         }),
     };
   } catch {

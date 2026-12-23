@@ -2,14 +2,14 @@
  * Lerninhalte: Status je Skill (Lernen / Test / Aus) und abgewählte Aufgabentypen.
  * Überall gleich angewendet – Lernplan, Einstufung, Dashboard, Wissen, Trainingsliste.
  *
- *  - Lernen: im Tagesplan, Ergebnisse zählen.
+ *  - Lernen: gehört zum Stoff und wird vorgeschlagen; täglich geübt erst nach dem Aufnehmen (`isDaily`).
  *  - Test:   nur selbst üben, nichts wird gespeichert.
  *  - Aus:    überall ausgeblendet.
  */
 import type { GeneratorId, SkillId } from '@core/ids';
 import type { Law } from '@core/knowledge/types';
-import { analyzeSkills, type SkillGraph } from '@core/learning/skill-graph/graph';
-import type { ExerciseGenerator, TrainingMode } from '@core/learning/types';
+import { analyzeSkills, isUnlocked, type SkillGraph } from '@core/learning/skill-graph/graph';
+import type { ExerciseGenerator, FSRSState, TrainingMode } from '@core/learning/types';
 import type { Settings, SkillStatus } from '@core/persistence/schema';
 import { registry } from '../registry';
 
@@ -149,3 +149,52 @@ export function learnStates<T>(states: ReadonlyMap<SkillId, T>, settings: Conten
   if (!settings.skillStatus || !Object.keys(settings.skillStatus).length) return states;
   return new Map([...states].filter(([id]) => isSkillLearning(id, settings)));
 }
+
+/* ───────────────────────── Tägliche Übung: nur von Hand ───────────────────────── */
+
+type DailySettings = Pick<Settings, 'skillStatus' | 'accepted'>;
+
+/**
+ * Ist der Skill in der täglichen Übung? Er steht auf „Lernen“ und wurde aufgenommen oder schon
+ * gewertet geübt. Nur dann zählen Ergebnisse, nur dann wird er fällig.
+ */
+export function isDaily(id: SkillId, settings: DailySettings, states: ReadonlyMap<SkillId, FSRSState>): boolean {
+  if ((settings.skillStatus?.[id] ?? 'learn') !== 'learn') return false;
+  const s = states.get(id);
+  return (!!s && s.phase !== 'new') || (settings.accepted?.includes(id) ?? false);
+}
+
+/** Aufgenommen, aber noch nie geübt – beginnt im nächsten Tagesplan. */
+export const acceptedNew = (settings: DailySettings, states: ReadonlyMap<SkillId, FSRSState>): SkillId[] =>
+  ((settings.accepted ?? []) as SkillId[]).filter((id) => registry.skill(id) && isDaily(id, settings, states) && (!states.get(id) || states.get(id)!.phase === 'new'));
+
+/** In die tägliche Übung aufnehmen (stellt den Skill auch auf „Lernen“). */
+export function withDaily(settings: Settings, ids: readonly SkillId[]): Settings {
+  return { ...withSkillStatus(settings, ids, 'learn'), accepted: [...new Set([...(settings.accepted ?? []), ...ids])] };
+}
+
+/** Herausnehmen: Der Lernstand bleibt gespeichert, der Skill steht auf „Test“ und wird nicht mehr fällig. */
+export function withoutDaily(settings: Settings, id: SkillId): Settings {
+  return { ...withSkillStatus(settings, [id], 'test'), accepted: (settings.accepted ?? []).filter((x) => x !== id) };
+}
+
+export const SUGGEST_LATER_MS = 7 * 86_400_000;
+
+export const withSuggestLater = (settings: Settings, ids: readonly SkillId[], now: number): Settings => ({
+  ...settings,
+  suggestLater: { ...Object.fromEntries(Object.entries(settings.suggestLater ?? {}).filter(([, t]) => t > now)), ...Object.fromEntries(ids.map((id) => [id, now + SUGGEST_LATER_MS])) },
+});
+
+/** Vorschläge für neue Skills: auf „Lernen“, noch nicht aufgenommen, Voraussetzungen sitzen. */
+export function suggestSkills(settings: Settings, states: ReadonlyMap<SkillId, FSRSState>, retrievability: (s: FSRSState) => number, now: number, count: number): SkillId[] {
+  const graph = learnGraph(settings);
+  const R = (id: SkillId): number => {
+    const s = states.get(id);
+    return s && s.phase !== 'new' ? retrievability(s) : 0;
+  };
+  return graph.order.filter((id) => !isDaily(id, settings, states) && !((settings.suggestLater?.[id] ?? 0) > now) && generatorsFor(id, settings).length > 0 && isUnlocked(graph, id, R)).slice(0, count);
+}
+
+/** Voraussetzungen eines Skills, die noch nicht in der täglichen Übung sind. */
+export const openPrerequisites = (id: SkillId, settings: Settings, states: ReadonlyMap<SkillId, FSRSState>): SkillId[] =>
+  (registry.skill(id)?.prerequisites ?? []).filter((p) => isSkillLearning(p, settings) && !isDaily(p, settings, states));

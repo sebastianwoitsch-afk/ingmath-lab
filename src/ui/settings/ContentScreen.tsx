@@ -7,7 +7,7 @@ import type { GeneratorId, SkillId } from '@core/ids';
 import type { SkillStatus } from '@core/persistence/schema';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
-import { canDisableGenerator, inactivePrerequisites, statusCounts, statusOf, withGenerator, withSkillStatus } from '../../app/services/tracks';
+import { canDisableGenerator, inactivePrerequisites, isDaily, statusCounts, statusOf, withDaily, withGenerator, withoutDaily, withSkillStatus } from '../../app/services/tracks';
 import { RichText } from '../math/MathStatic';
 import { Button, Chip } from '../primitives';
 
@@ -42,7 +42,7 @@ function StatusSwitch({ value, onChange, label }: { value: SkillStatus; onChange
 }
 
 export function ContentScreen({ focus, onExit }: { focus?: ContentFocus; onExit: () => void }) {
-  const { settings, saveSettings } = useApp();
+  const { settings, saveSettings, states } = useApp();
   const [onlyNew, setOnlyNew] = useState(!!focus?.onlyNew);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => {
     const m = focus?.skill ? registry.skill(focus.skill)?.moduleId : undefined;
@@ -82,14 +82,14 @@ export function ContentScreen({ focus, onExit }: { focus?: ContentFocus; onExit:
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">Lerninhalte</div>
           <div className="truncate text-xs text-muted" data-testid="content-counts">
-            {counts.learn} lernen · {counts.test} Test · {counts.off} aus
+            {registry.allSkills().filter((s) => isDaily(s.id, settings, states)).length} täglich · {counts.learn} lernen · {counts.test} Test · {counts.off} aus
           </div>
         </div>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
         <p className="mt-3 text-xs text-muted">
-          <b className="text-ok">Lernen</b>: im Tagesplan, Ergebnisse zählen. <b className="text-warn">Test</b>: nur selbst üben, nichts wird gespeichert. <b>Aus</b>: überall ausgeblendet.
+          <b className="text-ok">Lernen</b>: gehört zu deinem Stoff und wird vorgeschlagen. Täglich geübt und gewertet wird es erst, wenn du es aufnimmst. <b className="text-warn">Test</b>: nur selbst üben, nichts wird gespeichert. <b>Aus</b>: überall ausgeblendet.
         </p>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -155,6 +155,18 @@ export function ContentScreen({ focus, onExit }: { focus?: ContentFocus; onExit:
                         <div className="mt-2">
                           <StatusSwitch value={st} label={node.title} onChange={(v) => setStatus([id], v)} />
                         </div>
+                        {st === 'learn' && (
+                          <div className="mt-1 flex min-h-11 items-center justify-between gap-2 px-1 text-xs">
+                            <span className={isDaily(id, settings, states) ? 'text-ok' : 'text-muted'}>{isDaily(id, settings, states) ? '✓ in der täglichen Übung' : 'nicht in der täglichen Übung'}</span>
+                            <button
+                              type="button"
+                              className="min-h-11 px-2 font-medium text-accent"
+                              onClick={() => void saveSettings(isDaily(id, settings, states) ? withoutDaily(settings, id) : withDaily(settings, [id]))}
+                            >
+                              {isDaily(id, settings, states) ? 'Herausnehmen' : 'Aufnehmen'}
+                            </button>
+                          </div>
+                        )}
                         {missing.length > 0 && (
                           <div className="mt-2 rounded-lg bg-warn/10 p-2 text-xs">
                             Baut auf {missing.map((p) => `„${registry.skill(p)?.title ?? p}“ (${statusOf(p, settings) === 'test' ? 'Test' : 'Aus'})`).join(', ')} auf – gilt im Plan als erfüllt.

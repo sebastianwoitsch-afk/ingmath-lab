@@ -2,6 +2,7 @@
  * Tabellenaufgabe (Vierfeldertafel, Verteilungstabelle): Zelle antippen, Wert eingeben,
  * jede Zelle wird einzeln exakt geprüft. Hinweise nennen die Summe, aus der die Zelle folgt.
  */
+import { useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
@@ -62,6 +63,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
   const [active, setActive] = useState<Pos | undefined>(answerCells[0]);
   const [message, setMessage] = useState<{ tone: 'bad' | 'warn' | 'ok'; text: string }>();
   const [hintLevel, setHintLevel] = useState(0);
+  const limit = useHintLimit();
 
   const cellAt = (i: number, j: number): TableCell => t.cells[i]![j]!;
   const known = (i: number, j: number) => !('answer' in cellAt(i, j)) || filled.has(keyOf([i, j]));
@@ -133,7 +135,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
   };
 
   const hint = () => {
-    if (!active) return;
+    if (!active || (limit.max === 1 && hintLevel >= 1)) return;
     const level = Math.min(3, hintLevel + 1) as 1 | 2 | 3;
     setHintLevel(level);
     tracker.current.hint(level);
@@ -224,7 +226,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
           <div className="mt-3">
             <MathField ref={field} ariaLabel={active ? `Wert für ${t.rowHeads[active[0]]} ${t.colHeads[active[1]]}` : 'Wert'} onEnter={submit} />
             <button type="button" className="mt-2 text-sm text-accent" onClick={revealAll}>
-              Lösung zeigen
+              {limit.reveal}
             </button>
           </div>
         )}

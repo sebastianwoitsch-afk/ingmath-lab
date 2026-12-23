@@ -1,5 +1,5 @@
 /** Startseite: adaptive Sitzung, Modus-Wahl und Skill-Baum des Moduls. */
-import { generatorsFor, isLawOutOfPlan, isSkillHidden, isSkillLearning, isSkillTest, learnGraph, learnStates, learningSkills } from '../../app/services/tracks';
+import { acceptedNew, generatorsFor, isDaily, isLawOutOfPlan, isSkillHidden, isSkillLearning, isSkillTest, learnGraph, learnStates, learningSkills } from '../../app/services/tracks';
 import { useRef, useState } from 'react';
 import type { ContentFocus } from '../settings/ContentScreen';
 import { clearSession, loadSession, type SessionSnapshot } from '../../app/services/resume';
@@ -15,6 +15,7 @@ import { dueLaws } from '../../app/services/laws';
 import { RichText } from '../math/MathStatic';
 import { Bar, Button, Card, Chip, rTone, SectionTitle } from '../primitives';
 import { MODE_LABEL } from '../session/SessionRunner';
+import { SuggestCard } from './SuggestCard';
 
 const MODES: { mode: TrainingMode; icon: string; text: string }[] = [
   { mode: 'scratchpad', icon: '✍️', text: 'Schritt für Schritt umformen' },
@@ -59,6 +60,8 @@ export function Home({
   const graph = learnGraph(settings);
   const due = [...states.values()].filter((s) => s.phase !== 'new' && s.due <= now).length;
   const lawsDue = dueLaws(lawStates, states, now, settings.newSkillsPerDay * 2, 12, (l) => isLawOutOfPlan(l, settings)).length;
+  const fresh = acceptedNew(settings, states);
+  const inDaily = [...states.values()].some((s) => s.phase !== 'new') || fresh.length > 0;
   const [paused, setPaused] = useState(() => loadSession());
 
   const startAdaptive = () => {
@@ -73,14 +76,16 @@ export function Home({
         bugProfile: bugProfile(bugEvents, now, settings.bugFocusHalfLifeDays),
         modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
         newSkillsLimit: settings.newSkillsPerDay,
+        newSkills: fresh,
         rng: createRng(Date.now() >>> 0),
       }),
     );
   };
 
   const startMode = (m: TrainingMode) => {
+    // Aus der täglichen Übung; ist dort noch nichts passend, zum Ausprobieren aus dem ganzen Lernstoff
     const all = learningSkills(skillsWithMode(m, settings), settings);
-    const skills = all.filter((s) => states.has(s) || (graph.nodes.get(s)?.prerequisites ?? []).every((p) => states.has(p)));
+    const skills = all.filter((s) => isDaily(s, settings, states));
     const pool = skills.length ? skills : all;
     if (!pool.length) return;
     const items = Array.from({ length: 5 }, (_, i) => planFree(pool[(i + Math.floor(Math.random() * pool.length)) % pool.length]!, m, states.get(pool[i % pool.length]!), undefined, settings)).filter(
@@ -141,7 +146,7 @@ export function Home({
             {newCount} neue{newCount === 1 ? 'r' : ''} Skill
             {newCount === 1 ? '' : 's'} im Testmodus
           </div>
-          <p className="mt-1 text-xs text-muted">Neue Inhalte zählen erst, wenn du sie auf „Lernen“ stellst. Bis dahin kannst du sie ausprobieren, ohne dass etwas gespeichert wird.</p>
+          <p className="mt-1 text-xs text-muted">Neue Inhalte zählen erst, wenn du sie in die tägliche Übung aufnimmst. Bis dahin kannst du sie ausprobieren, ohne dass etwas gespeichert wird.</p>
           <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
             <Button onClick={() => onContent({ onlyNew: true })}>Ansehen</Button>
             <Button tone="quiet" onClick={() => void saveSettings({ ...settings, newSkills: [] })}>
@@ -152,12 +157,17 @@ export function Home({
       )}
       <Card className="mt-4 border-accent/30 bg-gradient-to-br from-accent/10 to-transparent">
         <div className="text-xs font-semibold uppercase tracking-wider text-accent">Heute</div>
-        <div className="mt-1 text-2xl font-semibold">{due > 0 ? `${due} Skill${due === 1 ? '' : 's'} fällig` : states.size ? 'Alles im Plan' : 'Los geht’s'}</div>
-        <p className="mt-1 text-sm text-muted">Adaptive Sitzung: fällige Wiederholungen, wackelige Fundamente und deine typischen Fehler.</p>
-        <Button className="mt-3 w-full text-base" onClick={startAdaptive}>
+        <div className="mt-1 text-2xl font-semibold">{due > 0 ? `${due} Skill${due === 1 ? '' : 's'} fällig` : inDaily ? 'Alles im Plan' : 'Los geht’s'}</div>
+        <p className="mt-1 text-sm text-muted">
+          {inDaily ? 'Adaptive Sitzung: fällige Wiederholungen, wackelige Fundamente und deine typischen Fehler.' : 'Nimm unten einen oder mehrere Skills in deine tägliche Übung auf, dann stellt die App daraus deine Sitzung zusammen.'}
+          {fresh.length > 0 && ` Neu dabei: ${fresh.map((id) => registry.skill(id)!.title).join(', ')}.`}
+        </p>
+        <Button className="mt-3 w-full text-base" disabled={!inDaily} onClick={startAdaptive}>
           Sitzung starten · 6 Aufgaben
         </Button>
       </Card>
+
+      <SuggestCard first={!inDaily} onTry={practiceSkill} />
 
       {states.size === 0 && settings.placementDoneAt === undefined && (
         <Card className="mt-3">
@@ -248,7 +258,7 @@ export function Home({
                           <RichText text={node.canDo} />
                         </div>
                       </div>
-                      {test ? <Chip tone="warn">Test</Chip> : r === undefined ? <Chip>neu</Chip> : <Chip tone={rTone(r)}>{Math.round(r * 100)} %</Chip>}
+                      {test ? <Chip tone="warn">Test</Chip> : r === undefined ? isDaily(id, settings, states) ? <Chip tone="accent">aufgenommen</Chip> : <Chip>neu</Chip> : <Chip tone={rTone(r)}>{Math.round(r * 100)} %</Chip>}
                     </div>
                     {r !== undefined && (
                       <div className="mt-2">
