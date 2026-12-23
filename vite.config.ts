@@ -43,5 +43,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Einige Tests gehen alle Aufgabentypen durch; auf langsamen Rechnern (GitHub) dauert das über 5 s
+    testTimeout: 30_000,
   },
 }));
