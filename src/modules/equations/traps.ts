@@ -3,7 +3,42 @@ import { bugPatternId } from '@core/ids';
 import { defineTrap, type TrapSpec } from '@core/learning/generator/trap';
 import { EQ, eqBug, eqGen, eqSkill } from './ids';
 
+const komma = (x: number, digits: number): string => x.toFixed(digits).replace('.', '{,}');
+
 const T: readonly TrapSpec[] = [
+  {
+    id: eqGen('trap-ineq-no-flip'),
+    bug: eqBug('ineq-no-flip'),
+    skill: eqSkill('ineq-linear'),
+    make: (r) => {
+      if (r.chance(0.5)) {
+        const a = r.int(2, 6);
+        const k = r.int(2, 7);
+        return {
+          ask: `\\(-${a}x<${a * k}\\). Was folgt für \\(x\\)?`,
+          right: `x>-${k}`,
+          wrong: `x<-${k}`,
+          also: [[`x>${k}`, `${a * k} : (−${a}) ist −${k}, nicht ${k}.`]],
+          slip: `Du teilst durch −${a}. Dabei dreht sich das Zeichen um.`,
+          why: `Durch −${a} teilen dreht das Zeichen um: x > −${k}. Probe mit x = 0: 0 < ${a * k} stimmt.`,
+        };
+      }
+      const q = r.pick([0.9, 0.8, 0.7, 0.5]);
+      const c = r.pick([0.1, 0.05, 0.01]);
+      const [lq, lc] = [Math.log(q), Math.log(c)];
+      const [Q1, C1] = [String(q).replace('.', '{,}'), String(c).replace('.', '{,}')];
+      const bound = komma(lc / lq, 1);
+      const plain = (s: string) => s.replace('{,}', ',');
+      return {
+        ask: `\\(n\\cdot\\ln(${Q1})\\le\\ln(${C1})\\) mit \\(\\ln(${Q1})\\approx${komma(lq, 3)}\\) und \\(\\ln(${C1})\\approx${komma(lc, 3)}\\). Was folgt ungefähr für \\(n\\)?`,
+        right: `n\\ge ${bound}`,
+        wrong: `n\\le ${bound}`,
+        also: [[`n\\ge -${bound}`, 'Minus durch Minus gibt Plus.']],
+        slip: `ln(${plain(Q1)}) ist negativ. Beim Teilen dreht sich das Zeichen um.`,
+        why: `Du teilst durch die negative Zahl ln(${plain(Q1)}), also dreht sich das Zeichen um: n ≥ ${plain(bound)}. Probe: Je größer n, desto kleiner wird ${plain(Q1)} hoch n.`,
+      };
+    },
+  },
   {
     id: eqGen('trap-solution-missing'),
     bug: bugPatternId('core', 'solution-missing'),
@@ -64,13 +99,13 @@ const T: readonly TrapSpec[] = [
     make: (r) => {
       const x0 = r.int(2, 6);
       const slope = r.pick([2, 4, 5]);
-      const f = slope * r.pick([1, 2]);
+      const f = slope * r.pick([2, 4]);
       const d = f / slope;
       return {
         ask: `Newton-Verfahren: \\(x_0=${x0}\\), \\(f(${x0})=${f}\\), \\(f'(${x0})=${slope}\\). Wie groß ist \\(x_1\\)?`,
         right: `${x0}-\\frac{${f}}{${slope}}=${x0 - d}`,
         wrong: `${x0}+\\frac{${f}}{${slope}}=${x0 + d}`,
-        also: f === slope ? [] : [[`${x0}-\\frac{${slope}}{${f}}=${String(x0 - slope / f).replace('.', '{,}')}`, 'Der Bruch steht auf dem Kopf: Funktion durch Ableitung.']],
+        also: [[`${x0}-\\frac{${slope}}{${f}}=${String(x0 - slope / f).replace('.', '{,}')}`, 'Der Bruch steht auf dem Kopf: Funktion durch Ableitung.', 'same']],
         slip: 'Mit Plus läufst du von der Nullstelle weg.',
         why: `Alter Wert minus Funktion durch Ableitung: ${x0} − ${f} : ${slope} = ${x0 - d}.`,
       };

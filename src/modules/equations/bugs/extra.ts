@@ -69,9 +69,9 @@ export const denominatorSkipsTerm: BugPattern = {
 /** Entsteht in der Newton-Tabelle (falscher Zellenwert) und in den Jagdaufgaben. */
 export const newtonSign: BugPattern = {
   id: eqBug('newton-sign'),
-  title: 'Newton-Verfahren: plus statt minus',
+  title: 'Newton-Verfahren: Formel verdreht',
   category: 'equation-solving',
-  misconception: 'Newton läuft entlang der Tangente zur x-Achse: x₁ = x₀ − f(x₀) : f′(x₀). Mit Plus läufst du von der Nullstelle weg.',
+  misconception: 'Newton läuft entlang der Tangente zur x-Achse: x₁ = x₀ − f(x₀) : f′(x₀). Mit Plus läufst du von der Nullstelle weg, und die Ableitung gehört unter den Bruchstrich.',
   wrongLaw: asLatex("x_1=x_0+\\frac{f(x_0)}{f'(x_0)}"),
   correctLaw: asLatex("x_1=x_0-\\frac{f(x_0)}{f'(x_0)}"),
   applicableTo: ['equation'],

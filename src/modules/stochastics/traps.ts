@@ -48,6 +48,17 @@ const T: readonly TrapSpec[] = [
     skill: stSkill('permutation'),
     make: (r) => {
       const n = r.int(3, 6);
+      if (r.chance(0.5)) {
+        const k = n + r.int(1, 4);
+        return {
+          ask: `Was ergibt \\(\\binom{${k}}{0}\\)?`,
+          right: '1',
+          wrong: '0',
+          also: [[`${k}`, `${k} über 1 ist ${k}. Hier wird aber gar nichts ausgewählt.`]],
+          slip: 'Nichts auszuwählen ist auch eine Möglichkeit, also 1 und nicht 0.',
+          why: `Von ${k} Dingen keines zu nehmen geht auf genau eine Weise. Die Formel sagt dasselbe: ${k}! : (0! · ${k}!) = 1.`,
+        };
+      }
       return {
         ask: `Was ergibt \\(\\frac{${n}!}{0!}\\)?`,
         right: `${fact(n)}`,
@@ -65,6 +76,17 @@ const T: readonly TrapSpec[] = [
     make: (r) => {
       const a = r.int(2, 4);
       const v = r.int(3, 9);
+      if (r.chance(0.4)) {
+        const b = r.int(2, 8);
+        return {
+          ask: `\\(V(X)=${v}\\). Zu jedem Wert kommt ${b} dazu. Wie groß ist \\(V(X+${b})\\)?`,
+          right: `${v}`,
+          wrong: `${v + b}`,
+          also: [[`${v + b * b}`, `Quadriert wird nur ein Faktor. Die ${b} wird aber dazugezählt.`]],
+          slip: `Alle Werte rücken gleich weit. Die Abstände zur Mitte bleiben gleich, also auch die Varianz.`,
+          why: `V(X + ${b}) = V(X) = ${v}. Nur der Erwartungswert wächst um ${b}.`,
+        };
+      }
       return {
         ask: `\\(V(X)=${v}\\). Alle Werte werden mal ${a} genommen. Wie groß ist \\(V(${a}X)\\)?`,
         from: `${a}^2\\cdot ${v}`,

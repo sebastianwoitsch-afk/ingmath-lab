@@ -1,7 +1,8 @@
 /** Fehlermuster beim Umformen von Aussagen (Namespace "eq"). */
 import { mutateEverywhere } from '@core/cas/bugs/helpers';
 import type { BugPattern } from '@core/cas/types';
-import { add, isNum, isOp, mul, neg, num, numR, or, pow, sym } from '@core/math/ast';
+import { add, div, isNum, isOp, mul, neg, num, numR, op, or, pow, sym } from '@core/math/ast';
+import { evalFloat } from '@core/math/evaluate';
 import { tidy } from '@core/math/normalize';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type LineKind, type Rational } from '@core/math/types';
@@ -21,7 +22,7 @@ const INEQ: readonly LineKind[] = ['inequality'];
 function pattern(
   slug: string,
   p: Omit<BugPattern, 'id' | 'mutate' | 'category' | 'applicableTo'> & { applicableTo?: readonly LineKind[] },
-  local: (r: Rel) => ExprNode[],
+  local: (r: Rel) => (ExprNode | { readonly exact: ExprNode })[],
 ): BugPattern {
   const id = eqBug(slug);
   return {
@@ -29,7 +30,7 @@ function pattern(
     category: 'equation-solving',
     applicableTo: p.applicableTo ?? BOTH,
     ...p,
-    mutate: (ast) => mutateEverywhere(ast, id, (n) => (isRel(n) ? local(n as Rel).map((buggy) => ({ buggy: tidy(buggy) })) : [])),
+    mutate: (ast) => mutateEverywhere(ast, id, (n) => (isRel(n) ? local(n as Rel).map((b) => ('exact' in b ? { buggy: tidy(b.exact), exact: true } : { buggy: tidy(b) })) : [])),
   };
 }
 
@@ -234,11 +235,35 @@ export const absOneCase = pattern(
   },
 );
 
+/**
+ * Steht links v · ln q oder q^v mit 0 < q < 1, ist der Teiler ln q negativ, ohne dass man ein Minus sieht.
+ * Liefert v mit der Grenze, aber ohne umgedrehtes Zeichen. Bei q^v nur in genau dieser Schreibweise:
+ * Wer schon beim Logarithmieren umdreht, macht einen anderen Fehler.
+ */
+function negativeLogSplit(r: Rel, v: string): (ExprNode | { readonly exact: ExprNode })[] | undefined {
+  const [l, c] = r.args as [ExprNode, ExprNode];
+  if (variablesOf(c).size) return undefined;
+  const isV = (e: ExprNode) => e.kind === 'sym' && e.name === v;
+  const value = (e: ExprNode) => (variablesOf(e).size ? undefined : evalFloat(e, {}));
+  if (isOp(l, 'Power') && isV(l.args[1]!)) {
+    const [q, rhs] = [value(l.args[0]!), value(c)];
+    return q !== undefined && q > 0 && q < 1 && rhs !== undefined && rhs > 0
+      ? [div(op('Ln', c), op('Ln', l.args[0]!)), op('Log', c, l.args[0]!)].map((b) => ({ exact: rel(r.op, sym(v), b) }))
+      : undefined;
+  }
+  if (!isOp(l, 'Multiply') || l.args.filter(isV).length !== 1) return undefined;
+  const rest = l.args.filter((a) => !isV(a));
+  if (!rest.some((a) => isOp(a, 'Ln') || isOp(a, 'Log'))) return undefined;
+  const k = rest.length === 1 ? rest[0]! : mul(...rest);
+  const kv = value(k);
+  return kv !== undefined && kv < 0 ? [rel(r.op, sym(v), div(c, k))] : undefined;
+}
+
 export const ineqNoFlip = pattern(
   'ineq-no-flip',
   {
     title: 'Ungleichheitszeichen nicht umgedreht',
-    misconception: 'Beim Multiplizieren oder Teilen mit einer negativen Zahl dreht sich das Zeichen: Spiegeln an der Null kehrt die Reihenfolge um.',
+    misconception: 'Beim Multiplizieren oder Teilen mit einer negativen Zahl dreht sich das Zeichen: Spiegeln an der Null kehrt die Reihenfolge um. Auch ein Logarithmus kann negativ sein: ln 0,9 ≈ −0,105.',
     wrongLaw: asLatex('-2x<6\\iff x<-3'),
     correctLaw: asLatex('-2x<6\\iff x>-3'),
     applicableTo: INEQ,
@@ -248,6 +273,8 @@ export const ineqNoFlip = pattern(
     if (r.op === 'Equal' || r.op === 'NotEqual') return [];
     const v = soleVar(r);
     if (!v) return [];
+    const viaLog = negativeLogSplit(r, v);
+    if (viaLog) return viaLog;
     const pl = toPoly(r.args[0]!, v);
     const pr = toPoly(r.args[1]!, v);
     if (!pl || !pr || degree(pl) !== 1 || degree(pr) > 0 || !Q.isZero(pl[0] ?? Q.ZERO) || pl[1]!.num >= 0) return [];

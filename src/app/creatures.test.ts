@@ -7,8 +7,10 @@ import type { ScratchpadExercise } from '@core/learning/types';
 import { evaluate } from '@core/math/evaluate';
 import { convertLatexToMarkup } from 'mathlive';
 import { detectBugs } from '@core/cas/bugs/detect';
+import { createLiteAdapter } from '@core/cas/adapter/lite';
 import type { ModuleId } from '@core/ids';
-import { P, term } from '../test/parse';
+import { asLatex } from '@core/math/types';
+import { P } from '../test/parse';
 import { registry } from './registry';
 
 const num = (latex: string, x = 7): number | undefined => {
@@ -22,6 +24,18 @@ const num = (latex: string, x = 7): number | undefined => {
 };
 
 describe('Nebelwesen', () => {
+  it('Newton-Tabelle erkennt auch den umgedrehten Bruch', () => {
+    const gen = registry.modules().flatMap((m) => m.generators).find((g) => g.id === 'eq.newton')!;
+    for (let seed = 1; seed <= 60; seed++) {
+      const e = gen.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: gen.difficulties[seed % gen.difficulties.length]!, policy: registry.module('eq' as ModuleId)!.numberPolicy(3) }) as ScratchpadExercise;
+      const c = e.table!.cells[0]![0]!;
+      if (!('answer' in c)) throw new Error('Zelle ohne Antwort');
+      const vals = c.mistakes!.map((x) => x.value.num / x.value.den);
+      expect(c.mistakes!.every((x) => x.bug === 'eq/newton-sign')).toBe(true);
+      expect(new Set(vals.map((v) => v.toFixed(6))).size).toBe(vals.length);
+    }
+  });
+
   it('jedes Wesen gehört zu genau einem Fehlermuster und jedes Muster hat ein Wesen', () => {
     const ids = CREATURES.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -48,7 +62,7 @@ describe('Nebelwesen', () => {
           if (new Set(texts).size !== texts.length) bad.push(`${t.id}#${seed}: doppelte Antwort ${texts.join(' | ')}`);
           for (const l of [...texts, ...[...x.ask.matchAll(/\\\((.+?)\\\)/g)].map((q) => q[1]!)]) if (convertLatexToMarkup(l).includes('ML__error')) bad.push(`${t.id}: nicht darstellbar ${l}`);
           const e = t.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 3, policy: m.numberPolicy(3) }) as ScratchpadExercise;
-          if (e.choice!.options.filter((o) => o.bug === t.provokes[0]).length !== 1) bad.push(`${t.id}: Falle fehlt`);
+          if (e.choice!.options.filter((o) => o.bug === t.provokes[0]).length < 1) bad.push(`${t.id}: Falle fehlt`);
           if (!x.from) continue;
           const want = num(x.from);
           if (want === undefined) {
@@ -87,10 +101,26 @@ describe('Nebelwesen', () => {
     ['eq', 'eq/denominator-skips-term', '\\frac{x}{3}+2=5', 'x+2=15'],
     ['eq', 'eq/pq-sign-of-q', 'x^2+4x-1=0', 'x=-2+\\sqrt{4-1}\\lor x=-2-\\sqrt{4-1}'],
     ['ns', 'ns/sign-bit-ignored', '-2^7+2^1', '130'],
+    ['eq', 'eq/ineq-no-flip', '-2x<6', 'x<-3'],
+    ['eq', 'eq/ineq-no-flip', 'x\\cdot\\ln(0.9)\\le\\ln(0.05)', 'x\\le\\frac{\\ln(0.05)}{\\ln(0.9)}'],
+    ['eq', 'eq/ineq-no-flip', '\\ln(0.9)\\cdot x\\le\\ln(0.05)', 'x\\le\\frac{\\ln(0.05)}{\\ln(0.9)}'],
+    ['eq', 'eq/ineq-no-flip', '0.9^x\\le 0.05', 'x\\le\\frac{\\ln(0.05)}{\\ln(0.9)}'],
+    ['st', 'st/zero-factorial', '\\binom{8}{0}', '0'],
   ];
+  it('zu frühes Umdrehen beim Logarithmieren gilt nicht als vergessenes Umdrehen', () => {
+    const cur = P('x\\cdot\\ln(0.9)\\ge\\ln(0.05)');
+    const found = detectBugs(P('0.9^x\\le 0.05'), cur, 'inequality', registry.activeBugPatterns(['eq' as ModuleId]), { variables: [] });
+    expect(found.map((x) => x.mutation.patternId)).not.toContain('eq/ineq-no-flip');
+  });
   it.each(CASES)('%s: %s in %s → %s wird erkannt', (mod, bug, from, to) => {
-    const cur = term(to);
-    const found = detectBugs(P(from), cur.ast, cur.kind, registry.activeBugPatterns([mod as ModuleId]), { variables: [] });
+    // derselbe Parser wie im Schmierblatt (kennt auch n über k)
+    const read = (l: string) => {
+      const r = createLiteAdapter().parse(asLatex(l));
+      if (!r.ok) throw new Error(`${l}: ${r.error.message}`);
+      return r.term;
+    };
+    const cur = read(to);
+    const found = detectBugs(read(from).ast, cur.ast, cur.kind, registry.activeBugPatterns([mod as ModuleId]), { variables: [] });
     expect(found.map((x) => x.mutation.patternId)[0]).toBe(bug);
   });
 });

@@ -308,6 +308,10 @@ export const newtonGen: Spec = {
       x2 = step(x1);
     }
     const signErr = Q.add(Q.rat(x0), Q.sub(Q.rat(x0), x1));
+    // Ableitung durch Funktion statt umgekehrt: Kehrwert des Schritts
+    const flip = Q.div(Q.ONE, Q.sub(Q.rat(x0), x1));
+    const flipErr = flip && Q.sub(Q.rat(x0), flip);
+    const flipped = flipErr && !Q.eq(flipErr, x1) && !Q.eq(flipErr, signErr) ? [{ value: flipErr, text: 'Der Bruch steht auf dem Kopf: Funktion durch Ableitung, also f(x₀)/f′(x₀).', bug: eqBug('newton-sign') }] : [];
     return {
       start: P(f),
       instruction: `Bestimme mit dem Newton-Verfahren Näherungen für eine Nullstelle von ${m(`f(x)=${f}`)}. Es gilt ${m(`f'(x)=${fp}`)}, Startwert ${m(`x_0=${x0}`)}. ${m('x_1')} exakt als Bruch, ${m('x_2')} auf 4 Nachkommastellen (≈).`,
@@ -317,7 +321,7 @@ export const newtonGen: Spec = {
         corner: asLatex('n'),
         colHeads: [asLatex('x_n')],
         rowHeads: [asLatex('1'), asLatex('2')],
-        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.', bug: eqBug('newton-sign') }] })], [cell(x2, { tolerance: 6e-4 })]],
+        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.', bug: eqBug('newton-sign') }, ...flipped] })], [cell(x2, { tolerance: 6e-4 })]],
         hints: [`x₁ = x₀ − f(x₀) : f′(x₀). Zuerst f(${x0}) und f′(${x0}) ausrechnen.`, `x₁ = ${dec(x1).replace('{,}', ',')}; für x₂ dieselbe Formel mit x₁.`],
       },
     };

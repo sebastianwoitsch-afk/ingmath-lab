@@ -198,6 +198,8 @@ export interface BugMutation {
   readonly buggy: ExprNode; // fehlerhaft umgeformter Teilterm
   readonly correct?: ExprNode; // was richtig gewesen wäre (falls eindeutig)
   readonly result: ExprNode; // Gesamtausdruck mit Fehler
+  /** Nur zählen, wenn die Zeile genau so dasteht (sonst träfe die Erklärung auch andere Fehler). */
+  readonly exact?: boolean;
 }
 
 export interface BugMatch {

@@ -15,8 +15,8 @@ export interface TrapText {
   /** Richtige Antwort und Antwort mit dem Fehler, beide als LaTeX. */
   readonly right: string;
   readonly wrong: string;
-  /** Weitere falsche Antworten mit Rückmeldung. */
-  readonly also?: readonly (readonly [latex: string, feedback: string])[];
+  /** Weitere falsche Antworten mit Rückmeldung; `same` heißt: Auch dahinter steckt dieses Fehlermuster. */
+  readonly also?: readonly (readonly [latex: string, feedback: string, same?: 'same'])[];
   /** Was an der Falle falsch ist – bezogen auf diese Zahlen. */
   readonly slip: string;
   /** Rechenweg zur richtigen Antwort. */
@@ -53,7 +53,7 @@ export function defineTrap(moduleId: ModuleId, t: TrapSpec): ExerciseGenerator {
           options: rng.shuffle([
             { text: m(x.right), correct: true, feedback: `Richtig. ${x.why}` },
             { text: m(x.wrong), correct: false, feedback: x.slip, bug: t.bug },
-            ...(x.also ?? []).map(([latex, feedback]) => ({ text: m(latex), correct: false, feedback })),
+            ...(x.also ?? []).map(([latex, feedback, same]) => ({ text: m(latex), correct: false, feedback, ...(same && { bug: t.bug }) })),
           ]),
           explanation: x.why,
         });

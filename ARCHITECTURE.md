@@ -483,3 +483,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Jagdaufgaben:** `ModulePlugin.traps` mit `defineTrap`. Sie sind über `registry.trapFor` und `registry.generator` erreichbar, aber nie im normalen Lernplan. `exerciseForItem` würfelt neu, bis der gesuchte Fehler in der Aufgabe wirklich vorkommt.
 - **Neue Fehlermuster:** je Modul in `bugs/extra.ts`, dazu `core/power-product-from-sum`.
 - **Prüfung:** `core/city/delivery2.test.ts`, `app/creatures.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city2.py`.
+
+### Nachtrag 2.0.0-p15.1
+
+- Hinweisstufe 2 heißt überall „Stelle“ (Stufe 1 nennt schon das Gesetz).
+- `eq/ineq-no-flip` erkennt auch v · ln q ≤ c und qᵛ ≤ c mit 0 < q < 1. Mutationen mit `exact` zählen nur bei genau gleicher Schreibweise.
+- Erweiterte Jagdaufgaben: ln 0 und lg 0, n über 0, V(X + b), Newton mit umgedrehtem Bruch (auch in der Newton-Tabelle). `TrapText.also` kann mit `'same'` dasselbe Fehlermuster tragen.

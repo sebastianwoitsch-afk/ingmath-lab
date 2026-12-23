@@ -69,9 +69,9 @@ export const addExponentsOnSum: BugPattern = {
 
 export const logOfOne: BugPattern = {
   id: prBug('log-of-one'),
-  title: 'Logarithmus von 1 falsch',
+  title: 'Logarithmus von 1 oder 0 falsch',
   category: 'power-laws',
-  misconception: 'ln 1 = 0, weil e⁰ = 1 ist. Das gilt für jede Basis: Hoch 0 ergibt immer 1.',
+  misconception: 'ln 1 = 0, weil e⁰ = 1 ist. Das gilt für jede Basis: Hoch 0 ergibt immer 1. Den Logarithmus von 0 gibt es nicht.',
   wrongLaw: asLatex('\\ln 1=1'),
   correctLaw: asLatex('\\ln 1=0'),
   applicableTo: expr,

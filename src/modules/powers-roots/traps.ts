@@ -125,6 +125,18 @@ const T: readonly TrapSpec[] = [
     bug: prBug('log-of-one'),
     skill: prSkill('log-laws'),
     make: (r) => {
+      if (r.chance(0.4)) {
+        const f = r.pick(['\\ln', '\\lg']);
+        const [name, b] = f === '\\ln' ? ['ln', 'e'] : ['lg', '10'];
+        return {
+          ask: `Was ergibt \\(${f}(0)\\)?`,
+          right: '\\text{nicht definiert}',
+          wrong: '0',
+          also: [['1', `${b} hoch 1 ist ${b}, nicht 0.`]],
+          slip: `Das wäre ${name} 1: ${b} hoch 0 ist 1, nicht 0.`,
+          why: `Keine Hochzahl macht aus ${b} eine 0, denn ${b} hoch irgendwas bleibt immer größer als 0.`,
+        };
+      }
       const k = r.int(2, 9);
       return {
         ask: `Was ergibt \\(${k}+\\ln(1)\\)?`,

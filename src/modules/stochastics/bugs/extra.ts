@@ -2,8 +2,10 @@
 import { mutateEverywhere } from '@core/cas/bugs/helpers';
 import type { BugPattern } from '@core/cas/types';
 import { div, isNum, isOp, num } from '@core/math/ast';
-import { asLatex } from '@core/math/types';
+import { asLatex, type ExprNode } from '@core/math/types';
 import { stBug, stSkill } from '../ids';
+
+const isZeroNum = (n: ExprNode): boolean => isNum(n) && n.value.num === 0;
 
 export const falseLaplace: BugPattern = {
   id: stBug('false-laplace'),
@@ -20,21 +22,21 @@ export const falseLaplace: BugPattern = {
 
 export const zeroFactorial: BugPattern = {
   id: stBug('zero-factorial'),
-  title: '0! als 0 gerechnet',
+  title: '0! oder n über 0 als 0 gerechnet',
   category: 'counting',
-  misconception: '0! ist 1. Nichts anzuordnen geht auf genau eine Weise. Mit 0! = 0 würde man bei n über 0 sogar durch 0 teilen.',
+  misconception: '0! ist 1. Nichts anzuordnen geht auf genau eine Weise. Genauso ist n über 0 gleich 1: Nichts auszuwählen geht auf genau eine Weise.',
   wrongLaw: asLatex('0!=0'),
   correctLaw: asLatex('0!=1'),
   applicableTo: ['expression', 'equation'],
   remediationSkills: [stSkill('permutation')],
-  mutate: (ast) => mutateEverywhere(ast, stBug('zero-factorial'), (n) => (isOp(n, 'Factorial') && isNum(n.args[0]!) && n.args[0].value.num === 0 ? [{ buggy: num(0), correct: num(1) }] : [])),
+  mutate: (ast) => mutateEverywhere(ast, stBug('zero-factorial'), (n) => ((isOp(n, 'Factorial') && isZeroNum(n.args[0]!)) || (isOp(n, 'Binomial') && isZeroNum(n.args[1]!)) ? [{ buggy: num(0), correct: num(1) }] : [])),
 };
 
 export const varianceFactor: BugPattern = {
   id: stBug('variance-factor'),
-  title: 'Faktor bei der Varianz nicht quadriert',
+  title: 'Varianz falsch umgerechnet',
   category: 'probability',
-  misconception: 'Die Varianz misst quadrierte Abstände. Verdoppelst du alle Werte, verdoppeln sich die Abstände und die Varianz wird viermal so groß: V(aX) = a² · V(X).',
+  misconception: 'Die Varianz misst quadrierte Abstände. Verdoppelst du alle Werte, verdoppeln sich die Abstände und die Varianz wird viermal so groß: V(aX) = a² · V(X). Verschieben um b ändert keinen Abstand: V(X + b) = V(X).',
   wrongLaw: asLatex('V(aX)=a\\cdot V(X)'),
   correctLaw: asLatex('V(aX)=a^2\\cdot V(X)'),
   applicableTo: ['expression'],

@@ -42,7 +42,7 @@ export function detectBugs(
     for (const m of pattern.mutate(previous).slice(0, statement ? 12 : MAX_MUTATIONS_PER_PATTERN)) {
       let confidence = 0;
       if (equals(normalize(m.result), target)) confidence = 1;
-      else if (budget-- > 0) {
+      else if (!m.exact && budget-- > 0) {
         const eq = checkEquivalence(m.result, current, { domain, samples: 10 });
         if (eq.relation === 'equivalent' || eq.relation === 'equivalent-restricted') confidence = 0.8;
       }

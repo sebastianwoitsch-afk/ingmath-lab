@@ -35,7 +35,7 @@ export const PRICES = {
   /** Abschlussbonus in Aufgabenlöhnen. */
   finishBonusWages: 1,
   milestoneFirstStage: 100,
-  /** Hinweise in Aufträgen als Anteil des Aufgabenlohns: Denkanstoß, Regel, Nächste Zeile. */
+  /** Hinweise in Aufträgen als Anteil des Aufgabenlohns: Denkanstoß (Gesetz), Stelle, Nächste Zeile. */
   hint: [0, 0.1, 0.25, 0.5],
   /** Lohn je richtiger Aufgabe bei der Abnahme: ohne Risiko, Risiko 1, Risiko 2. */
   riskFactor: [1, 3, 6],

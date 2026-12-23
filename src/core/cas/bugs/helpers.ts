@@ -6,6 +6,7 @@ import type { BugMutation, BugPattern } from '../types';
 export interface LocalMutation {
   readonly buggy: ExprNode;
   readonly correct?: ExprNode;
+  readonly exact?: boolean;
 }
 
 /** Wendet eine lokale Fehlregel an jeder passenden Stelle des Ausdrucks an. */
@@ -24,6 +25,7 @@ export function mutateEverywhere(
         before: node,
         buggy: m.buggy,
         ...(m.correct ? { correct: m.correct } : {}),
+        ...(m.exact ? { exact: true } : {}),
         result: replaceAt(flat, at, m.buggy),
       });
     }

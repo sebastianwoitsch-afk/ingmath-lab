@@ -22,7 +22,7 @@ export const TaskRulesProvider = RulesCtx.Provider;
 /** Höchste erlaubte Hinweisstufe und Beschriftung des Lösungs-Knopfs. */
 export const useHintLimit = (): { readonly max: 1 | 3; readonly reveal: string } => (useContext(RulesCtx).strict ? { max: 1, reveal: 'Aufgeben' } : { max: 3, reveal: 'Lösung zeigen' });
 
-const HINT_NAME = { 1: 'Denkanstoß', 2: 'Regel', 3: 'Nächste Zeile' } as const;
+const HINT_NAME = { 1: 'Denkanstoß', 2: 'Stelle', 3: 'Nächste Zeile' } as const;
 type Level = 1 | 2 | 3;
 
 /**
