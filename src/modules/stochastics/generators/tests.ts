@@ -115,20 +115,37 @@ const SIGMA_TESTS: readonly { n: number; p: Rational; mu: number; sigma: number 
   { n: 1600, p: Q.rat(1, 2), mu: 800, sigma: 20 },
 ];
 
-/** Signifikanzniveaus mit der passenden σ-Regel. */
-const LEVELS: readonly { alpha: string; two: boolean; z: number; zTex: string }[] = [
-  { alpha: '5 %', two: true, z: 1.96, zTex: '1{,}96' },
-  { alpha: '10 %', two: true, z: 1.64, zTex: '1{,}64' },
-  { alpha: '1 %', two: true, z: 2.58, zTex: '2{,}58' },
-  { alpha: '5 %', two: false, z: 1.64, zTex: '1{,}64' },
+/** Signifikanzniveaus mit der passenden σ-Regel; `oneZ` ist der z-Wert, den man ohne α/2 erwischt. */
+const LEVELS: readonly { alpha: string; two: boolean; z: number; zTex: string; oneZ: number }[] = [
+  { alpha: '5 %', two: true, z: 1.96, zTex: '1{,}96', oneZ: 1.64 },
+  { alpha: '10 %', two: true, z: 1.64, zTex: '1{,}64', oneZ: 1.28 },
+  { alpha: '1 %', two: true, z: 2.58, zTex: '2{,}58', oneZ: 2.33 },
+  { alpha: '5 %', two: false, z: 1.64, zTex: '1{,}64', oneZ: 1.64 },
 ];
+
+/**
+ * Runden zur sicheren Seite: Der Annahmebereich wird nach außen gerundet. Eine größere
+ * Annahme heißt kleinere Ablehnung, der Fehler 1. Art bleibt damit unter α.
+ * Nach innen gerundet überschreitet er α oft knapp (n = 400, p = 0,2: 5,24 % statt 3,89 %).
+ */
+const outer = { lo: (x: number) => Math.floor(x + 1e-9), hi: (x: number) => Math.ceil(x - 1e-9) };
+const inner = { lo: (x: number) => Math.ceil(x - 1e-9), hi: (x: number) => Math.floor(x + 1e-9) };
+const INWARD = 'Angenommen: Du hast nach innen gerundet, manche Kurse machen das so. Sicher unter α bleibst du nur, wenn du den Annahmebereich nach außen rundest. Nach innen gerundet kann das Risiko knapp über α liegen.';
+
+/** Grenze mit sicherer Rundung; der nach innen gerundete Wert gilt ebenfalls, mit Erklärung. */
+function boundary(side: 'lo' | 'hi', exact: number, mistakes: readonly (Omit<CellMistake, 'value'> & { readonly at: number })[]): TableCell {
+  const right = outer[side](exact);
+  const alt = inner[side](exact);
+  const wrong = mistakesOf(right, mistakes.filter((x) => x.at !== alt));
+  return { ...cell(Q.rat(right), wrong), ...(alt !== right ? { alsoAccepted: [{ value: Q.rat(alt), text: INWARD }] } : {}) };
+}
 
 export const sigmaTestGen: Spec = {
   id: stGen('test-sigma'),
   skills: [stSkill('test-sigma')],
   modes: ['scratchpad'],
   difficulties: ALL,
-  provokes: [stBug('region-rounding')],
+  provokes: [stBug('alpha-not-halved')],
   ...base,
   makeCore(rng, d): TaskCore {
     const t = rng.pick(SIGMA_TESTS);
@@ -137,50 +154,43 @@ export const sigmaTestGen: Spec = {
     const given$ = d <= 3 ? ` Unter ${m(`H_0`)} gilt ${m(`\\mu=${t.mu}`)} und ${m(`\\sigma=${t.sigma}`)}.` : ' Berechne zuerst μ und σ unter H₀.';
     const lo = t.mu - lv.z * t.sigma;
     const hi = t.mu + lv.z * t.sigma;
-    const rnd = (x: number) => Math.round(x * 100) / 100;
-    const f2 = (x: number) => String(rnd(x)).replace('.', ',');
-    const outward = 'Nach außen gerundet: Der Annahmebereich wird nach innen gerundet – untere Grenze aufrunden, obere abrunden. Sonst wäre das Irrtumsrisiko größer als α.';
-    const wrongZ = (label: string) => `Das passt zu ${label}. Für ${lv.two ? 'zweiseitig' : 'einseitig'} ${lv.alpha} gilt z = ${lv.zTex.replace('{,}', ',')}.`;
+    const f2 = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
+    const zText = lv.zTex.replace('{,}', ',');
+    const corner = asLatex('');
+    const colHeads = [asLatex('\\text{von}'), asLatex('\\text{bis}')];
+    const rowHeads = [asLatex('\\text{Annahme}')];
     const hints: [string, string] = [
-      `Annahmebereich ${lv.two ? `μ ± ${lv.zTex.replace('{,}', ',')}σ` : `bis μ + ${lv.zTex.replace('{,}', ',')}σ`} (σ-Regel für ${lv.two ? 'zweiseitig' : 'einseitig'} ${lv.alpha}).`,
-      `μ = ${t.mu}, σ = ${t.sigma}: ${lv.two ? `${f2(lo)} bis ${f2(hi)}` : `bis ${f2(hi)}`}. Ganze Zahlen nach innen runden.`,
+      `Annahmebereich ${lv.two ? `μ ± ${zText}σ` : `bis μ + ${zText}σ`} (σ-Regel für ${lv.two ? 'zweiseitig' : 'einseitig'} ${lv.alpha}).`,
+      `μ = ${t.mu}, σ = ${t.sigma}: ${lv.two ? `${f2(lo)} bis ${f2(hi)}` : `bis ${f2(hi)}`}. Zur sicheren Seite runden: Der Annahmebereich wird größer, nie kleiner.`,
     ];
     if (lv.two) {
-      const a = Math.ceil(lo - 1e-9);
-      const b = Math.floor(hi + 1e-9);
-      return tableTask(`${ctx} Getestet wird ${m(`H_0\\colon p=${pTex(t.p)}`)} zweiseitig auf dem Niveau ${lv.alpha}.${given$} Bestimme den Annahmebereich mit der σ-Regel (ganze Zahlen).`, {
-        corner: asLatex(''),
-        colHeads: [asLatex('\\text{von}'), asLatex('\\text{bis}')],
-        rowHeads: [asLatex('\\text{Annahme}')],
-        cells: [
-          [
-            cell(Q.rat(a), mistakesOf(a, [
-              { at: Math.floor(lo), text: outward, bug: stBug('region-rounding') },
-              { at: Math.ceil(t.mu - 2 * t.sigma - 1e-9), text: wrongZ('der 2σ-Regel (95,4 %)') },
-              { at: Math.ceil(t.mu - 1.64 * t.sigma - 1e-9), text: wrongZ('z = 1,64') },
-            ])),
-            cell(Q.rat(b), mistakesOf(b, [
-              { at: Math.ceil(hi), text: outward, bug: stBug('region-rounding') },
-              { at: Math.floor(t.mu + 2 * t.sigma + 1e-9), text: wrongZ('der 2σ-Regel (95,4 %)') },
-              { at: Math.floor(t.mu + 1.64 * t.sigma + 1e-9), text: wrongZ('z = 1,64') },
-            ])),
-          ],
-        ],
+      const notHalved = `Das ist z = ${String(lv.oneZ).replace('.', ',')} für einen einseitigen Test. Zweiseitig teilt sich ${lv.alpha} auf beide Ränder auf, also gilt z = ${zText}.`;
+      const twoSigma = `Das passt zur 2σ-Regel (95,4 %). Für zweiseitig ${lv.alpha} gilt z = ${zText}.`;
+      const at = (side: 'lo' | 'hi', z: number) => (side === 'lo' ? t.mu - z * t.sigma : t.mu + z * t.sigma);
+      const slips = (side: 'lo' | 'hi') => [
+        { at: outer[side](at(side, lv.oneZ)), text: notHalved, bug: stBug('alpha-not-halved') },
+        { at: inner[side](at(side, lv.oneZ)), text: notHalved, bug: stBug('alpha-not-halved') },
+        { at: at(side, 2), text: twoSigma },
+      ];
+      return tableTask(`${ctx} Getestet wird ${m(`H_0\\colon p=${pTex(t.p)}`)} zweiseitig auf dem Niveau ${lv.alpha}.${given$} Bestimme den Annahmebereich mit der σ-Regel. Runde auf ganze Zahlen, und zwar zur sicheren Seite.`, {
+        corner,
+        colHeads,
+        rowHeads,
+        cells: [[boundary('lo', lo, slips('lo')), boundary('hi', hi, slips('hi'))]],
         hints,
       });
     }
-    const b = Math.floor(hi + 1e-9);
-    return tableTask(`${ctx} Ein Kunde vermutet, dass der Anteil größer ist, und testet ${m(`H_0\\colon p\\le ${pTex(t.p)}`)} auf dem Niveau ${lv.alpha}.${given$} Bestimme die obere Grenze des Annahmebereichs mit der σ-Regel.`, {
-      corner: asLatex(''),
-      colHeads: [asLatex('\\text{von}'), asLatex('\\text{bis}')],
-      rowHeads: [asLatex('\\text{Annahme}')],
+    return tableTask(`${ctx} Ein Kunde vermutet, dass der Anteil größer ist, und testet ${m(`H_0\\colon p\\le ${pTex(t.p)}`)} auf dem Niveau ${lv.alpha}.${given$} Bestimme die obere Grenze des Annahmebereichs mit der σ-Regel. Runde auf eine ganze Zahl, und zwar zur sicheren Seite.`, {
+      corner,
+      colHeads,
+      rowHeads,
       cells: [
         [
           given('0'),
-          cell(Q.rat(b), mistakesOf(b, [
-            { at: Math.ceil(hi), text: outward, bug: stBug('region-rounding') },
-            { at: Math.floor(t.mu + 1.96 * t.sigma + 1e-9), text: '1,96σ gehört zum zweiseitigen Test mit 5 %. Einseitig 5 % → z = 1,64.' },
-          ])),
+          boundary('hi', hi, [
+            { at: outer.hi(t.mu + 1.96 * t.sigma), text: '1,96σ gehört zum zweiseitigen Test mit 5 %. Einseitig 5 % → z = 1,64.' },
+            { at: inner.hi(t.mu + 1.96 * t.sigma), text: '1,96σ gehört zum zweiseitigen Test mit 5 %. Einseitig 5 % → z = 1,64.' },
+          ]),
         ],
       ],
       hints,

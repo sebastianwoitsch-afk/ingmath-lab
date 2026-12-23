@@ -27,13 +27,15 @@ export function Dashboard({ onStart }: { onStart: (items: PlannedItem[]) => void
   const total = graph.nodes.size;
   const laws = lawMastery(lawStates, states, scheduler, now, (l) => isLawOutOfPlan(l, settings));
 
+  // Fehlermuster, die es nicht mehr gibt, bleiben im Verlauf, werden aber nicht gezeigt.
+  const topBugs = snap.topBugs.filter((b) => registry.bugPattern(b.patternId));
   return (
     <div className="px-4 pb-6">
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[
           ['fällig', snap.dueToday.length],
           ['gelernt', `${learned}/${total}`],
-          ['Fehler (14 T.)', snap.topBugs.reduce((s, b) => s + Math.round(b.weight), 0)],
+          ['Fehler (14 T.)', topBugs.reduce((s, b) => s + Math.round(b.weight), 0)],
         ].map(([label, value]) => (
           <Card key={String(label)} className="!p-3 text-center">
             <div className="text-2xl font-semibold">{value}</div>
@@ -119,11 +121,11 @@ export function Dashboard({ onStart }: { onStart: (items: PlannedItem[]) => void
       )}
 
       <SectionTitle>Häufigste eigene Fehlermuster</SectionTitle>
-      {snap.topBugs.length === 0 ? (
+      {topBugs.length === 0 ? (
         <p className="px-1 text-sm text-muted">Noch keine erkannten Fehlermuster. Die Diagnose läuft bei jeder Zeile mit.</p>
       ) : (
         <div className="space-y-2">
-          {snap.topBugs.map((b) => {
+          {topBugs.map((b) => {
             const p = registry.bugPattern(b.patternId);
             const skill = registry.allSkills().find((s) => isSkillLearning(s.id, settings) && s.typicalBugs.includes(b.patternId));
             const trend = { rising: '↗ steigend', stable: '→ stabil', fading: '↘ seltener' }[b.trend];

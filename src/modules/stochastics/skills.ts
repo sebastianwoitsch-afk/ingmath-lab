@@ -233,9 +233,9 @@ export const ST_SKILLS: readonly SkillNode[] = [
   node({
     id: s('test-sigma'),
     title: 'S28 Test mit σ-Regeln',
-    canDo: 'Annahmebereich \\(\\mu\\pm 1{,}96\\sigma\\) bzw. \\(\\mu+1{,}64\\sigma\\), nach innen runden',
+    canDo: 'Annahmebereich \\(\\mu\\pm 1{,}96\\sigma\\) bzw. \\(\\mu+1{,}64\\sigma\\), Grenzen zur sicheren Seite runden',
     prerequisites: [s('hypotheses'), s('sigma-rules')],
-    typicalBugs: [b('region-rounding'), b('sigma-vs-variance')],
+    typicalBugs: [b('alpha-not-halved'), b('sigma-vs-variance')],
     labs: [TEST],
   }),
   node({

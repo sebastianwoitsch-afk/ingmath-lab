@@ -372,7 +372,7 @@ describe('Phase 7c: Normalverteilung und Tests', () => {
     expect(h.choice?.options.some((o) => o.bug === 'st/hypotheses-swapped')).toBe(true);
     const s = gen('test-sigma', 1);
     const [lo, hi] = s.table!.cells[0]!;
-    expect('answer' in lo! && 'mistakes' in lo && lo.mistakes?.some((m) => m.bug === 'st/region-rounding')).toBe(true);
+    expect('answer' in lo! && 'mistakes' in lo && lo.mistakes?.some((m) => m.bug === 'st/alpha-not-halved')).toBe(true);
     expect('answer' in hi!).toBe(true);
     const t = gen('test-table', 3);
     expect(t.table?.panel?.kind).toBe('binomial');
@@ -380,15 +380,41 @@ describe('Phase 7c: Normalverteilung und Tests', () => {
     expect('answer' in n.table!.cells[0]![0]!).toBe(true);
   });
 
-  it('σ-Test: Annahmebereich nach innen gerundet (n = 400, p = 0,2, 5 % zweiseitig → [65; 95])', () => {
+  it('σ-Test: Annahmebereich zur sicheren Seite gerundet (n = 400, p = 0,2, 5 % zweiseitig → [64; 96], innen gilt mit Hinweis)', () => {
     for (let seed = 1; seed < 200; seed++) {
       const e = ST_GENERATORS.find((g) => g.id === 'st.test-sigma')!.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 1, policy: stNumberPolicy(1) }) as ScratchpadExercise;
       if (!e.instruction.includes('an 400 ') || !e.instruction.includes('20 %')) continue;
-      const [lo, hi] = e.table!.cells[0]! as unknown as { answer: Rational }[];
-      expect([Q.toNumber(lo!.answer), Q.toNumber(hi!.answer)]).toEqual([65, 95]);
+      const [lo, hi] = e.table!.cells[0]! as unknown as { answer: Rational; alsoAccepted?: { value: Rational }[] }[];
+      expect([Q.toNumber(lo!.answer), Q.toNumber(hi!.answer)]).toEqual([64, 96]);
+      expect([lo, hi].map((c) => Q.toNumber(c!.alsoAccepted![0]!.value))).toEqual([65, 95]);
       return;
     }
     throw new Error('Fall nicht gefunden');
+  });
+
+  it('σ-Test: Mit dem gerundeten Annahmebereich bleibt der Fehler 1. Art exakt unter α', () => {
+    const gen = ST_GENERATORS.find((g) => g.id === 'st.test-sigma')!;
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 400; seed++) {
+      const e = gen.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 4, policy: stNumberPolicy(4) }) as ScratchpadExercise;
+      const n = Number(/an (\d+) zufällig/.exec(e.instruction)![1]);
+      const p0 = Number(/dass (\d+) %/.exec(e.instruction)![1]) / 100;
+      const alpha = Number(/Niveau (\d+) %/.exec(e.instruction)![1]) / 100;
+      const [l, h] = e.table!.cells[0]! as unknown as { answer?: Rational }[];
+      const lo = l!.answer ? Q.toNumber(l!.answer) : 0;
+      const hi = Q.toNumber(h!.answer!);
+      const key = [n, p0, alpha, lo, hi].join();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      let logP = n * Math.log(1 - p0);
+      let inside = 0;
+      for (let k = 0; k <= hi; k++) {
+        if (k >= lo) inside += Math.exp(logP);
+        logP += Math.log(((n - k) * p0) / ((k + 1) * (1 - p0)));
+      }
+      expect(1 - inside, key).toBeLessThanOrEqual(alpha);
+    }
+    expect(seen.size).toBeGreaterThan(15);
   });
 
   it('Labs: Glockenkurve bidirektional, Test-Lab zeigt α und β', () => {

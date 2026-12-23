@@ -554,7 +554,7 @@ export const ST_GLOSSARY = glossary(ST, [
     kind: 'term',
     name: 'Ablehnungsbereich',
     aliases: ['kritischer Bereich', 'Annahmebereich', 'K'],
-    meaning: 'Die Werte der Teststatistik, bei denen \\(H_0\\) abgelehnt wird; der Rest ist der Annahmebereich. Grenzen werden „zur sicheren Seite“ gerundet.',
+    meaning: 'Die Werte der Teststatistik, bei denen \\(H_0\\) abgelehnt wird; der Rest ist der Annahmebereich. Grenzen werden „zur sicheren Seite“ gerundet: Der Annahmebereich wird größer, nie kleiner.',
     example: 'Rechtsseitig: \\(K = \\{17; \\ldots; 50\\}\\)',
     related: ['significance', 'test-sides'],
     skills: ['st.test-sigma', 'st.test-table'],

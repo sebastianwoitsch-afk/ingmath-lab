@@ -39,8 +39,9 @@ export const TESTS_SHEET = sheet({
       table(['Niveau α', 'einseitig', 'zweiseitig'], ['10 %', '1,28 σ', '1,64 σ'], ['5 %', '1,64 σ', '1,96 σ'], ['1 %', '2,33 σ', '2,58 σ']),
       p(r`**Beispiel:** Eine Münze wird 100-mal geworfen. Kommt Kopf zu oft? \(\alpha=5\,\%\), rechtsseitig. Unter \(H_0\) ist \(\mu=50\) und \(\sigma=5\).`),
       steps('Grenze', [r`50+1{,}64\cdot 5`, r`58{,}2`]),
-      p(r`Bei „zu oft“ wird **aufgerundet**: Ab 59 Köpfen wird \(H_0\) verworfen, \(K=\{59;\ldots;100\}\). Bei „zu selten“ wird entsprechend abgerundet.`),
+      p(r`Gerundet wird **zur sicheren Seite**: Der Bereich, in dem du \(H_0\) behältst, wird größer, nie kleiner. Aus 58,2 wird also 59. Bis 59 Köpfe behältst du \(H_0\), ab 60 verwirfst du sie: \(K=\{60;\ldots;100\}\). Bei „zu selten“ rundest du entsprechend ab.`),
       p(r`Bei 57 Köpfen also: \(H_0\) wird nicht verworfen. Das kann noch Zufall sein.`),
+      warn(r`Manche Kurse verwerfen schon ab der ersten ganzen Zahl hinter der Grenze, hier ab 59. Das geht oft gut, kann das Risiko aber knapp über α heben. Schau nach, was in deinem Skript steht. Die App nimmt beides an.`),
     ], S('test-sigma')),
     sec('table', 'Test mit der Tafel (genau)', [
       p(r`Gesucht ist das kleinste k, ab dem die Wahrscheinlichkeit für „k oder mehr“ unter α fällt:`),
@@ -91,16 +92,16 @@ export const TESTS_SHEET = sheet({
       situation: r`Beim Brettspiel kommt die 6 verdächtig oft: 30-mal in 120 Würfen. Teste mit 5 % Niveau.`,
       model: r`\(H_0\): \(p=\frac16\), rechtsseitig. Grenze bei \(\mu+1{,}64\sigma\).`,
       calc: { 'μ': [r`120\cdot\frac{1}{6}`, r`20`], 'σ': [r`\sqrt{120\cdot\frac{1}{6}\cdot\frac{5}{6}}`, r`\sqrt{\frac{50}{3}} # # 4.08`], 'Grenze': [r`20+1{,}64\cdot\sqrt{\frac{50}{3}} # # 26.7`] },
-      result: r`Ab 27 Sechsen wird verworfen. 30 liegt darüber: Der Würfel ist **wahrscheinlich nicht fair**.`,
-      insight: r`Ganz sicher ist das nicht: Ein fairer Würfel würde diesen Alarm in rund 6 % der Fälle auch auslösen. (Nicht genau 5 %, weil die σ-Regel nur eine Näherung ist.)`,
+      result: r`Behalten bis 27, verworfen wird ab 28 Sechsen. 30 liegt darüber: Der Würfel ist **wahrscheinlich nicht fair**.`,
+      insight: r`Ganz sicher ist das nicht: Ein fairer Würfel würde diesen Alarm in rund 4 % der Fälle auch auslösen. Hättest du schon ab 27 verworfen, wären es knapp 6 % und damit mehr als erlaubt. Darum wird zur sicheren Seite gerundet.`,
     }),
     life({
       icon: '💊',
       title: 'Hilft das neue Mittel?',
-      situation: r`Bisher werden 60 % der Patienten in einer Woche gesund. Mit dem neuen Mittel waren es 72 von 100. Ist es besser (Niveau 1 %)?`,
+      situation: r`Bisher werden 60 % der Patienten in einer Woche gesund. Mit dem neuen Mittel waren es 74 von 100. Ist es besser (Niveau 1 %)?`,
       model: r`\(H_0\): \(p=0{,}6\) (kein Fortschritt). Rechtsseitig, \(z=2{,}33\).`,
       calc: { 'σ': [r`\sqrt{100\cdot 0{,}6\cdot 0{,}4}`, r`\sqrt{24} # # 4.9`], 'Grenze': [r`60+2{,}33\cdot\sqrt{24} # # 71.4`] },
-      result: r`Verworfen wird ab 72. Das Ergebnis reicht **gerade so**.`,
+      result: r`Behalten bis 72, verworfen wird ab 73. Das Ergebnis reicht **gerade so**.`,
       insight: r`Bei Medizin nimmt man 1 % statt 5 %, weil ein falscher Alarm teuer und gefährlich wäre.`,
     }),
     life({
@@ -122,7 +123,7 @@ export const TESTS_SHEET = sheet({
       situation: r`Der Hersteller verspricht höchstens 5 % Ausschuss. Du prüfst 200 Teile. Ab wie vielen defekten lehnst du ab (Niveau 5 %)?`,
       model: r`\(H_0\): \(p=0{,}05\), rechtsseitig.`,
       calc: { 'μ': [r`200\cdot 0{,}05`, r`10`], 'Grenze': [r`10+1{,}64\cdot\sqrt{200\cdot 0{,}05\cdot 0{,}95} # # 15.1`] },
-      result: r`Ab **16 defekten** Teilen geht die Lieferung zurück.`,
+      result: r`Ab **17 defekten** Teilen geht die Lieferung zurück.`,
       insight: r`Fehler 1. Art: Du schickst gute Ware zurück (Ärger mit dem Lieferanten). Fehler 2. Art: Du nimmst schlechte an (Ärger mit deinen Kunden).`,
     }),
     life({
@@ -138,7 +139,7 @@ export const TESTS_SHEET = sheet({
     }),
   ],
   practice: [
-    faded('Eine Zeile fehlt', r`\(n=400\), \(p_0=0{,}5\), rechtsseitig 5 %. Wo liegt die Grenze?`, 1, [r`400\cdot 0{,}5+1{,}64\cdot\sqrt{400\cdot 0{,}5\cdot 0{,}5}`, r`200+1{,}64\cdot 10`, r`216{,}4 # verwerfen ab 217`]),
+    faded('Eine Zeile fehlt', r`\(n=400\), \(p_0=0{,}5\), rechtsseitig 5 %. Wo liegt die Grenze?`, 1, [r`400\cdot 0{,}5+1{,}64\cdot\sqrt{400\cdot 0{,}5\cdot 0{,}5}`, r`200+1{,}64\cdot 10`, r`216{,}4 # behalten bis 217, verwerfen ab 218`]),
     faded('Zwei Zeilen fehlen', r`\(P(X\leq8)=0{,}9421\), \(P(X\leq9)=0{,}9755\). Ablehnungsbereich ab 10. Wie groß ist der Fehler 1. Art?`, 2, [r`1-0{,}9755 # P(X ≥ 10) = 1 − P(X ≤ 9)`, r`0{,}0245`, r`\frac{2{,}45}{100} # 2,45 %`]),
     faded('Drei Zeilen fehlen', r`\(p=0{,}25\). Wie viele Versuche für 90 % mindestens ein Treffer?`, 3, [r`1-0{,}75^n\ge 0{,}9`, r`0{,}75^n\le 0{,}1`, r`n\cdot\ln 0{,}75\le\ln 0{,}1 # ln`, r`n\ge\frac{\ln 0{,}1}{\ln 0{,}75} # 8,004, also 9 Versuche`], { n: 'R+' }),
   ],
@@ -151,7 +152,7 @@ export const TESTS_SHEET = sheet({
     [r`\(\mu=80\), \(\sigma=6\), links 5 %. Grenze?`, r`80-1{,}64\cdot6=70{,}16`, r`80-1{,}64\cdot 6=70{,}16`],
   ),
   summary: [
-    box(r`H_0:\text{ Normalfall}\qquad H_1:\text{ Vermutung}`, r`\text{rechtsseitig: }k\geq\mu+1{,}64\sigma\ (5\,\%)`, r`\text{Tafel: }P(X\leq k-1)\geq1-\alpha`, r`\text{1. Art: }H_0\text{ zu Unrecht verworfen}`, r`\text{2. Art: }H_0\text{ zu Unrecht behalten}`, r`n\geq\frac{\ln(1-P)}{\ln(1-p)}`),
+    box(r`H_0:\text{ Normalfall}\qquad H_1:\text{ Vermutung}`, r`\text{rechtsseitig 5\,\%: behalten bis }\mu+1{,}64\sigma\text{, aufgerundet}`, r`\text{Tafel: }P(X\leq k-1)\geq1-\alpha`, r`\text{1. Art: }H_0\text{ zu Unrecht verworfen}`, r`\text{2. Art: }H_0\text{ zu Unrecht behalten}`, r`n\geq\frac{\ln(1-P)}{\ln(1-p)}`),
     p(r`**Merksatz:** Freispruch heißt nicht unschuldig.`),
   ],
   facts: [r`\binom{20}{15}+\binom{20}{16}+\binom{20}{17}+\binom{20}{18}+\binom{20}{19}+\binom{20}{20}=21700`],

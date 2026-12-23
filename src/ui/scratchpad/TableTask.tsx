@@ -8,7 +8,6 @@ import { useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
 import { normalizeDecimalComma } from '@core/cas/value-line';
 import type { ScratchpadExercise, TableCell, TableTask as Table } from '@core/learning/types';
-import type { BugPatternId } from '@core/ids';
 import { evaluate } from '@core/math/evaluate';
 import * as Q from '@core/math/rational';
 import { asLatex, type Latex, type Rational } from '@core/math/types';
@@ -87,7 +86,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
     const latex = field.current?.getValue().trim() ?? '';
     if (!latex) return;
     // „≈ 1,4167“ bei Näherungswerten: das Zeichen vorn ist erlaubt
-    const cell = cellAt(active[0], active[1]) as { answer: Rational; tolerance?: number; infinite?: 1 | -1 };
+    const cell = cellAt(active[0], active[1]) as Extract<TableCell, { answer: Rational }>;
     // Grenzwerte: +∞ / −∞ als Antwort
     const inf = infinityOf(latex);
     if (inf !== undefined || cell.infinite) {
@@ -114,15 +113,16 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
       return;
     }
     const close = cell.tolerance !== undefined && Math.abs(Q.toNumber(v.value) - Q.toNumber(cell.answer)) <= cell.tolerance;
-    if (Q.eq(v.value, cell.answer) || close) {
+    const also = cell.alsoAccepted?.find((x) => Q.eq(x.value, v.value));
+    if (Q.eq(v.value, cell.answer) || close || also) {
       tracker.current.lines.push({ latex: asLatex(latex), verdict: 'equivalent', bugs: [], hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
-      setMessage(undefined);
+      setMessage(also && !Q.eq(v.value, cell.answer) ? { tone: 'ok', text: also.text } : undefined);
       signal('ok', settings);
       fill(active, { latex: asLatex(latex), revealed: false });
       return;
     }
     tracker.current.wrongSteps++;
-    const mistake = (cell as { mistakes?: readonly { value: Rational; text: string; bug?: BugPatternId }[] }).mistakes?.find((x) => Q.eq(x.value, v.value));
+    const mistake = cell.mistakes?.find((x) => Q.eq(x.value, v.value));
     tracker.current.lines.push({ latex: asLatex(latex), verdict: 'not-equivalent', bugs: mistake?.bug ? [mistake.bug] : [], hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
     if (mistake?.bug) tracker.current.bugs.add(mistake.bug);
     signal('bad', settings);

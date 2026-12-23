@@ -30,7 +30,7 @@ export function TestGuide() {
     'Hypothesen: Was gezeigt werden soll, kommt in H₁. H₀ ist die Gegenbehauptung.',
     'Testart: H₁ mit p > p₀ → rechtsseitig, p < p₀ → linksseitig, p ≠ p₀ → zweiseitig (α je zur Hälfte).',
     'Unter H₀ rechnen: X ~ B(n; p₀), μ = n·p₀, σ = √(n·p₀·(1 − p₀)).',
-    'Ablehnungsbereich: mit der Tafel das kleinste k mit P(X ≥ k) ≤ α – oder mit σ-Regel μ ± zσ, nach innen runden.',
+    'Ablehnungsbereich: mit der Tafel das kleinste k mit P(X ≥ k) ≤ α – oder mit σ-Regel μ ± zσ, den Annahmebereich nach außen runden.',
     'Entscheiden: Liegt das Stichprobenergebnis im Ablehnungsbereich, wird H₀ verworfen – sonst beibehalten.',
   ];
   return (

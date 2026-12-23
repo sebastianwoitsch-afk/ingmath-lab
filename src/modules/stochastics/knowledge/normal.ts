@@ -147,10 +147,10 @@ export const NORMAL_LAWS: readonly Law[] = [
     howTo: [
       'Was gezeigt werden soll, kommt in H₁.',
       'Ablehnungsbereich auf der Seite von H₁ (rechts, links oder beidseitig mit je α/2).',
-      'Mit Tafel: kleinstes k mit P(X ≥ k) ≤ α. Mit σ-Regel: μ ± 1,96σ (zweiseitig 5 %), nach innen runden.',
+      'Mit Tafel: kleinstes k mit P(X ≥ k) ≤ α. Mit σ-Regel: μ ± 1,96σ (zweiseitig 5 %), den Annahmebereich nach außen runden.',
     ],
     mnemonics: [{ text: 'Im Zweifel für H₀: Abgelehnt wird nur bei einem deutlichen Ergebnis.', type: 'satz' }],
-    pitfalls: [stBug('hypotheses-swapped'), stBug('alpha-point'), stBug('region-rounding')],
+    pitfalls: [stBug('hypotheses-swapped'), stBug('alpha-point'), stBug('alpha-not-halved')],
     rules: [R('model-table'), R('model-complement')],
     skills: [stSkill('hypotheses'), stSkill('test-table'), stSkill('test-sigma')],
     visual: TEST,

@@ -479,11 +479,11 @@ export const hypothesesSwapped = choicePattern('hypotheses-swapped', {
   remediationSkills: [stSkill('hypotheses')],
 });
 
-export const regionRounding = choicePattern('region-rounding', {
-  title: 'Annahmebereich nach außen gerundet',
-  misconception: 'Der Annahmebereich μ ± zσ wird nach innen gerundet: untere Grenze auf, obere Grenze ab. Nach außen gerundet wäre er zu groß – das Risiko für den Fehler 1. Art stiege über α.',
-  wrongLaw: asLatex('[64{,}3;\\,95{,}7]\\to[64;\\,96]'),
-  correctLaw: asLatex('[64{,}3;\\,95{,}7]\\to[65;\\,95]'),
+export const alphaNotHalved = choicePattern('alpha-not-halved', {
+  title: 'α beim zweiseitigen Test nicht halbiert',
+  misconception: 'Beim zweiseitigen Test wird an beiden Rändern abgelehnt. Bekäme jeder Rand das ganze α, wäre das Risiko doppelt so groß wie erlaubt. Deshalb gilt je Rand nur α/2, bei 5 % also μ ± 1,96σ statt μ ± 1,64σ.',
+  wrongLaw: asLatex('\\mu\\pm 1{,}64\\sigma\\ \\text{bei }5\\,\\%'),
+  correctLaw: asLatex('\\mu\\pm 1{,}96\\sigma\\ \\text{bei }5\\,\\%'),
   remediationSkills: [stSkill('test-sigma')],
 });
 
@@ -519,7 +519,7 @@ export const ST_BUG_PATTERNS_7C: readonly BugPattern[] = [
   continuityMissing,
   pointZero,
   hypothesesSwapped,
-  regionRounding,
+  alphaNotHalved,
   alphaPoint,
   errorTypesSwapped,
   inequalityDirection,

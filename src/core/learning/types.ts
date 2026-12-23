@@ -94,6 +94,8 @@ export type TableCell =
       readonly answer: Rational;
       readonly answerLatex: Latex;
       readonly mistakes?: readonly CellMistake[];
+      /** Werte, die ebenfalls gelten (z. B. eine andere Rundungsvereinbarung); der Text erklärt den Unterschied. */
+      readonly alsoAccepted?: readonly { readonly value: Rational; readonly text: string }[];
       readonly tolerance?: number;
       /** Grenzwert-Zellen: Soll ist +∞ (1) bzw. −∞ (−1); `answer` wird dann nicht benutzt. */
       readonly infinite?: 1 | -1;
