@@ -23,7 +23,9 @@ export interface HintRequest {
 const term = (ast: ExprNode): MathTerm => ({ latex: asLatex(toLatex(ast)), ast, kind: lineKindOf(ast) });
 
 export function hintFor(req: HintRequest): Hint {
-  const app = nextApplication(req.current, req.rules);
+  const found = nextApplication(req.current, req.rules);
+  // Ein Hinweis „a = a“ hilft niemandem
+  const app = found && toLatex(found.before) !== toLatex(found.after) ? found : undefined;
   const report = checkTargetForms(req.current, req.targetForms, req.lookup);
 
   if (!app) {

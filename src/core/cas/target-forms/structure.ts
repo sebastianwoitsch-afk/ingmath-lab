@@ -84,7 +84,9 @@ export const numericValue: TargetFormChecker = {
   label: 'als Zahl',
   check(ast) {
     if (variables(ast).size > 0) return [violation(this.id, 'Das Ergebnis enthält noch Variablen.')];
-    return isNum(ast) || (isOp(ast, 'Divide') && ast.args.every(isNum)) ? [] : [violation(this.id, 'Noch nicht vollständig ausgerechnet.')];
+    // −5/2 wird als Minus vor dem Bruch gelesen
+    const value = isOp(ast, 'Negate') ? ast.args[0]! : ast;
+    return isNum(value) || (isOp(value, 'Divide') && value.args.every(isNum)) ? [] : [violation(this.id, 'Noch nicht vollständig ausgerechnet.')];
   },
 };
 

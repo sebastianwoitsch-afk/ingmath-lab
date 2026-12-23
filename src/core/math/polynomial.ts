@@ -174,3 +174,31 @@ export function sqrtMonomial(m: Monomial): Monomial | undefined {
   }
   return { coef: r.value, factors: f };
 }
+
+/**
+ * Ist dieser Summand schon fertig zusammengefasst, egal wie er geschrieben ist?
+ * −(10·x) wie (−10)·x, x·3 wie 3x, ba wie ab, x/2 wie ½x. Offen bleiben 2·3x, x·x, 1·x, x¹ und 6x/4.
+ */
+export function isTidyTerm(t: ExprNode): boolean {
+  if (isOp(t, 'Negate')) return !isOp(t.args[0]!, 'Negate') && isTidyTerm(t.args[0]!);
+  if (isOp(t, 'Divide') && isNum(t.args[1]!)) {
+    const top = asMonomial(t.args[0]!);
+    const d = t.args[1].value;
+    if (!top || d.den !== 1 || d.num <= 1 || !isTidyTerm(t.args[0]!)) return false;
+    return top.coef.den === 1 && Q.gcd(top.coef.num, d.num) === 1;
+  }
+  if (isOp(t, 'Multiply')) {
+    const nums = t.args.filter(isNum);
+    if (nums.length > 1 || nums.some((n) => Q.isZero(n.value) || Q.eq(n.value, Q.ONE))) return false;
+    const rest = t.args.filter((a) => !isNum(a));
+    const bases = rest.map((a) => key(isOp(a, 'Power') ? a.args[0]! : a));
+    return new Set(bases).size === bases.length && rest.every((a) => !isOp(a, 'Multiply') && !isOp(a, 'Negate') && isTidyTerm(a));
+  }
+  return key(simplifyProduct(t)) === key(t);
+}
+
+/** Lässt sich an dieser Summe noch etwas zusammenfassen? */
+export function sumIsOpen(ts: readonly ExprNode[]): boolean {
+  const c = collectLike(ts);
+  return !!c && (c.length !== ts.length || !ts.every(isTidyTerm));
+}

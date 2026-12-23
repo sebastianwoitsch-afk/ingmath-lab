@@ -51,6 +51,13 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
   const lookup = (id: TargetFormId): TargetFormChecker | undefined =>
     coreTargetFormLookup(id) ?? deps.extraTargetForms?.find((c) => c.id === id);
 
+  /** Ausmultiplizieren macht Zeilen länger. Bringt das die Zielform näher, ist es kein Umweg. */
+  const towardsGoal = (p: ProgressSignal, prev: ExprNode, goal: TargetFormReport): ProgressSignal => {
+    if (p.direction !== 'further' || !goal.results.length) return p;
+    const open = (r: TargetFormReport) => r.results.reduce((s, x) => s + x.violations.length, 0);
+    return open(goal) < open(checkTargetForms(prev, goal.results.map((r) => r.spec), lookup)) ? { ...p, direction: 'closer' } : p;
+  };
+
   return {
     findCounterexample(before: ExprNode, after: ExprNode, domain: DomainSpec, policy?: CounterexamplePolicy) {
       return findCounterexample(before, after, domain, policy ?? DEFAULT_COUNTEREXAMPLE_POLICY);
@@ -92,7 +99,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
       const prev = req.previous.ast;
       const cur = parsed.term.ast;
       const targetForm = checkTargetForms(cur, req.targetForms, lookup);
-      const progress = progressOf(prev, cur);
+      const progress = towardsGoal(progressOf(prev, cur), prev, targetForm);
 
       if (equals(prev, cur)) {
         return { ...base, verdict: 'unchanged', targetForm, progress, elapsedMs: now() - t0 };

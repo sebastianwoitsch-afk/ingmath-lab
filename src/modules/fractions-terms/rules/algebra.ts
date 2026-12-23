@@ -1,8 +1,8 @@
 /** Ausmultiplizieren und Zusammenfassen (T1, T3, T4, Binome). */
 import { applyEverywhere } from '@core/cas/rules/helpers';
 import type { RewriteRule } from '@core/cas/types';
-import { div, isNum, isOp, key, mul, neg, num, pow } from '@core/math/ast';
-import { collectLike, expandProduct, simplifyProduct, sumOf, termsOf } from '@core/math/polynomial';
+import { div, isNum, isOp, mul, neg, num, pow } from '@core/math/ast';
+import { collectLike, expandProduct, simplifyProduct, sumIsOpen, sumOf, termsOf } from '@core/math/polynomial';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { frRule, frSkill } from '../ids';
 import { productOf } from './util';
@@ -84,10 +84,8 @@ export const collectLikeTerms: RewriteRule = {
     return applyEverywhere(ast, this.id, (n) => {
       if (!isOp(n, 'Add')) return undefined;
       const ts = termsOf(n);
-      const c = collectLike(ts);
-      if (!c) return undefined;
-      const same = c.length === ts.length && c.every((t, i) => key(t) === key(ts[i]!));
-      return same ? undefined : sumOf(c);
+      // Getipptes „− 10x“ ist ein Minus vor 10x, nicht (−10)·x: Beides gilt als fertig
+      return sumIsOpen(ts) ? sumOf(collectLike(ts)!) : undefined;
     });
   },
 };

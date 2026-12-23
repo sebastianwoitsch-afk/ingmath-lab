@@ -494,3 +494,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 
 - Aktualisieren: Der Service Worker übernimmt sofort (`skipWaiting`, `clientsClaim`). Vorher wartete er, bis alle Tabs geschlossen waren, und die alte Version blieb hängen. `pwa/register.ts` meldet die neue Version, `ui/shell/UpdateBanner.tsx` bietet „Jetzt laden“ an (nie mitten in einer Aufgabe). Unter „Mehr“ lässt sich von Hand suchen.
 - Geprüft mit `qa/update.py` (alte Version offen, neue liegt auf dem Server).
+
+### Nachtrag 2.0.0-p15.3
+
+- `core/math/polynomial.ts`: `isTidyTerm`/`sumIsOpen` entscheiden unabhängig von der Schreibweise, ob eine Summe fertig zusammengefasst ist (−(10x) wie (−10)x, ba wie ab, x/2 wie ½x). `numeric-value` nimmt auch −a/b, `fn/vertex-form` jede Reihenfolge.
+- `src/app/typed-answers.test.ts` tippt die letzte Zeile jedes Lösungswegs samt umgestellter Schreibweisen ein und verlangt „fertig“.
+- `core/minus-distribution` erkennt auch −(a + b)² und −(a + b)(c + d) mit vergessener Klammer. Hinweise „a = a“ entfallen, „eher umständlicher“ erscheint nicht mehr, wenn die Zeile der Zielform näher kommt.
