@@ -30,6 +30,7 @@ import { Button } from '../primitives';
 import { ThreeDotMenu, type MenuItem } from '../nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../knowledge/nav';
 import { SheetScreen } from '../sheets/SheetScreen';
+import { SheetText } from '../sheets/SheetText';
 import type { TopicSheet } from '@core/knowledge/sheet';
 import { isSheetSeen, sectionForSkill, sheetForSkill, sheetsAround, withSheetSeen } from '../../app/services/sheets';
 
@@ -456,7 +457,9 @@ export function SessionRunner({
               </div>
               <div className="mt-2 text-xs font-medium uppercase tracking-wide text-accent">Neues Thema</div>
               <h2 className="text-2xl font-semibold">{introSheet.title}</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{introSheet.lead}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">
+                <SheetText text={introSheet.lead} terms={false} />
+              </p>
               <p className="mt-3 text-sm">Lies dir zuerst die Themenkarte durch (ca. {introSheet.minutes} Min.). Du findest sie später jederzeit über ⋮ oben rechts und unter Wissen.</p>
               <Button className="mt-5 w-full" onClick={() => setSheetOpen(true)}>
                 📄 Themenkarte öffnen

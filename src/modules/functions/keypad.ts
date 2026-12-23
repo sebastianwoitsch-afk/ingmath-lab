@@ -39,6 +39,17 @@ export const FN_KEYPAD: KeypadSpec = {
       ],
     },
     {
+      // Bedingungen wie 2x − 8 > 0: Vergleichszeichen und Ziffern auf einer Seite
+      id: 'cmp',
+      label: '< >',
+      rows: [
+        [v(0), k('lt', '<', ins('<'), 'operator', 'kleiner'), k('gt', '>', ins('>'), 'operator', 'größer'), k('le2', '\\le', ins('\\le '), 'operator', 'kleiner gleich'), k('ge2', '\\ge', ins('\\ge '), 'operator', 'größer gleich'), eq],
+        [d('7'), d('8'), d('9'), k('or', '\\lor', ins('\\lor '), 'operator', 'oder'), k('and', '\\land', ins('\\land '), 'operator', 'und'), k('ne2', '\\neq', ins('\\neq '), 'operator', 'ungleich')],
+        [d('4'), d('5'), d('6'), minus, plus, frac],
+        [d('1'), d('2'), d('3'), d('0'), k('dec2', ',', ins('{,}'), 'digit', 'Dezimalkomma', false), root],
+      ],
+    },
+    {
       id: 'fx',
       label: 'f(x)',
       rows: [

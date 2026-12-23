@@ -44,8 +44,8 @@ export const ST_KEYPAD: KeypadSpec = {
       rows: [
         [prob, k('mid', '\\mid', ins('\\mid '), 'operator', 'unter der Bedingung'), k('cap', '\\cap', ins('\\cap '), 'operator', 'und (Schnitt)'), k('cup', '\\cup', ins('\\cup '), 'operator', 'oder (Vereinigung)'), k('bar', '\\overline{\\square}', ins('\\overline{#0}'), 'structure', 'Gegenereignis'), k('Omega', '\\Omega', ins('\\Omega'), 'variable', 'Ergebnisraum')],
         [v('A'), v('B'), v('E'), v('C'), v('K'), v('D')],
-        [k('N', 'N', ins('N'), 'variable', 'Anzahl N'), k('RS', 'R_S', ins('R_S'), 'variable', 'Systemzuverlässigkeit'), k('R1', 'R_1', ins('R_1'), 'variable', 'R 1'), k('R2', 'R_2', ins('R_2'), 'variable', 'R 2'), k('sub', '\\square_{\\square}', ins('#@_{#?}'), 'structure', 'Index'), frac],
-        [eq, approx, lp, rp, k('minus2', '-', ins('-'), 'operator', 'minus'), k('one', '1', ins('1'), 'digit', '1', false)],
+        [k('N', 'N', ins('N'), 'variable', 'N'), v('M'), k('RS', 'R_S', ins('R_S'), 'variable', 'Systemzuverlässigkeit'), k('R1', 'R_1', ins('R_1'), 'variable', 'R 1'), k('R2', 'R_2', ins('R_2'), 'variable', 'R 2'), k('sub', '\\square_{\\square}', ins('#@_{#?}'), 'structure', 'Index')],
+        [eq, approx, frac, rp, k('minus2', '-', ins('-'), 'operator', 'minus'), k('one', '1', ins('1'), 'digit', '1', false)],
       ],
     },
       {
