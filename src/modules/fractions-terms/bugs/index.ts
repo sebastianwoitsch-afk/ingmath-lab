@@ -6,6 +6,7 @@ import { polyCoeffs, simplifyProduct, sumOf, termsOf } from '@core/math/polynomi
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { frBug, frSkill } from '../ids';
+import { FR_EXTRA_PATTERNS } from './extra';
 import { MENTAL_BUG_PATTERNS } from './mental';
 import { integerRoots } from '../rules/factor';
 import { productOf } from '../rules/util';
@@ -130,4 +131,4 @@ export const pbzMissingSquare: BugPattern = {
   mutate: () => [],
 };
 
-export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, ...MENTAL_BUG_PATTERNS];
+export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, ...MENTAL_BUG_PATTERNS, ...FR_EXTRA_PATTERNS];

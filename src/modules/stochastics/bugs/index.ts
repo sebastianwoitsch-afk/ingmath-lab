@@ -12,6 +12,7 @@ import * as Q from '@core/math/rational';
 import { evaluate } from '@core/math/evaluate';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { numeric } from '../rules';
+import { ST_EXTRA_PATTERNS } from './extra';
 import { stBug, stSkill } from '../ids';
 
 function pattern(
@@ -525,4 +526,4 @@ export const ST_BUG_PATTERNS_7C: readonly BugPattern[] = [
   inequalityDirection,
 ];
 
-export const ST_BUG_PATTERNS: readonly BugPattern[] = [...ST_BUG_PATTERNS_7A, ...ST_BUG_PATTERNS_7B, ...ST_BUG_PATTERNS_7C];
+export const ST_BUG_PATTERNS: readonly BugPattern[] = [...ST_BUG_PATTERNS_7A, ...ST_BUG_PATTERNS_7B, ...ST_BUG_PATTERNS_7C, ...ST_EXTRA_PATTERNS];

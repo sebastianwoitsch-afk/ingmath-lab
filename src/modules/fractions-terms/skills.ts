@@ -23,7 +23,7 @@ export const FR_SKILLS = [
     title: 'Rechenvorteile',
     canDo: '\\(47\\cdot 53=50^2-3^2\\), \\(35^2=1225\\), \\(99\\cdot 37=3700-37\\) – im Kopf in einem Schritt',
     prerequisites: [],
-    typicalBugs: [frBug('square-sum-split'), frBug('square-five-carry'), frBug('times-25-wrong-divisor'), frBug('near-100-wrong-sign')],
+    typicalBugs: [frBug('square-sum-split'), frBug('square-five-carry'), frBug('times-25-wrong-divisor'), frBug('near-100-wrong-sign'), frBug('left-to-right')],
   },
   {
     id: s('fraction-multiply'),
@@ -32,7 +32,7 @@ export const FR_SKILLS = [
     title: 'Brüche multiplizieren',
     canDo: 'Zähler mal Zähler, Nenner mal Nenner – und vorher kürzen',
     prerequisites: [s('fraction-reduce')],
-    typicalBugs: [],
+    typicalBugs: [frBug('integer-times-both')],
     labs: [frLab('fraction-grid')],
   },
   {
@@ -60,7 +60,7 @@ export const FR_SKILLS = [
     title: 'Ausmultiplizieren',
     canDo: 'Klammern auflösen, auch mit Minus davor, und zusammenfassen',
     prerequisites: [],
-    typicalBugs: [frBug('distribute-partial'), core('minus-distribution')],
+    typicalBugs: [frBug('distribute-partial'), core('minus-distribution'), frBug('pairwise-product')],
     labs: [frLab('area-model')],
   },
   {
@@ -70,7 +70,7 @@ export const FR_SKILLS = [
     title: 'Binomische Formeln',
     canDo: '\\((a\\pm b)^2\\) und \\((a+b)(a-b)\\) direkt ausrechnen',
     prerequisites: [s('distribute')],
-    typicalBugs: [core('binomial-missing-cross-term')],
+    typicalBugs: [core('binomial-missing-cross-term'), frBug('binomial-last-sign')],
     labs: [frLab('area-model')],
   },
   {
@@ -80,7 +80,7 @@ export const FR_SKILLS = [
     title: 'Ausklammern',
     canDo: 'den größten gemeinsamen Faktor vor die Klammer ziehen',
     prerequisites: [s('distribute')],
-    typicalBugs: [],
+    typicalBugs: [frBug('factor-missing-one')],
   },
   {
     id: s('factor-binomial'),
@@ -117,7 +117,7 @@ export const FR_SKILLS = [
     title: 'Bruchterme addieren',
     canDo: 'Hauptnenner aus Faktoren bilden, Zähler zusammenfassen',
     prerequisites: [s('fraction-add'), s('rational-reduce')],
-    typicalBugs: [core('fraction-add-across')],
+    typicalBugs: [core('fraction-add-across'), frBug('minus-before-fraction')],
   },
   // Phase 8a (Ingenieur): Vorbereitung der Integration mit Partialbrüchen
   {

@@ -32,7 +32,7 @@ export const ST_SKILLS: readonly SkillNode[] = [
     title: 'S2 Laplace-Wahrscheinlichkeit',
     canDo: 'P = günstige durch mögliche bei Würfel, Münze und Urne',
     prerequisites: [s('events')],
-    typicalBugs: [],
+    typicalBugs: [b('false-laplace')],
   }),
   node({
     id: s('addition'),
@@ -86,7 +86,7 @@ export const ST_SKILLS: readonly SkillNode[] = [
     title: 'S9 Permutation und Variation',
     canDo: '\\(n!\\) Anordnungen und \\(\\frac{n!}{(n-k)!}\\) für Plätze mit Reihenfolge',
     prerequisites: [s('product-rule')],
-    typicalBugs: [b('repetition-confusion'), b('order-confusion')],
+    typicalBugs: [b('repetition-confusion'), b('order-confusion'), b('zero-factorial')],
   }),
   node({
     id: s('combination'),
@@ -147,7 +147,7 @@ export const ST_SKILLS: readonly SkillNode[] = [
     title: 'S17 Erwartungswert, Varianz, σ',
     canDo: 'E(X), V(X) und σ berechnen; fairer Einsatz',
     prerequisites: [s('distribution')],
-    typicalBugs: [b('expectation-unweighted'), b('sigma-vs-variance')],
+    typicalBugs: [b('expectation-unweighted'), b('sigma-vs-variance'), b('variance-factor')],
   }),
   node({
     id: s('bernoulli'),

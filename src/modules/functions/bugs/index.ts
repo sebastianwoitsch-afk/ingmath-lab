@@ -10,6 +10,7 @@ import { tidy } from '@core/math/normalize';
 import { degree, toPoly } from '../../equations/rules/poly';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type Rational } from '@core/math/types';
+import { FN_EXTRA_PATTERNS } from './extra';
 import { fnBug, fnSkill } from '../ids';
 
 const expr = ['expression'] as const;
@@ -137,6 +138,7 @@ export const sinAdditive: BugPattern = {
 };
 
 export const FN_BUG_PATTERNS: readonly BugPattern[] = [
+  ...FN_EXTRA_PATTERNS,
   sinAdditive,
   vertexSign,
   squareNoBalance,

@@ -13,5 +13,5 @@ export const NS_SKILLS: readonly SkillNode[] = [
   node({ id: s('hex'), title: 'Z4 Hexadezimal ↔ Dezimal', canDo: 'A–F als 10–15, Stellenwerte 1, 16, 256', prerequisites: [s('place-value')], typicalBugs: [b('hex-letter'), b('digit-order')] }),
   node({ id: s('octal'), title: 'Z5 Oktal ↔ Dezimal', canDo: 'Stellenwerte 1, 8, 64', prerequisites: [s('place-value')], typicalBugs: [b('digit-order'), b('exponent-from-one')] }),
   node({ id: s('groups'), title: 'Z6 Dual ↔ Hex/Oktal', canDo: 'Vierer- bzw. Dreiergruppen von rechts', prerequisites: [s('dec-to-bin'), s('hex'), s('octal')], typicalBugs: [b('groups-from-left')], labs: [BITS] }),
-  node({ id: s('twos-complement'), title: 'Z7 Zweierkomplement (8 Bit)', canDo: 'negatives Bitmuster als \\(2^8-|z|\\) und zurück', prerequisites: [s('dec-to-bin')], typicalBugs: [b('ones-complement')], labs: [BITS] }),
+  node({ id: s('twos-complement'), title: 'Z7 Zweierkomplement (8 Bit)', canDo: 'negatives Bitmuster als \\(2^8-|z|\\) und zurück', prerequisites: [s('dec-to-bin')], typicalBugs: [b('ones-complement'), b('sign-bit-ignored')], labs: [BITS] }),
 ];

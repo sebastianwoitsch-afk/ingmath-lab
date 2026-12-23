@@ -101,6 +101,24 @@ export const SCENES: readonly Scene[] = [
   { id: 'fog', lines: [{ who: 'balduin', text: 'Siehst du den Nebel da vorn? Das Haus verdient jetzt nur die Hälfte. Lös eine Aufgabe dazu, dann ist die Luft wieder klar.' }] },
   { id: 'tent', lines: [{ who: 'balduin', text: 'Das Zelt bleibt stehen, so lange du willst. Schnuppern verpflichtet zu nichts. Erst wenn du „Aufnehmen“ sagst, wird daraus ein Bauplatz.' }] },
   {
+    id: 'creatures',
+    lines: [
+      { who: 'mira', text: 'Siehst du das Ding auf dem Dach? Ein Nebelwesen. Jedes macht genau einen Rechenfehler, immer denselben.' },
+      { who: 'mira', text: 'Tut dir nichts, kostet nichts. Aber durchschau seinen Fehler dreimal, dann kommt es in mein Bestiarium.' },
+    ],
+  },
+  {
+    id: 'site',
+    lines: [
+      { who: 'balduin', text: 'Eingestürzt? Willkommen im Klub. Mir ist schon ein ganzer Turm umgefallen, und der war aus meinem eigenen Kopf.' },
+      { who: 'balduin', text: 'Wir fangen unten an: erst die Grundlage, dann der Rest. Kostet dich keine Münze, nur ein bisschen Schweiß.' },
+    ],
+  },
+  {
+    id: 'archive',
+    lines: [{ who: 'mira', text: 'Willkommen im Archiv. Hier liegen Wege, die fast immer ans Ziel führen. Nicht die schnellsten, aber du kommst an.' }],
+  },
+  {
     id: 'age-1',
     lines: [
       { who: 'null', text: 'Bestanden. Das ist die höchste Form des Lobes, die ich kenne.' },

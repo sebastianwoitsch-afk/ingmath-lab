@@ -1,4 +1,5 @@
 /** Modul 4 „Stochastik“ als ModulePlugin (Phase 7a–7c: Grundlagen bis Normalverteilung und Tests). */
+import { ST_TRAPS } from './traps';
 import { ST_CALCULATOR } from './calculator';
 import { ST_WHY } from './why';
 import { ST_USES } from './uses';
@@ -40,6 +41,7 @@ export const stochasticsModule: ModulePlugin = {
   uses: ST_USES,
   skills: ST_SKILLS,
   generators: ST_GENERATORS,
+  traps: ST_TRAPS,
   rules: ST_RULES,
   bugPatterns: ST_BUG_PATTERNS,
   targetForms: ST_TARGET_FORMS,

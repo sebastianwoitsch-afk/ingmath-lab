@@ -2,17 +2,23 @@
 import type { SkillId } from '../ids';
 import type { Rng } from '../learning/types';
 import { ageProgress } from './build';
-import { accrue, cityHour, weatherOf } from './income';
-import { EXAM_STAGES, PENNANTS_PER_BANNER, PRICES, STAGE, WEEK_DAYS, type Age } from './prices';
+import { putOnSale } from './archive';
+import { creaturesInTown } from './creatures';
+import { accrue, weatherOf } from './income';
+import { EXAM_STAGES, PARTY_HOUSES, PENNANTS_PER_BANNER, PRICES, SITE, STAGE, WEEK_DAYS, type Age } from './prices';
+import { applyFall, grantCoupon, rebuild, riskOf, riskOption } from './risk';
 import { dayKey, ms, weekKey } from './time';
-import type { BuildOrder, CityState, CityWorld } from './types';
+import type { BuildOrder, CityState, CityWorld, JobEntry, Risk } from './types';
+import { isHalfWage, wageFor } from './wage';
 
 /** Womit eine Sitzung verbunden ist (fehlt = normales Training). */
 export type CityJob =
-  | { readonly kind: 'small'; readonly skillId: SkillId }
+  | { readonly kind: 'small'; readonly skillId: SkillId; /** Kurze Aufgaben für zwischendurch. */ readonly quick?: boolean }
   | { readonly kind: 'trial'; readonly skillId: SkillId }
   | { readonly kind: 'build'; readonly orderId: string; readonly stage: number }
-  | { readonly kind: 'exam'; readonly age: Age; readonly stage: number };
+  | { readonly kind: 'exam'; readonly age: Age; readonly stage: number }
+  | { readonly kind: 'site'; readonly skillId: SkillId; readonly stage: number }
+  | { readonly kind: 'hunt'; readonly creature: string; readonly skillId: SkillId };
 
 /** Ergebnis einer Aufgabe, so weit es die Stadt angeht. */
 export interface TaskResult {
@@ -25,34 +31,40 @@ export interface TaskResult {
   readonly due: boolean;
 }
 
-export interface JobEntry {
-  readonly skillId: SkillId;
-  readonly passed: boolean;
-  readonly hint: 0 | 1 | 2 | 3;
-  readonly pay: number;
-}
-
 /** Abnahme und Prüfung: nur Denkanstoß erlaubt, Lohn erst beim Bestehen. */
 export const isStrict = (city: CityState | undefined, job: CityJob | undefined): boolean =>
   job?.kind === 'exam' || (job?.kind === 'build' && !!city?.orders.find((o) => o.id === job.orderId)?.stages[job.stage]?.final);
 
 export const taskPassed = (r: TaskResult): boolean => r.solved && r.wrongSteps <= STAGE.wrongAllowed && r.hint <= 1;
 
-/** Normaler Lohn einer Aufgabe dieser Stufe, in Münzen. */
-export const wageFor = (city: CityState, world: CityWorld, level: number, now: number): number =>
-  Math.max(1, Math.round(PRICES.wageHours[Math.min(5, Math.max(1, level))]! * cityHour(city, world, now)));
+/** Hinweise kosten in Aufträgen; beim Schnuppern, auf der Baustelle und in der Zeitalter-Prüfung sind sie gratis. */
+export const hintsCost = (job: CityJob | undefined): boolean => !!job && (job.kind === 'small' || job.kind === 'build' || job.kind === 'hunt');
 
-const countToday = (city: CityState, skillId: string, now: number): number => (city.today.day === dayKey(now) ? (city.today.skills[skillId] ?? 0) : 0);
+/** Wofür eine Aufgabe bezahlt wird. */
+export interface PayMode {
+  readonly strict?: boolean;
+  /** Risiko der Abnahme und Haus, um das es geht. */
+  readonly risk?: { readonly level: Risk; readonly skillId: string };
+  /** Hinweise wurden einzeln bezahlt, darum kein halber Lohn nach „Nächste Zeile“. */
+  readonly paidHints?: boolean;
+  /** Baustelle: kein Lohn. */
+  readonly unpaid?: boolean;
+}
 
-/** Gilt für die nächste Aufgabe zu diesem Skill schon der halbe Lohn? */
-export const isHalfWage = (city: CityState, skillId: string, now: number): boolean => countToday(city, skillId, now) + 1 >= PRICES.halfWageFrom;
+export const payMode = (city: CityState | undefined, job: CityJob | undefined): PayMode => {
+  const order = job?.kind === 'build' ? city?.orders.find((o) => o.id === job.orderId) : undefined;
+  const risk = riskOf(order);
+  return { strict: isStrict(city, job), paidHints: hintsCost(job), unpaid: job?.kind === 'site', ...(risk && order ? { risk: { level: risk, skillId: order.stages.at(-1)!.skillId } } : {}) };
+};
 
 /** Aufgabenlohn mit allen Abzügen. Fällige Aufgaben und Abnahmen sind vom Schutz vor Münzenjagd ausgenommen. */
-export function taskPay(city: CityState, world: CityWorld, r: TaskResult, strict: boolean, now: number): number {
-  if (!r.solved || (strict && !taskPassed(r))) return 0;
+export function taskPay(city: CityState, world: CityWorld, r: TaskResult, mode: PayMode, now: number): number {
+  if (mode.unpaid || !r.solved || (mode.strict && !taskPassed(r))) return 0;
+  // Mit Risiko zählt der Lohn der eigenen Hausstufe, auch bei schwereren Aufgaben
+  if (mode.risk) return riskOption(city, world, mode.risk.skillId, mode.risk.level, now)?.pay ?? 0;
   let pay = wageFor(city, world, r.level, now);
-  if (r.hint === 3) pay *= PRICES.nextLineFactor;
-  if (!r.due && !strict && isHalfWage(city, r.skillId, now)) pay *= PRICES.halfWageFactor;
+  if (r.hint === 3 && !mode.paidHints) pay *= PRICES.nextLineFactor;
+  if (!r.due && !mode.strict && isHalfWage(city, r.skillId, now)) pay *= PRICES.halfWageFactor;
   return Math.max(1, Math.round(pay));
 }
 
@@ -80,11 +92,11 @@ export const banners = (city: CityState): { readonly banners: number; readonly p
  * Eine gelöste (oder nicht gelöste) Aufgabe. Muss mit dem Lernstand VOR der Aufgabe aufgerufen werden.
  * Bei Abnahme und Prüfung wird der Lohn nur vorgemerkt.
  */
-export function payTask(city: CityState, world: CityWorld, r: TaskResult, strict: boolean, now: number): { readonly city: CityState; readonly pay: number } {
+export function payTask(city: CityState, world: CityWorld, r: TaskResult, mode: PayMode, now: number): { readonly city: CityState; readonly pay: number } {
   const c = accrue(city, world, now);
-  const pay = taskPay(c, world, r, strict, now);
+  const pay = taskPay(c, world, r, mode, now);
   const next = noteTask(c, r.skillId, now);
-  return { pay, city: strict ? next : { ...next, coins: next.coins + pay } };
+  return { pay, city: mode.strict ? next : { ...next, coins: next.coins + pay } };
 }
 
 export interface JobSummary {
@@ -100,6 +112,14 @@ export interface JobSummary {
   readonly orderDone?: BuildOrder;
   /** Neu erreichtes Zeitalter. */
   readonly newAge?: Age;
+  /** Nötige richtige Aufgaben. */
+  readonly need?: number;
+  /** Abnahme mit Risiko: verlorene Stufen oder Belohnung. */
+  readonly risk?: Risk;
+  readonly lost?: number;
+  readonly gift?: 'coupon' | 'blueprint';
+  /** Baustelle ganz fertig. */
+  readonly rebuilt?: boolean;
 }
 
 /** Schließt eine Etappe ab: Boni, Fortschritt von Auftrag oder Prüfung, Zelt nach dem Schnuppern. */
@@ -108,7 +128,7 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
   const strict = isStrict(c, job);
   const correct = log.filter((e) => e.passed).length;
   const enough = correct >= STAGE.pass;
-  const clean = log.every((e) => e.hint === 0);
+  const clean = log.every((e) => e.hint === 0 && !e.scheme);
   const wage = log.reduce((s, e) => s + e.pay, 0);
   const base = { job, correct, total: log.length, finishBonus: 0, masterBonus: 0 };
 
@@ -116,6 +136,14 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
     const tents = c.tents.includes(job.skillId) || c.houses[job.skillId] ? c.tents : [...c.tents, job.skillId];
     return { city: { ...c, tents }, summary: { ...base, wage, passed: enough } };
   }
+
+  if (job.kind === 'site') {
+    const solved = log.filter((e) => e.passed).length;
+    const r = c.sites?.[job.skillId]?.done === job.stage ? rebuild(c, job.skillId, solved) : { city: c, ok: false, finished: false };
+    return { city: r.city, summary: { ...base, wage: 0, passed: r.ok, need: SITE.pass, rebuilt: r.finished } };
+  }
+
+  if (job.kind === 'hunt') return { city: c, summary: { ...base, wage, passed: enough } };
 
   if (job.kind === 'small') {
     // Ohne 2 richtige Aufgaben kein Abschlussbonus – sonst ließe er sich durch Überspringen verdienen
@@ -137,18 +165,67 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
   }
 
   const order = c.orders.find((o) => o.id === job.orderId);
-  if (!order || order.done !== job.stage || (strict && !enough)) return { city: c, summary: { ...base, wage: strict ? 0 : wage, passed: false } };
-  const next: BuildOrder = { ...order, done: order.done + 1, clean: order.clean && clean, earned: order.earned + wage };
+  if (!order || order.done !== job.stage) return { city: c, summary: { ...base, wage: 0, passed: false } };
+  const target = order.stages.at(-1)!.skillId;
+  const risk = strict ? riskOf(order) : 0;
+  const need = risk ? riskOption(c, world, target, risk, now)?.need ?? STAGE.pass : STAGE.pass;
+  if (strict && correct < need) {
+    if (!risk) return { city: c, summary: { ...base, wage: 0, passed: false, need } };
+    const f = applyFall(c, order, log, now);
+    return { city: f.lost ? putOnSale(f.city, target) : f.city, summary: { ...base, wage: 0, passed: false, need, risk, lost: f.lost } };
+  }
+  const { attempt: _a, ...open } = order;
+  // Boni rechnen mit dem normalen Lohn, nicht mit dem vervielfachten
+  const normal = Math.round(wage / PRICES.riskFactor[risk]!);
+  const next: BuildOrder = { ...open, done: order.done + 1, clean: order.clean && clean, earned: order.earned + normal };
   const paid = strict ? { ...c, coins: c.coins + wage } : c;
   if (next.done < next.stages.length) return { city: { ...paid, orders: paid.orders.map((o) => (o.id === next.id ? next : o)) }, summary: { ...base, wage, passed: true } };
-  const target = next.stages.at(-1)!.skillId;
   const finishBonus = wageFor(c, world, c.houses[target]?.level ?? 1, now) * PRICES.finishBonusWages;
   const masterBonus = next.clean ? Math.round(next.earned * PRICES.masterBonus) : 0;
+  const done = { ...paid, coins: paid.coins + finishBonus + masterBonus, orders: paid.orders.filter((o) => o.id !== next.id) };
+  const g = risk === 2 ? grantCoupon(done, target, now) : { city: done };
   return {
-    city: { ...paid, coins: paid.coins + finishBonus + masterBonus, orders: paid.orders.filter((o) => o.id !== next.id) },
-    summary: { ...base, wage, passed: true, finishBonus, masterBonus, orderDone: next },
+    city: g.city,
+    summary: { ...base, wage, passed: true, need, finishBonus, masterBonus, orderDone: next, ...(risk ? { risk } : {}), ...('gift' in g && g.gift ? { gift: g.gift } : {}) },
   };
 }
+
+/** Hält bei einer Abnahme mit Risiko jede Aufgabe fest: Abbrechen macht nichts ungeschehen. */
+export function noteAttempt(city: CityState, job: CityJob | undefined, entry: JobEntry): CityState {
+  if (job?.kind !== 'build') return city;
+  const order = city.orders.find((o) => o.id === job.orderId);
+  if (!order?.attempt) return city;
+  return { ...city, orders: city.orders.map((o) => (o.id === order.id ? { ...o, attempt: { ...order.attempt!, log: [...order.attempt!.log, entry] } } : o)) };
+}
+
+/** Läuft dieser Auftrag noch? (Vor dem Öffnen einer vorgemerkten Etappe) */
+export function jobOpen(city: CityState, world: CityWorld, job: CityJob): boolean {
+  if (job.kind === 'build') return city.orders.some((o) => o.id === job.orderId && o.done === job.stage && !(o.stages[o.done]!.final && city.sites?.[o.stages[o.done]!.skillId]));
+  if (job.kind === 'site') return city.sites?.[job.skillId]?.done === job.stage;
+  if (job.kind === 'hunt') return creaturesInTown(city, world).some((x) => x.id === job.creature);
+  return true;
+}
+
+/** „Ich habe 2, 5 oder 15 Minuten“: die passenden Etappen, die dringendste zuerst. */
+export function planVisit(city: CityState, world: CityWorld, minutes: 2 | 5 | 15, now: number): readonly CityJob[] {
+  const houses = byUrgency(world, workHouses(city, world), now);
+  const foggy = houses.filter((id) => weatherOf(world, id, now) !== 'clear');
+  const small = (id: SkillId | undefined, quick = false): CityJob[] => (id ? [{ kind: 'small', skillId: id, ...(quick ? { quick: true } : {}) }] : []);
+  if (minutes === 2) return small(houses[0], true);
+  const sites: CityJob[] = Object.entries(city.sites ?? {}).filter(([id]) => world.daily(id)).map(([id, x]) => ({ kind: 'site', skillId: id as SkillId, stage: x.done }));
+  // Abnahmen bleiben eine bewusste Entscheidung und werden hier nicht vorgeschlagen
+  const stages: CityJob[] = city.orders.filter((o) => !o.stages[o.done]!.final).map((o) => ({ kind: 'build', orderId: o.id, stage: o.done }));
+  const hunts: CityJob[] = creaturesInTown(city, world).map((x) => ({ kind: 'hunt', creature: x.id, skillId: x.at as SkillId }));
+  const calm = houses.filter((id) => !foggy.includes(id));
+  const all = [...small(foggy[0]), ...sites.slice(0, 1), ...stages.slice(0, 1), ...hunts.slice(0, 1), ...foggy.slice(1).flatMap((id) => small(id)), ...calm.flatMap((id) => small(id))];
+  return all.slice(0, minutes === 5 ? 1 : 3);
+}
+
+/** Stadtfest: genug Häuser, alles frei von Dunst und Nebel, höchstens einmal am Tag. */
+export const partyReady = (city: CityState, world: CityWorld, now: number): boolean => {
+  const houses = workHouses(city, world);
+  return city.party !== dayKey(now) && houses.length >= PARTY_HOUSES && houses.every((id) => weatherOf(world, id, now) === 'clear');
+};
 
 /* ───────────────────────── Auftragsbrett ───────────────────────── */
 

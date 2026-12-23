@@ -25,6 +25,8 @@ export interface AppState {
   /** Rechenstadt; fehlt, bis die Stadt zum ersten Mal geöffnet wurde. */
   readonly city: CityState | undefined;
   readonly cityWorld: CityWorld;
+  /** Neuester Stand der Stadt, auch direkt nach `updateCity` im selben Durchgang. */
+  cityNow(): CityState | undefined;
   /** Gründet die Stadt aus dem Lernstand (nur, wenn es noch keine gibt). */
   foundCity(): Promise<void>;
   /**
@@ -124,8 +126,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [store, putCity],
   );
 
+  const cityNow = useCallback(() => live.current.city, []);
   const world = useMemo(() => cityWorld(settings, states), [settings, states]);
-  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, city, cityWorld: world, foundCity, updateCity, reload, saveSettings };
+  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, city, cityWorld: world, cityNow, foundCity, updateCity, reload, saveSettings };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

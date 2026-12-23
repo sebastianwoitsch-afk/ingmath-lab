@@ -1,4 +1,5 @@
-/** Meilensteine der ersten Lieferung: klein, früh, immer drei in Sicht. */
+/** Meilensteine: klein, früh, immer drei in Sicht. */
+import { caughtCount } from './creatures';
 import { chainOf, weatherOf } from './income';
 import { PRICES } from './prices';
 import { ms } from './time';
@@ -38,9 +39,14 @@ export const MILESTONES: readonly Milestone[] = [
   { id: 'first-stage', title: 'Die erste Etappe ist geschafft', reward: `${PRICES.milestoneFirstStage} Münzen`, coins: PRICES.milestoneFirstStage, reached: ({ stageDone }) => stageDone },
   { id: 'five-clear', title: '5 Gebäude sind nebelfrei', reward: 'Straßenlaternen', reached: (c) => clearHouses(c) >= 5 },
   { id: 'first-chain', title: 'Eine Lieferkette ist komplett nebelfrei', reward: 'Fuhrwerke fahren durch die Stadt', reached: chainComplete },
+  { id: 'first-creature', title: 'Das erste Nebelwesen ist gefangen', reward: 'Fangnetz am Rathaus', reached: ({ city }) => caughtCount(city) >= 1 },
+  { id: 'first-scheme', title: 'Das erste Rechenschema ist benutzt', reward: 'Miras Leselampe', reached: ({ city }) => Object.keys(city.schemeUse ?? {}).length > 0 },
   age(1, 'Griechenland erreicht', 'Rathaus als Säulenhof'),
   { id: 'first-pennant', title: 'Vier Übungstage in einer Woche', reward: 'ein Wimpel am Rathaus', reached: ({ city }) => city.pennants > 0 },
   { id: 'lane-three', title: 'Eine ganze Gasse steht auf Stufe 3', reward: 'Bäume und Pflaster', reached: laneAtThree },
+  { id: 'rebuilt', title: 'Ein Rückschlag ist wieder aufgebaut', reward: 'Balduins Helm', reached: ({ city }) => (city.rebuilt ?? 0) > 0 },
+  { id: 'golden-page', title: 'Ohne das Schema geschafft, das du früher brauchtest', reward: 'goldene Seite im Archiv', reached: ({ city }) => Object.values(city.schemeUse ?? {}).some((u) => u.golden) },
+  { id: 'ten-creatures', title: '10 Nebelwesen sind gefangen', reward: 'Statue „Der Wurzelspalter“', reached: ({ city }) => caughtCount(city) >= 10 },
   age(2, 'Bagdad erreicht', 'Rathaus als Kuppelbau'),
   age(3, 'Aufklärung erreicht', 'Bürgerhaus mit Uhrturm'),
   age(4, 'Industriezeit erreicht', 'Rathaus als Backsteinbau'),

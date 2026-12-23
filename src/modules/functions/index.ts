@@ -1,4 +1,5 @@
 /** Modul 6 „Funktionen“ als ModulePlugin (F1–F19). */
+import { FN_TRAPS } from './traps';
 import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
 import { FN_WHY } from './why';
 import { FN_USES } from './uses';
@@ -41,6 +42,7 @@ export const functionsModule: ModulePlugin = {
   uses: FN_USES,
   skills: FN_SKILLS,
   generators: FN_GENERATORS,
+  traps: FN_TRAPS,
   rules: FN_RULES,
   bugPatterns: FN_BUG_PATTERNS,
   targetForms: FN_TARGET_FORMS,

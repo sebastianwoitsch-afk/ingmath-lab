@@ -1,7 +1,7 @@
 /** App-Shell: Kopfzeile, Inhalt, untere Navigation; Sitzungen und Labs als Vollbild. */
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import type { LabId, LawId, ModuleId, SkillId } from '@core/ids';
-import type { CityJob } from '@core/city';
+import { jobOpen, type CityJob } from '@core/city';
 import type { PlannedItem } from '@core/learning/types';
 import type { LabModel } from '@core/plugin/lab';
 import { Dashboard } from '../ui/dashboard/Dashboard';
@@ -123,10 +123,13 @@ interface SessionState {
   readonly items: readonly PlannedItem[];
   readonly resume?: SessionSnapshot;
   readonly job?: CityJob;
+  /** Weitere Etappen bei „Ich habe 15 Minuten“. */
+  readonly queue?: readonly CityJob[];
+  readonly n?: number;
 }
 
 function Shell() {
-  const { ready, states, settings, city } = useApp();
+  const { ready, states, settings, cityNow } = useApp();
   const [tab, setTab] = useState<Tab>('train');
   const [session, setSession] = useState<SessionState>();
   const [lab, setLab] = useState<LabModel>();
@@ -190,11 +193,19 @@ function Shell() {
   useBackLayer(placing, () => setPlacing(false));
   useBackLayer(!!lab, () => setLab(undefined));
 
-  const startJob = (job: CityJob) => {
+  /** Startet die erste noch offene Etappe; der Rest wartet als „Nächste Etappe“. */
+  const startJobs = (jobs: readonly CityJob[]) => {
+    const city = cityNow();
     if (!city) return;
-    const items = jobItems(job, city, cityWorld(settings, states), settings);
-    if (items.length) setSession({ items, job });
+    const world = cityWorld(settings, states);
+    for (let i = 0; i < jobs.length; i++) {
+      const job = jobs[i]!;
+      const items = jobOpen(city, world, job) ? jobItems(job, city, world, settings) : [];
+      if (items.length) return setSession((s) => ({ items, job, queue: jobs.slice(i + 1), n: (s?.n ?? 0) + 1 }));
+    }
+    setSession(undefined);
   };
+  const startJob = (job: CityJob) => startJobs([job]);
 
   let base: ReactElement;
   if (lawSession) base = <LawSession onExit={() => setLawSession(false)} />;
@@ -203,7 +214,7 @@ function Shell() {
   else if (docs) base = <DocsScreen onExit={() => setDocs(false)} />;
   else if (content) base = <ContentScreen focus={content} onExit={() => setContent(undefined)} />;
   else if (placing) base = <PlacementRunner onExit={() => setPlacing(false)} />;
-  else if (session) base = <SessionRunner key={session.items[0]?.skillId} items={session.items} {...(session.resume ? { resume: session.resume } : {})} {...(session.job ? { job: session.job } : {})} onTry={(skillId) => startJob({ kind: 'trial', skillId })} onExit={() => setSession(undefined)} />;
+  else if (session) base = <SessionRunner key={`${session.n ?? 0}/${session.items[0]?.skillId}`} items={session.items} {...(session.resume ? { resume: session.resume } : {})} {...(session.job ? { job: session.job } : {})} onTry={(skillId) => startJob({ kind: 'trial', skillId })} {...(session.queue?.length ? { next: { left: session.queue.length, run: () => startJobs(session.queue!) } } : {})} onExit={() => setSession(undefined)} />;
   else if (lab) base = <LabView model={lab} keypad={registry.module(lab.moduleId)!.keypad} onBack={() => setLab(undefined)} />;
   else
     base = (
@@ -212,6 +223,7 @@ function Shell() {
         setTab={setTab}
         ready={ready}
         onJob={startJob}
+        onJobs={startJobs}
         onStart={(items) => setSession({ items })}
         onResume={(resume) => setSession({ items: resume.items, resume })}
         onOpenLab={setLab}
@@ -251,6 +263,7 @@ function MainTabs({
   setTab,
   ready,
   onJob,
+  onJobs,
   onStart,
   onOpenLab,
   onPlacement,
@@ -265,6 +278,7 @@ function MainTabs({
   setTab: (t: Tab) => void;
   ready: boolean;
   onJob: (job: CityJob) => void;
+  onJobs: (jobs: readonly CityJob[]) => void;
   onStart: (i: PlannedItem[]) => void;
   onResume: (s: SessionSnapshot) => void;
   onOpenLab: (l: LabModel) => void;
@@ -290,7 +304,7 @@ function MainTabs({
       <main className="min-h-0 flex-1 overflow-y-auto">
         {tab === 'train' && <BackupBanner />}
         {tab === 'train' && <Home onStart={onStart} onPlacement={onPlacement} onLaws={onLaws} onResume={onResume} onSolver={onSolver} onExam={onExam} onContent={onContent} />}
-        {tab === 'city' && <CityScreen onJob={onJob} onResume={onResume} />}
+        {tab === 'city' && <CityScreen onJob={onJob} onJobs={onJobs} onResume={onResume} />}
         {tab === 'dash' && <Dashboard onStart={onStart} />}
         {tab === 'know' && <KnowledgeScreen />}
         {tab === 'labs' && <LabsScreen onOpen={onOpenLab} />}

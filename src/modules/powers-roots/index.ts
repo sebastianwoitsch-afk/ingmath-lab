@@ -1,4 +1,5 @@
 /** Referenzmodul „Potenz- & Wurzelgesetze“ als vollständiges ModulePlugin. */
+import { PR_TRAPS } from './traps';
 import { LOGARITHM_SHEET } from './sheets/logarithm';
 import { POWERS_SHEET } from './sheets/powers';
 import { ROOTS_SHEET } from './sheets/roots';
@@ -38,6 +39,7 @@ export const powersRootsModule: ModulePlugin = {
   uses: PR_USES,
   skills: PR_SKILLS,
   generators: PR_GENERATORS,
+  traps: PR_TRAPS,
   rules: PR_RULES,
   bugPatterns: PR_BUG_PATTERNS,
   targetForms: PR_TARGET_FORMS,

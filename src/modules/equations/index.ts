@@ -1,4 +1,5 @@
 /** Modul 3 „Gleichungen & Ungleichungen“ als ModulePlugin. */
+import { EQ_TRAPS } from './traps';
 import { EQ_CALCULATOR } from './calculator';
 import { EQ_WHY } from './why';
 import { EQ_USES } from './uses';
@@ -37,6 +38,7 @@ export const equationsModule: ModulePlugin = {
   uses: EQ_USES,
   skills: EQ_SKILLS,
   generators: EQ_GENERATORS,
+  traps: EQ_TRAPS,
   rules: EQ_RULES,
   bugPatterns: EQ_BUG_PATTERNS,
   targetForms: [],

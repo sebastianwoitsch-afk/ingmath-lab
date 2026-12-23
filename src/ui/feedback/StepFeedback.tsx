@@ -127,7 +127,7 @@ export function StepFeedback({ evaluation, final, showProgress = true }: { evalu
         </div>
       )}
 
-      {evaluation.verdict === 'not-equivalent' && !bug && !evaluation.setLine && <p className="text-muted">Kein bekanntes Fehlermuster – vergleiche die Zeile mit der vorherigen.</p>}
+      {evaluation.verdict === 'not-equivalent' && !bug && !evaluation.setLine && <p className="text-muted">Die Zeile hat einen anderen Wert als die davor, aber das ist keiner der typischen Fehler. Prüf der Reihe nach: Vorzeichen, abgeschriebene Zahlen, vergessene Klammern.</p>}
 
       {evaluation.counterexample && !showCe && (
         <Button tone="ghost" className="!min-h-9 !py-1.5 text-sm" onClick={() => setShowCe(true)}>

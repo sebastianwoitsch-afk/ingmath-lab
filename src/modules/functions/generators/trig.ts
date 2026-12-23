@@ -53,7 +53,7 @@ export const degRadGen: Spec = {
       const r = Q.rat(g, 180);
       if (i % 2 === 0) {
         rowDeg.push(given(`${g}^{\\circ}`));
-        rowRad.push(cell(r, [{ value: Q.rat(180, g), text: 'Umgekehrt gerechnet: Bogenmaß = Grad · π/180, also Grad durch 180.' }]));
+        rowRad.push(cell(r, [{ value: Q.rat(g), text: `Das ist noch die Gradzahl. Gefragt ist das Bogenmaß: ${g} : 180.`, bug: fnBug('deg-rad-mixed') }, { value: Q.rat(180, g), text: 'Umgekehrt gerechnet: Bogenmaß = Grad · π/180, also Grad durch 180.' }]));
       } else {
         rowDeg.push(cell(g));
         rowRad.push(given(piTex(r)));
@@ -145,7 +145,7 @@ export const trigEquationGen: Spec = {
         corner: L(''),
         colHeads: [L('x_1:\\pi'), L('x_2:\\pi')],
         rowHeads: [L('\\text{Lösung}')],
-        cells: [[cell(x1), cell(x2, [{ value: wrongTwin, text: `Die zweite Lösung beim ${k.f === 'sin' ? 'Sinus liegt symmetrisch zur y-Achse: π − x₁' : 'Kosinus liegt symmetrisch zur x-Achse: 2π − x₁'}.` }])]],
+        cells: [[cell(x1, [{ value: Q.mul(x1, Q.rat(180)), text: 'Das ist der Winkel in Grad. Hier zählt das Bogenmaß: durch 180 teilen, dann steht die Zahl vor π da.', bug: fnBug('deg-rad-mixed') }]), cell(x2, [{ value: x1, text: `Das ist noch einmal die erste Lösung. In einer Umdrehung gibt es eine zweite: ${twin}.`, bug: fnBug('second-angle-missing') }, { value: wrongTwin, text: `Die zweite Lösung beim ${k.f === 'sin' ? 'Sinus liegt symmetrisch zur y-Achse: π − x₁' : 'Kosinus liegt symmetrisch zur x-Achse: 2π − x₁'}.` }])]],
         hints: [`Ersten Wert in der Einheitskreis-Tafel suchen (Betrag ${k.c.replace('-', '')}), dann das Vorzeichen über den Quadranten klären.`, `Zweite Lösung: ${twin}${k.c.startsWith('-') ? ' – bei negativem Wert liegen beide Lösungen in den Quadranten, in denen ' + k.f + ' negativ ist' : ''}.`],
         panel: { kind: 'unit-circle' },
       },

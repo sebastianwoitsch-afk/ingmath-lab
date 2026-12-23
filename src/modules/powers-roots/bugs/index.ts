@@ -5,6 +5,7 @@ import { add, div, equals, isNum, isOp, mul, neg, num, numR, op, pow, root, sqrt
 import { tidy } from '@core/math/normalize';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode } from '@core/math/types';
+import { PR_EXTRA_PATTERNS } from './extra';
 import { prBug, prSkill } from '../ids';
 import { baseOf, expOf, factorsOf, fraction, productOf } from '../rules/util';
 
@@ -185,6 +186,9 @@ export const logSumOfArguments: BugPattern = {
   remediationSkills: [prSkill('log-laws')],
   mutate: (ast) =>
     mutateEverywhere(ast, prBug('log-sum-of-arguments'), (n) => {
+      // Umgekehrt genauso falsch: ln(a + b) → ln a + ln b
+      const whole = logArg(n);
+      if (whole && isOp(whole.arg, 'Add')) return [{ buggy: add(...whole.arg.args.map((t) => mkL(t, whole.base))) }];
       if (!isOp(n, 'Add') || n.args.length !== 2) return [];
       const a = logArg(n.args[0]!);
       const b = logArg(n.args[1]!);
@@ -242,4 +246,5 @@ export const PR_BUG_PATTERNS: readonly BugPattern[] = [
   rationalExponentInverted,
   missingAbsolute,
   minusBinding,
+  ...PR_EXTRA_PATTERNS,
 ];

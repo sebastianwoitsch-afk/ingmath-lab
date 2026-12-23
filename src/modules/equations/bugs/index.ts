@@ -5,6 +5,7 @@ import { add, isNum, isOp, mul, neg, num, numR, or, pow, sym } from '@core/math/
 import { tidy } from '@core/math/normalize';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type LineKind, type Rational } from '@core/math/types';
+import { EQ_EXTRA_PATTERNS } from './extra';
 import { eqBug, eqSkill } from '../ids';
 import { rel, surd } from '../rules/atoms';
 import { degree, fromPoly, isRel, soleVar, toPoly } from '../rules/poly';
@@ -390,6 +391,7 @@ export const intervalBracket = choiceBug('interval-bracket', {
 });
 
 export const EQ_BUG_PATTERNS: readonly BugPattern[] = [
+  ...EQ_EXTRA_PATTERNS,
   lnOneSummand,
   absNoCases,
   gaussRhsForgotten,

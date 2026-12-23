@@ -90,7 +90,7 @@ export const expTransformGen: Spec = {
   skills: [fnSkill('exp')],
   modes: ['scratchpad'],
   difficulties: ALL,
-  provokes: [fnBug('shift-direction')],
+  provokes: [],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const a = d <= 2 ? 1 : rng.pick([2, -1, -2]);
@@ -241,7 +241,7 @@ export const boundedParamsGen: Spec = {
   skills: [fnSkill('bounded-growth')],
   modes: ['scratchpad'],
   difficulties: ALL,
-  provokes: [fnBug('factor-k-confused')],
+  provokes: [],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const S = rng.pick([20, 50, 80, 100]);

@@ -258,7 +258,7 @@ export const oneSidedLimitGen: Spec = {
         corner: L(''),
         colHeads: [L(`x\\to ${c}^{-}`), L(`x\\to ${c}^{+}`), L('x\\to+\\infty')],
         rowHeads: [L('f(x)\\to')],
-        cells: [[inf(left), inf(right), cell(e, [{ value: Q.ZERO, text: `Der Bruch geht gegen 0 – übrig bleibt der Summand ${e}.` }])]],
+        cells: [[{ ...inf(left), wrongSign: fnBug('one-sided-sign') }, { ...inf(right), wrongSign: fnBug('one-sided-sign') }, cell(e, [{ value: Q.ZERO, text: `Der Bruch geht gegen 0 – übrig bleibt der Summand ${e}.` }])]],
         hints: [`Links von ${c} ist x − (${c}) klein und negativ, rechts klein und positiv.`, square ? 'Ein Quadrat im Nenner ist auf beiden Seiten positiv – Pol ohne Vorzeichenwechsel.' : 'Ein einfacher Faktor wechselt das Vorzeichen – Pol mit Vorzeichenwechsel.'],
       },
     };

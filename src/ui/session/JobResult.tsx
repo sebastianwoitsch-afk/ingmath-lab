@@ -1,7 +1,10 @@
 /** Ende einer Etappe in der Rechenstadt: Ergebnis, Lohn, Boni – nach dem Schnuppern die Frage nach der täglichen Übung. */
-import { AGES, STAGE, type JobSummary, type Milestone } from '@core/city';
+import { AGES, SITE, STAGE, appeal, canAppeal, creatureById, type CreatureEvent, type JobSummary, type Milestone } from '@core/city';
 import type { SkillId } from '@core/ids';
+import { useState } from 'react';
 import { useApp } from '../../app/context';
+import { registry } from '../../app/registry';
+import { CreatureNews } from '../city/CreatureNews';
 import { isDaily } from '../../app/services/tracks';
 import { Coins } from '../city/coins';
 import { Button } from '../primitives';
@@ -11,14 +14,47 @@ function heading(s: JobSummary, strict: boolean): { icon: string; title: string;
   const got = `${s.correct} von ${s.total} Aufgaben richtig`;
   if (s.newAge !== undefined) return { icon: '🏛️', title: `${AGES[s.newAge]!.name}!`, text: `Prüfung bestanden. Dein Rathaus wird zum ${AGES[s.newAge]!.townHall}.` };
   if (s.job.kind === 'trial') return { icon: '⛺', title: 'Reingeschnuppert', text: `${got}. Dein Lernstand bleibt unberührt.` };
+  if (s.job.kind === 'hunt') return { icon: '🕸️', title: 'Jagd beendet', text: s.correct ? `${got}. Höchstens zwei Treffer am Tag zählen, den dritten holst du an einem anderen Tag.` : `${got}. Das Wesen bleibt sitzen, bis du wiederkommst.` };
+  if (s.job.kind === 'site') {
+    if (!s.passed) return { icon: '🧱', title: 'Noch nicht stabil', text: `${got}, nötig sind ${SITE.pass}. Du wiederholst nur diese Etappe, und alle Hinweise bleiben gratis.` };
+    return s.rebuilt ? { icon: '🪖', title: 'Wieder aufgebaut!', text: `${got}. Das Haus steht wieder auf seiner alten Stufe.` } : { icon: '🧱', title: 'Eine Stufe steht wieder', text: `${got}. Eine Etappe fehlt noch.` };
+  }
+  if (s.risk && !s.passed) return { icon: '🌧️', title: s.lost ? `${s.lost} ${s.lost === 1 ? 'Stufe' : 'Stufen'} verloren` : 'Knapp daneben', text: `${got}, nötig waren ${s.need}. ${s.lost ? 'Das Haus ist jetzt eine Baustelle. Dein Lernstand bleibt unberührt.' : 'Die Versicherung hat das Haus gerettet, nur der Lohn entfällt.'}` };
+  if (s.risk && s.orderDone) return { icon: '🏆', title: `Risiko ${s.risk} bestanden`, text: `${got}. Frau Null nickt. Zweimal.` };
   if (s.orderDone) return { icon: '🏗️', title: `„${s.orderDone.title}“ ist fertig`, text: `${got}. Frau Null hat den Bau abgenommen.` };
-  if (strict && !s.passed) return { icon: '📋', title: 'Noch nicht abgenommen', text: `${got}, nötig sind ${STAGE.pass}. Das kostet nichts: Du wiederholst nur diese Etappe, mit neuen Aufgaben.` };
+  if (strict && !s.passed) return { icon: '📋', title: 'Noch nicht abgenommen', text: `${got}, nötig sind ${s.need ?? STAGE.pass}. Das kostet nichts: Du wiederholst nur diese Etappe, mit neuen Aufgaben.` };
   if (s.job.kind === 'small') return s.passed ? { icon: '🔨', title: 'Kleinauftrag erledigt', text: `${got}.` } : { icon: '🔨', title: 'Etappe zu Ende', text: `${got}. Den Abschlussbonus gibt es ab ${STAGE.pass} richtigen.` };
   return { icon: '🎯', title: 'Etappe geschafft', text: `${got}. Der Stand ist gespeichert, weiter geht es, wann du willst.` };
 }
 
-export function JobResult({ summary: s, strict, reached, onExit, onTry }: { summary: JobSummary; strict: boolean; reached: readonly Milestone[]; onExit: () => void; onTry?: (id: SkillId) => void }) {
-  const { settings, states } = useApp();
+/** Einspruch direkt nach dem Rückschlag: einmal am Tag, mit Eintrag ins Fehlerprotokoll. */
+export function AppealCard() {
+  const { city, updateCity } = useApp();
+  const [taken, setTaken] = useState(false);
+  if (taken) return <p className="w-full rounded-2xl border border-ok/40 bg-ok/10 p-3 text-left text-sm">Zurückgenommen. Die Abnahme ist wieder offen, und deine Eingaben stehen im Fehlerprotokoll im Rathaus.</p>;
+  if (!city || !canAppeal(city, Date.now())) return null;
+  return (
+    <div className="w-full rounded-2xl border border-line bg-surface p-3 text-left text-sm" data-testid="appeal">
+      <div className="font-semibold">War deine Antwort doch richtig?</div>
+      <p className="mt-0.5 text-xs text-muted">Einmal am Tag nimmst du einen Rückschlag zurück. Aufgabe und Eingabe kommen ins Fehlerprotokoll, damit der Fehler behoben werden kann.</p>
+      <Button
+        tone="ghost"
+        className="mt-2 w-full text-sm"
+        onClick={() => {
+          setTaken(true);
+          void updateCity((c, w, now) => appeal(c, w, now));
+        }}
+      >
+        Einspruch einlegen
+      </Button>
+    </div>
+  );
+}
+
+export function JobResult({ summary: s, strict, reached, events = [], next, onExit, onTry }: { summary: JobSummary; strict: boolean; reached: readonly Milestone[]; events?: readonly CreatureEvent[]; next?: { readonly left: number; readonly run: () => void }; onExit: () => void; onTry?: (id: SkillId) => void }) {
+  const { settings, states, city } = useApp();
+  const fallen = s.lost && city?.fall ? city.fall.skillId : undefined;
+  const bug = fallen && city?.sites?.[fallen]?.bug;
   const h = heading(s, strict);
   const rows: [string, number][] = [
     ['Lohn', s.wage],
@@ -33,9 +69,9 @@ export function JobResult({ summary: s, strict, reached, onExit, onTry }: { summ
         </div>
         <div className="text-xl font-semibold">{h.title}</div>
         <p className="text-muted">{h.text}</p>
-        <div className="w-full rounded-2xl border border-line bg-surface p-3 text-sm">
+        <div className={`w-full rounded-2xl border border-line bg-surface p-3 text-sm ${s.job.kind === 'site' ? 'hidden' : ''}`}>
           {rows
-            .filter(([l, n]) => n > 0 || l === 'Lohn')
+            .filter(([l, n]) => n > 0 || (l === 'Lohn' && s.job.kind !== 'site'))
             .map(([l, n]) => (
               <div key={l} className="flex justify-between py-0.5">
                 <span className="text-muted">{l}</span>
@@ -43,9 +79,27 @@ export function JobResult({ summary: s, strict, reached, onExit, onTry }: { summ
               </div>
             ))}
         </div>
+        {s.gift && (
+          <p className="w-full rounded-2xl border border-violet/40 bg-violet/10 p-3 text-left text-sm" data-testid="gift">
+            {s.gift === 'coupon' ? '🎟️ Baugutschein: Er bezahlt den nächsten Ausbau dieses Hauses, sobald Lernstand und Fundament passen.' : '📐 Eine Blaupause. Du brauchst sie später für die Wahrzeichen, sie bleibt bis dahin im Rathaus.'}
+          </p>
+        )}
+        {fallen && (
+          <p className="w-full rounded-2xl border border-warn/40 bg-warn/10 p-3 text-left text-sm">
+            <b>{registry.skill(fallen)?.title}:</b> Wiederaufbau in {s.lost} {s.lost === 1 ? 'Etappe' : 'Etappen'} zu {SITE.tasks} Aufgaben. Er kostet keine Münzen, und alle Hinweise sind gratis.
+            {bug && creatureById(bug) && ` Es lag am ${creatureById(bug)!.name}.`}
+          </p>
+        )}
+        <CreatureNews events={events} />
         <ReachedList reached={reached} />
+        {!!s.lost && <AppealCard />}
         {s.job.kind === 'trial' && !isDaily(s.job.skillId, settings, states) && <AcceptCard skill={s.job.skillId} hard={!s.passed} {...(onTry ? { onTry } : {})} />}
-        <Button className="mt-1 w-full" onClick={onExit}>
+        {next && (
+          <Button className="mt-1 w-full" onClick={next.run} data-testid="next-stage">
+            Nächste Etappe{next.left > 1 ? ` (noch ${next.left})` : ''}
+          </Button>
+        )}
+        <Button {...(next ? { tone: 'ghost' as const } : {})} className="mt-1 w-full" onClick={onExit}>
           Zurück in die Stadt
         </Button>
       </div>

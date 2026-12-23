@@ -207,7 +207,7 @@ async def main():
             check(await page.locator(f'[data-house="{hid}"]').get_attribute('data-kind') == 'house', 'wieder aufgenommen: gleiche Stufe')
             # alle Zeitalter ansehen
             for a in range(1, 6):
-                await page.evaluate(SEED, [[], {'city': {'age': a, 'seen': ['intro', 'fog', 'tent'] + [f'age-{k}' for k in range(1, 6)]}}]); await page.reload(); await page.wait_for_timeout(1000); await stadt(page); await shot(page, f'4{a}-zeitalter')
+                await page.evaluate(SEED, [[], {'city': {'age': a, 'seen': ['intro', 'fog', 'tent', 'creatures', 'site', 'archive'] + [f'age-{k}' for k in range(1, 6)]}}]); await page.reload(); await page.wait_for_timeout(1000); await stadt(page); await shot(page, f'4{a}-zeitalter')
                 await page.locator('[data-district="fr"]').click(); await page.wait_for_timeout(300); await shot(page, f'5{a}-viertel')
             check(not page.errs, 'keine Fehler in der Konsole', page.errs[:3]); await b.close()
         print('\nERGEBNIS:', 'alles OK' if not bad else f'{len(bad)} Fehler: {bad}'); sys.exit(1 if bad else 0)

@@ -3,7 +3,7 @@
  * antippen. Eine falsche Wahl wird gesperrt und erklärt (mit Fehlerbild); die richtige zeigt
  * die Begründung und die Regel. Tipp: eine falsche Option samt Begründung ausblenden.
  */
-import { useHintLimit } from '../session/limits';
+import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useRef, useState } from 'react';
 import type { ScratchpadExercise } from '@core/learning/types';
@@ -44,13 +44,20 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
   };
 
   const limit = useHintLimit();
+  const gate = useHintGate();
   const hint = () => {
     const candidates = c.options.map((_, i) => i).filter((i) => i !== correctIndex && !wrong.includes(i) && !hidden.includes(i));
     if (!candidates.length || tracker.current.maxHintLevel >= limit.max) return;
     const level = Math.min(3, tracker.current.maxHintLevel + 1) as 1 | 2 | 3;
+    const run = () => strike(level, candidates[0]!);
+    // Ab dem zweiten Tipp gibt es keinen Lohn mehr – dafür wird nicht zusätzlich kassiert
+    if (level === 1) gate.ask(level, run);
+    else run();
+  };
+  const strike = (level: 1 | 2 | 3, option: number) => {
     tracker.current.hint(level);
-    setHidden((h) => [...h, candidates[0]!]);
-    setLast(candidates[0]);
+    setHidden((h) => [...h, option]);
+    setLast(option);
   };
 
   const lastOption = last !== undefined ? c.options[last] : undefined;
@@ -67,6 +74,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             </div>
           )}
         </p>
+        <AttemptBadge wrong={wrong.length} max={1} />
         {c.question && (
           <p className="mt-3 font-medium">
             <RichText text={c.question} terms />
@@ -117,6 +125,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             </Button>
           </div>
         )}
+        {!done && gate.offer}
         {!done && !hideHints && limit.max > 1 && (
           <button type="button" className="mt-3 text-sm text-accent" onClick={hint}>
             💡 Tipp: eine falsche Antwort streichen

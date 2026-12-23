@@ -1,7 +1,7 @@
 /** Ein Grundstück im Detail: Stand, Ausbau, Kleinauftrag, Schnuppern, Aufnehmen und Herausnehmen. */
-import { PRICES, build, buildCheck, chainOf, fogStart, houseIncome, isHalfWage, wageFor, weatherOf, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { CREATURE, PRICES, SITE, build, buildCheck, chainOf, creatureById, creaturesInTown, fogStart, houseIncome, isHalfWage, wageFor, weatherOf, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
 import { sheetForSkill } from '../../app/services/sheets';
@@ -9,7 +9,9 @@ import { openPrerequisites, withDaily, withoutDaily } from '../../app/services/t
 import { useKnowledgeNav } from '../knowledge/nav';
 import { RichText } from '../math/MathStatic';
 import { Button } from '../primitives';
+import { AppealCard } from '../session/JobResult';
 import { Coins } from './coins';
+import { CreatureArt } from './CreatureArt';
 import { MistDefs, PlotArt, plotKind } from './Plot';
 import { Sheet } from './Sheet';
 
@@ -29,10 +31,40 @@ function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
   );
 }
 
-export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onClose }: { id: SkillId; city: CityState; world: CityWorld; now: number; calm: boolean; onJob: (j: CityJob) => void; onHouse: (id: SkillId) => void; onClose: () => void }) {
+/** Gerüst und Staub während des Ausbaus. */
+function Scaffold({ onSkip }: { onSkip: () => void }) {
+  return (
+    <g onClick={onSkip} data-testid="scaffold">
+      <path d="M0 -4L30 11L0 26L-30 11Z" fill="var(--city-plate)" />
+      <g className="scaffold" stroke="#8a5a2b" strokeWidth={2} strokeLinecap="round" fill="none">
+        {[-22, 0, 22].map((x) => (
+          <path key={x} d={`M${x} ${18 - Math.abs(x) / 3}V-34`} />
+        ))}
+        {[6, -10, -26].map((y) => (
+          <path key={y} d={`M-24 ${y}H24`} />
+        ))}
+        <path d="M-22 6L0 -10M0 6L22 -10M-22 -10L0 -26M0 -10L22 -26" strokeWidth={1.2} />
+      </g>
+      {[[-20, 14, 0], [18, 16, 200], [0, 20, 420], [-8, 4, 640], [12, 2, 820]].map(([x, y, d]) => (
+        <circle key={d} className="dust" cx={x} cy={y} r={7} fill="#d8cdb8" style={{ animationDelay: `${d}ms` }} />
+      ))}
+    </g>
+  );
+}
+
+export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreature, onClose }: { id: SkillId; city: CityState; world: CityWorld; now: number; calm: boolean; onJob: (j: CityJob) => void; onHouse: (id: SkillId) => void; onCreature: (id: string) => void; onClose: () => void }) {
   const { settings, saveSettings, states, updateCity } = useApp();
   const nav = useKnowledgeNav();
   const [leave, setLeave] = useState(false);
+  // Baugerüst: zwei Sekunden, ein Tipp überspringt es
+  const [works, setWorks] = useState(false);
+  useEffect(() => {
+    if (!works) return;
+    const t = window.setTimeout(() => setWorks(false), 2000);
+    return () => clearTimeout(t);
+  }, [works]);
+  const site = city.sites?.[id];
+  const guests = creaturesInTown(city, world).filter((x) => x.at === id);
   const skill = registry.skill(id)!;
   const kind = plotKind(city, world, id);
   const level = city.houses[id]?.level ?? 0;
@@ -72,7 +104,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onClose
       <div className="flex items-center gap-3 rounded-2xl p-2" style={{ background: 'var(--city-land)' }}>
         <svg viewBox="-38 -54 76 82" className="h-28 w-28 shrink-0 overflow-visible" aria-hidden>
           <MistDefs />
-          <PlotArt city={city} world={world} id={id} now={now} calm={calm} />
+          {works ? <Scaffold onSkip={() => setWorks(false)} /> : <PlotArt city={city} world={world} id={id} now={now} calm={calm} />}
         </svg>
         <div className="min-w-0 text-sm" style={{ color: 'var(--city-ink)' }}>
           <div className="font-semibold">{level ? `${LEVEL_NAME[level]} · Stufe ${level}` : kind === 'tent' ? 'Zelt' : kind === 'ready' ? 'Bauplatz' : 'Freies Grundstück'}</div>
@@ -87,7 +119,42 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onClose
         </div>
       </div>
 
-      {(kind === 'house' || (kind === 'ready' && practised)) && (
+      {guests.map((g) => {
+        const c = creatureById(g.id)!;
+        return (
+          <button key={g.id} type="button" onClick={() => onCreature(g.id)} className="mt-3 flex w-full items-center gap-3 rounded-2xl border border-violet/40 bg-violet/5 p-2 pr-3 text-left text-sm active:bg-violet/10" data-testid="house-creature">
+            <CreatureArt c={c} className="h-14 w-14 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <b>{c.name}</b> sitzt hier
+              <span className="block text-xs text-muted">
+                {g.state.hits} von {CREATURE.hits} Treffern. Antippen zum Jagen.
+              </span>
+            </span>
+            <span aria-hidden>›</span>
+          </button>
+        );
+      })}
+
+      {site && kind === 'house' && (
+        <section className="mt-3 rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm" data-testid="site">
+          <div className="font-semibold">
+            🚧 Baustelle: Etappe {site.done + 1} von {site.lost}
+          </div>
+          <p className="mt-0.5 text-muted">
+            {SITE.tasks} Aufgaben: {site.bug && creatureById(site.bug) ? `erst gegen den Fehler, an dem es lag (${creatureById(site.bug)!.name})` : 'erst die Grundlage'}, dann der Skill selbst. {SITE.pass} richtige geben eine Stufe zurück. Kein Lohn, dafür sind alle Hinweise gratis.
+          </p>
+          <Button className="mt-2 w-full" onClick={() => go({ kind: 'site', skillId: id, stage: site.done })} data-testid="rebuild">
+            Weiterbauen · {SITE.tasks} Aufgaben
+          </Button>
+          {city.fall?.skillId === id && (
+            <div className="mt-2">
+              <AppealCard />
+            </div>
+          )}
+        </section>
+      )}
+
+      {(kind === 'house' || (kind === 'ready' && practised)) && !site && (
         <>
           {check.next ? (
             <section className="mt-3 rounded-2xl border border-line p-3">
@@ -120,9 +187,9 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onClose
                     )}
                   </Check>
                 )}
-                <Check ok={!check.missingCoins}>{check.missingCoins ? `Es fehlen noch ${check.missingCoins.toLocaleString('de-DE')} Münzen` : 'Genug Münzen'}</Check>
+                <Check ok={!check.missingCoins}>{check.coupon ? '🎟️ Dein Baugutschein bezahlt diesen Ausbau' : check.missingCoins ? `Es fehlen noch ${check.missingCoins.toLocaleString('de-DE')} Münzen` : 'Genug Münzen'}</Check>
               </ul>
-              <Button className="mt-3 flex w-full items-center justify-center gap-2" disabled={!check.ok} onClick={() => void updateCity((c, w, t) => build(c, w, id, t))} data-testid="build">
+              <Button className="mt-3 flex w-full items-center justify-center gap-2" disabled={!check.ok} onClick={() => { if (!calm) setWorks(true); void updateCity((c, w, t) => build(c, w, id, t)); }} data-testid="build">
                 {level ? 'Ausbauen' : 'Hütte bauen'} · <Coins n={check.cost} />
               </Button>
             </section>

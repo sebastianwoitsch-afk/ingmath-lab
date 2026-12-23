@@ -1,0 +1,64 @@
+/**
+ * Jagdaufgaben („Fehlerfallen“): Eine kurze Frage, bei der genau ein typischer Fehler lockt.
+ * Sie gehören zu den Nebelwesen und kommen nie in den normalen Lernplan.
+ */
+import type { BugPatternId, GeneratorId, ModuleId, SkillId } from '../../ids';
+import type { ExerciseGenerator, Rng } from '../types';
+import { choiceCore } from './choice';
+import { defineGenerator } from './factory';
+
+export interface TrapText {
+  /** Aufgabentext, Formeln in \( … \). */
+  readonly ask: string;
+  /** Ausgangsterm (LaTeX): damit prüfen die Tests, dass `right` stimmt und alles andere falsch ist. */
+  readonly from?: string;
+  /** Richtige Antwort und Antwort mit dem Fehler, beide als LaTeX. */
+  readonly right: string;
+  readonly wrong: string;
+  /** Weitere falsche Antworten mit Rückmeldung. */
+  readonly also?: readonly (readonly [latex: string, feedback: string])[];
+  /** Was an der Falle falsch ist – bezogen auf diese Zahlen. */
+  readonly slip: string;
+  /** Rechenweg zur richtigen Antwort. */
+  readonly why: string;
+}
+
+export interface TrapSpec {
+  readonly id: GeneratorId;
+  readonly bug: BugPatternId;
+  readonly skill: SkillId;
+  readonly make: (rng: Rng) => TrapText;
+}
+
+/** Zum Prüfen: Text einer Falle ohne Mischen. */
+export const trapTexts = new Map<GeneratorId, TrapSpec['make']>();
+
+const m = (latex: string): string => `\\(${latex}\\)`;
+
+export function defineTrap(moduleId: ModuleId, t: TrapSpec): ExerciseGenerator {
+  trapTexts.set(t.id, t.make);
+  return defineGenerator(
+    {
+      id: t.id,
+      moduleId,
+      skills: [t.skill],
+      modes: ['scratchpad'],
+      difficulties: [1, 2, 3, 4, 5],
+      provokes: [t.bug],
+      strategy: [],
+      makeCore(rng) {
+        const x = t.make(rng);
+        return choiceCore({
+          instruction: x.ask,
+          options: rng.shuffle([
+            { text: m(x.right), correct: true, feedback: `Richtig. ${x.why}` },
+            { text: m(x.wrong), correct: false, feedback: x.slip, bug: t.bug },
+            ...(x.also ?? []).map(([latex, feedback]) => ({ text: m(latex), correct: false, feedback })),
+          ]),
+          explanation: x.why,
+        });
+      },
+    },
+    { lawPool: [], bugPatterns: () => [], lookup: () => undefined },
+  );
+}

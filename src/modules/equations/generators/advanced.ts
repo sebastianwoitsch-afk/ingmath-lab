@@ -317,7 +317,7 @@ export const newtonGen: Spec = {
         corner: asLatex('n'),
         colHeads: [asLatex('x_n')],
         rowHeads: [asLatex('1'), asLatex('2')],
-        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.' }] })], [cell(x2, { tolerance: 6e-4 })]],
+        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.', bug: eqBug('newton-sign') }] })], [cell(x2, { tolerance: 6e-4 })]],
         hints: [`x₁ = x₀ − f(x₀) : f′(x₀). Zuerst f(${x0}) und f′(${x0}) ausrechnen.`, `x₁ = ${dec(x1).replace('{,}', ',')}; für x₂ dieselbe Formel mit x₁.`],
       },
     };

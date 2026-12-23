@@ -23,6 +23,8 @@ export interface SessionSnapshot {
   readonly job?: CityJob;
   /** Bisherige Aufgaben mit Lohn (Rechenstadt). */
   readonly log?: readonly JobEntry[];
+  /** Für die laufende Aufgabe schon bezahlte Hinweise. */
+  readonly paid?: readonly number[];
 }
 
 export interface Draft {

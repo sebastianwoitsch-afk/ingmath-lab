@@ -14,7 +14,7 @@ import { VisualPanel } from './VisualPanel';
 import { calculatorRecipe } from '../../app/services/calculator';
 import { CalculatorSheet } from '../calculator/CalculatorSheet';
 import { isSkillLearning } from '../../app/services/tracks';
-import { useHintLimit } from '../session/limits';
+import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { isStatement } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import { signal, signalFor } from '../feedback/signal';
@@ -69,6 +69,7 @@ export function Scratchpad(props: ExerciseProps<ScratchpadExercise | TargetChall
 function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<ScratchpadExercise | TargetChallengeExercise> & { hideHints?: boolean }) {
   const { settings } = useApp();
   const limit = useHintLimit();
+  const gate = useHintGate();
   const plugin = registry.module(exercise.moduleId)!;
   const generator = registry.generator(exercise.generatorId)!;
   const bugPatterns = useMemo(() => registry.activeBugPatterns([exercise.moduleId]), [exercise.moduleId]);
@@ -223,6 +224,10 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
     if (solved) return;
     if ((hint?.level ?? 0) >= limit.max) return; // Abnahme: beim Denkanstoß ist Schluss
     const level = Math.min(3, (hint?.level ?? 0) + 1) as HintLevel;
+    gate.ask(level, () => showHint(level));
+  };
+
+  const showHint = (level: HintLevel) => {
     tracker.current.hint(level);
     if ((phase === 'domain' || phase === 'set') && referenceSets) {
       const isD = phase === 'domain';
@@ -273,6 +278,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
             Zielstruktur: <MathStatic latex={exercise.targetShape} className="text-violet" />
           </div>
         )}
+        <AttemptBadge wrong={tracker.current.wrongSteps} />
         </div>
 
         {exercise.plot && (
@@ -329,6 +335,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
           </div>
         )}
 
+        {!solved && !revealed && gate.offer}
         {hint && !solved && (
           <div className="anim-pop mt-3 rounded-xl border border-warn/40 bg-warn/5 p-3 text-sm">
             <div className="mb-1 text-xs font-semibold text-warn">Hinweis Stufe {hint.level} von 3</div>

@@ -22,7 +22,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Gleichungen mit Brüchen',
     canDo: 'mit dem Hauptnenner multiplizieren, dann linear lösen',
     prerequisites: [s('linear'), frSkill('fraction-add')],
-    typicalBugs: [b('one-side-only'), core('fraction-add-across')],
+    typicalBugs: [b('one-side-only'), core('fraction-add-across'), b('denominator-skips-term')],
   }),
   node({
     id: s('formulas'),
@@ -59,7 +59,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'pq- und abc-Formel',
     canDo: 'normieren, einsetzen, Diskriminante im Kopf deuten',
     prerequisites: [s('complete-square')],
-    typicalBugs: [b('pq-not-normalized'), b('pq-sign')],
+    typicalBugs: [b('pq-not-normalized'), b('pq-sign'), b('pq-sign-of-q')],
     labs: [eqLab('parabola')],
   }),
   node({
@@ -74,7 +74,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Bruchgleichungen',
     canDo: 'erst D, dann mit dem Hauptnenner multiplizieren, Scheinlösungen streichen',
     prerequisites: [s('fractions'), s('pq'), frSkill('rational-add')],
-    typicalBugs: [core('domain-ignored'), core('extraneous-kept'), b('one-side-only')],
+    typicalBugs: [core('domain-ignored'), core('extraneous-kept'), b('one-side-only'), b('denominator-skips-term')],
   }),
   node({
     id: s('radical'),
@@ -143,7 +143,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'E17 Newton-Verfahren (Ing.)',
     canDo: '\\(x_{n+1}=x_n-\\frac{f(x_n)}{f\\prime(x_n)}\\), ein bis zwei Schritte',
     prerequisites: [s('poly-division')],
-    typicalBugs: [],
+    typicalBugs: [b('newton-sign')],
     labs: [eqLab('newton')],
     track: 'engineering',
   }),

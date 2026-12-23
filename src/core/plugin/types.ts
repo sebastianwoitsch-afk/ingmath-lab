@@ -42,6 +42,8 @@ export interface ModulePlugin {
   readonly manifest: ModuleManifest;
   readonly skills: readonly SkillNode[];
   readonly generators: readonly ExerciseGenerator[];
+  /** Jagdaufgaben zu einzelnen Fehlermustern: nur für die Nebelwesen, nie im normalen Lernplan. */
+  readonly traps?: readonly ExerciseGenerator[];
   readonly rules: readonly RewriteRule[];
   readonly bugPatterns: readonly BugPattern[];
   /** Zusätzliche, modulspezifische Zielformen (`<modul>/<slug>`). */
@@ -98,6 +100,8 @@ export interface ModuleRegistry {
   topologicalSkills(): readonly SkillId[];
 
   generator(id: GeneratorId): ExerciseGenerator | undefined;
+  /** Jagdaufgabe zu einem Fehlermuster, falls es eine eigene gibt. */
+  trapFor(bug: BugPatternId): ExerciseGenerator | undefined;
   generatorsFor(skill: SkillId, mode?: TrainingMode): readonly ExerciseGenerator[];
 
   bugPattern(id: BugPatternId): BugPattern | undefined;

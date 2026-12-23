@@ -30,7 +30,7 @@ export const PR_SKILLS = [
     title: 'Gleiche Basis multiplizieren',
     canDo: '\\(a^m\\cdot a^n=a^{m+n}\\) anwenden',
     prerequisites: [s('power-definition')],
-    typicalBugs: [bug('core', 'product-multiplies-exponents')],
+    typicalBugs: [bug('core', 'product-multiplies-exponents'), bug(PR, 'add-exponents-on-sum')],
   },
   {
     id: s('quotient-same-base'),
@@ -57,7 +57,7 @@ export const PR_SKILLS = [
     title: 'Gleicher Exponent',
     canDo: '\\(a^n b^n=(ab)^n\\) – gilt nicht für Summen',
     prerequisites: [s('power-definition')],
-    typicalBugs: [bug('core', 'power-of-sum')],
+    typicalBugs: [bug('core', 'power-of-sum'), bug(PR, 'coefficient-not-powered'), bug('core', 'power-product-from-sum')],
   },
   {
     id: s('zero-negative-exponent'),
@@ -66,7 +66,7 @@ export const PR_SKILLS = [
     title: 'Null- und negative Exponenten',
     canDo: '\\(a^0=1\\) und \\(a^{-n}=\\frac{1}{a^n}\\) begründen',
     prerequisites: [s('quotient-same-base')],
-    typicalBugs: [bug('core', 'negative-exponent-sign')],
+    typicalBugs: [bug('core', 'negative-exponent-sign'), bug(PR, 'zero-exponent-zero')],
   },
   {
     id: s('root-definition'),
@@ -93,7 +93,7 @@ export const PR_SKILLS = [
     title: 'Wurzelgesetze & teilweises Wurzelziehen',
     canDo: '\\(\\sqrt{ab}=\\sqrt{a}\\sqrt{b}\\), z. B. \\(\\sqrt{72}=6\\sqrt{2}\\)',
     prerequisites: [s('rational-exponent'), s('same-exponent')],
-    typicalBugs: [bug('core', 'root-of-sum')],
+    typicalBugs: [bug('core', 'root-of-sum'), bug('core', 'power-product-from-sum')],
   },
   {
     id: s('rationalize-denominator'),
@@ -131,7 +131,7 @@ export const PR_SKILLS = [
     title: 'L2 Logarithmengesetze',
     canDo: 'Produkt, Quotient, Potenz, Basiswechsel: Terme zusammenfassen und zerlegen',
     prerequisites: [s('log-definition'), s('product-same-base'), s('power-of-power')],
-    typicalBugs: [bug(PR, 'log-sum-of-arguments'), bug(PR, 'log-power-outside'), bug(PR, 'log-quotient-as-difference')],
+    typicalBugs: [bug(PR, 'log-sum-of-arguments'), bug(PR, 'log-power-outside'), bug(PR, 'log-quotient-as-difference'), bug(PR, 'log-of-one')],
     labs: [labId(PR, 'log-scale')],
   },
 ] as const satisfies readonly SkillNode[];

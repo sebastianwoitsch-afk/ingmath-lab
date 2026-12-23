@@ -66,6 +66,7 @@ describe('Semantische Bug-Library – Generativ (Bug-Hunt & Distraktoren)', () =
     'core/minus-distribution': '-(a-b)',
     'core/binomial-missing-cross-term': '(a+b)^2',
     'core/power-of-sum': '(a+b)^3',
+    'core/power-product-from-sum': 'a^2+b^2',
     'core/root-of-sum': '\\sqrt{a+b}',
     'core/negative-exponent-sign': 'a^{-3}',
     'core/fraction-add-across': '\\frac{a}{b}+\\frac{c}{d}',

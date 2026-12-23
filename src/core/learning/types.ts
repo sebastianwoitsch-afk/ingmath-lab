@@ -99,6 +99,8 @@ export type TableCell =
       readonly tolerance?: number;
       /** Grenzwert-Zellen: Soll ist +∞ (1) bzw. −∞ (−1); `answer` wird dann nicht benutzt. */
       readonly infinite?: 1 | -1;
+      /** Fehlerbild, wenn bei einem unendlichen Grenzwert nur das Vorzeichen falsch ist. */
+      readonly wrongSign?: BugPatternId;
     };
 
 /** Eine Antwortmöglichkeit; `feedback` erklärt, warum sie stimmt bzw. nicht stimmt. */

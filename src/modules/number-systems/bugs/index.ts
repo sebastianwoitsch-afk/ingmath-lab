@@ -4,6 +4,7 @@ import type { BugPattern } from '@core/cas/types';
 import { add, isNum, isOp, mul, neg, num, pow } from '@core/math/ast';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { digitsOf, fromDigits, inBase, readPositional } from '../digits';
+import { signBitIgnored } from './extra';
 import { nsBug, nsSkill } from '../ids';
 
 function pattern(slug: string, p: Omit<BugPattern, 'id' | 'mutate' | 'category' | 'applicableTo'>, local: (n: ExprNode) => readonly LocalMutation[]): BugPattern {
@@ -121,4 +122,4 @@ export const onesComplement = pattern(
   },
 );
 
-export const NS_BUG_PATTERNS: readonly BugPattern[] = [digitOrder, exponentFromOne, hexLetter, groupsFromLeft, onesComplement];
+export const NS_BUG_PATTERNS: readonly BugPattern[] = [digitOrder, exponentFromOne, hexLetter, groupsFromLeft, onesComplement, signBitIgnored];

@@ -2,7 +2,7 @@
  * Tabellenaufgabe (Vierfeldertafel, Verteilungstabelle): Zelle antippen, Wert eingeben,
  * jede Zelle wird einzeln exakt geprüft. Hinweise nennen die Summe, aus der die Zelle folgt.
  */
-import { useHintLimit } from '../session/limits';
+import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
@@ -63,6 +63,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
   const [message, setMessage] = useState<{ tone: 'bad' | 'warn' | 'ok'; text: string }>();
   const [hintLevel, setHintLevel] = useState(0);
   const limit = useHintLimit();
+  const gate = useHintGate();
 
   const cellAt = (i: number, j: number): TableCell => t.cells[i]![j]!;
   const known = (i: number, j: number) => !('answer' in cellAt(i, j)) || filled.has(keyOf([i, j]));
@@ -91,7 +92,9 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
     const inf = infinityOf(latex);
     if (inf !== undefined || cell.infinite) {
       const ok = inf !== undefined && inf === cell.infinite;
-      tracker.current.lines.push({ latex: asLatex(latex), verdict: ok ? 'equivalent' : 'not-equivalent', bugs: [], hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
+      const sign = !ok && inf !== undefined && cell.infinite ? cell.wrongSign : undefined;
+      if (sign) tracker.current.bugs.add(sign);
+      tracker.current.lines.push({ latex: asLatex(latex), verdict: ok ? 'equivalent' : 'not-equivalent', bugs: sign ? [sign] : [], hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
       if (ok) {
         setMessage(undefined);
         signal('ok', settings);
@@ -137,6 +140,13 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
   const hint = () => {
     if (!active || (limit.max === 1 && hintLevel >= 1)) return;
     const level = Math.min(3, hintLevel + 1) as 1 | 2 | 3;
+    // Stufe 3 trägt den Wert ein und kostet den Lohn der Aufgabe – dafür wird nicht zusätzlich kassiert
+    if (level === 3) giveHint(level);
+    else gate.ask(level, () => giveHint(level));
+  };
+
+  const giveHint = (level: 1 | 2 | 3) => {
+    if (!active) return;
     setHintLevel(level);
     tracker.current.hint(level);
     if (level === 3) {
@@ -167,6 +177,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
             </div>
           )}
         </p>
+        <AttemptBadge wrong={tracker.current.wrongSteps} />
         {t.panel && <TablePanel spec={t.panel} />}
         <div className="mt-3 overflow-x-auto">
           <table className="w-full border-separate border-spacing-1 text-center" aria-label="Tabelle zum Ausfüllen">
@@ -217,6 +228,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
             </tbody>
           </table>
         </div>
+        {!done && gate.offer}
         {message && (
           <p className={`anim-pop mt-3 rounded-xl border p-2.5 text-sm ${message.tone === 'bad' ? 'border-bad/40 bg-bad/5' : message.tone === 'warn' ? 'border-warn/40 bg-warn/5' : 'border-ok/40 bg-ok/5'}`}>
             <RichText text={message.text} terms />

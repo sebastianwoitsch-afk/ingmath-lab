@@ -1,4 +1,5 @@
 /** Modul 2 „Brüche, Terme & Faktorisieren“ als ModulePlugin. */
+import { FR_TRAPS } from './traps';
 import { FR_CALCULATOR } from './calculator';
 import { FR_WHY } from './why';
 import { FR_USES } from './uses';
@@ -34,6 +35,7 @@ export const fractionsTermsModule: ModulePlugin = {
   uses: FR_USES,
   skills: FR_SKILLS,
   generators: FR_GENERATORS,
+  traps: FR_TRAPS,
   rules: FR_RULES,
   bugPatterns: FR_BUG_PATTERNS,
   targetForms: FR_TARGET_FORMS,

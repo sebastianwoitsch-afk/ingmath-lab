@@ -1,10 +1,12 @@
 /** Auftragsbrett: offene Bauaufträge, Angebote des Tages und das dringendste Haus. */
 import { STAGE, byUrgency, orderOffers, takeOrder, wageFor, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
+import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
 import { orderTitles } from '../../app/services/city';
 import { Button, SectionTitle } from '../primitives';
+import { AcceptanceSheet } from './AcceptanceSheet';
 import { Coins } from './coins';
 
 const title = (id: string): string => registry.skill(id as SkillId)?.title ?? id;
@@ -34,6 +36,9 @@ function OrderCard({ order, wage, action }: { order: BuildOrder; wage: (id: stri
 
 export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CityState; world: CityWorld; now: number; onJob: (j: CityJob) => void; onHouse: (id: SkillId) => void }) {
   const { updateCity } = useApp();
+  const [asking, setAsking] = useState<string>();
+  const asked = city.orders.find((o) => o.id === asking);
+  const siteOf = (o: BuildOrder) => (o.stages[o.done]!.final && city.sites?.[o.stages[o.done]!.skillId] ? o.stages[o.done]!.skillId : undefined);
   const houses = workHouses(city, world);
   const wage = (id: string) => wageFor(city, world, city.houses[id]?.level ?? 1, now);
   const urgent = byUrgency(world, houses, now).filter((id) => weatherOf(world, id, now) !== 'clear');
@@ -65,15 +70,22 @@ export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CitySta
                 order={o}
                 wage={wage}
                 action={
-                  <Button className="w-full" onClick={() => onJob({ kind: 'build', orderId: o.id, stage: o.done })} data-testid="stage">
-                    {o.stages[o.done]!.final ? 'Zur Abnahme bei Frau Null' : `Etappe ${o.done + 1} von ${o.stages.length} beginnen`}
-                  </Button>
+                  siteOf(o) ? (
+                    <Button tone="ghost" className="w-full" onClick={() => onHouse(siteOf(o)!)}>
+                      Erst die Baustelle fertig bauen
+                    </Button>
+                  ) : (
+                    <Button className="w-full" onClick={() => (o.stages[o.done]!.final && !o.attempt ? setAsking(o.id) : onJob({ kind: 'build', orderId: o.id, stage: o.done }))} data-testid="stage">
+                      {o.attempt ? `Abnahme fortsetzen (Risiko ${o.attempt.risk}, noch ${STAGE.tasks - o.attempt.log.length})` : o.stages[o.done]!.final ? 'Zur Abnahme bei Frau Null' : `Etappe ${o.done + 1} von ${o.stages.length} beginnen`}
+                    </Button>
+                  )
                 }
               />
             ))}
           </div>
         </>
       )}
+      {asked && <AcceptanceSheet order={asked} city={city} world={world} now={now} onJob={onJob} onClose={() => setAsking(undefined)} />}
       {offers.length > 0 && (
         <>
           <SectionTitle>Angebote von heute</SectionTitle>

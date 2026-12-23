@@ -4,6 +4,7 @@ import { cancelAcrossSum } from './patterns/cancel-across-sum';
 import { fractionAddAcross } from './patterns/fraction-add-across';
 import { minusDistribution } from './patterns/minus-distribution';
 import { negativeExponentSign } from './patterns/negative-exponent-sign';
+import { powerProductFromSum } from './patterns/power-product-from-sum';
 import { powerOfSum } from './patterns/power-of-sum';
 import { productMultipliesExponents } from './patterns/product-multiplies-exponents';
 import { rootOfSum } from './patterns/root-of-sum';
@@ -14,6 +15,7 @@ export const CORE_BUG_PATTERNS: readonly BugPattern[] = [
   minusDistribution,
   binomialMissingCrossTerm,
   powerOfSum,
+  powerProductFromSum,
   rootOfSum,
   negativeExponentSign,
   fractionAddAcross,

@@ -1,0 +1,79 @@
+/** Etappen mit echten Aufgaben: Jagd, Baustelle und Abnahme mit Risiko. */
+import { describe, expect, it } from 'vitest';
+import { CREATURES, newCity, riskOffer, startRisk, type BuildOrder, type CityState } from '@core/city';
+import type { EpochMs, SkillId } from '@core/ids';
+import { createRng } from '@core/learning/generator/rng';
+import type { FSRSState } from '@core/learning/types';
+import { registry } from '../registry';
+import { cityWorld, couldSlip, exerciseForItem, huntItems, jobItems, jobTitle, recentBugs } from './city';
+import { exerciseFromPlan } from './exercises';
+
+const NOW = Date.now();
+const all = registry.topologicalSkills();
+const states = new Map<SkillId, FSRSState>(all.map((id) => [id, { phase: 'review', stability: 60, difficulty: 5, due: (NOW + 50 * 86_400_000) as EpochMs, lastReview: NOW as EpochMs, reps: 5, lapses: 0, learningStep: 0 }]));
+const world = cityWorld({}, states);
+const city = (level: number, p: Partial<CityState> = {}): CityState => ({ ...newCity(world, NOW), coins: 1e6, houses: Object.fromEntries(all.map((id) => [id, { level: level as 3, builtAt: NOW as EpochMs }])), ...p });
+
+describe('Jagd', () => {
+  it('zu jedem Wesen: drei Aufgaben, in denen genau sein Fehler möglich ist', () => {
+    const bad: string[] = [];
+    for (const c of CREATURES) {
+      const lair = world.lairs!(c.id)[0] as SkillId | undefined;
+      if (!lair) {
+        bad.push(`${c.id}: kein Haus`);
+        continue;
+      }
+      const rng = createRng(11);
+      const items = huntItems(c.id, lair, 3, 3, {}, world, () => rng.next());
+      if (items.length !== 3) bad.push(`${c.id}: ${items.length} Aufgaben`);
+      for (const [i, item] of items.entries()) {
+        if (!couldSlip(exerciseForItem(item), c.id)) bad.push(`${c.id}: Fehler in ${item.generatorId} nicht möglich (${i})`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('erkennt auch in gewöhnlichen Aufgaben, ob ein Fehler möglich war', () => {
+    const gen = registry.generatorsFor('fr.binomial' as SkillId, 'scratchpad')[0]!;
+    const e = exerciseFromPlan({ skillId: 'fr.binomial' as SkillId, generatorId: gen.id, mode: 'scratchpad', difficulty: 2, reason: 'practice' }, 3);
+    expect(couldSlip(e, 'core/binomial-missing-cross-term')).toBe(true);
+    expect(couldSlip(e, 'pr/log-of-one')).toBe(false);
+  });
+});
+
+describe('Baustelle und Abnahme', () => {
+  it('Baustelle: vier Aufgaben, zwei davon zum Skill selbst, für jedes Haus', () => {
+    for (const id of all)
+      for (const bug of [undefined, 'core/root-of-sum']) {
+        const c = city(2, { sites: { [id]: { lost: 1, done: 0, since: NOW as EpochMs, ...(bug ? { bug } : {}) } } });
+        const items = jobItems({ kind: 'site', skillId: id, stage: 0 }, c, world, {}, 5);
+        expect(items, id).toHaveLength(4);
+        expect(items.slice(-2).every((i) => i.skillId === id), id).toBe(true);
+      }
+  });
+
+  it('Risiko: drei Aufgaben auf der angekündigten Stufe, gemischt nur bei Risiko 2 auf Stufe 5', () => {
+    for (const id of all)
+      for (const level of [2, 3, 4, 5]) {
+        const order: BuildOrder = { id: 'o', title: 'T', district: 'x', stages: [{ skillId: id, final: true }], done: 0, clean: true, earned: 0 };
+        const c = city(level, { orders: [order] });
+        for (const o of riskOffer(c, world, id, NOW).options.filter((x) => x.risk)) {
+          const s = startRisk(c, world, 'o', o.risk, false, NOW);
+          const items = jobItems({ kind: 'build', orderId: 'o', stage: 0 }, s, world, {}, 5);
+          expect(items, `${id} ${level}/${o.risk}`).toHaveLength(3);
+          expect(items.every((i) => i.difficulty === o.level), `${id} Stufe ${level}, Risiko ${o.risk}: ${items.map((i) => i.difficulty)}`).toBe(true);
+          expect(items[0]!.skillId).toBe(id);
+          if (!o.mixed) expect(items.every((i) => i.skillId === id)).toBe(true);
+          expect(jobTitle({ kind: 'build', orderId: 'o', stage: 0 }, s).sub).toContain(`Risiko ${o.risk}`);
+          // Nach einer erledigten Aufgabe fehlen nur noch zwei
+          const later = { ...s, orders: [{ ...s.orders[0]!, attempt: { ...s.orders[0]!.attempt!, log: [{ skillId: id, passed: true, hint: 0 as const, pay: 1 }] } }] };
+          expect(jobItems({ kind: 'build', orderId: 'o', stage: 0 }, later, world, {}, 5)).toHaveLength(2);
+        }
+      }
+  });
+
+  it('häufigste Fehler der letzten acht Wochen', () => {
+    const e = (patternId: string, days: number) => ({ patternId: patternId as never, at: (NOW - days * 86_400_000) as EpochMs });
+    expect(recentBugs([e('a', 1), e('b', 2), e('b', 3), e('c', 90), e('c', 91), e('c', 92)], NOW)).toEqual(['b', 'a']);
+  });
+});

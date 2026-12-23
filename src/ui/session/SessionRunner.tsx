@@ -1,18 +1,22 @@
 /** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
-import { finishJob, isStrict, payTask, taskPassed, type CityJob, type JobEntry, type JobSummary, type Milestone, type TaskResult } from '@core/city';
+import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
 import { isDaily, isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
-import { jobTitle } from '../../app/services/city';
+import { couldSlip, exerciseForItem, jobTitle } from '../../app/services/city';
+import { bumpStreak } from '../city/streak';
+import { CreatureNews, creatureLine } from '../city/CreatureNews';
+import { SchemeSheet } from '../city/SchemeSheet';
+import { Sparkle } from '../city/Sparkle';
 import { Coins } from '../city/coins';
 import { AcceptCard } from './AcceptCard';
 import { JobResult, ReachedList } from './JobResult';
-import { StrictProvider } from './limits';
+import { TaskRulesProvider, type TaskRules } from './limits';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BugPatternId, SkillId } from '@core/ids';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
-import { contrastItems, exerciseFromPlan } from '../../app/services/exercises';
+import { contrastItems } from '../../app/services/exercises';
 import { MiniLesson } from '../knowledge/MiniLesson';
 import { LawReview } from '../laws/LawReview';
 import { bringLawsForward, dueLaws, recordLawReview, type LawDue } from '../../app/services/laws';
@@ -85,7 +89,7 @@ function ExerciseView({ exercise, onDone }: { exercise: Exercise; onDone: (o: Ex
 function safeGenerate(item: PlannedItem): Exercise | undefined {
   for (let attempt = 1; ; attempt++) {
     try {
-      return exerciseFromPlan(item);
+      return exerciseForItem(item);
     } catch (e) {
       if (attempt < 3) continue; // anderer Zufallswert
       console.warn('Aufgabe konnte nicht erzeugt werden', item, e);
@@ -103,6 +107,7 @@ export function SessionRunner({
   job: startJob,
   onExit,
   onTry,
+  next,
 }: {
   items: readonly PlannedItem[];
   resume?: SessionSnapshot;
@@ -111,12 +116,21 @@ export function SessionRunner({
   onExit: () => void;
   /** Nach dem Schnuppern: fehlende Grundlage ausprobieren. */
   onTry?: (id: SkillId) => void;
+  /** Bei „Ich habe 15 Minuten“ folgen weitere Etappen. */
+  next?: { readonly left: number; readonly run: () => void };
 }) {
-  const { store, scheduler, reload, states, settings, saveSettings, city, updateCity } = useApp();
+  const { store, scheduler, reload, states, settings, saveSettings, city, cityWorld: world, updateCity } = useApp();
   const job = resume?.job ?? startJob;
   // Für die Dauer der Sitzung fest: Nach dem Abschluss ist der Auftrag schon aus der Stadt verschwunden
   const [strict] = useState(() => isStrict(city, job));
-  const [log, setLog] = useState<readonly JobEntry[]>(resume?.log ?? []);
+  const [mode] = useState(() => payMode(city, job));
+  // Eine Abnahme mit Risiko geht dort weiter, wo sie verlassen wurde
+  const [log, setLog] = useState<readonly JobEntry[]>(() => resume?.log ?? (job?.kind === 'build' ? city?.orders.find((o) => o.id === job.orderId)?.attempt?.log : undefined) ?? []);
+  const [paid, setPaid] = useState<ReadonlySet<number>>(new Set(resume?.paid ?? []));
+  const [events, setEvents] = useState<readonly CreatureEvent[]>([]);
+  const [lastNews, setLastNews] = useState<{ readonly events: readonly CreatureEvent[]; readonly pay: number; readonly streak: number }>();
+  const [scheme, setScheme] = useState<string>();
+  const usedSchemes = useRef(new Set<string>());
   const [summary, setSummary] = useState<JobSummary>();
   const [reached, setReached] = useState<readonly Milestone[]>([]);
   const [tried, setTried] = useState<readonly SkillId[]>([]);
@@ -169,13 +183,13 @@ export function SessionRunner({
     const r = resumed.current;
     if (r && r.index === index) return r.exercise;
     return safeGenerate(item);
-  }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [item, index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fortschritt laufend sichern; fertige Sitzung löschen
   useEffect(() => {
-    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}), ...(job ? { job } : {}), ...(log.length ? { log } : {}) });
+    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}), ...(job ? { job } : {}), ...(log.length ? { log } : {}), ...(paid.size ? { paid: [...paid] } : {}) });
     else clearSession();
-  }, [items, index, results, exercise, item, job, log]);
+  }, [items, index, results, exercise, item, job, log, paid]);
 
   // Zurück-Geste: Sitzung nicht einfach schließen, sondern nachfragen
   const finished = !item;
@@ -201,17 +215,40 @@ export function SessionRunner({
       hint: o.maxHintLevel,
       due: isDaily(item.skillId, settings, states) && !!before && before.phase !== 'new' && before.due <= o.finishedAt,
     };
+    // Beim Schnuppern gibt es weder Treffer noch neue Wesen
+    const hunting = job?.kind === 'hunt';
+    const scored = job?.kind !== 'trial' && (hunting || exercise.skills.some(counts));
+    const passed = strict ? taskPassed(r) : r.solved;
+    const schemes = [...usedSchemes.current];
+    const protocol: ProtocolEntry | undefined =
+      mode.risk && !passed ? { at: o.finishedAt, generator: exercise.generatorId, level: exercise.difficulty, instruction: exercise.instruction, start: 'start' in exercise ? exercise.start.latex : '', lines: o.lines.map((l) => ({ latex: l.latex, verdict: l.verdict })) } : undefined;
+    let happened: readonly CreatureEvent[] = [];
+    let pay = 0;
     let entries: readonly JobEntry[] = log;
     let result: JobSummary | undefined;
     const last = index + 1 >= items.length;
     const news = await updateCity((c, world, now) => {
-      const paid = payTask(c, world, r, strict, now);
-      entries = [...log, { skillId: r.skillId, passed: strict ? taskPassed(r) : r.solved, hint: r.hint, pay: paid.pay }];
-      if (!job || !last) return paid.city;
-      const f = finishJob(paid.city, world, job, entries, now);
+      const p = payTask(c, world, r, mode, now);
+      pay = p.pay;
+      const entry: JobEntry = { skillId: r.skillId, passed, hint: r.hint, pay, ...(schemes.length ? { scheme: true } : {}), ...(!passed && o.bugs[0] ? { bug: o.bugs[0] } : {}), ...(protocol ? { protocol } : {}) };
+      entries = [...log, entry];
+      let town = noteAttempt(p.city, job, entry);
+      if (r.solved) town = noteSchemes(town, r.skillId, schemes, r.hint === 0, now);
+      if (scored) {
+        const dodged = o.solved && o.maxHintLevel < 3 ? Object.keys(town.creatures ?? {}).filter((id) => town.creatures![id]!.at && couldSlip(exercise, id)) : [];
+        const n = creatureTask(town, world, { skillId: r.skillId, slips: o.bugs, dodged }, now);
+        town = n.city;
+        happened = n.events;
+      }
+      if (!job || !last) return town;
+      const f = finishJob(town, world, job, entries, now);
       result = f.summary;
       return f.city;
     }, last && !!job && job.kind !== 'trial');
+    usedSchemes.current = new Set();
+    setPaid(new Set());
+    setEvents((x) => [...x, ...happened]);
+    setLastNews({ events: happened, pay: strict ? 0 : pay, streak: bumpStreak(passed && o.solved) });
     setLog(entries);
     if (result) setSummary(result);
     if (news.length) setReached((x) => [...x, ...news]);
@@ -229,6 +266,14 @@ export function SessionRunner({
 
   const finishTask = async (o: ExerciseOutcome) => {
     await payCity(o);
+    // Abnahme mit Risiko: Nur die Stadt kann fallen, der Lernstand bleibt unberührt
+    if (mode.risk) {
+      setLastRating(undefined);
+      setLastTest(false);
+      clearDraft();
+      setIndex((i) => i + 1);
+      return;
+    }
     // Nicht in der täglichen Übung: üben ja, speichern nein (kein FSRS, keine Statistik, kein Fehlerprofil)
     if (exercise && !exercise.skills.some(counts)) {
       if (item && !tried.includes(item.skillId)) setTried((x) => [...x, item.skillId]);
@@ -311,6 +356,31 @@ export function SessionRunner({
     setQuick(undefined);
   };
 
+  // Eigene Schemata zu dieser Aufgabe; in Abnahme und Prüfung bleiben sie im Archiv
+  const applicable = item && city && !strict ? schemesFor(item.skillId).filter((s) => ownsScheme(city, s.id)) : [];
+  const rules: TaskRules = {
+    strict,
+    ...(city && exercise && hintsCost(job)
+      ? {
+          shop: {
+            coins: city.coins,
+            paid,
+            price: (level) => hintPrice(city, world, exercise.difficulty, level, nowMs()),
+            buy: async (level) => {
+              let ok = false;
+              await updateCity((c, w, now) => {
+                const cost = hintPrice(c, w, exercise.difficulty, level, now);
+                ok = c.coins >= cost;
+                return ok ? { ...c, coins: c.coins - cost } : c;
+              });
+              if (ok) setPaid((s) => new Set([...s, level]));
+              return ok;
+            },
+          },
+        }
+      : {}),
+  };
+
   const header = (title?: string, subtitle?: string) => (
     <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2">
       <button type="button" onClick={askExit} aria-label="Sitzung beenden" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
@@ -341,7 +411,7 @@ export function SessionRunner({
   const dialog = confirmExit && (
     <ConfirmDialog
       title="Sitzung beenden?"
-      text="Erledigte Aufgaben und dein Entwurf sind gespeichert. Auf der Startseite im Training machst du dort weiter, wo du aufgehört hast."
+      text={mode.risk ? 'Das Risiko bleibt stehen: Erledigte Aufgaben zählen, und bei der nächsten Abnahme geht es mit den übrigen weiter.' : 'Erledigte Aufgaben und dein Entwurf sind gespeichert. Auf der Startseite im Training machst du dort weiter, wo du aufgehört hast.'}
       confirm="Beenden"
       cancel="Weiter üben"
       onConfirm={() => {
@@ -397,7 +467,7 @@ export function SessionRunner({
       return (
         <div className="flex h-full flex-col">
           {header('Etappe beendet', heading?.title)}
-          <JobResult summary={summary} strict={strict} reached={reached} onExit={onExit} {...(onTry ? { onTry } : {})} />
+          <JobResult summary={summary} strict={strict} reached={reached} events={events} {...(next ? { next } : {})} onExit={onExit} {...(onTry ? { onTry } : {})} />
         </div>
       );
     return (
@@ -417,6 +487,7 @@ export function SessionRunner({
               {city.name}: <Coins n={earned} plus className="font-semibold" />
             </p>
           )}
+          <CreatureNews events={events} />
           <ReachedList reached={reached} />
           {tried.map((id) => (
             <AcceptCard key={id} skill={id} />
@@ -433,9 +504,31 @@ export function SessionRunner({
     <div className="flex h-full flex-col">
       {dialog}
       {header()}
-      {(lastRating !== undefined || lastTest) && index > 0 && !settings.focusMode && (
-        <div className="shrink-0 bg-surface2 px-4 py-1 text-xs text-muted">Letzte Aufgabe: {lastTest || lastRating === undefined ? 'nur ausprobiert – nicht gewertet' : RATING_LABEL[lastRating]}</div>
+      {(lastRating !== undefined || lastTest || !!lastNews) && index > 0 && !settings.focusMode && (
+        <div className="shrink-0 bg-surface2 px-4 py-1 text-xs text-muted">
+          <div className="flex items-center justify-between gap-3">
+            <span>
+              {mode.risk ? `Bisher richtig: ${log.filter((e) => e.passed).length} von ${log.length}` : `Letzte Aufgabe: ${lastTest || lastRating === undefined ? 'nur ausprobiert – nicht gewertet' : RATING_LABEL[lastRating]}`}
+            </span>
+            {lastNews && lastNews.pay > 0 && <Sparkle pay={lastNews.pay} streak={lastNews.streak} calm={settings.reducedMotion === true} />}
+          </div>
+          {lastNews?.events.map((e) => (
+            <div key={e.id} className={e.kind === 'slip' || e.kind === 'escaped' ? 'text-warn' : 'text-ok'} data-testid="creature-line">
+              {creatureLine(e)}
+            </div>
+          ))}
+        </div>
       )}
+      {applicable.length > 0 && !needsIntro && (
+        <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-line px-3 py-1.5">
+          {applicable.map((s) => (
+            <button key={s.id} type="button" onClick={() => setScheme(s.id)} className="min-h-9 shrink-0 rounded-full border border-line px-3 text-xs font-medium active:bg-surface2" data-testid={`scheme-${s.id}`}>
+              {s.icon} Schema: {s.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {scheme && <SchemeSheet key={scheme} id={scheme} onUse={() => usedSchemes.current.add(scheme)} onClose={() => setScheme(undefined)} />}
       {item?.reason === 'new-skill' && !settings.focusMode && practiceUse(item.skillId) && (
         <div className="shrink-0 border-b border-line bg-violet/5 px-4 py-1.5 text-xs" data-testid="skill-use">
           <span className="font-medium text-violet">Wofür?</span> {practiceUse(item.skillId)}
@@ -472,9 +565,9 @@ export function SessionRunner({
         ) : exercise ? (
           <SwipeArea className="h-full">
             <FormulaPressArea className="h-full">
-              <StrictProvider value={strict}>
+              <TaskRulesProvider value={rules}>
                 <ExerciseView exercise={exercise} onDone={(o) => void done(o)} />
-              </StrictProvider>
+              </TaskRulesProvider>
             </FormulaPressArea>
           </SwipeArea>
         ) : (

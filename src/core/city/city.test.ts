@@ -213,29 +213,29 @@ describe('Lohn', () => {
   const c = city(w, { houses: {}, coins: 0 });
   it('nach Stufe in Stadtstunden, „Nächste Zeile“ nur die Hälfte, ungelöst nichts', () => {
     expect([1, 2, 3, 4, 5].map((l) => C.wageFor(c, w, l, T0))).toEqual([11, 15, 23, 30, 45]);
-    expect(C.taskPay(c, w, { ...base, hint: 3 }, false, T0)).toBe(8);
-    expect(C.taskPay(c, w, { ...base, hint: 2 }, false, T0)).toBe(15);
-    expect(C.taskPay(c, w, { ...base, solved: false }, false, T0)).toBe(0);
+    expect(C.taskPay(c, w, { ...base, hint: 3 }, { strict: false }, T0)).toBe(8);
+    expect(C.taskPay(c, w, { ...base, hint: 2 }, { strict: false }, T0)).toBe(15);
+    expect(C.taskPay(c, w, { ...base, solved: false }, { strict: false }, T0)).toBe(0);
   });
   it('ab der vierten Aufgabe zum selben Skill halber Lohn; Fälliges, Abnahmen und der nächste Tag ausgenommen', () => {
     let x = c;
     const pays: number[] = [];
     for (let i = 0; i < 5; i++) {
-      const r = C.payTask(x, w, base, false, T0);
+      const r = C.payTask(x, w, base, { strict: false }, T0);
       x = r.city;
       pays.push(r.pay);
     }
     expect(pays).toEqual([15, 15, 15, 8, 8]);
-    expect(C.taskPay(x, w, { ...base, due: true }, false, T0)).toBe(15);
-    expect(C.taskPay(x, w, base, true, T0)).toBe(15);
-    expect(C.taskPay(x, w, { ...base, skillId: 'b' as SkillId }, false, T0)).toBe(15);
-    expect(C.taskPay(x, w, base, false, T0 + DAY)).toBe(15);
+    expect(C.taskPay(x, w, { ...base, due: true }, { strict: false }, T0)).toBe(15);
+    expect(C.taskPay(x, w, base, { strict: true }, T0)).toBe(15);
+    expect(C.taskPay(x, w, { ...base, skillId: 'b' as SkillId }, { strict: false }, T0)).toBe(15);
+    expect(C.taskPay(x, w, base, { strict: false }, T0 + DAY)).toBe(15);
   });
   it('strenge Etappen zahlen erst beim Bestehen und nur mit Denkanstoß und höchstens einem Fehler', () => {
-    expect(C.payTask(c, w, base, true, T0)).toMatchObject({ pay: 15, city: { coins: 0 } });
-    expect(C.taskPay(c, w, { ...base, hint: 2 }, true, T0)).toBe(0);
-    expect(C.taskPay(c, w, { ...base, wrongSteps: 1, hint: 1 }, true, T0)).toBe(15);
-    expect(C.taskPay(c, w, { ...base, wrongSteps: 2 }, true, T0)).toBe(0);
+    expect(C.payTask(c, w, base, { strict: true }, T0)).toMatchObject({ pay: 15, city: { coins: 0 } });
+    expect(C.taskPay(c, w, { ...base, hint: 2 }, { strict: true }, T0)).toBe(0);
+    expect(C.taskPay(c, w, { ...base, wrongSteps: 1, hint: 1 }, { strict: true }, T0)).toBe(15);
+    expect(C.taskPay(c, w, { ...base, wrongSteps: 2 }, { strict: true }, T0)).toBe(0);
   });
   it('Kleinauftrag: Abschlussbonus nur mit 2 richtigen, Meisterbonus nur ganz ohne Hilfe', () => {
     const job: C.CityJob = { kind: 'small', skillId: 'a' as SkillId };

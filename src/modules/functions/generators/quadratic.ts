@@ -200,7 +200,7 @@ export const termFromDescriptionGen: Spec = {
   skills: [fnSkill('transformations')],
   modes: ['scratchpad'],
   difficulties: ALL,
-  provokes: [fnBug('shift-direction'), fnBug('stretch-x-confused')],
+  provokes: [fnBug('shift-direction')],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const c = nonZero(rng, -4, 4);
@@ -444,7 +444,7 @@ export const mirrorGraphGen: Spec = {
   skills: [fnSkill('inverse')],
   modes: ['scratchpad'],
   difficulties: ALL,
-  provokes: [fnBug('inverse-reciprocal')],
+  provokes: [],
   strategy: [],
   makeCore(rng): TaskCore {
     const b = rng.int(-2, 2);

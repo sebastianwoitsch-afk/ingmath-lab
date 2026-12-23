@@ -472,3 +472,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Speicher:** Datenbank-Version 3 mit Tabelle `city` (eine Zeile), Sicherungsformat 3 (1 und 2 werden gelesen). Beim Zusammenführen gewinnt der jüngere Spielstand als Ganzes.
 - **Grafik:** `ui/city/art/iso.ts` ist ein kleiner Baukasten für schräg von oben gezeichnete Körper; Häuser (5 Formen × 6 Stile), 36 Leitgebäude und 6 Rathäuser sind reine Pfade, keine Bilddateien.
 - **Prüfung im Browser:** `qa/city.py` (Neuling, Fortgeschritten, Prüfung, Bauauftrag, Einsammeln, Herausnehmen, alle Zeitalter).
+
+## 33. Rechenstadt, Lieferung 2 „Risiko, Archiv und Nebelwesen“ (2.0.0-p15)
+
+- **Risiko (`core/city/risk.ts`):** `riskOption` enthält die Tabelle aus dem Konzept (Aufgabenstufe, nötige richtige, Mischung). `startRisk` schreibt `attempt` an den Auftrag; jede Aufgabe wird dort mit `noteAttempt` festgehalten, damit Verlassen oder Verwerfen der Sitzung nichts ungeschehen macht. `applyFall` senkt das Haus und legt die Baustelle (`sites`) an, `rebuild` gibt je Etappe eine Stufe zurück, `appeal` stellt den Stand vor der Abnahme her. Abnahmen mit Risiko schreiben keinen Lernstand.
+- **Löhne (`wage.ts`, `payMode`):** Mit Risiko zählt der Lohn der eigenen Hausstufe mal 3 oder 6. In Aufträgen kosten Hinweise Münzen (`hintsCost`), dafür entfällt der halbe Lohn nach „Nächste Zeile“.
+- **Hinweise kaufen:** `ui/session/limits.tsx` stellt Regeln (`TaskRules`) und `useHintGate` bereit; die Aufgabenansichten fragen dort nach, bevor sie einen Hinweis zeigen.
+- **Schemata (`schemes.ts`, `archive.ts`):** 14 Rechenwege als Daten mit `next(eingaben, bisher)`. Jeder Schritt kennt seinen Sollwert, Tests rechnen alle durch.
+- **Nebelwesen:** `bestiary.ts` (Texte, Kennung = Fehlermuster), `creatures.ts` (auftauchen, treffen, fangen, ausbüxen). Ein Treffer zählt nur, wenn `couldSlip` sagt, dass der Fehler in der Aufgabe möglich war. Bilder entstehen aus der Kennung (`ui/city/art/creature.ts`).
+- **Jagdaufgaben:** `ModulePlugin.traps` mit `defineTrap`. Sie sind über `registry.trapFor` und `registry.generator` erreichbar, aber nie im normalen Lernplan. `exerciseForItem` würfelt neu, bis der gesuchte Fehler in der Aufgabe wirklich vorkommt.
+- **Neue Fehlermuster:** je Modul in `bugs/extra.ts`, dazu `core/power-product-from-sum`.
+- **Prüfung:** `core/city/delivery2.test.ts`, `app/creatures.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city2.py`.

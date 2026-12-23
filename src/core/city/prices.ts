@@ -35,10 +35,31 @@ export const PRICES = {
   /** Abschlussbonus in Aufgabenlöhnen. */
   finishBonusWages: 1,
   milestoneFirstStage: 100,
+  /** Hinweise in Aufträgen als Anteil des Aufgabenlohns: Denkanstoß, Regel, Nächste Zeile. */
+  hint: [0, 0.1, 0.25, 0.5],
+  /** Lohn je richtiger Aufgabe bei der Abnahme: ohne Risiko, Risiko 1, Risiko 2. */
+  riskFactor: [1, 3, 6],
+  /** Versicherung in Aufgabenlöhnen; erspart genau eine Stufe. */
+  insuranceWages: 1.5,
+  /** Belohnung für ein gefangenes Nebelwesen in Stadtstunden. */
+  creatureHours: 2,
+  /** Passendes Schema nach einem Rückschlag. */
+  schemeSale: 0.5,
 } as const;
 
 /** Aufgaben je Etappe, nötige richtige und erlaubte falsche Zeilen („zwei Versuche“). */
 export const STAGE = { tasks: 3, pass: 2, wrongAllowed: 1, maxOpenOrders: 3 } as const;
+
+/** Baustelle: Aufgaben je verlorener Stufe, davon richtig nötig. */
+export const SITE = { tasks: 4, pass: 2 } as const;
+
+/** Nebelwesen: Treffer bis zum Fang, höchstens am selben Tag, gleichzeitig in der Stadt, neue je Woche. */
+export const CREATURE = { hits: 3, hitsPerDay: 2, max: 5, perWeek: 2, starters: 3, escapeSlips: 3, escapeDays: 14 } as const;
+
+/** Stadtfest: so viele Häuser, alle ohne Dunst und Nebel. */
+export const PARTY_HOUSES = 5;
+/** So viele Einträge behält das Fehlerprotokoll. */
+export const PROTOCOL_MAX = 30;
 
 /** Schwellen für Zeitalter 1 bis 5 (Index 0 = Start). */
 export const AGE_PERCENT = [0, 10, 25, 45, 60, 80] as const;

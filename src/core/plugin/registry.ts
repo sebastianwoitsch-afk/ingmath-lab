@@ -71,7 +71,8 @@ export function createRegistry(core: CoreContent): ModuleRegistry & { graph(): S
           issues.push({ code: 'skill-without-generator', moduleId: m, message: `Skill „${s.id}“ hat keinen Aufgabengenerator` });
         }
       }
-      for (const g of p.generators) {
+      (p.traps ?? []).forEach((g) => own(m, g.id, 'Generator'));
+      for (const g of [...p.generators, ...(p.traps ?? [])]) {
         g.skills.forEach((x) => ref(p, x, skillIds.has(x), 'Skill'));
         g.provokes.forEach((x) => ref(p, x, bugIds.has(x), 'Bug-Pattern'));
       }
@@ -126,7 +127,8 @@ export function createRegistry(core: CoreContent): ModuleRegistry & { graph(): S
     allSkills,
     dependentsOf: (id: SkillId) => graph()?.dependentsOf(id) ?? [],
     topologicalSkills: () => graph()?.order ?? [],
-    generator: (id) => all((p) => p.generators).find((g) => g.id === id),
+    generator: (id) => all((p) => p.generators).find((g) => g.id === id) ?? all((p) => p.traps ?? []).find((g) => g.id === id),
+    trapFor: (bug) => all((p) => p.traps ?? []).find((g) => g.provokes.includes(bug)),
     generatorsFor: (skill, mode) => all((p) => p.generators).filter((g) => g.skills.includes(skill) && (!mode || g.modes.includes(mode))),
     bugPattern: (id) => allBugs().find((b) => b.id === id),
     activeBugPatterns: (mods) => [...core.bugPatterns, ...mods.flatMap((m) => [...(plugins.get(m)?.bugPatterns ?? [])])],

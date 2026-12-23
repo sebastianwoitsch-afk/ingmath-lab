@@ -27,24 +27,31 @@ export interface BuildCheck {
   readonly learn: boolean;
   readonly foundation: readonly SkillId[];
   readonly missingCoins: number;
+  /** Der Baugutschein dieses Hauses bezahlt den Ausbau. */
+  readonly coupon: boolean;
+  /** Erst muss die Baustelle fertig werden. */
+  readonly site: boolean;
 }
 
 export function buildCheck(city: CityState, world: CityWorld, id: string): BuildCheck {
   const level = city.houses[id]?.level ?? 0;
   const next = level < 5 ? ((level + 1) as HouseLevel) : undefined;
-  const cost = next ? PRICES.houseCost[next]! : 0;
+  const coupon = !!next && level > 0 && city.coupons?.[id] !== undefined;
+  const site = city.sites?.[id] !== undefined;
+  const cost = next && !coupon ? PRICES.houseCost[next]! : 0;
   const notDaily = !world.daily(id);
   const learn = !!next && learnLevel(world.state(id)) < next;
   const foundation = next ? weakFoundation(city.houses, world, id, next) : [];
   const missingCoins = Math.max(0, cost - city.coins);
-  return { next, cost, notDaily, learn, foundation, missingCoins, ok: !!next && !notDaily && !learn && !foundation.length && !missingCoins };
+  return { next, cost, notDaily, learn, foundation, missingCoins, coupon, site, ok: !!next && !site && !notDaily && !learn && !foundation.length && !missingCoins };
 }
 
 export function build(city: CityState, world: CityWorld, id: string, now: number): CityState {
   const check = buildCheck(city, world, id);
   if (!check.ok || !check.next) return city;
   const c = accrue(city, world, now);
-  return { ...c, coins: c.coins - check.cost, houses: { ...c.houses, [id]: { level: check.next, builtAt: ms(now) } } };
+  const { [id]: _used, ...coupons } = c.coupons ?? {};
+  return { ...c, ...(check.coupon ? { coupons } : {}), coins: c.coins - check.cost, houses: { ...c.houses, [id]: { level: check.next, builtAt: ms(now) } } };
 }
 
 /** Startstadt: Was schon täglich geübt wird, steht kostenlos da; ohne Fundament höchstens Stufe 3. */

@@ -1,6 +1,7 @@
 /** Ein Grundstück: leer, Zelt, Bauplatz oder Haus – mit Dunst, Nebel oder ruhend. */
-import { chainOf, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { chainOf, creatureById, creaturesInTown, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
+import { CreatureGroup } from './CreatureArt';
 import { houseShapes, plotShapes, tentShapes } from './art/houses';
 
 export type PlotKind = 'empty' | 'tent' | 'ready' | 'house' | 'resting';
@@ -42,6 +43,8 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
   const kind = plotKind(city, world, id);
   const weather = kind === 'house' ? weatherOf(world, id, now) : 'clear';
   const level = city.houses[id]?.level ?? 0;
+  const site = city.sites?.[id] !== undefined;
+  const guest = creaturesInTown(city, world).find((x) => x.at === id);
   const disturbed = kind === 'house' && weather !== 'fog' && chainOf(city, world, id, now).state === 'fog';
   return (
     <>
@@ -53,6 +56,15 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
       )}
       {kind === 'tent' && <Art shapes={tentShapes()} />}
       {(kind === 'empty' || kind === 'ready') && <Art shapes={plotShapes(kind === 'ready')} />}
+      {site && (
+        <g stroke="#8a5a2b" strokeWidth={1.8} strokeLinecap="round" fill="none">
+          <path d="M-22 12V-24M22 12V-24M0 20V-30M-24 -4H24M-24 -18H24M-22 -4L0 -18M0 -4L22 -18" />
+          <g transform="translate(0 14)">
+            <path d="M-13 -5H13V5H-13Z" fill="#fbbf24" stroke="#3a2a05" strokeWidth={1} />
+            <path d="M-9 5L-3 -5M-1 5L5 -5M7 5L12 -3" stroke="#3a2a05" strokeWidth={2.2} />
+          </g>
+        </g>
+      )}
       {weather !== 'clear' && <Mist dense={weather === 'fog'} calm={calm} />}
       {kind === 'resting' && (
         <text x={14} y={-22} fontSize={13} fontWeight={700} fill="#ffffff" stroke="#33404d" strokeWidth={3} paintOrder="stroke">
@@ -63,6 +75,13 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
         <g transform="translate(24 -26)">
           <circle r={7.5} fill="#fbbf24" stroke="#3a2a05" strokeWidth={1} />
           <path d="M-3.4 0h2.4M1 0h2.4M-1 -2.6L1 2.6" stroke="#3a2a05" strokeWidth={1.5} strokeLinecap="round" />
+        </g>
+      )}
+      {guest && (
+        <g transform="translate(-22 -20) scale(0.44)">
+          <g className={calm ? '' : 'creature-hop'}>
+            <CreatureGroup c={creatureById(guest.id)!} />
+          </g>
         </g>
       )}
       {level > 0 && kind === 'house' && (

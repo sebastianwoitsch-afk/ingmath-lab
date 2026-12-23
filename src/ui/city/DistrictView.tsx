@@ -1,5 +1,5 @@
 /** Ein Viertel von nahem: Gassen (Themenkarten) mit ihren Häusern. */
-import { districtById, type CityState, type CityWorld } from '@core/city';
+import { creatureById, districtById, statueOf, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
@@ -7,6 +7,7 @@ import { sheetById } from '../../app/services/sheets';
 import { isSkillHidden } from '../../app/services/tracks';
 import { useBackLayer } from '../nav/backstack';
 import { Art } from './art/Art';
+import { CreatureGroup } from './CreatureArt';
 import { landmarkShapes, lanternShapes, treeShapes } from './art/landmarks';
 import { districtStat } from './CityMap';
 import { MistDefs, PlotArt, plotKind } from './Plot';
@@ -21,6 +22,7 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
   // Ganz ausgeblendete Skills erscheinen nur, wenn dort schon ein Haus steht
   const skills = world.skills.filter((s) => s.district === id && (city.houses[s.id] || !isSkillHidden(s.id, settings)));
   const lanes = [...new Set(skills.map((s) => s.lane))].sort((a, b) => laneIndex(a) - laneIndex(b));
+  const statue = statueOf(city, id);
   const decorated = city.milestones['lane-three'] !== undefined;
   return (
     <div className="flex h-full flex-col" data-testid="district">
@@ -49,6 +51,14 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
                 <Art shapes={treeShapes()} />
               </g>
             ))}
+            {statue && (
+              <g transform="translate(236 62)" data-testid="statue">
+                <path d="M-14 20L0 27L14 20V12L0 19L-14 12Z M-14 12L0 5L14 12L0 19Z" fill="#c9ced4" stroke="#6b7580" strokeWidth={1} />
+                <g transform="translate(0 -2) scale(0.62)" style={{ filter: 'grayscale(1) brightness(1.15)' }}>
+                  <CreatureGroup c={creatureById(statue)!} />
+                </g>
+              </g>
+            )}
           </svg>
           <figcaption className="absolute left-3 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs">{d.landmarks[city.age]}</figcaption>
         </figure>

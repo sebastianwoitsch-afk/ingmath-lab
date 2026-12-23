@@ -1,13 +1,16 @@
 /** Reiter „Stadt“: Karte, Einsammeln, Aufträge, Meilensteine – oder die Gründung beim ersten Besuch. */
-import { AGES, PRICES, SCENES, accrue, cityHour, collect, nextMilestones, sceneById, storageFullAt, weatherOf, type CityJob, type Scene } from '@core/city';
+import { AGES, PRICES, SCENES, accrue, caughtCount, cityHour, collect, creaturesInTown, dayKey, nextMilestones, ownsScheme, partyReady, planVisit, sceneById, SCHEMES, storageFullAt, tickCreatures, weatherOf, type CityJob, type Scene } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
+import { recentBugs } from '../../app/services/city';
 import { clearSession, loadSession, type SessionSnapshot } from '../../app/services/resume';
 import { startHouses, newCity, HOUR_MS } from '@core/city';
 import { Bar, Button, Card, SectionTitle } from '../primitives';
 import { Coins, fmt } from './coins';
+import { ArchiveSheet } from './ArchiveSheet';
+import { BestiarySheet, CreaturePage } from './BestiarySheet';
 import { CityMap } from './CityMap';
 import { DistrictView } from './DistrictView';
 import { HallSheet } from './HallSheet';
@@ -49,12 +52,16 @@ function Founding() {
   );
 }
 
-export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; onResume: (s: SessionSnapshot) => void }) {
-  const { city, cityWorld: world, settings, updateCity } = useApp();
+export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) => void; onJobs: (j: readonly CityJob[]) => void; onResume: (s: SessionSnapshot) => void }) {
+  const { city, cityWorld: world, settings, bugEvents, updateCity } = useApp();
   const now = useNow();
   const [district, setDistrictState] = useState<string | undefined>(lastDistrict);
   const [house, setHouse] = useState<SkillId>();
   const [hall, setHall] = useState(false);
+  const [archive, setArchive] = useState(false);
+  const [book, setBook] = useState(false);
+  const [creature, setCreature] = useState<string>();
+  const [party, setParty] = useState(false);
   const [replay, setReplay] = useState<Scene>();
   const [burst, setBurst] = useState<{ key: number; coins: number }>();
   const [paused, setPaused] = useState(() => {
@@ -67,6 +74,11 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
   useLayoutEffect(() => {
     top.current?.closest('main')?.scrollTo(0, 0); // Klammern: neuere Chrome-Versionen liefern hier ein Promise, kein undefined
   }, [founded, district]);
+  // Beim Betreten: neue Nebelwesen einziehen lassen und das Stadtfest feiern
+  useEffect(() => {
+    if (!founded) return;
+    void updateCity((c, w, t) => tickCreatures(c, w, recentBugs(bugEvents, t), t));
+  }, [founded]); // eslint-disable-line react-hooks/exhaustive-deps
   const setDistrict = (d: string | undefined) => {
     lastDistrict = d;
     setDistrictState(d);
@@ -77,9 +89,20 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
     if (!city?.dialogs) return undefined;
     const seen = new Set(city.seen);
     const due = (id: string): boolean =>
-      id === 'intro' || (id === 'fog' && Object.keys(city.houses).some((h) => weatherOf(world, h, now) === 'fog')) || (id === 'tent' && city.tents.length > 0) || (id.startsWith('age-') && city.age >= Number(id.slice(4)));
+      id === 'intro' || (id === 'fog' && Object.keys(city.houses).some((h) => weatherOf(world, h, now) === 'fog')) || (id === 'tent' && city.tents.length > 0) || (id === 'creatures' && creaturesInTown(city, world).length > 0) || (id === 'site' && Object.keys(city.sites ?? {}).length > 0) || (id === 'archive' && archive) || (id.startsWith('age-') && city.age >= Number(id.slice(4)));
     return SCENES.find((s) => !seen.has(s.id) && due(s.id));
-  }, [city, world, now]);
+  }, [city, world, now, archive]);
+  const festive = !!city && partyReady(city, world, now) && !scene;
+  useEffect(() => {
+    if (!festive) return;
+    setParty(true);
+    void updateCity((c, _w, t) => ({ ...c, party: dayKey(t) }));
+  }, [festive, updateCity]);
+  useEffect(() => {
+    if (!party) return;
+    const t = window.setTimeout(() => setParty(false), 7000);
+    return () => clearTimeout(t);
+  }, [party]);
   useEffect(() => {
     if (!burst) return;
     const t = window.setTimeout(() => setBurst(undefined), 1700);
@@ -88,7 +111,7 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
 
   if (!city) return <Founding />;
 
-  const calm = settings.reducedMotion === true;
+  const calm = settings.reducedMotion === true || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
   const hour = cityHour(city, world, now);
   const pending = Math.floor(accrue(city, world, now).pending);
   const full = storageFullAt(city);
@@ -105,12 +128,26 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
 
   const overlays = (
     <>
-      {house && <HouseSheet key={house} id={house} city={city} world={world} now={now} calm={calm} onJob={onJob} onHouse={setHouse} onClose={() => setHouse(undefined)} />}
+      {house && <HouseSheet key={house} id={house} city={city} world={world} now={now} calm={calm} onJob={onJob} onHouse={setHouse} onCreature={setCreature} onClose={() => setHouse(undefined)} />}
+      {archive && <ArchiveSheet city={city} onClose={() => setArchive(false)} />}
+      {book && <BestiarySheet city={city} world={world} onJob={onJob} onClose={() => setBook(false)} />}
+      {creature && (
+        <CreaturePage
+          id={creature}
+          city={city}
+          world={world}
+          onJob={(j) => {
+            setHouse(undefined);
+            onJob(j);
+          }}
+          onClose={() => setCreature(undefined)}
+        />
+      )}
       {hall && <HallSheet city={city} world={world} now={now} onJob={onJob} onStory={() => { setHall(false); setReplay(sceneById('intro')); }} onClose={() => setHall(false)} />}
       {replay ? (
         <SceneView scene={replay} town={city.name} onDone={() => setReplay(undefined)} />
       ) : (
-        scene && !house && !hall && <SceneView key={scene.id} scene={scene} town={city.name} onDone={() => void updateCity((c) => ({ ...c, seen: [...new Set([...c.seen, scene.id])] }))} />
+        scene && !house && !hall && !book && !creature && <SceneView key={scene.id} scene={scene} town={city.name} onDone={() => void updateCity((c) => ({ ...c, seen: [...new Set([...c.seen, scene.id])] }))} />
       )}
     </>
   );
@@ -139,7 +176,12 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
           </div>
         </div>
       </div>
-      <CityMap city={city} world={world} now={now} calm={calm} onDistrict={setDistrict} onHall={() => setHall(true)} burst={burst} />
+      <CityMap city={city} world={world} now={now} calm={calm} onDistrict={setDistrict} onHall={() => setHall(true)} burst={burst} party={party} />
+      {party && (
+        <p className="anim-pop mt-2 rounded-2xl border border-[#d99a1c]/50 bg-[#f5c451]/10 p-3 text-center text-sm" data-testid="party">
+          🎆 <b>Stadtfest!</b> Kein Haus liegt im Nebel. {city.name} feiert dich.
+        </p>
+      )}
 
       <Card className="mt-3 !p-3">
         <div className="flex items-center gap-3">
@@ -178,6 +220,32 @@ export function CityScreen({ onJob, onResume }: { onJob: (j: CityJob) => void; o
           </div>
         </div>
       )}
+
+      <section className="mt-3 rounded-2xl border border-line bg-surface p-3" aria-label="Zeitwahl">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-semibold">Ich habe …</span>
+          <div className="flex gap-1.5">
+            {([2, 5, 15] as const).map((m) => (
+              <Button key={m} tone="ghost" className="!min-h-10 !px-3 !py-1 text-sm" disabled={!planVisit(city, world, m, now).length} onClick={() => onJobs(planVisit(city, world, m, now))} data-testid={`time-${m}`}>
+                {m} Min.
+              </Button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setArchive(true)} className="rounded-2xl border border-line bg-surface p-3 text-left active:bg-surface2" data-testid="open-archive">
+          <div className="text-sm font-semibold">📜 Archiv</div>
+          <div className="text-xs text-muted">{SCHEMES.filter((s) => ownsScheme(city, s.id)).length} von {SCHEMES.length} Schemata</div>
+        </button>
+        <button type="button" onClick={() => setBook(true)} className="rounded-2xl border border-line bg-surface p-3 text-left active:bg-surface2" data-testid="open-bestiary">
+          <div className="text-sm font-semibold">🕸️ Bestiarium</div>
+          <div className="text-xs text-muted">
+            {caughtCount(city)} gefangen, {creaturesInTown(city, world).length} in der Stadt
+          </div>
+        </button>
+      </div>
 
       <OrderBoard city={city} world={world} now={now} onJob={onJob} onHouse={setHouse} />
 

@@ -1,5 +1,6 @@
 /** Rathaus: Zeitalter und Prüfung, Woche, Meilensteine, Name der Stadt. */
-import { AGES, EXAM_STAGES, MILESTONES, PRICES, STAGE, WEEK_DAYS, ageProgress, banners, startExam, weekKey, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { APP_VERSION } from '../../app/registry';
+import { AGES, EXAM_STAGES, MILESTONES, PRICES, STAGE, WEEK_DAYS, ageProgress, banners, protocolText, startExam, weekKey, type CityJob, type CityState, type CityWorld } from '@core/city';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { Bar, Button, SectionTitle } from '../primitives';
@@ -10,6 +11,7 @@ import { Sheet } from './Sheet';
 export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city: CityState; world: CityWorld; now: number; onJob: (j: CityJob) => void; onStory: () => void; onClose: () => void }) {
   const { updateCity } = useApp();
   const [name, setName] = useState(city.name);
+  const [copied, setCopied] = useState<string>();
   const p = ageProgress(city, world);
   const age = AGES[city.age]!;
   const next = p.next !== undefined ? AGES[p.next]! : undefined;
@@ -33,7 +35,7 @@ export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city:
     else setName(city.name);
   };
   return (
-    <Sheet title={age.townHall} sub={`${age.name} · ${PRICES.townHall[city.age]} Münzen Grundeinkommen je Stunde`} onClose={onClose}>
+    <Sheet title={`${age.townHall}${city.milestones.rebuilt !== undefined ? ' 🪖' : ''}`} sub={`${age.name} · ${PRICES.townHall[city.age]} Münzen Grundeinkommen je Stunde`} onClose={onClose}>
       <div className="flex justify-center rounded-2xl py-1" style={{ background: 'var(--city-land)' }}>
         <svg viewBox="-54 -76 108 112" className="h-40" aria-hidden>
           <Art shapes={townHallShapes(city.age)} />
@@ -121,6 +123,35 @@ export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city:
           );
         })}
       </ul>
+
+      {!!city.blueprints && (
+        <p className="mt-3 rounded-2xl border border-line p-3 text-sm">
+          📐 {city.blueprints} {city.blueprints === 1 ? 'Blaupause' : 'Blaupausen'} im Rathaus. Gebraucht werden sie später für die Wahrzeichen.
+        </p>
+      )}
+
+      {!!city.protocol?.length && (
+        <>
+          <SectionTitle>Fehlerprotokoll</SectionTitle>
+          <div className="rounded-2xl border border-line p-3 text-sm" data-testid="protocol">
+            <p className="text-muted">
+              {city.protocol.length} {city.protocol.length === 1 ? 'Eintrag' : 'Einträge'} aus deinen Einsprüchen. Kopier den Text und schick ihn weiter, damit der Fehler behoben werden kann.
+            </p>
+            <Button
+              tone="ghost"
+              className="mt-2 w-full text-sm"
+              onClick={() => {
+                const text = protocolText(city.protocol!, APP_VERSION);
+                void navigator.clipboard?.writeText(text).then(() => setCopied('Kopiert.'), () => setCopied(text));
+                if (!navigator.clipboard) setCopied(text);
+              }}
+            >
+              Protokoll kopieren
+            </Button>
+            {copied && <pre className="mt-2 max-h-48 select-text overflow-auto whitespace-pre-wrap break-words text-xs">{copied}</pre>}
+          </div>
+        </>
+      )}
 
       <SectionTitle>Stadt</SectionTitle>
       <label className="block text-sm">

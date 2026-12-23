@@ -1,8 +1,9 @@
 /** Stadtkarte: sechs Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
-import { AGES, DISTRICTS, banners, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { AGES, DISTRICTS, banners, creatureById, creaturesInTown, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { houseShapes } from './art/houses';
 import { cartShapes, fountainShapes, landmarkShapes, lanternShapes, townHallShapes, treeShapes } from './art/landmarks';
+import { CreatureGroup } from './CreatureArt';
 import { Mist, MistDefs } from './Plot';
 
 /** Mittelpunkte der Viertel im Uhrzeigersinn; das Rathaus steht in der Mitte. */
@@ -46,9 +47,40 @@ export function districtStat(city: CityState, world: CityWorld, id: string, now:
 
 const plate = (x: number, y: number, r: number): string => `M${x} ${y - r / 2}L${x + r} ${y}L${x} ${y + r / 2}L${x - r} ${y}Z`;
 
-export function CityMap({ city, world, now, calm, onDistrict, onHall, burst }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; burst: { key: number; coins: number } | undefined }) {
+/** Feuerwerk über dem Rathaus; ohne Animationen als fertiges Bild. */
+function Fireworks({ calm }: { calm: boolean }) {
+  const shows: readonly (readonly [x: number, y: number, r: number, color: string, delay: number])[] = [
+    [180, 74, 34, '#fbbf24', 0],
+    [128, 104, 26, '#f472b6', 0.5],
+    [236, 98, 28, '#38bdf8', 0.9],
+    [156, 52, 22, '#a3e635', 1.4],
+    [212, 48, 24, '#c084fc', 1.8],
+  ];
+  return (
+    <g pointerEvents="none" data-testid="fireworks">
+      {shows.map(([x, y, r, color, delay]) => (
+        <g key={delay} transform={`translate(${x} ${y})`}>
+          <g className={calm ? '' : 'firework'} style={{ animationDelay: `${delay}s` }}>
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i * Math.PI) / 6;
+              return (
+                <g key={i}>
+                  <path d={`M${Math.cos(a) * r * 0.35} ${Math.sin(a) * r * 0.35}L${Math.cos(a) * r * 0.8} ${Math.sin(a) * r * 0.8}`} stroke={color} strokeWidth={2} strokeLinecap="round" />
+                  <circle cx={Math.cos(a) * r} cy={Math.sin(a) * r} r={1.8} fill={color} />
+                </g>
+              );
+            })}
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+export function CityMap({ city, world, now, calm, onDistrict, onHall, burst, party = false }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; burst: { key: number; coins: number } | undefined; party?: boolean }) {
   const has = (m: string) => city.milestones[m] !== undefined;
   const b = banners(city);
+  const guests = creaturesInTown(city, world);
   const press = (f: () => void) => ({
     role: 'button',
     tabIndex: 0,
@@ -97,6 +129,16 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst }: {
                 <Mist dense={s.fog / Math.max(1, s.built) > 0.25} calm={calm} />
               </g>
             )}
+            {guests
+              .filter((g) => world.skill(g.at)?.district === d.id)
+              .slice(0, 2)
+              .map((g, i) => (
+                <g key={g.id} transform={`translate(${x + (i ? -46 : 46)} ${y - 26}) scale(0.5)`} data-testid="map-creature">
+                  <g className={calm ? '' : 'creature-hop'} style={{ animationDelay: `${i * 0.7}s` }}>
+                    <CreatureGroup c={creatureById(g.id)!} />
+                  </g>
+                </g>
+              ))}
             <g transform={`translate(${x} ${y + 50})`}>
               <rect x={-66} y={-11} width={132} height={21} rx={10.5} fill="var(--c-surface)" stroke="var(--c-line)" />
               <text x={-58} y={4} fontSize={11} fontWeight={600} fill="var(--c-text)">
@@ -126,6 +168,22 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst }: {
               <Art shapes={lanternShapes()} />
             </g>
           ))}
+        {has('first-creature') && (
+          <g transform={`translate(${HALL[0] - 40} ${HALL[1] - 22}) rotate(-18)`} data-testid="net">
+            <path d="M0 6V30" stroke="#7a5630" strokeWidth={2.2} strokeLinecap="round" />
+            <path d="M-8 -2a8 8 0 1 0 16 0C8 6 4 12 0 14C-4 12 -8 6 -8 -2" fill="#ffffff" fillOpacity={0.35} stroke="#e8edf2" strokeWidth={0.8} />
+            <path d="M-6 3H6M-4 8H4M-3 -8V11M3 -8V11" stroke="#e8edf2" strokeWidth={0.7} />
+            <ellipse cy={-2} rx={8} ry={8} fill="none" stroke="#7a5630" strokeWidth={1.6} />
+          </g>
+        )}
+        {has('ten-creatures') && (
+          <g transform={`translate(${HALL[0] + 32} ${HALL[1] + 12})`} data-testid="statue-ten">
+            <path d="M-9 9L0 13.5L9 9V4L0 8.5L-9 4Z M-9 4L0 -.5L9 4L0 8.5Z" fill="#c9ced4" stroke="#6b7580" strokeWidth={0.8} />
+            <g transform="translate(0 -6) scale(0.42)" style={{ filter: 'grayscale(1) brightness(1.15)' }}>
+              <CreatureGroup c={creatureById('core/root-of-sum')!} />
+            </g>
+          </g>
+        )}
         {(b.pennants > 0 || b.banners > 0) && (
           <g transform={`translate(${HALL[0] + 34} ${HALL[1] - 34})`}>
             <path d="M0 0V34" stroke="#6b5a45" strokeWidth={1.4} />
@@ -150,6 +208,7 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst }: {
             </g>
           </g>
         ))}
+      {party && <Fireworks calm={calm} />}
       {burst && (
         <g key={burst.key} className="city-burst" pointerEvents="none">
           <text x={HALL[0]} y={HALL[1] - 62} textAnchor="middle" fontSize={22} fontWeight={800} fill="#ffd45e" stroke="#5a430c" strokeWidth={4} paintOrder="stroke">

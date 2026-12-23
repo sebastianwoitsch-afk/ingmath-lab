@@ -1,4 +1,5 @@
 /** Modul 5 „Zahlensysteme“: Dual, Oktal, Hexadezimal, Zweierkomplement. */
+import { NS_TRAPS } from './traps';
 import { NS_CALCULATOR } from './calculator';
 import { NS_WHY } from './why';
 import { NS_USES } from './uses';
@@ -34,6 +35,7 @@ export const numberSystemsModule: ModulePlugin = {
   uses: NS_USES,
   skills: NS_SKILLS,
   generators: NS_GENERATORS,
+  traps: NS_TRAPS,
   rules: NS_RULES,
   bugPatterns: NS_BUG_PATTERNS,
   targetForms: NS_TARGET_FORMS,
