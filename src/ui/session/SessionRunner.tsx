@@ -1,6 +1,6 @@
 /** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
-import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteLawCard, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, wrongAllowed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
+import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteLawCard, bestPass, dropPass, passesOf, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, wrongAllowed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
 import { isDaily, isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
 import { couldSlip, exerciseForItem, jobTitle } from '../../app/services/city';
 import { bumpStreak } from '../city/streak';
@@ -370,9 +370,15 @@ export function SessionRunner({
             coins: city.coins,
             paid,
             price: (level) => hintPrice(city, world, exercise.difficulty, level, nowMs()),
-            buy: async (level) => {
+            passes: (level) => passesOf(city, `hint${level}`).filter((l) => l >= exercise.difficulty).length,
+            buy: async (level, withPass) => {
               let ok = false;
               await updateCity((c, w, now) => {
+                if (withPass) {
+                  const pass = bestPass(c, `hint${level}`, exercise.difficulty);
+                  ok = pass !== undefined;
+                  return pass !== undefined ? dropPass(c, `hint${level}`, pass) : c;
+                }
                 const cost = hintPrice(c, w, exercise.difficulty, level, now);
                 ok = c.coins >= cost;
                 return ok ? { ...c, coins: c.coins - cost } : c;

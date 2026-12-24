@@ -8,6 +8,7 @@ import type { ModuleId } from '@core/ids';
 import type { Exercise } from '@core/learning/types';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
+import { examFocus } from '../../app/services/tracks';
 import { examReport, planExam, TASKS_FOR, type ExamAnswer, type ExamConfig } from '../../app/services/exam';
 import { exerciseFromPlan } from '../../app/services/exercises';
 import type { ExerciseOutcome } from '../../app/services/progress';
@@ -32,7 +33,12 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
   const nav = useKnowledgeNav();
   const modules = registry.modules();
   const [phase, setPhase] = useState<Phase>('setup');
-  const [picked, setPicked] = useState<readonly ModuleId[]>(modules.map((m) => m.manifest.id));
+  const [picked, setPicked] = useState<readonly ModuleId[]>(() => {
+    // Steht ein Klausurtermin an, sind seine Bereiche vorgewählt
+    const focus = examFocus(settings, Date.now());
+    const own = modules.map((m) => m.manifest.id).filter((id) => focus.includes(id));
+    return own.length ? own : modules.map((m) => m.manifest.id);
+  });
   const [minutes, setMinutes] = useState<ExamConfig['minutes']>(60);
   const [items, setItems] = useState<ReturnType<typeof planExam>>([]);
   const [index, setIndex] = useState(0);

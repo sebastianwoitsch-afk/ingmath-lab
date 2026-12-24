@@ -23,6 +23,8 @@ export interface District {
   readonly name: string;
   /** Leitgebäude je Zeitalter. */
   readonly landmarks: readonly [string, string, string, string, string, string];
+  /** Namen für Großprojekte. */
+  readonly projects: readonly string[];
   /** Namen für Bauaufträge. */
   readonly orders: readonly string[];
 }
@@ -32,36 +34,42 @@ export const DISTRICTS: readonly District[] = [
     id: 'st',
     name: 'Marktviertel',
     landmarks: ['Kornspeicher', 'Agora', 'Basar', 'Kaffeehaus der Versicherer', 'Börse', 'Handelszentrum'],
+    projects: ['Die neue Markthalle', 'Das Lagerhaus am Kai', 'Die Lotterie der Stadt'],
     orders: ['Der große Markttag', 'Die Schiffsversicherung', 'Das Losfest', 'Die Ernteschätzung', 'Der Vorrat für den Winter', 'Die Warenprüfung'],
   },
   {
     id: 'eq',
     name: 'Brückenviertel',
     landmarks: ['Schilfsteg', 'Steinbrücke', 'Schiffbrücke', 'Gewölbebrücke', 'Fachwerkbrücke', 'Schrägseilbrücke'],
+    projects: ['Die große Hängebrücke', 'Das Aquädukt', 'Die Zugbrücke am Hafen'],
     orders: ['Die Kettenbrücke', 'Der Pfeiler im Fluss', 'Die Waage am Zoll', 'Das Schleusentor', 'Der Steg zum Nordufer', 'Die gleiche Last'],
   },
   {
     id: 'fn',
     name: 'Verkehrsviertel',
     landmarks: ['Eselskarawane', 'Ruderhafen', 'Karawanserei', 'Segelhafen', 'Bahnhof', 'Logistikzentrum'],
+    projects: ['Die Bergbahn', 'Der Leuchtturm', 'Die Ringstraße'],
     orders: ['Der neue Fahrplan', 'Die Hafeneinfahrt', 'Die Steigung am Hang', 'Ebbe und Flut', 'Der Weg nach Osten', 'Die Kurve am Berg'],
   },
   {
     id: 'fr',
     name: 'Werkstattviertel',
     landmarks: ['Töpferei', 'Steinmetzhütte', 'Papiermühle', 'Uhrmacherei', 'Maschinenfabrik', '3D-Druck-Halle'],
+    projects: ['Die Turmuhr', 'Die Gießerei', 'Das Haus der Zünfte'],
     orders: ['Das Zahnrad der Turmuhr', 'Der passende Zuschnitt', 'Die Mischung für den Mörtel', 'Das Maß des Meisters', 'Die Werkbank', 'Die Ersatzteile'],
   },
   {
     id: 'pr',
     name: 'Energieviertel',
     landmarks: ['Schöpfbrunnen', 'Wassermühle', 'Windmühle', 'Dampfmaschine', 'Kraftwerk', 'Solarpark'],
+    projects: ['Der Staudamm', 'Das Heizhaus', 'Die Windkette am Hügel'],
     orders: ['Der höhere Damm', 'Das Mühlrad', 'Licht für die Gassen', 'Der Druck im Kessel', 'Der Vorratsspeicher', 'Der starke Wind'],
   },
   {
     id: 'ns',
     name: 'Botenviertel',
     landmarks: ['Feuerzeichen', 'Fackeltelegraf', 'Brieftaubenpost', 'Flügeltelegraf', 'Telegrafenamt', 'Glasfaserknoten'],
+    projects: ['Das Hauptpostamt', 'Der Signalturm', 'Das Archiv der Zeichen'],
     orders: ['Die geheime Nachricht', 'Die Signalkette', 'Der eilige Bote', 'Das neue Zeichenbuch', 'Die Prüfziffer', 'Der Turm am Horizont'],
   },
 ];
@@ -133,6 +141,16 @@ export const SCENES: readonly Scene[] = [
     ],
   },
   { id: 'university', lines: [{ who: 'mira', text: 'Drei Wege, ein Zeitalter, eine Entscheidung. Umlernen geht, aber nur einmal pro Woche. Und wer unsere Labs ausprobiert, forscht billiger.' }] },
+  { id: 'bank', lines: [{ who: 'null', text: 'Zwei Zinsarten, freie Laufzeit, ein Taschenrechner ist nicht vorgesehen. Welche wann besser ist, steht nirgends. Rechnen Sie es aus.' }] },
+  {
+    id: 'fair',
+    lines: [
+      { who: 'balduin', text: 'Jahrmarkt! Drei Buden, und an jeder hängt aus, wie die Chancen stehen. Mehr braucht man nicht, um sie zu durchschauen.' },
+      { who: 'null', text: 'Bezahlt wird das richtige Urteil. Wer setzt, tut es aus Vergnügen, nicht aus Berechnung. Es sei denn, er hat gerechnet.' },
+    ],
+  },
+  { id: 'ship', lines: [{ who: 'balduin', text: 'Das Handelsschiff liegt am Kontor. Drei Angebote, eins davon ist günstig, eins zu teuer. Der Kapitän sagt nicht, welches, also rechne nach.' }] },
+  { id: 'people', lines: [{ who: 'mira', text: 'Mit jedem Haus kommen Leute. Alle haben kleine Wünsche und eine Geschichte dazu, und die schreibe ich auf.' }] },
   {
     id: 'age-1',
     lines: [

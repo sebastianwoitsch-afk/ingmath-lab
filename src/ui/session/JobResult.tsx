@@ -23,6 +23,7 @@ function heading(s: JobSummary, strict: boolean): { icon: string; title: string;
   }
   if (s.risk && !s.passed) return { icon: '🌧️', title: s.lost ? `${s.lost} ${s.lost === 1 ? 'Stufe' : 'Stufen'} verloren` : 'Knapp daneben', text: `${got}, nötig waren ${s.need}. ${s.lost ? 'Das Haus ist jetzt eine Baustelle. Dein Lernstand bleibt unberührt.' : 'Die Versicherung hat das Haus gerettet, nur der Lohn entfällt.'}` };
   if (s.risk && s.orderDone) return { icon: '🏆', title: `Risiko ${s.risk} bestanden`, text: `${got}. Frau Null nickt. Zweimal.` };
+  if (s.orderDone?.big) return { icon: '🏗️', title: `Großprojekt „${s.orderDone.title}“ fertig`, text: `${got}. Die ganze Stadt ist zum Richtfest gekommen. Frau Null auch, aber dienstlich.` };
   if (s.orderDone) return { icon: '🏗️', title: `„${s.orderDone.title}“ ist fertig`, text: `${got}. Frau Null hat den Bau abgenommen.` };
   if (strict && !s.passed) return { icon: '📋', title: 'Noch nicht abgenommen', text: `${got}, nötig sind ${s.need ?? STAGE.pass}. Das kostet nichts: Du wiederholst nur diese Etappe, mit neuen Aufgaben.` };
   if (s.job.kind === 'small') return s.passed ? { icon: '🔨', title: 'Kleinauftrag erledigt', text: `${got}.` } : { icon: '🔨', title: 'Etappe zu Ende', text: `${got}. Den Abschlussbonus gibt es ab ${STAGE.pass} richtigen.` };
@@ -82,6 +83,11 @@ export function JobResult({ summary: s, strict, reached, events = [], next, onEx
             ))}
         </div>
         {s.chest && <ChestCard chest={s.chest} />}
+        {s.orderDone?.big && !!s.prints && (
+          <p className="w-full rounded-2xl border border-violet/40 bg-violet/10 p-3 text-left text-sm" data-testid="big-gift">
+            📐 Eine Blaupause für das Großprojekt. Jede Woche kommt ein neues dazu.
+          </p>
+        )}
         {s.gift && (
           <p className="w-full rounded-2xl border border-violet/40 bg-violet/10 p-3 text-left text-sm" data-testid="gift">
             {s.gift === 'coupon' ? '🎟️ Baugutschein: Er bezahlt den nächsten Ausbau dieses Hauses, sobald Lernstand und Fundament passen.' : '📐 Eine Blaupause für deine Wahrzeichen.'}

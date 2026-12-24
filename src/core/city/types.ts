@@ -28,6 +28,8 @@ export interface BuildOrder {
   readonly earned: number;
   /** Begonnene Abnahme mit Risiko. Sie bleibt bestehen, auch wenn die Sitzung verlassen wird. */
   readonly attempt?: RiskAttempt;
+  /** Großprojekt: Abschlussbonus nach jeder Etappe, am Ende eine Blaupause. */
+  readonly big?: boolean;
 }
 
 export type Risk = 0 | 1 | 2;
@@ -59,6 +61,8 @@ export interface RiskAttempt {
   readonly insured: boolean;
   /** Bezahlter Versicherungsbeitrag. */
   readonly fee: number;
+  /** Mit einem Schein vom Handelsschiff versichert (Stufe des Scheins). */
+  readonly pass?: number;
   readonly log: readonly JobEntry[];
   /** Stand der Nebelwesen vor der Abnahme (ein Einspruch stellt ihn wieder her). */
   readonly creatures?: Readonly<Record<string, CreatureState>>;
@@ -79,6 +83,7 @@ export interface Fall {
   readonly skillId: SkillId;
   readonly level: HouseLevel;
   readonly fee: number;
+  readonly pass?: number;
   readonly creatures?: Readonly<Record<string, CreatureState>>;
   readonly protocol: readonly ProtocolEntry[];
 }
@@ -192,7 +197,42 @@ export interface CityState {
   readonly decor?: Readonly<Record<string, string>>;
   /** Schmuck im Lager. */
   readonly stock?: Readonly<Record<string, number>>;
+  /* ── ab Lieferung 4a ── */
+  readonly bank?: Deposit;
+  readonly fair?: FairDay;
+  /** Gekaufte Angebote des liegenden Schiffs. */
+  readonly ship?: { readonly id: string; readonly bought: readonly number[] };
+  /** Scheine vom Handelsschiff: Stufen, bis zu denen sie gelten. */
+  readonly passes?: Readonly<Partial<Record<PassKind, readonly number[]>>>;
+  readonly residents?: Readonly<Record<string, { readonly since: EpochMs; readonly wishes: number }>>;
+  /** Woche des zuletzt angenommenen Großprojekts. */
+  readonly bigWeek?: string;
+  /** Fertige Großprojekte. */
+  readonly bigDone?: number;
 }
+
+/** Geldanlage; läuft immer nur eine. */
+export interface Deposit {
+  readonly kind: 'fixed' | 'compound';
+  readonly amount: number;
+  readonly days: number;
+  readonly start: EpochMs;
+}
+
+export type Verdict = 'bad' | 'fair' | 'good';
+
+export interface BoothRound {
+  readonly verdict: Verdict;
+  /** Erst gesetzt, wenn aufgelöst ist. */
+  readonly result?: { readonly correct: boolean; readonly wage: number; readonly hours: number; readonly stake: number; /** 0 = kein Treffer */ readonly factor: number; readonly won: number };
+}
+export interface FairDay {
+  readonly day: string;
+  readonly rounds: Readonly<Record<string, BoothRound>>;
+}
+
+/** Hinweis-Pakete nach Art und Versicherungsscheine. */
+export type PassKind = 'hint1' | 'hint2' | 'hint3' | 'insurance';
 
 export type Gear = 4 | 8 | 12;
 
@@ -236,4 +276,6 @@ export interface CityWorld {
   lairs?(bug: string): readonly string[];
   /** Ausprobierte Labs. */
   readonly labs?: number;
+  /** Viertel der nächsten Klausur: Aufträge kommen von dort. */
+  readonly focus?: readonly string[];
 }

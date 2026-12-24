@@ -178,6 +178,27 @@ export function withoutDaily(settings: Settings, id: SkillId): Settings {
   return { ...withSkillStatus(settings, [id], 'test'), accepted: (settings.accepted ?? []).filter((x) => x !== id) };
 }
 
+/** Volle Tage bis zur Klausur; der Klausurtag selbst zählt 0, danach ist der Termin vorbei. */
+export function daysToExam(settings: Pick<Settings, 'examPlan'>, now: number): number | undefined {
+  const [y, m, d] = (settings.examPlan?.date ?? '').split('-').map(Number);
+  if (!y || !m || !d) return undefined;
+  const days = Math.round((new Date(y, m - 1, d).getTime() - new Date(now).setHours(0, 0, 0, 0)) / 86_400_000);
+  return days >= 0 ? days : undefined;
+}
+
+/** Bereiche der nächsten Klausur, solange sie noch bevorsteht. */
+export const examFocus = (settings: Pick<Settings, 'examPlan'>, now: number): readonly string[] => (daysToExam(settings, now) === undefined ? [] : settings.examPlan!.modules);
+
+/** Alles, worauf die Skills dieser Bereiche aufbauen. */
+function foundationsOf(modules: ReadonlySet<string>): ReadonlySet<SkillId> {
+  const out = new Set<SkillId>();
+  const visit = (id: SkillId): void => {
+    for (const p of registry.skill(id)?.prerequisites ?? []) if (!out.has(p)) { out.add(p); visit(p); }
+  };
+  for (const s of registry.allSkills()) if (modules.has(s.moduleId)) visit(s.id);
+  return out;
+}
+
 export const SUGGEST_LATER_MS = 7 * 86_400_000;
 
 export const withSuggestLater = (settings: Settings, ids: readonly SkillId[], now: number): Settings => ({
@@ -187,12 +208,18 @@ export const withSuggestLater = (settings: Settings, ids: readonly SkillId[], no
 
 /** Vorschläge für neue Skills: auf „Lernen“, noch nicht aufgenommen, Voraussetzungen sitzen. */
 export function suggestSkills(settings: Settings, states: ReadonlyMap<SkillId, FSRSState>, retrievability: (s: FSRSState) => number, now: number, count: number): SkillId[] {
+  const focus = new Set(examFocus(settings, now));
   const graph = learnGraph(settings);
   const R = (id: SkillId): number => {
     const s = states.get(id);
     return s && s.phase !== 'new' ? retrievability(s) : 0;
   };
-  return graph.order.filter((id) => !isDaily(id, settings, states) && !((settings.suggestLater?.[id] ?? 0) > now) && generatorsFor(id, settings).length > 0 && isUnlocked(graph, id, R)).slice(0, count);
+  const open = graph.order.filter((id) => !isDaily(id, settings, states) && !((settings.suggestLater?.[id] ?? 0) > now) && generatorsFor(id, settings).length > 0 && isUnlocked(graph, id, R));
+  if (!focus.size) return open.slice(0, count);
+  // Vor einer Klausur: erst ihre Bereiche, dann Grundlagen dafür, dann der Rest
+  const base = foundationsOf(focus);
+  const rank = (id: SkillId): number => (focus.has(registry.skill(id)!.moduleId) ? 0 : base.has(id) ? 1 : 2);
+  return [...open].sort((a, b) => rank(a) - rank(b)).slice(0, count);
 }
 
 /** Voraussetzungen eines Skills, die noch nicht in der täglichen Übung sind. */

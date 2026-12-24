@@ -14,7 +14,9 @@ export interface TaskRules {
     readonly price: (level: 1 | 2 | 3) => number;
     /** Für diese Aufgabe schon bezahlt. */
     readonly paid: ReadonlySet<number>;
-    readonly buy: (level: 1 | 2 | 3) => Promise<boolean>;
+    readonly buy: (level: 1 | 2 | 3, withPass?: boolean) => Promise<boolean>;
+    /** Passende Scheine vom Handelsschiff. */
+    readonly passes?: (level: 1 | 2 | 3) => number;
   };
 }
 
@@ -42,6 +44,17 @@ export function useHintGate(): { ask: (level: Level, run: () => void) => void; o
   if (!open || !shop) return { ask, offer: null };
   const price = shop.price(open.level);
   const poor = shop.coins < price;
+  const passes = shop.passes?.(open.level) ?? 0;
+  const take = (withPass: boolean) => {
+    setBusy(true);
+    void shop
+      .buy(open.level, withPass)
+      .then((ok) => {
+        setOpen(undefined);
+        if (ok) open.run();
+      })
+      .finally(() => setBusy(false));
+  };
   return {
     ask,
     offer: (
@@ -52,22 +65,14 @@ export function useHintGate(): { ask: (level: Level, run: () => void) => void; o
             du hast <Coins n={shop.coins} />
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-muted">{poor ? 'Dafür reichen deine Münzen nicht. Im normalen Training sind alle Hinweise gratis.' : 'Gilt für die ganze Aufgabe. Ohne Hilfe gibt es am Ende den Meisterbonus.'}</p>
+        <p className="mt-0.5 text-xs text-muted">{passes ? 'Dein Schein vom Handelsschiff gilt hier. Er zählt wie ein gekaufter Hinweis.' : poor ? 'Dafür reichen deine Münzen nicht. Im normalen Training sind alle Hinweise gratis.' : 'Gilt für die ganze Aufgabe. Ohne Hilfe gibt es am Ende den Meisterbonus.'}</p>
+        {passes > 0 && (
+          <Button className="mt-2 w-full !min-h-10 !py-1 text-sm" disabled={busy} onClick={() => take(true)} data-testid="use-pass">
+            Schein einlösen (noch {passes})
+          </Button>
+        )}
         <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
-          <Button
-            className="!min-h-10 !py-1 text-sm"
-            disabled={poor || busy}
-            onClick={() => {
-              setBusy(true);
-              void shop
-                .buy(open.level)
-                .then((ok) => {
-                  setOpen(undefined);
-                  if (ok) open.run();
-                })
-                .finally(() => setBusy(false));
-            }}
-          >
+          <Button {...(passes ? { tone: 'ghost' as const } : {})} className="!min-h-10 !py-1 text-sm" disabled={poor || busy} onClick={() => take(false)}>
             Für <Coins n={price} /> kaufen
           </Button>
           <Button tone="quiet" className="!min-h-10 !py-1 text-sm" onClick={() => setOpen(undefined)}>

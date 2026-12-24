@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { dueLaws } from '../../app/services/laws';
 import { isLawOutOfPlan } from '../../app/services/tracks';
+import { ExamDate } from '../exam/ExamDate';
 import { Bar, Button, SectionTitle } from '../primitives';
 import { Art } from './art/Art';
 import { townHallShapes } from './art/landmarks';
@@ -133,6 +134,9 @@ export function HallSheet({ city, world, now, onJob, onLaws, onExam, onLandmarks
         </div>
         <p className="mt-2 text-xs text-muted">Dazu {BLUEPRINT.age} für jede bestandene Zeitalter-Prüfung und eine, wenn du Risiko 2 auf einem Haus der Stufe 5 bestehst.</p>
       </div>
+
+      <SectionTitle>Nächste Klausur</SectionTitle>
+      <ExamDate inCity />
 
       <SectionTitle>Diese Woche</SectionTitle>
       <div className="rounded-2xl border border-line p-3 text-sm">

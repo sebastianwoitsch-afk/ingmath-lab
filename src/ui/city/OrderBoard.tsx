@@ -1,10 +1,10 @@
 /** Auftragsbrett: offene Bauaufträge, Angebote des Tages und das dringendste Haus. */
-import { STAGE, byUrgency, fogForecast, landmarkDone, orderOffers, orderWage, takeOrder, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { BIG, STAGE, bigOffer, bigStep, byUrgency, comeback, fogForecast, landmarkDone, openOrders, orderOffers, orderWage, takeOrder, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
-import { orderTitles } from '../../app/services/city';
+import { orderTitles, projectTitles } from '../../app/services/city';
 import { Button, SectionTitle } from '../primitives';
 import { AcceptanceSheet } from './AcceptanceSheet';
 import { Coins } from './coins';
@@ -14,13 +14,17 @@ const title = (id: string): string => registry.skill(id as SkillId)?.title ?? id
 function OrderCard({ order, wage, action }: { order: BuildOrder; wage: (id: string) => number; action: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-line bg-surface p-3" data-testid="order">
-      <div className="text-[15px] font-semibold">{order.title}</div>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[15px] font-semibold">{order.title}</span>
+        {order.big && <span className="shrink-0 rounded-full bg-violet/15 px-2 py-0.5 text-xs font-medium text-violet">Großprojekt</span>}
+      </div>
+      {order.big && <p className="mt-0.5 text-xs text-muted">Abschlussbonus nach jeder Etappe, am Ende {BIG.prints === 1 ? 'eine Blaupause' : `${BIG.prints} Blaupausen`} 📐. Zeit hast du, so lange du willst.</p>}
       <ol className="mt-2 space-y-1.5 text-sm">
         {order.stages.map((s, i) => (
           <li key={i} className={`flex items-baseline gap-2 ${i < order.done ? 'text-muted' : ''}`}>
             <span className={`w-4 shrink-0 text-center ${i < order.done ? 'text-ok' : i === order.done ? 'text-accent' : 'text-muted'}`}>{i < order.done ? '✓' : i + 1}</span>
             <span className="min-w-0 flex-1">
-              {s.final ? 'Abnahme: ' : ''}
+              {order.big ? `${bigStep(order, i)}: ` : s.final ? 'Abnahme: ' : ''}
               {STAGE.tasks} × {title(s.skillId)}
             </span>
             <span className="shrink-0 text-xs text-muted">
@@ -44,10 +48,12 @@ export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CitySta
   const urgent = byUrgency(world, houses, now).filter((id) => weatherOf(world, id, now) !== 'clear');
   const offers = orderOffers(city, world, orderTitles, now);
   const forecast = fogForecast(city, world, now);
-  const full = city.orders.length >= STAGE.maxOpenOrders;
+  const big = bigOffer(city, world, projectTitles, now);
+  const back = comeback(city, world, now);
+  const full = openOrders(city) >= STAGE.maxOpenOrders;
   return (
     <div data-testid="orders">
-      {urgent.length > 0 && (
+      {!back && urgent.length > 0 && (
         <>
           <SectionTitle>Heute dran</SectionTitle>
           <div className="space-y-2">
@@ -112,6 +118,20 @@ export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CitySta
         </>
       )}
       {asked && <AcceptanceSheet order={asked} city={city} world={world} now={now} onJob={onJob} onClose={() => setAsking(undefined)} />}
+      {big && (
+        <>
+          <SectionTitle>Großprojekt der Woche</SectionTitle>
+          <OrderCard
+            order={big}
+            wage={wage}
+            action={
+              <Button tone="ghost" className="w-full" onClick={() => void updateCity((c, _w, t) => takeOrder(c, big, t))} data-testid="take-big">
+                Annehmen
+              </Button>
+            }
+          />
+        </>
+      )}
       {offers.length > 0 && (
         <>
           <SectionTitle>Angebote von heute</SectionTitle>

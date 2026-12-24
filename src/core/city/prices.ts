@@ -82,6 +82,24 @@ export const TRIP = { gears: [4, 8, 12], stages: 3, perWeek: 2, minHouses: 3 } a
 /** Münzen statt Rabatt, in Stadtstunden je Prozentsatz. */
 export const VOUCHER_HOURS: Readonly<Record<number, number>> = { 10: 0.5, 25: 1, 50: 3 };
 
+/** Bank: Zins je Tag, längste Laufzeit und Höchstbetrag in Stadtstunden. */
+export const BANK = { fixed: 0.02, compound: 0.018, maxDays: 28, maxHours: 48 } as const;
+
+/** Jahrmarkt: Lohn je richtigem Urteil und Einsatz am Tag für alle Buden zusammen, in Stadtstunden. */
+export const FAIR = { booths: 3, wageHours: 0.5, stakeHours: 2, stakes: [0.5, 1, 2] } as const;
+
+/** Handelsschiff: Lagerplätze je Sorte und Preisfaktoren (günstig, etwa normal, teuer). */
+export const SHIP = { slots: 5, cheap: [0.6, 0.65, 0.7, 0.75], normal: [0.95, 1], dear: [1.1, 1.15, 1.2, 1.25] } as const;
+
+/** Bewohner: Anteil der aktiven Häuser im Viertel, ab dem der erste, zweite und dritte einzieht. */
+export const RESIDENT_SHARE = [0, 0.25, 0.6] as const;
+
+/** Großprojekt: nötige Häuser, Etappen und Blaupausen am Ende. */
+export const BIG = { minHouses: 4, maxStages: 5, prints: 1 } as const;
+
+/** Rückkehrhilfe: ab so vielen Häusern im Nebel zeigt Balduin nur die wichtigsten. */
+export const COMEBACK = { fog: 5, show: 3 } as const;
+
 /** So viele Einträge behält das Fehlerprotokoll. */
 export const PROTOCOL_MAX = 30;
 

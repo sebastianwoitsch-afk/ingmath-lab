@@ -524,3 +524,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - Baustelle: Von den zwei nötigen richtigen Aufgaben muss mindestens eine zum Skill selbst gehören (`SITE.own`, `SITE.ownPass`; die eigenen Aufgaben stehen am Ende der Etappe).
 - Mini-Lektion: Die Schmierblatt-Aufgabe enthält den Fehler jetzt sicher. `slipperyTask` nimmt einen Aufgabentyp, der ihn hervorruft, sonst die Jagdaufgabe dazu.
 - `HUNT_ONLY`: neun Wesen, deren Fehler in keiner normalen Aufgabe möglich ist. Ihre Seite weist auf die Jagd hin. `app/creatures.test.ts` sucht alle Aufgabentypen danach ab.
+
+### Nachtrag 2.0.0-p18: Lieferung 4a der Rechenstadt
+
+- **Bank (`bank.ts`):** Eine Anlage als Zustand (`Deposit`), Zinsen werden erst bei der Auszahlung berechnet. Danach wächst nichts weiter.
+- **Jahrmarkt (`fair.ts`):** 47 Buden als Daten mit abgezählten Chancen (`num/den`), das Urteil vergleicht ganzzahlig. Drei Buden je Tag über `seeded('fair/…')`. Das Urteil wird sofort gespeichert, die Auflösung ebenfalls, Neuladen ändert also nichts.
+- **Handelsschiff (`ship.ts`):** `shipAt` bestimmt Schiff und Abfahrt aus dem Datum, `shipOffers` die Angebote. Scheine (`passes`) sind Listen von Stufen; eingelöst wird der kleinste passende. Ein Einspruch gibt einen Versicherungsschein zurück.
+- **Bewohner (`residents.ts`):** `moveIn` läuft bei jeder Änderung mit (`updateCity`). Wer eingezogen ist, bleibt.
+- **Großprojekte (`work.ts`):** ein `BuildOrder` mit `big`; zählt nicht zur Grenze von drei offenen Aufträgen, `bigWeek` begrenzt auf eines je Woche.
+- **Klausurtermin:** `settings.examPlan`; `examFocus` liefert die Bereiche, solange der Termin bevorsteht. `CityWorld.focus` steuert Aufträge und die ruhigen Häuser der Zeitwahl, `suggestSkills` nur die Reihenfolge.
+- **Rückkehr:** `comeback` gewichtet Häuser im Nebel nach verlorenem Einkommen und unterbrochenen Lieferketten.
+- **Prüfung:** `core/city/delivery4.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city4.py`.

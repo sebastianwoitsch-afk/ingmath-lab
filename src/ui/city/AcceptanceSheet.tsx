@@ -1,5 +1,5 @@
 /** Vor der Abnahme: eigene Stufe oder Risiko, mit Einsatz, Lohn und Versicherung. */
-import { riskOffer, startRisk, type BuildOrder, type CityJob, type CityState, type CityWorld, type Risk, type RiskOption } from '@core/city';
+import { bestPass, passesOf, riskOffer, startRisk, type BuildOrder, type CityJob, type CityState, type CityWorld, type Risk, type RiskOption } from '@core/city';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
@@ -18,9 +18,10 @@ export function AcceptanceSheet({ order, city, world, now, onJob, onClose }: { o
   const chosen = offer.options.find((o) => o.risk === risk) ?? offer.options[0]!;
   const level = city.houses[skillId]?.level ?? 1;
   const loss = Math.max(0, chosen.loss - (insured ? 1 : 0));
-  const poor = insured && risk > 0 && city.coins < offer.insurance;
+  const pass = bestPass(city, 'insurance', level);
+  const poor = insured && pass === undefined && risk > 0 && city.coins < offer.insurance;
   const begin = async () => {
-    if (risk) await updateCity((c, w, t) => startRisk(c, w, order.id, risk, insured, t));
+    if (risk) await updateCity((c, w, t) => startRisk(c, w, order.id, risk, insured, t, true));
     onClose();
     onJob({ kind: 'build', orderId: order.id, stage: order.done });
   };
@@ -62,7 +63,13 @@ export function AcceptanceSheet({ order, city, world, now, onJob, onClose }: { o
         <label className="mt-3 flex items-center gap-3 rounded-2xl border border-line p-3 text-sm">
           <input type="checkbox" checked={insured} onChange={(e) => setInsured(e.target.checked)} className="h-5 w-5 accent-[var(--c-accent)]" data-testid="insure" />
           <span className="min-w-0 flex-1">
-            Versicherung für <Coins n={offer.insurance} className="font-semibold" />
+            {pass === undefined ? (
+              <>
+                Versicherung für <Coins n={offer.insurance} className="font-semibold" />
+              </>
+            ) : (
+              <span data-testid="insurance-pass">Versicherung mit deinem Schein bis Stufe {pass} (du hast {passesOf(city, 'insurance').length})</span>
+            )}
             <span className="block text-xs text-muted">Erspart bei Misserfolg genau eine Stufe. Rechnerisch lohnt sie sich ab etwa 44 % Misserfolg.</span>
           </span>
         </label>

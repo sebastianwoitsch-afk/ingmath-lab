@@ -1,11 +1,13 @@
 /** Stadtkarte: sechs Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
-import { AGES, DISTRICTS, LANDMARKS, SETS, banners, creatureById, creaturesInTown, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { AGES, DISTRICTS, LANDMARKS, RESIDENTS, SETS, banners, creatureById, creaturesInTown, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { houseShapes } from './art/houses';
 import { cartShapes, fountainShapes, landmarkShapes, lanternShapes, townHallShapes, treeShapes } from './art/landmarks';
 import { monumentShapes } from './art/monuments';
+import { Boat, FerrisWheel } from './Boat';
 import { CreatureGroup } from './CreatureArt';
 import { Figure } from './Figure';
+import { Person } from './Person';
 import { Mist, MistDefs } from './Plot';
 
 /** Mittelpunkte der Viertel im Uhrzeigersinn; das Rathaus steht in der Mitte. */
@@ -100,7 +102,7 @@ function Fireworks({ calm }: { calm: boolean }) {
   );
 }
 
-export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark, burst, party = false }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; onLandmark?: () => void; burst: { key: number; coins: number } | undefined; party?: boolean }) {
+export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark, onShip, onFair, burst, party = false }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; onLandmark?: () => void; onShip?: () => void; onFair?: () => void; burst: { key: number; coins: number } | undefined; party?: boolean }) {
   const has = (m: string) => city.milestones[m] !== undefined;
   const b = banners(city);
   const guests = creaturesInTown(city, world);
@@ -125,7 +127,7 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
       {Object.values(POS).map(([x, y]) => (
         <path key={`${x}/${y}`} d={`M${HALL[0]} ${HALL[1] + 8}L${x} ${y + 10}`} stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
       ))}
-      {([[16, 134, 0], [344, 128, 3], [180, 34, 2], [16, 396], [346, 392], [180, 392], [150, 120, 1], [212, 128, 1]] as const).filter(([, , a]) => a === undefined || !city.landmarks?.[a]).map(([x, y]) => (
+      {([[16, 134, 0], [344, 128, 3], [180, 34, 2], [16, 396], [346, 392], [150, 120, 1], [212, 128, 1]] as const).filter(([, , a]) => a === undefined || !city.landmarks?.[a]).map(([x, y]) => (
         <g key={`${x}/${y}`} transform={`translate(${x} ${y})`}>
           <Art shapes={treeShapes()} />
         </g>
@@ -162,6 +164,11 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
                   </g>
                 </g>
               ))}
+            {RESIDENTS.filter((r) => r.district === d.id && city.residents?.[r.id]).map((r) => (
+              <g key={r.id} transform={`translate(${x + [-34, 34, -48][r.order]!} ${y + [36, 37, 30][r.order]!}) scale(0.7)`} data-testid="resident">
+                <Person id={r.id} />
+              </g>
+            ))}
             <g transform={`translate(${x} ${y + 50})`}>
               <rect x={-66} y={-11} width={132} height={21} rx={10.5} fill="var(--c-surface)" stroke="var(--c-line)" />
               <text x={-58} y={4} fontSize={11} fontWeight={600} fill="var(--c-text)">
@@ -185,6 +192,24 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
           </g>
         );
       })}
+      {onShip && (
+        <g {...press(onShip)} aria-label="Handelsschiff am Kontor" data-testid="map-ship">
+          <rect x={158} y={262} width={44} height={34} fill="transparent" />
+          <g transform="translate(180 287)">
+            <g className={calm ? '' : 'city-boat'}>
+              <Boat />
+            </g>
+          </g>
+        </g>
+      )}
+      {onFair && (
+        <g {...press(onFair)} aria-label="Jahrmarkt" data-testid="map-fair">
+          <rect x={158} y={366} width={48} height={42} fill="transparent" />
+          <g transform="translate(178 402)">
+            <FerrisWheel calm={calm} />
+          </g>
+        </g>
+      )}
       <g {...press(onHall)} aria-label={`Rathaus: ${AGES[city.age]!.townHall}`} data-testid="town-hall">
         <rect x={128} y={150} width={104} height={96} fill="transparent" />
         <path className="plate" d={plate(HALL[0], HALL[1], 56)} fill="var(--city-square)" stroke="var(--city-road)" strokeWidth={1.5} />
@@ -215,6 +240,13 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
             <circle r={5.4} fill="#d99a1c" stroke="#7a5208" strokeWidth={0.8} />
             <circle r={3.9} fill="#f5c451" />
             <path d="M-2 0.2L-0.6 1.8L2.2 -1.6" fill="none" stroke="#6b4408" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
+        {has('big-project') && (
+          <g transform={`translate(${HALL[0] - 13} ${HALL[1] + 8})`} data-testid="wreath">
+            <circle r={4.6} fill="none" stroke="#3f7a3a" strokeWidth={2.6} />
+            <circle r={4.6} fill="none" stroke="#7fbf6a" strokeWidth={1} strokeDasharray="1.4 2.2" />
+            <path d="M0 4.4L-2.4 9M0 4.4L2.4 9" stroke="#d0483f" strokeWidth={1.4} strokeLinecap="round" />
           </g>
         )}
         {SETS.map((s, i) =>

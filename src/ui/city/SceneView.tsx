@@ -5,7 +5,7 @@ import { useBackLayer } from '../nav/backstack';
 import { Button } from '../primitives';
 
 /** Schlichte Porträts: Bauhelm, Brille und Dutt, Null-Ohrringe. */
-function Portrait({ who }: { who: Speaker }) {
+export function Portrait({ who }: { who: Speaker }) {
   if (who === 'story')
     return (
       <svg viewBox="0 0 64 64" className="h-20 w-20" aria-hidden>

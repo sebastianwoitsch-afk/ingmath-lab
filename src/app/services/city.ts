@@ -1,5 +1,5 @@
 /** Verbindet die Rechenstadt mit Lernstand, Lerninhalten und Aufgaben. */
-import { CREATURES, DISTRICTS, SITE, STAGE, STATIONS, creatureById, districtById, examSkills, isStrict, riskOf, riskOption, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { CREATURES, DISTRICTS, SITE, STAGE, STATIONS, bigStep, creatureById, districtById, examSkills, isStrict, riskOf, riskOption, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
@@ -7,9 +7,9 @@ import type { Settings } from '@core/persistence/schema';
 import { registry } from '../registry';
 import { sheetForSkill } from './sheets';
 import { exerciseFromPlan } from './exercises';
-import { generatorsFor, isDaily, isSkillLearning } from './tracks';
+import { examFocus, generatorsFor, isDaily, isSkillLearning } from './tracks';
 
-type CitySettings = Pick<Settings, 'skillStatus' | 'accepted' | 'disabledGenerators' | 'labsTried'>;
+type CitySettings = Pick<Settings, 'skillStatus' | 'accepted' | 'disabledGenerators' | 'labsTried' | 'examPlan'>;
 
 let cached: Pick<CityWorld, 'skills'> & { byId: ReadonlyMap<string, CityWorld['skills'][number]> };
 
@@ -61,7 +61,7 @@ export function couldSlip(e: Exercise, bug: string): boolean {
   return lines.some((l) => pattern.applicableTo.includes(l.kind) && pattern.mutate(l.ast).length > 0);
 }
 
-export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, FSRSState>): CityWorld {
+export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, FSRSState>, now = Date.now()): CityWorld {
   const { skills, byId } = citySkills();
   return {
     skills,
@@ -70,10 +70,12 @@ export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, F
     daily: (id) => isDaily(id as SkillId, settings, states),
     state: (id) => states.get(id as SkillId),
     labs: new Set(settings.labsTried).size,
+    focus: examFocus(settings, now),
     lairs: (bug) => (lairMap().get(bug) ?? []).filter((id) => isDaily(id as SkillId, settings, states)),
   };
 }
 
+export const projectTitles = (district: string): readonly string[] => (districtById(district) ?? DISTRICTS[0]!).projects;
 export const orderTitles = (district: string): readonly string[] => districtById(district)?.orders ?? DISTRICTS[0]!.orders;
 
 const nearest = (gen: ExerciseGenerator, want: number): DifficultyLevel => gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
@@ -186,5 +188,6 @@ export function jobTitle(job: CityJob, city: CityState | undefined): { readonly 
   if (job.kind === 'trip') return { title: 'Expedition', sub: `Station ${job.stage + 1}/3: ${STATIONS[job.stage] ?? ''}` };
   const o = city?.orders.find((x) => x.id === job.orderId);
   const risk = riskOf(o);
+  if (o?.big && !isStrict(city, job)) return { title: o.title, sub: `Großprojekt, ${bigStep(o, job.stage)} (${job.stage + 1} von ${o.stages.length})` };
   return { title: o?.title ?? 'Bauauftrag', sub: isStrict(city, job) ? `Abnahme${risk ? ` mit Risiko ${risk}` : ''}, nur Denkanstoß` : `Etappe ${job.stage + 1} von ${o?.stages.length ?? '?'}` };
 }

@@ -3,12 +3,13 @@ import type { SkillId } from '../ids';
 import type { Rng } from '../learning/types';
 import { ageProgress } from './build';
 import { putOnSale } from './archive';
-import { finishFactor, masterFactor, orderBonus, thirdTryOpen } from './bonus';
+import { chainBonus, finishFactor, masterFactor, orderBonus, thirdTryOpen } from './bonus';
 import { creditAges } from './blueprints';
 import { openChest, type ChestResult } from './trip';
 import { creaturesInTown } from './creatures';
-import { accrue, weatherOf } from './income';
-import { EXAM_STAGES, PARTY_HOUSES, PENNANTS_PER_BANNER, PRICES, SITE, STAGE, WEEK_DAYS, type Age } from './prices';
+import { accrue, chainOf, weatherOf } from './income';
+import { hash } from './seed';
+import { BIG, COMEBACK, EXAM_STAGES, PARTY_HOUSES, PENNANTS_PER_BANNER, PRICES, SITE, STAGE, WEEK_DAYS, type Age } from './prices';
 import { applyFall, grantCoupon, rebuild, riskOf, riskOption } from './risk';
 import { dayKey, ms, weekKey } from './time';
 import type { BuildOrder, CityState, CityWorld, JobEntry, Risk } from './types';
@@ -134,7 +135,7 @@ export interface JobSummary {
   readonly gift?: 'coupon' | 'blueprint';
   /** Baustelle ganz fertig. */
   readonly rebuilt?: boolean;
-  /** Blaupausen für ein neues Zeitalter. */
+  /** Blaupausen für ein neues Zeitalter oder ein Großprojekt. */
   readonly prints?: number;
   /** Truhe der Expedition. */
   readonly chest?: ChestResult;
@@ -207,14 +208,18 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
   const normal = Math.round(wage / PRICES.riskFactor[risk]!);
   const next: BuildOrder = { ...open, done: order.done + 1, clean: order.clean && clean, earned: order.earned + normal };
   const paid = strict ? { ...c, coins: c.coins + wage } : c;
-  if (next.done < next.stages.length) return { city: { ...paid, orders: paid.orders.map((o) => (o.id === next.id ? next : o)) }, summary: { ...base, wage, passed: true } };
+  if (next.done < next.stages.length) {
+    // Großprojekte zahlen den Abschlussbonus nach jeder Etappe, sonst wären sie schlechter als Kleinaufträge
+    const stageBonus = order.big && enough ? Math.round(orderWage(c, world, c.houses[order.stages[order.done]!.skillId]?.level ?? 1, now, 'build') * finishFactor(c)) : 0;
+    return { city: { ...paid, coins: paid.coins + stageBonus, orders: paid.orders.map((o) => (o.id === next.id ? next : o)) }, summary: { ...base, wage, passed: true, finishBonus: stageBonus } };
+  }
   const finishBonus = Math.round(orderWage(c, world, c.houses[target]?.level ?? 1, now, 'build') * finishFactor(c));
   const masterBonus = next.clean ? Math.round(next.earned * masterFactor(c)) : 0;
-  const done = { ...paid, coins: paid.coins + finishBonus + masterBonus, orders: paid.orders.filter((o) => o.id !== next.id) };
+  const done = { ...paid, coins: paid.coins + finishBonus + masterBonus, orders: paid.orders.filter((o) => o.id !== next.id), ...(order.big ? { bigDone: (paid.bigDone ?? 0) + 1, blueprints: (paid.blueprints ?? 0) + BIG.prints } : {}) };
   const g = risk === 2 ? grantCoupon(done, target, now) : { city: done };
   return {
     city: g.city,
-    summary: { ...base, wage, passed: true, need, finishBonus, masterBonus, orderDone: next, ...(risk ? { risk } : {}), ...('gift' in g && g.gift ? { gift: g.gift } : {}) },
+    summary: { ...base, wage, passed: true, need, finishBonus, masterBonus, orderDone: next, ...(order.big ? { prints: BIG.prints } : {}), ...(risk ? { risk } : {}), ...('gift' in g && g.gift ? { gift: g.gift } : {}) },
   };
 }
 
@@ -246,7 +251,7 @@ export function planVisit(city: CityState, world: CityWorld, minutes: 2 | 5 | 15
   const stages: CityJob[] = city.orders.filter((o) => !o.stages[o.done]!.final).map((o) => ({ kind: 'build', orderId: o.id, stage: o.done }));
   const hunts: CityJob[] = creaturesInTown(city, world).map((x) => ({ kind: 'hunt', creature: x.id, skillId: x.at as SkillId }));
   const trip: CityJob[] = city.trip ? [{ kind: 'trip', id: city.trip.id, stage: city.trip.done }] : [];
-  const calm = houses.filter((id) => !foggy.includes(id));
+  const calm = houses.filter((id) => !foggy.includes(id)).sort((a, b) => off(world, a) - off(world, b));
   const all = [...small(foggy[0]), ...sites.slice(0, 1), ...stages.slice(0, 1), ...trip, ...hunts.slice(0, 1), ...foggy.slice(1).flatMap((id) => small(id)), ...calm.flatMap((id) => small(id))];
   return all.slice(0, minutes === 5 ? 1 : 3);
 }
@@ -268,24 +273,26 @@ const URGENCY = { fog: 0, haze: 1, clear: 2 } as const;
 export const byUrgency = (world: CityWorld, ids: readonly SkillId[], now: number): SkillId[] =>
   [...ids].sort((a, b) => URGENCY[weatherOf(world, a, now)] - URGENCY[weatherOf(world, b, now)] || (world.state(a)?.due ?? 0) - (world.state(b)?.due ?? 0));
 
-const hash = (s: string): number => [...s].reduce((h, ch) => (Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0), 0x811c9dc5);
-
 /**
  * Bauaufträge des Tages: Zulieferer zuerst, am Ende die Abnahme am Zielhaus.
  * `titles` liefert die Namen je Viertel. Gleicher Tag und gleiche Stadt ergeben dieselben Angebote.
  */
+/** Häuser aus den Vierteln der nächsten Klausur zuerst. */
+const off = (world: CityWorld, id: string): number => (world.focus?.length && !world.focus.includes(world.skill(id)!.district) ? 1 : 0);
+
 export function orderOffers(city: CityState, world: CityWorld, titles: (district: string) => readonly string[], now: number, count = 2): readonly BuildOrder[] {
   const day = dayKey(now);
   const taken = city.offersTaken.day === day ? city.offersTaken.ids : [];
   const houses = workHouses(city, world);
   if (houses.length < 2) return [];
-  const pool = [...houses].sort((a, b) => hash(day + a) - hash(day + b));
+  const pool = [...houses].sort((a, b) => off(world, a) - off(world, b) || hash(day + a) - hash(day + b));
   const offers: BuildOrder[] = [];
   const districts = new Set<string>();
   for (const target of pool) {
     if (offers.length >= count) break;
     const skill = world.skill(target)!;
-    if (districts.has(skill.district)) continue;
+    // Vor einer Klausur dürfen beide Angebote aus demselben Viertel kommen
+    if (districts.has(skill.district) && !world.focus?.includes(skill.district)) continue;
     const suppliers = skill.prerequisites.filter((p) => houses.includes(p));
     const neighbours = houses.filter((h) => h !== target && !suppliers.includes(h) && world.skill(h)!.district === skill.district);
     const before = byUrgency(world, [...new Set([...suppliers, ...neighbours])], now).slice(0, 2);
@@ -307,8 +314,49 @@ export function orderOffers(city: CityState, world: CityWorld, titles: (district
   return offers;
 }
 
+/** Offene Bauaufträge ohne das Großprojekt; nur sie sind begrenzt. */
+export const openOrders = (city: CityState): number => city.orders.filter((o) => !o.big).length;
+
+/** Namen der Etappen eines Großprojekts; die letzte ist immer die Abnahme. */
+export const BIG_STEPS = ['Vermessen', 'Fundament', 'Rohbau', 'Innenausbau', 'Abnahme'] as const;
+export const bigStep = (order: BuildOrder, i: number): string => (i === order.stages.length - 1 ? BIG_STEPS[4] : BIG_STEPS[i]!);
+
+/** Großprojekt der Woche: vier bis fünf Etappen rund um ein Haus, vom Zulieferer bis zur Abnahme. */
+export function bigOffer(city: CityState, world: CityWorld, titles: (district: string) => readonly string[], now: number): BuildOrder | undefined {
+  const week = weekKey(now);
+  const houses = workHouses(city, world);
+  if (city.bigWeek === week || city.orders.some((o) => o.big) || houses.length < BIG.minHouses) return undefined;
+  const target = [...houses].sort((a, b) => off(world, a) - off(world, b) || hash(week + a) - hash(week + b))[0]!;
+  const skill = world.skill(target)!;
+  const near = (id: SkillId): number => {
+    const s = world.skill(id)!;
+    return skill.prerequisites.includes(id) ? 0 : s.lane === skill.lane ? 1 : s.district === skill.district ? 2 : 3;
+  };
+  const before = byUrgency(world, houses.filter((h) => h !== target), now).sort((a, b) => near(a) - near(b)).slice(0, BIG.maxStages - 1);
+  // In Lernreihenfolge bauen: Grundlagen zuerst
+  const order = world.skills.map((s) => s.id).filter((id) => before.includes(id));
+  const names = titles(skill.district);
+  return { id: `big/${week}`, big: true, title: names[hash(week + target) % names.length] ?? 'Großprojekt', district: skill.district, stages: [...order.map((skillId) => ({ skillId, final: false })), { skillId: target, final: true }], done: 0, clean: true, earned: 0 };
+}
+
+/**
+ * Rückkehr nach einer Pause: Liegt vieles im Nebel, die Häuser, bei denen eine Aufgabe am meisten bringt.
+ * Gezählt wird das verlorene Einkommen am Haus selbst und der Kettenbonus bei allem, was es beliefert.
+ */
+export function comeback(city: CityState, world: CityWorld, now: number): { readonly houses: readonly SkillId[]; readonly more: number } | undefined {
+  const foggy = workHouses(city, world).filter((id) => weatherOf(world, id, now) === 'fog');
+  if (foggy.length < COMEBACK.fog) return undefined;
+  const base = (id: string): number => PRICES.houseIncome[city.houses[id]?.level ?? 0]!;
+  const gain = (id: SkillId): number =>
+    base(id) * PRICES.fogFactor +
+    world.skills.filter((s) => s.prerequisites.includes(id) && city.houses[s.id] && world.daily(s.id) && chainOf(city, world, s.id, now).state === 'fog').reduce((sum, s) => sum + base(s.id) * chainBonus(city), 0);
+  const houses = [...foggy].sort((a, b) => gain(b) - gain(a) || (world.state(a)?.due ?? 0) - (world.state(b)?.due ?? 0)).slice(0, COMEBACK.show);
+  return { houses, more: foggy.length - houses.length };
+}
+
 export function takeOrder(city: CityState, offer: BuildOrder, now: number): CityState {
-  if (city.orders.length >= STAGE.maxOpenOrders || city.orders.some((o) => o.id === offer.id)) return city;
+  if (offer.big) return city.bigWeek === weekKey(now) || city.orders.some((o) => o.big) ? city : { ...city, orders: [...city.orders, offer], bigWeek: weekKey(now) };
+  if (openOrders(city) >= STAGE.maxOpenOrders || city.orders.some((o) => o.id === offer.id)) return city;
   const day = dayKey(now);
   const ids = city.offersTaken.day === day ? city.offersTaken.ids : [];
   return { ...city, orders: [...city.orders, offer], offersTaken: { day, ids: [...ids, offer.id] } };

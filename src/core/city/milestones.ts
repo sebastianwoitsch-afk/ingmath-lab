@@ -46,6 +46,7 @@ export const MILESTONES: readonly Milestone[] = [
   { id: 'lane-three', title: 'Eine ganze Gasse steht auf Stufe 3', reward: 'Bäume und Pflaster', reached: laneAtThree },
   { id: 'rebuilt', title: 'Ein Rückschlag ist wieder aufgebaut', reward: 'Balduins Helm', reached: ({ city }) => (city.rebuilt ?? 0) > 0 },
   { id: 'inspection', title: 'Eine Große Inspektion bis zum Ende durchgehalten', reward: 'Ehrenplakette am Rathaus', reached: ({ city }) => (city.inspection?.count ?? 0) > 0 },
+  { id: 'big-project', title: 'Das erste Großprojekt ist fertig', reward: 'Richtkranz am Rathaus', reached: ({ city }) => (city.bigDone ?? 0) > 0 },
   { id: 'golden-page', title: 'Ohne das Schema geschafft, das du früher brauchtest', reward: 'goldene Seite im Archiv', reached: ({ city }) => Object.values(city.schemeUse ?? {}).some((u) => u.golden) },
   { id: 'ten-creatures', title: '10 Nebelwesen sind gefangen', reward: 'Statue „Der Wurzelspalter“', reached: ({ city }) => caughtCount(city) >= 10 },
   age(2, 'Bagdad erreicht', 'Rathaus als Kuppelbau und 2 Blaupausen'),

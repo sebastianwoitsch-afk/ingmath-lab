@@ -3,6 +3,7 @@ import type { SkillId } from '../ids';
 import { insuranceCut } from './bonus';
 import { accrue, weatherOf } from './income';
 import { PRICES, PROTOCOL_MAX, SITE, STAGE, type HouseLevel } from './prices';
+import { addPass, bestPass, dropPass } from './ship';
 import { dayKey, ms } from './time';
 import type { BuildOrder, CityState, CityWorld, JobEntry, ProtocolEntry, Risk } from './types';
 import { orderWage, wageFor } from './wage';
@@ -57,15 +58,17 @@ export const insuranceFee = (city: CityState, world: CityWorld, skillId: string,
 export const riskOf = (order: BuildOrder | undefined): Risk => order?.attempt?.risk ?? 0;
 
 /** Legt Risiko und Versicherung fest. Danach steht beides, auch wenn die Sitzung verlassen wird. */
-export function startRisk(city: CityState, world: CityWorld, orderId: string, risk: Risk, insured: boolean, now: number): CityState {
+export function startRisk(city: CityState, world: CityWorld, orderId: string, risk: Risk, insured: boolean, now: number, usePass = false): CityState {
   const order = city.orders.find((o) => o.id === orderId);
   const stage = order?.stages[order.done];
   if (!order || !stage?.final || order.attempt || risk === 0 || city.sites?.[stage.skillId]) return city;
   const offer = riskOffer(city, world, stage.skillId, now);
-  const fee = insured ? offer.insurance : 0;
+  const pass = insured && usePass ? bestPass(city, 'insurance', city.houses[stage.skillId]?.level ?? 1) : undefined;
+  const fee = insured && pass === undefined ? offer.insurance : 0;
   if (offer.foggy || !offer.options.some((o) => o.risk === risk) || city.coins < fee) return city;
-  const attempt = { risk, insured, fee, log: [], ...(city.creatures ? { creatures: city.creatures } : {}) };
-  return { ...city, coins: city.coins - fee, orders: city.orders.map((o) => (o.id === orderId ? { ...o, attempt } : o)) };
+  const attempt = { risk, insured, fee, ...(pass !== undefined ? { pass } : {}), log: [], ...(city.creatures ? { creatures: city.creatures } : {}) };
+  const c = pass !== undefined ? dropPass(city, 'insurance', pass) : city;
+  return { ...c, coins: c.coins - fee, orders: city.orders.map((o) => (o.id === orderId ? { ...o, attempt } : o)) };
 }
 
 /** Rückschlag: Das Haus fällt, daraus wird eine Baustelle. Ruft man nur mit laufender Abnahme auf. */
@@ -87,7 +90,7 @@ export function applyFall(city: CityState, order: BuildOrder, log: readonly JobE
       orders,
       houses: { ...city.houses, [skillId]: { ...house, level: after } },
       sites: { ...city.sites, [skillId]: { lost, done: 0, since: ms(now), ...(bug ? { bug } : {}) } },
-      fall: { at: ms(now), skillId, level, fee: attempt?.fee ?? 0, ...(attempt?.creatures ? { creatures: attempt.creatures } : {}), protocol: failed.flatMap((e) => (e.protocol ? [e.protocol] : [])) },
+      fall: { at: ms(now), skillId, level, fee: attempt?.fee ?? 0, ...(attempt?.pass !== undefined ? { pass: attempt.pass } : {}), ...(attempt?.creatures ? { creatures: attempt.creatures } : {}), protocol: failed.flatMap((e) => (e.protocol ? [e.protocol] : [])) },
     },
   };
 }
@@ -106,8 +109,9 @@ export function appeal(city: CityState, world: CityWorld, now: number): CityStat
   const c = accrue(city, world, now);
   const { fall: _f, sites, ...rest } = c;
   const { [f.skillId]: _site, ...others } = sites ?? {};
+  const back = f.pass !== undefined ? addPass(rest, 'insurance', f.pass) : rest;
   return {
-    ...rest,
+    ...back,
     coins: rest.coins + f.fee,
     houses: { ...rest.houses, [f.skillId]: { ...rest.houses[f.skillId]!, level: f.level } },
     sites: others,

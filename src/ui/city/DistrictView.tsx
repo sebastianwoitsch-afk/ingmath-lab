@@ -1,5 +1,5 @@
 /** Ein Viertel von nahem: Gassen (Themenkarten) mit ihren Häusern. */
-import { arrange, creatureById, districtById, statueOf, swapPlaces, type CityState, type CityWorld } from '@core/city';
+import { RESIDENTS, arrange, creatureById, districtById, statueOf, swapPlaces, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
@@ -11,6 +11,8 @@ import { Art } from './art/Art';
 import { decorShapes } from './art/decor';
 import { CreatureGroup } from './CreatureArt';
 import { DecorSheet } from './DecorSheet';
+import { PeopleSheet } from './PeopleSheet';
+import { PersonArt } from './Person';
 import { landmarkShapes, lanternShapes, treeShapes } from './art/landmarks';
 import { districtStat } from './CityMap';
 import { MistDefs, PlotArt, plotKind } from './Plot';
@@ -24,6 +26,8 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
   const [edit, setEdit] = useState(false);
   const [from, setFrom] = useState<string>();
   const [slot, setSlot] = useState<string>();
+  const [person, setPerson] = useState<string>();
+  const people = RESIDENTS.filter((r) => r.district === id && city.residents?.[r.id]);
   const d = districtById(id)!;
   const stat = districtStat(city, world, id, now);
   // Ganz ausgeblendete Skills erscheinen nur, wenn dort schon ein Haus steht
@@ -89,6 +93,17 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
           </svg>
           <figcaption className="absolute left-3 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs">{d.landmarks[city.age]}</figcaption>
         </figure>
+        {people.length > 0 && !edit && (
+          <div className="mt-2 flex gap-2" data-testid="people">
+            {people.map((r) => (
+              <button key={r.id} type="button" onClick={() => setPerson(r.id)} className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-1 text-left active:bg-surface2" aria-label={`${r.name}, ${r.job}`}>
+                <PersonArt id={r.id} className="h-9 w-7 shrink-0" />
+                <span className="min-w-0 truncate text-xs">{r.name.split(' ')[0]}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {person && <PeopleSheet city={city} world={world} now={now} district={id} start={person} onClose={() => setPerson(undefined)} />}
         {edit && (
           <p className="mt-2 rounded-2xl border border-accent/40 bg-accent/10 p-2.5 text-sm" role="status" data-testid="edit-hint">
             {from === undefined ? 'Tippe zwei Grundstücke nacheinander an, dann tauschen sie den Platz. Auf ein ＋ stellst du Schmuck.' : `${registry.skill(at.get(from) as SkillId)?.title} ausgewählt. Tippe jetzt den neuen Platz an.`}

@@ -1,0 +1,117 @@
+/** Bewohner: 18 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+import { addStock, decorById } from './design';
+import { cityHour, isResting } from './income';
+import { RESIDENT_SHARE } from './prices';
+import { ms } from './time';
+import type { CityState, CityWorld } from './types';
+
+export interface Wish {
+  readonly text: string;
+  readonly hours: number;
+  /** Dankeschön: ein Schmuckteil fürs Lager. */
+  readonly gift: string;
+  /** Das Stück Geschichte danach. */
+  readonly story: string;
+}
+export interface Resident {
+  readonly id: string;
+  readonly district: string;
+  /** 0 = zieht mit dem ersten Haus ein. */
+  readonly order: 0 | 1 | 2;
+  readonly name: string;
+  readonly job: string;
+  readonly intro: string;
+  readonly wishes: readonly [Wish, Wish];
+}
+
+const w = (text: string, hours: number, gift: string, story: string): Wish => ({ text, hours, gift, story });
+const r = (id: string, order: 0 | 1 | 2, name: string, job: string, intro: string, a: Wish, b: Wish): Resident => ({ id, district: id.slice(0, 2), order, name, job, intro, wishes: [a, b] });
+
+export const RESIDENTS: readonly Resident[] = [
+  r('st-otto', 0, 'Otto Anteil', 'Marktschreier', 'Ich sage nie „alle“, ich sage „höchstwahrscheinlich alle“. Seitdem gibt es weniger Beschwerden.',
+    w('Eine Bank neben meinem Stand. Rufen macht müde.', 2, 'bench', 'Otto rief früher Lose aus. An dem Tag, als er ausrechnete, wie selten eines gewinnt, wechselte er zu Gemüse.'),
+    w('Einen Brunnen, damit die Leute länger bleiben.', 5, 'fountain', 'Am Brunnen führt Otto jetzt eine Strichliste: Wer bleibt stehen, wer kauft? Er nennt es „die ehrlichste Zahl der Stadt“.')),
+  r('st-ida', 1, 'Ida Urne', 'Losverkäuferin', 'In meinem Krug liegen genau so viele rote Kugeln, wie draufsteht. Du darfst nachzählen.',
+    w('Eine Laterne, damit abends jeder den Aushang lesen kann.', 2, 'lantern', 'Ida hängt alle Chancen groß aus, weil ihr Vater einmal auf ein Spiel hereinfiel, bei dem sie sehr klein standen.'),
+    w('Ein Blumenbeet in drei Farben, streng zufällig gepflanzt.', 4, 'flowers', 'Dreimal Rot nebeneinander, und alle riefen: Das ist doch kein Zufall! „Doch“, sagte Ida. „Genau so sieht er aus.“')),
+  r('st-kurt', 2, 'Kurt Glocke', 'Waagemeister', 'Ein Brot wiegt nie genau tausend Gramm. Aber wie weit es danebenliegt, das ist erstaunlich ordentlich.',
+    w('Einen Wegweiser zur Waage, sie steht etwas versteckt.', 3, 'signpost', 'Kurt wog ein Jahr lang jedes Brot und trug es ein. Am Ende hatte sein Heft die Form einer Glocke.'),
+    w('Einen kleinen Park. Zum Danebensitzen.', 6, 'park', 'Im Park sitzt Kurt meistens in der Mitte der Bank. Manchmal links, selten ganz am Rand. Er behauptet, das sei keine Absicht.')),
+  r('eq-lotte', 0, 'Lotte Lot', 'Brückenwärterin', 'Auf beiden Ufern muss dasselbe stehen, sonst kippt die Brücke. Bei Gleichungen ist das nicht anders.',
+    w('Eine Laterne ans Geländer, bitte. Nachts zähle ich die Pfeiler im Dunkeln.', 2, 'lantern', 'Lotte erbte das Amt von ihrer Großmutter, und mit ihm einen Satz: Was du links tust, tu auch rechts.'),
+    w('Eine Hecke, damit die Kinder nicht auf die Böschung klettern.', 4, 'hedge', 'Hinter der Hecke haben die Kinder jetzt eine Wippe gebaut. Lotte tut so, als wüsste sie nichts davon, und prüft heimlich das Gleichgewicht.')),
+  r('eq-emil', 1, 'Emil Mitternacht', 'Nachtwächter', 'Wenn mich jemand nachts weckt, sage ich eine Formel auf. Dann lässt man mich in Ruhe.',
+    w('Eine Bank für die lange Schicht zwischen zwei und vier.', 2, 'bench', 'Emil lernte die Formel wirklich nachts, weil er tagsüber schlief. Seitdem trägt er ihren Namen.'),
+    w('Einen Teich. Im stillen Wasser sieht man jede Wurzel doppelt.', 6, 'pond', 'Am Teich fragte ein Kind, warum es zwei Lösungen gibt. Emil zeigte auf den Mond am Himmel und den Mond im Wasser und sagte: „Die eine passt, die andere musst du prüfen.“')),
+  r('eq-tilda', 2, 'Tilda Probe', 'Seilprüferin', 'Ich glaube niemandem. Ich hänge etwas dran und schaue, ob es hält.',
+    w('Einen Baum, an dem ich neue Seile testen kann.', 3, 'tree', 'Tilda sprang als Kind von jeder Brücke, die ihr Bruder für sicher erklärte. Sie wurde eine gute Schwimmerin und eine sehr gründliche Prüferin.'),
+    w('Einen Brunnen für die Werkstatt, die Seile müssen nass geprüft werden.', 6, 'fountain', 'Das älteste Seil in Tildas Schrank hält seit vierzig Jahren. Daran hängt ein Zettel: „Eingesetzt, stimmt.“')),
+  r('fn-bruno', 0, 'Bruno Steigung', 'Kutscher', 'Drei hoch auf fünf vor. Ich brauche keine Karte, ich spüre das im Rücken.',
+    w('Eine Bank an der Haltestelle, für mich und das Pferd.', 2, 'bench', 'Das Pferd heißt Konstante. Es läuft immer gleich schnell, egal was Bruno ruft.'),
+    w('Bäume am Hang, damit man sieht, wie schräg er ist.', 4, 'tree', 'Seit die Bäume stehen, glauben die Fahrgäste endlich, dass die Straße steigt. Die Bäume wachsen gerade, nur die Straße nicht.')),
+  r('fn-wanda', 1, 'Wanda Welle', 'Hafenmeisterin', 'Ebbe, Flut, Ebbe, Flut. Wer den Takt kennt, muss nie auf das Wasser warten.',
+    w('Eine Laterne an der Mole, die im gleichen Takt blinkt.', 3, 'lantern', 'Wanda schrieb als Mädchen jede Stunde den Wasserstand auf. Nach zwei Wochen wusste sie die nächsten zwei.'),
+    w('Einen Teich zum Üben, nur für ganz kleine Wellen.', 6, 'pond', 'Im Teich lässt Wanda Papierboote schwimmen. Die Kinder setzen auf das schnellste, Wanda auf das, das gerade oben ist.')),
+  r('fn-paul', 2, 'Paul Pol', 'Streckenwärter', 'Es gibt Stellen, denen kommt man beliebig nah und erreicht sie nie. Ich passe auf, dass es auch keiner versucht.',
+    w('Einen Wegweiser: „Ab hier wird es steil“.', 3, 'signpost', 'Paul lief als junger Mann jeden Tag die halbe Reststrecke zum Leuchtturm. Er kann ihn sehr genau beschreiben.'),
+    w('Einen Park als Zwischenhalt, an einer völlig ungefährlichen Stelle.', 6, 'park', 'Im Park ist jetzt immer etwas los. „Hier ist die Strecke stetig“, sagt Paul zufrieden, „man kommt ohne Sprung durch.“')),
+  r('fr-greta', 0, 'Greta Kürzer', 'Schreinerin', 'Zwölf Achtzehntel Brett? Sag doch gleich zwei Drittel, dann ist der Tag auch kürzer.',
+    w('Einen Baum vor die Werkstatt. Einen, den ich nicht zersäge.', 2, 'tree', 'Gretas erster Tisch hatte vier verschieden lange Beine. Sie kürzte reihum, bis er ein sehr schönes Tablett war.'),
+    w('Eine Hecke gegen den Sägestaub.', 4, 'hedge', 'Die Hecke schneidet Greta selbst, immer auf zwei Drittel. Die Nachbarn nennen sie „vollständig gekürzt“.')),
+  r('fr-hugo', 1, 'Hugo Klammer', 'Uhrmacher', 'Erst das Innere, dann das Äußere. Wer andersherum anfängt, hat am Ende Zahnräder übrig.',
+    w('Eine Laterne über die Werkbank am Fenster.', 2, 'lantern', 'Hugo ließ einmal eine Klammer weg und baute eine Uhr, die rückwärts ging. Er verkaufte sie an jemanden, der gern jünger wäre.'),
+    w('Einen Brunnen. Sein Plätschern gibt mir den Takt.', 5, 'fountain', 'Der Brunnen tropft genau zweimal je Sekunde. Hugo hat ihn nachgestellt, nachts, mit einem sehr kleinen Schraubenschlüssel.')),
+  r('fr-elsa', 2, 'Elsa Nenner', 'Papiermüllerin', 'Man kann alles teilen, nur nicht durch nichts. Das steht über meiner Tür.',
+    w('Blumen am Mühlbach, ich mache Farbe daraus.', 3, 'flowers', 'Elsas Papier hat immer das gleiche Verhältnis von Länge zu Breite. Faltet man es, stimmt es wieder. Sie hat drei Jahre dafür gebraucht.'),
+    w('Einen Teich als Vorrat für trockene Sommer.', 6, 'pond', 'Am Teich steht ein Schild: „Ein Drittel für die Mühle, zwei Drittel für die Enten.“ Die Enten halten sich nicht daran.')),
+  r('pr-fritz', 0, 'Fritz Hochmut', 'Müllergeselle', 'Doppelt so große Flügel, doppelt so viel Mehl, dachte ich. Es war viermal so viel. Und eine Woche Aufräumen.',
+    w('Eine Bank, um dem Wind zuzusehen.', 2, 'bench', 'Seit dem Tag mit dem Mehl rechnet Fritz Quadrate, bevor er etwas größer baut. Seine Mütze ist bis heute weiß.'),
+    w('Eine Hecke, damit das Mehl beim nächsten Mal im Garten bleibt.', 4, 'hedge', 'Es gab kein nächstes Mal. Trotzdem ist die Hecke jeden Winter weiß, und Fritz sagt jedes Mal, das sei nur Schnee.')),
+  r('pr-rosa', 1, 'Rosa Wurzel', 'Gärtnerin', 'Alle schauen auf die Krone. Ich frage immer, was untendrunter ist.',
+    w('Einen Baum. Such du die Krone aus, ich kümmere mich um den Rest.', 2, 'tree', 'Rosa grub einmal einen Baum aus und maß alles nach. Seine Wurzel war ein Quadrat, behauptet sie. Gesehen hat es niemand.'),
+    w('Ein Blumenbeet, neun mal neun.', 4, 'flowers', 'Als eine Reihe erfror, war das Beet nur noch acht mal neun. Rosa pflanzte so lange um, bis es wieder ein Quadrat war.')),
+  r('pr-albert', 2, 'Albert Zehner', 'Kesselwärter', 'Eins, zehn, hundert, tausend. Auf meinem Druckmesser sind das vier gleich große Schritte.',
+    w('Einen Wegweiser zum Notventil.', 3, 'signpost', 'Alberts Vorgänger las den Druck in ganzen Zahlen ab. Alberts Kessel ist der zweite an dieser Stelle.'),
+    w('Einen Park, in dem es ganz leise ist.', 6, 'park', 'Albert misst im Park die Stille. Sie ist zehnmal leiser als sein Kessel, sagt er, also nur einen Strich weiter unten.')),
+  r('ns-nele', 0, 'Nele Bit', 'Lampenbotin', 'Licht an, Licht aus. Mehr brauche ich nicht, um dir einen ganzen Roman zu schicken.',
+    w('Eine Laterne für mein erstes eigenes Zeichen.', 2, 'lantern', 'Neles erste Nachricht über den Fluss hieß 101. Ihr Bruder kam mit fünf Broten zurück, es stimmte also.'),
+    w('Eine Hecke, hinter der ich Zeichen üben kann.', 4, 'hedge', 'Hinter der Hecke übt Nele das Rechnen mit Lampen. Bei 1 plus 1 geht eine aus und die daneben an. „Übertrag“, flüstert sie dann.')),
+  r('ns-anton', 1, 'Anton Sechzehn', 'Telegrafist', 'Nach neun kommt A. Nach F wird es wieder übersichtlich.',
+    w('Eine Bank unter dem Draht, da summt es so schön.', 2, 'bench', 'Anton kürzte seine Nachrichten so lange, bis vier Lampen in ein Zeichen passten. Seine Liebesbriefe sind sehr knapp.'),
+    w('Einen Brunnen mit sechzehn Düsen.', 6, 'fountain', 'Sechzehn waren zu teuer, es wurde einer mit einer. „Dann eben in Einheiten von sechzehn Minuten“, sagte Anton.')),
+  r('ns-mara', 2, 'Mara Prüfziffer', 'Postmeisterin', 'Eine Ziffer mehr auf dem Umschlag, und ich merke jeden Tippfehler. Fast jeden.',
+    w('Einen Wegweiser zum Schalter für verlorene Sendungen.', 3, 'signpost', 'In Maras Regal liegt ein einziger Brief, der nie ankam. Zwei Ziffern waren vertauscht. Seitdem gibt es die Prüfziffer.'),
+    w('Einen Park für die Brieftauben im Ruhestand.', 6, 'park', 'Die Tauben sitzen in Achterreihen auf dem Pavillon. Mara schwört, sie hätten das von selbst angefangen.')),
+];
+
+export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);
+
+/** So viele Häuser braucht das Viertel, bis dieser Bewohner einzieht. Bezug sind die aktiven Skills. */
+export function housesFor(city: CityState, world: CityWorld, x: Resident): { readonly built: number; readonly need: number } {
+  const active = world.skills.filter((s) => s.district === x.district && world.learning(s.id) && !isResting(city, world, s.id));
+  return { built: active.filter((s) => city.houses[s.id]).length, need: Math.max(x.order + 1, Math.ceil(active.length * RESIDENT_SHARE[x.order]!)) };
+}
+
+/** Lässt alle einziehen, für die genug Häuser stehen. Wer einmal da ist, bleibt. */
+export function moveIn(city: CityState, world: CityWorld, now: number): CityState {
+  const fresh = RESIDENTS.filter((x) => {
+    if (city.residents?.[x.id]) return false;
+    const h = housesFor(city, world, x);
+    return h.built >= h.need;
+  });
+  return fresh.length ? { ...city, residents: { ...city.residents, ...Object.fromEntries(fresh.map((x) => [x.id, { since: ms(now), wishes: 0 }])) } } : city;
+}
+
+export const nextWish = (city: CityState, x: Resident): Wish | undefined => x.wishes[city.residents?.[x.id]?.wishes ?? 2];
+export const wishCost = (city: CityState, world: CityWorld, wish: Wish, now: number): number => Math.max(1, Math.round(wish.hours * cityHour(city, world, now)));
+
+/** Erfüllt den nächsten Wunsch: Münzen weg, Schmuckteil ins Lager, Geschichte offen. */
+export function grantWish(city: CityState, world: CityWorld, id: string, now: number): CityState {
+  const x = residentById(id);
+  const at = city.residents?.[id];
+  const wish = x && at && nextWish(city, x);
+  if (!x || !at || !wish) return city;
+  const cost = wishCost(city, world, wish, now);
+  if (city.coins < cost || !decorById(wish.gift)) return city;
+  return { ...addStock(city, wish.gift, 1), coins: city.coins - cost, residents: { ...city.residents, [id]: { ...at, wishes: at.wishes + 1 } } };
+}

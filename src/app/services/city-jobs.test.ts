@@ -1,11 +1,13 @@
 /** Etappen mit echten Aufgaben: Jagd, Baustelle und Abnahme mit Risiko. */
 import { describe, expect, it } from 'vitest';
-import { CREATURES, HUNT_ONLY, TRIP, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
+import { CREATURES, DISTRICTS, HUNT_ONLY, TRIP, bigOffer, takeOrder, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
 import type { EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { FSRSState } from '@core/learning/types';
 import { registry } from '../registry';
-import { cityWorld, couldSlip, exerciseForItem, huntItems, jobItems, jobTitle, recentBugs } from './city';
+import { cityWorld, couldSlip, exerciseForItem, huntItems, jobItems, jobTitle, projectTitles, recentBugs } from './city';
+import { DEFAULT_SETTINGS } from '@core/persistence/store';
+import { daysToExam, suggestSkills } from './tracks';
 import { contrastItems, exerciseFromPlan } from './exercises';
 
 const NOW = Date.now();
@@ -128,4 +130,38 @@ describe('Mini-Lektion und Jagdwesen', () => {
           }
     expect([...open].sort()).toEqual([...HUNT_ONLY].sort());
   }, 60_000);
+});
+
+describe('Großprojekt und Klausurtermin', () => {
+  it('jede Etappe hat drei Aufgaben, die Namen kommen aus dem Viertel', () => {
+    let c = city(3);
+    const o = bigOffer(c, world, projectTitles, NOW)!;
+    expect(DISTRICTS.find((d) => d.id === o.district)!.projects).toContain(o.title);
+    c = takeOrder(c, o, NOW);
+    o.stages.forEach((_, stage) => {
+      const at = { ...c, orders: c.orders.map((x) => ({ ...x, done: stage })) };
+      expect(jobItems({ kind: 'build', orderId: o.id, stage }, at, world, {}, 7)).toHaveLength(3);
+    });
+    expect(jobTitle({ kind: 'build', orderId: o.id, stage: 0 }, c)).toEqual({ title: o.title, sub: `Großprojekt, Vermessen (1 von ${o.stages.length})` });
+    for (const d of DISTRICTS) expect(new Set(d.projects).size).toBe(3);
+  });
+
+  it('der Termin gilt bis zum Klausurtag und steuert nur die Reihenfolge der Vorschläge', () => {
+    const at = new Date(2026, 11, 24, 22, 0).getTime();
+    const plan = (date: string) => ({ examPlan: { date, modules: ['ns'] } });
+    expect([plan('2026-12-24'), plan('2026-12-25'), plan('2027-01-16'), plan('2026-12-23'), {}].map((p) => daysToExam(p, at))).toEqual([0, 1, 23, undefined, undefined]);
+    expect(cityWorld(plan('2027-01-16'), states, at).focus).toEqual(['ns']);
+    expect(cityWorld(plan('2026-12-23'), states, at).focus).toEqual([]);
+    const s = { ...DEFAULT_SETTINGS };
+    const withExam = { ...s, ...plan('2027-01-16') };
+    const none = suggestSkills(s, new Map(), () => 0, at, 99);
+    const exam = suggestSkills(withExam, new Map(), () => 0, at, 99);
+    expect([...exam].sort()).toEqual([...none].sort());
+    // Ohne Vorwissen zuerst die Grundlage, auf der der Bereich aufbaut
+    expect(registry.allSkills().filter((x) => x.moduleId === 'ns').some((x) => x.prerequisites.includes(exam[0]!))).toBe(true);
+    // Sitzt sie, stehen die Skills des Bereichs selbst vorn
+    const pr = new Map([...states].filter(([id]) => registry.skill(id)!.moduleId === 'pr'));
+    expect(registry.skill(suggestSkills(withExam, pr, () => 1, at, 99)[0]!)!.moduleId).toBe('ns');
+    expect(registry.skill(suggestSkills(s, pr, () => 1, at, 99)[0]!)!.moduleId).not.toBe('ns');
+  });
 });
