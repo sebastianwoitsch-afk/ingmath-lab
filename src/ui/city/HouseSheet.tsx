@@ -143,7 +143,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
             🚧 Baustelle: Etappe {site.done + 1} von {site.lost}
           </div>
           <p className="mt-0.5 text-muted">
-            {SITE.tasks} Aufgaben: {site.bug && creatureById(site.bug) ? `erst gegen den Fehler, an dem es lag (${creatureById(site.bug)!.name})` : 'erst die Grundlage'}, dann der Skill selbst. {SITE.pass} richtige geben eine Stufe zurück. Kein Lohn, dafür sind alle Hinweise gratis.
+            {SITE.tasks} Aufgaben: {site.bug && creatureById(site.bug) ? `erst gegen den Fehler, an dem es lag (${creatureById(site.bug)!.name})` : 'erst die Grundlage'}, dann der Skill selbst. {SITE.pass} richtige geben eine Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Kein Lohn, dafür sind alle Hinweise gratis.
           </p>
           <Button className="mt-2 w-full" onClick={() => go({ kind: 'site', skillId: id, stage: site.done })} data-testid="rebuild">
             Weiterbauen · {SITE.tasks} Aufgaben

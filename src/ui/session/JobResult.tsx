@@ -18,7 +18,7 @@ function heading(s: JobSummary, strict: boolean): { icon: string; title: string;
   if (s.job.kind === 'trial') return { icon: '⛺', title: 'Reingeschnuppert', text: `${got}. Dein Lernstand bleibt unberührt.` };
   if (s.job.kind === 'hunt') return { icon: '🕸️', title: 'Jagd beendet', text: s.correct ? `${got}. Höchstens zwei Treffer am Tag zählen, den dritten holst du an einem anderen Tag.` : `${got}. Das Wesen bleibt sitzen, bis du wiederkommst.` };
   if (s.job.kind === 'site') {
-    if (!s.passed) return { icon: '🧱', title: 'Noch nicht stabil', text: `${got}, nötig sind ${SITE.pass}. Du wiederholst nur diese Etappe, und alle Hinweise bleiben gratis.` };
+    if (!s.passed) return { icon: '🧱', title: 'Noch nicht stabil', text: `${got}, nötig sind ${SITE.pass}, davon mindestens eine zum Skill selbst. Du wiederholst nur diese Etappe, und alle Hinweise bleiben gratis.` };
     return s.rebuilt ? { icon: '🪖', title: 'Wieder aufgebaut!', text: `${got}. Das Haus steht wieder auf seiner alten Stufe.` } : { icon: '🧱', title: 'Eine Stufe steht wieder', text: `${got}. Eine Etappe fehlt noch.` };
   }
   if (s.risk && !s.passed) return { icon: '🌧️', title: s.lost ? `${s.lost} ${s.lost === 1 ? 'Stufe' : 'Stufen'} verloren` : 'Knapp daneben', text: `${got}, nötig waren ${s.need}. ${s.lost ? 'Das Haus ist jetzt eine Baustelle. Dein Lernstand bleibt unberührt.' : 'Die Versicherung hat das Haus gerettet, nur der Lohn entfällt.'}` };

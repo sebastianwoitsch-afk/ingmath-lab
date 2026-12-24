@@ -2,7 +2,7 @@
 import type { BugPatternId, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import { difficultyFor } from '@core/learning/planner/planner';
-import type { DifficultyLevel, Exercise, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
+import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
 import type { Settings } from '@core/persistence/schema';
 import { registry } from '../registry';
 import { generatorsFor } from './tracks';
@@ -29,7 +29,10 @@ export function exerciseFromPlan(item: PlannedItem, seed = freshSeed()): Exercis
 export function planFree(skillId: SkillId, mode: TrainingMode, state: FSRSState | undefined, focusBug?: BugPatternId, content: Content = NO_FILTER): PlannedItem | undefined {
   const gens = generatorsFor(skillId, content, mode);
   const gen = gens[Math.floor(Math.random() * gens.length)];
-  if (!gen) return undefined;
+  return gen && planned(gen, skillId, mode, state, focusBug);
+}
+
+function planned(gen: ExerciseGenerator, skillId: SkillId, mode: TrainingMode, state: FSRSState | undefined, focusBug?: BugPatternId): PlannedItem {
   const want = difficultyFor(state);
   const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
   return { skillId, generatorId: gen.id, mode, difficulty, reason: 'practice', ...(focusBug ? { focusBug } : {}) };
@@ -51,11 +54,23 @@ export function practiceItems(skillId: SkillId, state: FSRSState | undefined, co
   return Array.from({ length: count }, (_, i) => planFree(skillId, modes[i % modes.length]!, state, undefined, content)).filter((x): x is PlannedItem => !!x);
 }
 
+/** Schmierblatt-Aufgabe, in der dieser Fehler möglich ist: passender Aufgabentyp, sonst die Jagdaufgabe dazu, sonst irgendeine zum Skill. */
+function slipperyTask(bug: BugPatternId, skill: SkillId, state: (s: SkillId) => FSRSState | undefined, content: Content): PlannedItem | undefined {
+  const learning = [skill, ...registry.topologicalSkills()].filter((s) => (content.skillStatus?.[s] ?? 'learn') === 'learn');
+  for (const s of learning) {
+    const gens = generatorsFor(s, content, 'scratchpad').filter((g) => g.provokes.includes(bug));
+    const gen = gens[Math.floor(Math.random() * gens.length)];
+    if (gen) return planned(gen, s, 'scratchpad', state(s), bug);
+  }
+  const trap = registry.trapFor(bug);
+  return trap ? planned(trap, trap.skills.includes(skill) ? skill : trap.skills[0]!, 'scratchpad', state(skill), bug) : planFree(skill, 'scratchpad', state(skill), bug, content);
+}
+
 /** Kontrastaufgaben zu einem Fehlermuster: Bug-Hunt, Blitz, Schmierblatt. */
 export function contrastItems(bug: BugPatternId, fallbackSkill: SkillId, state: (s: SkillId) => FSRSState | undefined, content: Content = NO_FILTER): PlannedItem[] {
   const skill =
     registry.allSkills().find((s) => (content.skillStatus?.[s.id] ?? 'learn') === 'learn' && s.typicalBugs.includes(bug) && generatorsFor(s.id, content).some((g) => g.provokes.includes(bug)))?.id ?? fallbackSkill;
   return (['bug-hunt', 'blitz', 'scratchpad'] as const)
-    .map((m) => planFree(skill, m, state(skill), m === 'scratchpad' ? undefined : bug, content))
+    .map((m) => (m === 'scratchpad' ? slipperyTask(bug, skill, state, content) : planFree(skill, m, state(skill), bug, content)))
     .filter((x): x is PlannedItem => !!x);
 }

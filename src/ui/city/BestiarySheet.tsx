@@ -1,5 +1,5 @@
 /** Miras Bestiarium: alle Nebelwesen, nach Vierteln geordnet. */
-import { CREATURE, CREATURES, CREATURE_HOMES, caughtCount, creatureById, creaturesInTown, districtById, statueOf, type CityJob, type CityState, type CityWorld, type Creature } from '@core/city';
+import { CREATURE, CREATURES, CREATURE_HOMES, HUNT_ONLY, caughtCount, creatureById, creaturesInTown, districtById, statueOf, type CityJob, type CityState, type CityWorld, type Creature } from '@core/city';
 import type { BugPatternId, SkillId } from '@core/ids';
 import { useState } from 'react';
 import { registry } from '../../app/registry';
@@ -73,7 +73,13 @@ export function CreaturePage({ id, city, world, onJob, onClose }: { id: string; 
           <div className="mt-1.5">
             <Bar value={here.state.hits / CREATURE.hits} tone="ok" />
           </div>
-          <p className="mt-2 text-xs text-muted">Jede Aufgabe, in der dieser Fehler möglich war und dir nicht passiert ist, ist ein Treffer. Höchstens {CREATURE.hitsPerDay} am Tag zählen.</p>
+          {HUNT_ONLY.has(id) ? (
+            <p className="mt-2 rounded-xl bg-violet/10 px-2.5 py-2 text-xs" data-testid="hunt-only">
+              <b>Dieses Wesen triffst du nur auf der Jagd.</b> Sein Fehler kommt in den normalen Aufgaben nicht vor. Höchstens {CREATURE.hitsPerDay} Treffer am Tag zählen.
+            </p>
+          ) : (
+            <p className="mt-2 text-xs text-muted">Jede Aufgabe, in der dieser Fehler möglich war und dir nicht passiert ist, ist ein Treffer. Höchstens {CREATURE.hitsPerDay} am Tag zählen.</p>
+          )}
           <Button
             className="mt-2 w-full"
             data-testid="hunt"

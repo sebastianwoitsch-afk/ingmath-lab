@@ -1,12 +1,12 @@
 /** Etappen mit echten Aufgaben: Jagd, Baustelle und Abnahme mit Risiko. */
 import { describe, expect, it } from 'vitest';
-import { CREATURES, TRIP, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
+import { CREATURES, HUNT_ONLY, TRIP, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
 import type { EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { FSRSState } from '@core/learning/types';
 import { registry } from '../registry';
 import { cityWorld, couldSlip, exerciseForItem, huntItems, jobItems, jobTitle, recentBugs } from './city';
-import { exerciseFromPlan } from './exercises';
+import { contrastItems, exerciseFromPlan } from './exercises';
 
 const NOW = Date.now();
 const all = registry.topologicalSkills();
@@ -102,4 +102,30 @@ describe('Expedition', () => {
     const c = startTrip(city(2), w, 4, NOW);
     expect(jobItems({ kind: 'trip', id: c.trip!.id, stage: 0 }, c, w, {}, 3).every((i) => few.has(i.skillId))).toBe(true);
   });
+});
+
+describe('Mini-Lektion und Jagdwesen', () => {
+  it('in der Schmierblatt-Aufgabe der Mini-Lektion ist der Fehler immer möglich', () => {
+    const bad: string[] = [];
+    for (const c of CREATURES) {
+      const home = world.lairs!(c.id)[0] as SkillId;
+      const item = contrastItems(c.id as never, home, (s) => states.get(s)).find((i) => i.mode === 'scratchpad');
+      if (!item || !couldSlip(exerciseForItem(item), c.id)) bad.push(`${c.id}: ${item?.generatorId ?? 'keine Aufgabe'}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('HUNT_ONLY nennt genau die Wesen, deren Fehler in keiner normalen Aufgabe vorkommt', () => {
+    const open = new Set(CREATURES.filter((c) => registry.trapFor(c.id)).map((c) => c.id as string));
+    const gens = [...new Set(all.flatMap((s) => registry.generatorsFor(s)))];
+    // Mindestens drei Durchgänge; seltene Fehler (Vorzeichenbit) brauchen mehr
+    for (let i = 0; i < 3 || (i < 40 && open.size > HUNT_ONLY.size); i++)
+      for (const g of gens)
+        for (const mode of g.modes)
+          for (const difficulty of g.difficulties) {
+            const e = exerciseFromPlan({ skillId: g.skills[0]!, generatorId: g.id, mode, difficulty, reason: 'practice' }, 1000 * i + 13);
+            for (const id of open) if (couldSlip(e, id)) open.delete(id);
+          }
+    expect([...open].sort()).toEqual([...HUNT_ONLY].sort());
+  }, 60_000);
 });

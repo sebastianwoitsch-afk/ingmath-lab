@@ -132,7 +132,11 @@ describe('Baustelle und Einspruch', () => {
     let c = fallen();
     const site = (stage: number): C.CityJob => ({ kind: 'site', skillId: 'b' as SkillId, stage });
     expect(C.finishJob(c, w, site(0), [good(0), bad(), bad(), bad()], T0).summary.passed).toBe(false);
-    const one = C.finishJob(c, w, site(0), [good(0), good(0), bad(), bad()], T0);
+    // Beide Grundlagen gelöst, beide Aufgaben zum Skill falsch: reicht nicht
+    const base = C.finishJob(c, w, site(0), [good(0), good(0), bad(), bad()], T0);
+    expect(base.summary).toMatchObject({ passed: false, correct: 2 });
+    expect(base.city.sites).toEqual(c.sites);
+    const one = C.finishJob(c, w, site(0), [good(0), bad(), bad(), good(0)], T0);
     expect(one.summary).toMatchObject({ passed: true, rebuilt: false, wage: 0 });
     expect(one.city.houses.b!.level).toBe(3);
     const two = C.finishJob(one.city, w, site(1), [good(0), good(0), good(0), good(0)], T0);

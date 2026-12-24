@@ -518,3 +518,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Museum (`museum.ts`)** und **Gestaltung (`design.ts`):** `arrange` ordnet Häuser den Plätzen zu und verliert nie eines, auch wenn Skills später ausgeblendet werden oder dazukommen.
 - **Zeichnungen:** `ui/city/art/monuments.ts` (je Wahrzeichen acht Teile mit eigener Tiefe), `decor.ts`, `ui/city/Figure.tsx`.
 - **Prüfung:** `core/city/delivery3.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city3.py`.
+
+### Nachtrag 2.0.0-p17.1
+
+- Baustelle: Von den zwei nötigen richtigen Aufgaben muss mindestens eine zum Skill selbst gehören (`SITE.own`, `SITE.ownPass`; die eigenen Aufgaben stehen am Ende der Etappe).
+- Mini-Lektion: Die Schmierblatt-Aufgabe enthält den Fehler jetzt sicher. `slipperyTask` nimmt einen Aufgabentyp, der ihn hervorruft, sonst die Jagdaufgabe dazu.
+- `HUNT_ONLY`: neun Wesen, deren Fehler in keiner normalen Aufgabe möglich ist. Ihre Seite weist auf die Jagd hin. `app/creatures.test.ts` sucht alle Aufgabentypen danach ab.

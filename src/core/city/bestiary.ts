@@ -152,3 +152,19 @@ const byId = new Map(CREATURES.map((x) => [x.id as string, x]));
 export const creatureById = (id: string): Creature | undefined => byId.get(id);
 /** Kapitel des Bestiariums in Reihenfolge. */
 export const CREATURE_HOMES: readonly string[] = [...new Set(CREATURES.map((x) => x.home))];
+
+/**
+ * Diese Fehler sind in keiner normalen Übungsaufgabe möglich, nur in den Jagdaufgaben
+ * (ein Test in app/creatures.test.ts sucht alle Aufgabentypen danach ab).
+ */
+export const HUNT_ONLY: ReadonlySet<string> = new Set([
+  'core/power-of-sum',
+  'core/solution-missing',
+  'core/prob-range',
+  'pr/missing-absolute',
+  'pr/log-of-one',
+  'fr/minus-before-fraction',
+  'fn/stretch-x-confused',
+  'fn/zero-vs-intercept',
+  'st/variance-factor',
+]);

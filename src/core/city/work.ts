@@ -156,7 +156,9 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
   }
 
   if (job.kind === 'site') {
-    const solved = log.filter((e) => e.passed).length;
+    // Nur die Grundlage zu können reicht nicht: Mindestens eine Aufgabe zum Skill selbst muss stimmen
+    const own = log.slice(-SITE.own).filter((e) => e.passed).length;
+    const solved = own >= SITE.ownPass ? correct : 0;
     const r = c.sites?.[job.skillId]?.done === job.stage ? rebuild(c, job.skillId, solved) : { city: c, ok: false, finished: false };
     return { city: r.city, summary: { ...base, wage: 0, passed: r.ok, need: SITE.pass, rebuilt: r.finished } };
   }

@@ -63,8 +63,8 @@ export const PRICES = {
 /** Aufgaben je Etappe, nötige richtige und erlaubte falsche Zeilen („zwei Versuche“). */
 export const STAGE = { tasks: 3, pass: 2, wrongAllowed: 1, maxOpenOrders: 3 } as const;
 
-/** Baustelle: Aufgaben je verlorener Stufe, davon richtig nötig. */
-export const SITE = { tasks: 4, pass: 2 } as const;
+/** Baustelle: Aufgaben je verlorener Stufe, davon richtig nötig; die letzten `own` gehören zum Skill selbst, `ownPass` davon müssen stimmen. */
+export const SITE = { tasks: 4, pass: 2, own: 2, ownPass: 1 } as const;
 
 /** Nebelwesen: Treffer bis zum Fang, höchstens am selben Tag, gleichzeitig in der Stadt, neue je Woche. */
 export const CREATURE = { hits: 3, hitsPerDay: 2, max: 5, perWeek: 2, starters: 3, escapeSlips: 3, escapeDays: 14 } as const;
