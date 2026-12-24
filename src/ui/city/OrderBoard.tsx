@@ -1,5 +1,5 @@
 /** Auftragsbrett: offene Bauaufträge, Angebote des Tages und das dringendste Haus. */
-import { STAGE, byUrgency, orderOffers, takeOrder, wageFor, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { STAGE, byUrgency, fogForecast, landmarkDone, orderOffers, orderWage, takeOrder, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
@@ -40,9 +40,10 @@ export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CitySta
   const asked = city.orders.find((o) => o.id === asking);
   const siteOf = (o: BuildOrder) => (o.stages[o.done]!.final && city.sites?.[o.stages[o.done]!.skillId] ? o.stages[o.done]!.skillId : undefined);
   const houses = workHouses(city, world);
-  const wage = (id: string) => wageFor(city, world, city.houses[id]?.level ?? 1, now);
+  const wage = (id: string) => orderWage(city, world, city.houses[id]?.level ?? 1, now, 'build');
   const urgent = byUrgency(world, houses, now).filter((id) => weatherOf(world, id, now) !== 'clear');
   const offers = orderOffers(city, world, orderTitles, now);
+  const forecast = fogForecast(city, world, now);
   const full = city.orders.length >= STAGE.maxOpenOrders;
   return (
     <div data-testid="orders">
@@ -57,6 +58,31 @@ export function OrderBoard({ city, world, now, onJob, onHouse }: { city: CitySta
               </button>
             ))}
             {urgent.length > 3 && <p className="px-1 text-xs text-muted">und {urgent.length - 3} weitere. Im Training stellt „Sitzung starten“ sie dir zusammen.</p>}
+          </div>
+        </>
+      )}
+      {landmarkDone(city, 3) && (
+        <>
+          <SectionTitle>Aus der Sternwarte</SectionTitle>
+          <div className="rounded-2xl border border-line bg-surface p-3 text-sm" data-testid="forecast">
+            {forecast.length === 0 ? (
+              <p className="text-muted">In den nächsten 3 Tagen zieht kein neuer Nebel auf.</p>
+            ) : (
+              <>
+                <p className="text-xs text-muted">Hier zieht in den nächsten 3 Tagen dichter Nebel auf, wenn du nicht übst:</p>
+                <ul className="mt-1">
+                  {forecast.slice(0, 8).map((f) => (
+                    <li key={f.id}>
+                      <button type="button" onClick={() => onHouse(f.id as SkillId)} className="flex min-h-10 w-full items-center justify-between gap-3 text-left">
+                        <span className="min-w-0 truncate">{title(f.id)}</span>
+                        <span className="shrink-0 text-xs text-muted">ab {new Date(f.at).toLocaleDateString('de-DE', { weekday: 'long' })} ›</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {forecast.length > 8 && <p className="text-xs text-muted">und {forecast.length - 8} weitere</p>}
+              </>
+            )}
           </div>
         </>
       )}

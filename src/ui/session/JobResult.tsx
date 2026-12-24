@@ -1,5 +1,5 @@
 /** Ende einer Etappe in der Rechenstadt: Ergebnis, Lohn, Boni – nach dem Schnuppern die Frage nach der täglichen Übung. */
-import { AGES, SITE, STAGE, appeal, canAppeal, creatureById, type CreatureEvent, type JobSummary, type Milestone } from '@core/city';
+import { AGES, SITE, STAGE, STATIONS, appeal, canAppeal, creatureById, type CreatureEvent, type JobSummary, type Milestone } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
@@ -8,11 +8,13 @@ import { CreatureNews } from '../city/CreatureNews';
 import { isDaily } from '../../app/services/tracks';
 import { Coins } from '../city/coins';
 import { Button } from '../primitives';
+import { ChestCard } from '../city/ChestCard';
 import { AcceptCard } from './AcceptCard';
 
 function heading(s: JobSummary, strict: boolean): { icon: string; title: string; text: string } {
   const got = `${s.correct} von ${s.total} Aufgaben richtig`;
-  if (s.newAge !== undefined) return { icon: '🏛️', title: `${AGES[s.newAge]!.name}!`, text: `Prüfung bestanden. Dein Rathaus wird zum ${AGES[s.newAge]!.townHall}.` };
+  if (s.newAge !== undefined) return { icon: '🏛️', title: `${AGES[s.newAge]!.name}!`, text: `Prüfung bestanden. Dein Rathaus wird zum ${AGES[s.newAge]!.townHall}${s.prints ? `, und Frau Null stellt dir ${s.prints} Blaupausen aus` : ''}.` };
+  if (s.job.kind === 'trip') return s.passed ? { icon: '🧭', title: s.chest?.last ? 'Expedition geschafft' : `${STATIONS[s.job.stage]} geschafft`, text: `${got}. ${s.chest?.last ? 'Du bist zurück in der Stadt.' : 'Die nächste Station wartet, solange du willst.'}` } : { icon: '🌫️', title: 'Die Truhe klemmt noch', text: `${got}, nötig sind ${STAGE.pass}. Du wiederholst nur diese Station, mit neuen Aufgaben.` };
   if (s.job.kind === 'trial') return { icon: '⛺', title: 'Reingeschnuppert', text: `${got}. Dein Lernstand bleibt unberührt.` };
   if (s.job.kind === 'hunt') return { icon: '🕸️', title: 'Jagd beendet', text: s.correct ? `${got}. Höchstens zwei Treffer am Tag zählen, den dritten holst du an einem anderen Tag.` : `${got}. Das Wesen bleibt sitzen, bis du wiederkommst.` };
   if (s.job.kind === 'site') {
@@ -79,9 +81,10 @@ export function JobResult({ summary: s, strict, reached, events = [], next, onEx
               </div>
             ))}
         </div>
+        {s.chest && <ChestCard chest={s.chest} />}
         {s.gift && (
           <p className="w-full rounded-2xl border border-violet/40 bg-violet/10 p-3 text-left text-sm" data-testid="gift">
-            {s.gift === 'coupon' ? '🎟️ Baugutschein: Er bezahlt den nächsten Ausbau dieses Hauses, sobald Lernstand und Fundament passen.' : '📐 Eine Blaupause. Du brauchst sie später für die Wahrzeichen, sie bleibt bis dahin im Rathaus.'}
+            {s.gift === 'coupon' ? '🎟️ Baugutschein: Er bezahlt den nächsten Ausbau dieses Hauses, sobald Lernstand und Fundament passen.' : '📐 Eine Blaupause für deine Wahrzeichen.'}
           </p>
         )}
         {fallen && (

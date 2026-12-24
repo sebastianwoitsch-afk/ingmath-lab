@@ -1,10 +1,11 @@
 /** Abnahme mit Risiko, Rückschlag, Baustelle, Baugutschein, Versicherung und Einspruch. */
 import type { SkillId } from '../ids';
+import { insuranceCut } from './bonus';
 import { accrue, weatherOf } from './income';
 import { PRICES, PROTOCOL_MAX, SITE, STAGE, type HouseLevel } from './prices';
 import { dayKey, ms } from './time';
 import type { BuildOrder, CityState, CityWorld, JobEntry, ProtocolEntry, Risk } from './types';
-import { wageFor } from './wage';
+import { orderWage, wageFor } from './wage';
 
 export interface RiskOption {
   readonly risk: Risk;
@@ -31,7 +32,7 @@ const MATRIX: Readonly<Record<number, Partial<Record<1 | 2, Pick<RiskOption, 'le
 
 export function riskOption(city: CityState, world: CityWorld, skillId: string, risk: Risk, now: number): RiskOption | undefined {
   const level = city.houses[skillId]?.level ?? 1;
-  const wage = wageFor(city, world, level, now);
+  const wage = orderWage(city, world, level, now, 'build');
   if (risk === 0) return { risk, level, need: STAGE.pass, mixed: false, pay: wage, loss: 0 };
   const m = MATRIX[level]?.[risk];
   return m && { risk, ...m, pay: wage * PRICES.riskFactor[risk]!, loss: risk };
@@ -50,7 +51,7 @@ export const riskOffer = (city: CityState, world: CityWorld, skillId: string, no
   foggy: weatherOf(world, skillId, now) !== 'clear',
 });
 
-export const insuranceFee = (city: CityState, world: CityWorld, skillId: string, now: number): number => Math.round(PRICES.insuranceWages * wageFor(city, world, city.houses[skillId]?.level ?? 1, now));
+export const insuranceFee = (city: CityState, world: CityWorld, skillId: string, now: number): number => Math.round(PRICES.insuranceWages * wageFor(city, world, city.houses[skillId]?.level ?? 1, now) * (1 - insuranceCut(city)));
 
 /** Risiko einer laufenden Abnahme (0 = eigene Stufe). */
 export const riskOf = (order: BuildOrder | undefined): Risk => order?.attempt?.risk ?? 0;

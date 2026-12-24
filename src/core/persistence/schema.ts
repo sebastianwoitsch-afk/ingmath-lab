@@ -134,6 +134,8 @@ export interface Settings {
   readonly autosaveSnoozeUntil?: number;
   /** Themenkarten, die schon gesehen (oder mit „Kenne ich schon“ übersprungen) wurden. */
   readonly sheetsSeen?: readonly string[];
+  /** Ausprobierte Labs (30 Sekunden, drei Einstellungen) – senken die Forschungskosten der Rechenstadt. */
+  readonly labsTried?: readonly string[];
   /** Gerätename in der Sicherungsdatei (fehlt = automatisch „PC“/„Handy“). */
   readonly deviceLabel?: string;
 }

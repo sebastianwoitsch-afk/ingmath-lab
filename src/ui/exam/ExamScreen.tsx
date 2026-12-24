@@ -2,6 +2,7 @@
  * Klausur-Simulation: Bereiche und Dauer wählen, Aufgaben ohne Hinweise unter Zeitdruck lösen,
  * danach Auswertung nach Bereichen mit Übungsempfehlung. Ändert die Wiederholungsplanung nicht.
  */
+import { inspectionHeld, inspectionOpen, noteInspection } from '@core/city';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ModuleId } from '@core/ids';
 import type { Exercise } from '@core/learning/types';
@@ -24,7 +25,10 @@ const fmtTime = (ms: number) => {
 };
 
 export function ExamScreen({ onExit }: { onExit: () => void }) {
-  const { states, settings, saveSettings } = useApp();
+  const { states, settings, saveSettings, city, updateCity } = useApp();
+  // Rechenstadt: Die Simulation ist zugleich die Große Inspektion
+  const [verdict, setVerdict] = useState<{ held: boolean; prints: number }>();
+  const finished = useRef(false);
   const nav = useKnowledgeNav();
   const modules = registry.modules();
   const [phase, setPhase] = useState<Phase>('setup');
@@ -54,11 +58,21 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
     }
   }, [item]);
 
-  const finish = (all: ExamAnswer[]) => {
+  const finish = (all: ExamAnswer[], early = false) => {
+    if (finished.current) return;
+    finished.current = true;
     setAnswers(all);
     setPhase('result');
     const r = examReport(all);
     void saveSettings({ ...settings, lastExam: { at: Date.now(), percent: r.percent, points: r.points, max: r.max } });
+    if (!city) return;
+    const held = inspectionHeld(all, early);
+    let prints = 0;
+    void updateCity((c, _w, now) => {
+      const x = noteInspection(c, held, r.percent, now);
+      prints = x.prints;
+      return x.city;
+    }).then(() => setVerdict({ held, prints }));
   };
 
   // Zeitlimit: Restliche Aufgaben zählen als nicht gelöst
@@ -84,6 +98,8 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
     setItems(plan);
     setIndex(0);
     setAnswers([]);
+    finished.current = false;
+    setVerdict(undefined);
     setDeadline(Date.now() + minutes * 60_000);
     started.current = Date.now();
     setPhase('run');
@@ -91,7 +107,7 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
 
   const record = (solved: boolean | null) => {
     if (!item) return;
-    const a = [...answers, { item, solved, ms: Date.now() - started.current }];
+    const a = [...answers, { item, solved, ms: Date.now() - started.current, ...(solved === null ? { skipped: true } : {}) }];
     started.current = Date.now();
     setAnswers(a);
     if (index + 1 >= items.length) finish(a);
@@ -121,13 +137,13 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
   const dialog = confirm && (
     <ConfirmDialog
       title="Klausur abgeben?"
-      text="Offene Aufgaben zählen als nicht gelöst. Du bekommst sofort die Auswertung."
+      text={`Offene Aufgaben zählen als nicht gelöst. Du bekommst sofort die Auswertung.${city && inspectionOpen(city, Date.now()) ? ' Eine Blaupause gibt es nur, wenn du bis zum Ende durchhältst.' : ''}`}
       confirm="Abgeben"
       cancel="Weiterschreiben"
       onConfirm={() => {
         setConfirm(false);
         const rest = items.slice(answers.length).map((it) => ({ item: it, solved: null, ms: 0 }));
-        finish([...answers, ...rest]);
+        finish([...answers, ...rest], true);
       }}
       onCancel={() => setConfirm(false)}
     />
@@ -153,6 +169,16 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
               </p>
             )}
           </Card>
+          {city && (
+            <div className="mt-3 rounded-2xl border border-violet/40 bg-violet/5 p-3 text-sm" data-testid="inspection-info">
+              <div className="font-semibold">🔎 Große Inspektion in {city.name}</div>
+              <p className="mt-0.5 text-muted">
+                {inspectionOpen(city, Date.now())
+                  ? 'Hältst du bis zum Ende durch, bekommst du eine Blaupause, ab 50 % zwei und ab 75 % drei. Überspringen darfst du höchstens die Hälfte. Hast du eine Aufgabe mindestens eine Minute versucht, zählt sie nicht als übersprungen. Münzen gibt es keine.'
+                  : 'Diese Woche hast du deine Blaupausen schon bekommen. Üben kannst du trotzdem, so oft du willst.'}
+              </p>
+            </div>
+          )}
           <div className="mt-4 text-sm font-semibold">Bereiche</div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {modules.map((m) => (
@@ -196,6 +222,13 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
               <Bar value={r.percent / 100} tone={rTone(r.percent / 100)} />
             </div>
           </Card>
+          {verdict && (verdict.prints > 0 || !verdict.held) && (
+            <p className="mt-3 rounded-2xl border border-violet/40 bg-violet/5 p-3 text-sm" data-testid="inspection-result">
+              {verdict.prints > 0
+                ? `📐 Große Inspektion durchgehalten: ${verdict.prints === 1 ? 'eine Blaupause' : `${verdict.prints} Blaupausen`} für deine Wahrzeichen.`
+                : 'Für die Blaupause zählt nur eine Inspektion bis zum Ende, bei der höchstens die Hälfte übersprungen ist. Du kannst es diese Woche noch einmal versuchen.'}
+            </p>
+          )}
           <div className="mt-4 text-sm font-semibold">Nach Bereichen</div>
           <div className="mt-2 space-y-2">
             {r.byModule.map((m) => (

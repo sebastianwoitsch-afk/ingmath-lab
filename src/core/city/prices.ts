@@ -45,6 +45,19 @@ export const PRICES = {
   creatureHours: 2,
   /** Passendes Schema nach einem Rückschlag. */
   schemeSale: 0.5,
+  /** Wahrzeichen: alle 8 Teile zusammen, je Zeitalter. */
+  landmark: [2000, 6000, 15000, 35000, 70000, 140000],
+  /** Anteil der einzelnen Teile; die ersten sind günstiger, damit früh etwas zu sehen ist. */
+  landmarkShare: [0.05, 0.075, 0.1, 0.125, 0.125, 0.15, 0.175, 0.2],
+  /** Forschung je Zeitalter, vor Rabatten. */
+  research: [300, 1000, 3000, 8000, 18000, 36000],
+  /** Umlernen in Stadtstunden. */
+  relearnHours: 6,
+  /** Je ausprobiertem Lab wird die Forschung um so viel günstiger. */
+  labDiscount: 0.01,
+  /** Farbe und Dach eines Hauses in Stadtstunden. */
+  wallHours: 1,
+  roofHours: 2,
 } as const;
 
 /** Aufgaben je Etappe, nötige richtige und erlaubte falsche Zeilen („zwei Versuche“). */
@@ -58,6 +71,17 @@ export const CREATURE = { hits: 3, hitsPerDay: 2, max: 5, perWeek: 2, starters: 
 
 /** Stadtfest: so viele Häuser, alle ohne Dunst und Nebel. */
 export const PARTY_HOUSES = 5;
+/** Vorteile der fertigen Wahrzeichen. */
+export const LANDMARK = { parts: 8, storageHours: 12, researchCut: 0.1, archiveCut: 0.15, forecastDays: 3, orderBonus: 0.1, chainBonus: 0.2 } as const;
+
+/** Blaupausen gibt es nur fürs Lernen. */
+export const BLUEPRINT = { lawCards: 10, age: 2, inspection: 1, inspectionGood: 50, inspectionVeryGood: 75, inspectionTryMs: 60_000 } as const;
+
+/** Expedition: Ausrüstung in Stadtstunden, Stationen, Expeditionen je Woche, nötige Häuser. */
+export const TRIP = { gears: [4, 8, 12], stages: 3, perWeek: 2, minHouses: 3 } as const;
+/** Münzen statt Rabatt, in Stadtstunden je Prozentsatz. */
+export const VOUCHER_HOURS: Readonly<Record<number, number>> = { 10: 0.5, 25: 1, 50: 3 };
+
 /** So viele Einträge behält das Fehlerprotokoll. */
 export const PROTOCOL_MAX = 30;
 

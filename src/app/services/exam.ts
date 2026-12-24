@@ -50,6 +50,8 @@ export interface ExamAnswer {
   readonly item: PlannedItem;
   /** null = übersprungen oder Zeit abgelaufen */
   readonly solved: boolean | null;
+  /** Bewusst übersprungen (nicht: Zeit abgelaufen). */
+  readonly skipped?: boolean;
   readonly ms: number;
 }
 

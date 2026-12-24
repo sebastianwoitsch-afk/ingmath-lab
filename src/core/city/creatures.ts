@@ -1,7 +1,8 @@
 /** Nebelwesen: auftauchen, treffen, fangen, ausbüxen. */
+import { creatureHours } from './bonus';
 import { CREATURES, creatureById } from './bestiary';
 import { cityHour } from './income';
-import { CREATURE, PRICES } from './prices';
+import { CREATURE } from './prices';
 import { dayKey, ms, weekKey } from './time';
 import type { CityState, CityWorld, CreatureState } from './types';
 
@@ -131,7 +132,7 @@ export function creatureTask(city: CityState, world: CityWorld, t: CreatureTask,
       c = put(c, id, { ...gone, hits: 0, day, dayHits: today + 1, slips: [], gold: s.gold ?? ms(now) });
       events.push({ id, kind: 'gold', hits });
     } else {
-      const coins = Math.max(1, Math.round(PRICES.creatureHours * cityHour(c, world, now)));
+      const coins = Math.max(1, Math.round(creatureHours(c) * cityHour(c, world, now)));
       c = put({ ...c, coins: c.coins + coins }, id, { ...gone, hits: 0, day, dayHits: today + 1, slips: [], caught: ms(now) });
       events.push({ id, kind: 'caught', hits, coins });
     }

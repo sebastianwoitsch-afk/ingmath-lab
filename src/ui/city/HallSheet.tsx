@@ -1,15 +1,20 @@
 /** Rathaus: Zeitalter und Prüfung, Woche, Meilensteine, Name der Stadt. */
 import { APP_VERSION } from '../../app/registry';
-import { AGES, EXAM_STAGES, MILESTONES, PRICES, STAGE, WEEK_DAYS, ageProgress, banners, protocolText, startExam, weekKey, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { AGES, BLUEPRINT, EXAM_STAGES, MILESTONES, PRICES, STAGE, WEEK_DAYS, ageProgress, banners, inspectionOpen, protocolText, startExam, weekKey, type CityJob, type CityState, type CityWorld } from '@core/city';
+import type { EpochMs } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
+import { dueLaws } from '../../app/services/laws';
+import { isLawOutOfPlan } from '../../app/services/tracks';
 import { Bar, Button, SectionTitle } from '../primitives';
 import { Art } from './art/Art';
 import { townHallShapes } from './art/landmarks';
 import { Sheet } from './Sheet';
 
-export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city: CityState; world: CityWorld; now: number; onJob: (j: CityJob) => void; onStory: () => void; onClose: () => void }) {
-  const { updateCity } = useApp();
+export function HallSheet({ city, world, now, onJob, onLaws, onExam, onLandmarks, onStory, onClose }: { onLaws: () => void; onExam: () => void; onLandmarks: () => void; city: CityState; world: CityWorld; now: number; onJob: (j: CityJob) => void; onStory: () => void; onClose: () => void }) {
+  const { updateCity, lawStates, states, settings } = useApp();
+  const cards = dueLaws(lawStates, states, now as EpochMs, 0, 999, (l) => isLawOutOfPlan(l, settings)).length;
+  const free = inspectionOpen(city, now);
   const [name, setName] = useState(city.name);
   const [copied, setCopied] = useState<string>();
   const p = ageProgress(city, world);
@@ -90,6 +95,45 @@ export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city:
         <p className="mt-3 rounded-2xl border border-ok/40 bg-ok/10 p-3 text-sm">Alle sechs Zeitalter sind erreicht.</p>
       )}
 
+      <SectionTitle>Blaupausen</SectionTitle>
+      <div className="rounded-2xl border border-line p-3 text-sm" data-testid="blueprints">
+        <div className="flex items-center justify-between gap-2">
+          <span>
+            📐 <b>{city.blueprints ?? 0}</b> im Rathaus
+          </span>
+          <Button tone="ghost" className="!min-h-10 !py-1 text-sm" onClick={onLandmarks}>
+            Zu den Wahrzeichen
+          </Button>
+        </div>
+        <p className="mt-1 text-xs text-muted">Jeder Teil eines Wahrzeichens braucht eine. Es gibt sie nur fürs Lernen:</p>
+        <div className="mt-2 rounded-xl bg-surface2 p-2.5">
+          <div className="flex justify-between gap-2">
+            <span className="font-medium">Gesetze-Training</span>
+            <span className="tabular-nums text-muted" data-testid="law-count">
+              {city.lawCards?.count ?? 0} von {BLUEPRINT.lawCards}
+            </span>
+          </div>
+          <div className="mt-1.5">
+            <Bar value={(city.lawCards?.count ?? 0) / BLUEPRINT.lawCards} tone="accent" />
+          </div>
+          <p className="mt-1.5 text-xs text-muted">{BLUEPRINT.lawCards} fällige Karten wiederholt ergeben eine Blaupause. Auch Karten zwischen den Aufgaben zählen, jede einmal am Tag.</p>
+          <Button tone="ghost" className="mt-2 w-full text-sm" disabled={!cards} onClick={onLaws} data-testid="hall-laws">
+            {cards ? `Gesetze üben (${cards} fällig)` : 'Gerade ist keine Karte fällig'}
+          </Button>
+        </div>
+        <div className="mt-2 rounded-xl bg-surface2 p-2.5">
+          <div className="flex justify-between gap-2">
+            <span className="font-medium">Große Inspektion</span>
+            {city.inspection && <span className="text-xs text-muted">Bestwert {city.inspection.best} %</span>}
+          </div>
+          <p className="mt-1 text-xs text-muted">{free ? 'Die Klausur-Simulation, 30 bis 90 Minuten am Stück. Eine Blaupause fürs Durchhalten, ab 50 % zwei, ab 75 % drei. Einmal pro Woche und nie Pflicht.' : 'Diese Woche geschafft. Ab Montag gibt es wieder Blaupausen dafür.'}</p>
+          <Button tone="ghost" className="mt-2 w-full text-sm" onClick={onExam} data-testid="hall-exam">
+            Inspektion ansetzen
+          </Button>
+        </div>
+        <p className="mt-2 text-xs text-muted">Dazu {BLUEPRINT.age} für jede bestandene Zeitalter-Prüfung und eine, wenn du Risiko 2 auf einem Haus der Stufe 5 bestehst.</p>
+      </div>
+
       <SectionTitle>Diese Woche</SectionTitle>
       <div className="rounded-2xl border border-line p-3 text-sm">
         <div className="flex justify-between">
@@ -123,12 +167,6 @@ export function HallSheet({ city, world, now, onJob, onStory, onClose }: { city:
           );
         })}
       </ul>
-
-      {!!city.blueprints && (
-        <p className="mt-3 rounded-2xl border border-line p-3 text-sm">
-          📐 {city.blueprints} {city.blueprints === 1 ? 'Blaupause' : 'Blaupausen'} im Rathaus. Gebraucht werden sie später für die Wahrzeichen.
-        </p>
-      )}
 
       {!!city.protocol?.length && (
         <>

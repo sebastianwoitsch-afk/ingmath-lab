@@ -123,7 +123,7 @@ export interface CityState {
   /** Zuletzt eingesammelt – ab hier fasst das Lager 48 Stunden. */
   readonly collectedAt: EpochMs;
   readonly age: Age;
-  /** Wann welches Zeitalter erreicht wurde (Blaupausen werden daraus später gutgeschrieben). */
+  /** Wann welches Zeitalter erreicht wurde (daraus werden Blaupausen gutgeschrieben). */
   readonly ages: Readonly<Record<string, EpochMs>>;
   readonly houses: Readonly<Record<string, CityHouse>>;
   /** Skills, an denen geschnuppert wurde. */
@@ -143,7 +143,7 @@ export interface CityState {
   readonly sites?: Readonly<Record<string, Site>>;
   /** Baugutscheine je Haus. */
   readonly coupons?: Readonly<Record<string, EpochMs>>;
-  /** Gesammelte Blaupausen (gebraucht ab Lieferung 3). */
+  /** Blaupausen im Rathaus, je Teil eines Wahrzeichens geht eine weg. */
   readonly blueprints?: number;
   readonly fall?: Fall;
   readonly appealDay?: string;
@@ -160,6 +160,59 @@ export interface CityState {
   readonly spawn?: { readonly week: string; readonly count: number };
   /** Tag des letzten Stadtfests. */
   readonly party?: string;
+  /* ── ab Lieferung 3 ── */
+  /** Zeitalter, deren Blaupausen schon gutgeschrieben sind. */
+  readonly printedAges?: readonly number[];
+  /** Fertige Teile je Wahrzeichen (Schlüssel = Zeitalter). */
+  readonly landmarks?: Readonly<Record<string, number>>;
+  /** Fällig wiederholte Gesetzeskarten bis zur nächsten Blaupause; jede Karte zählt einmal am Tag. */
+  readonly lawCards?: { readonly count: number; readonly day: string; readonly ids: readonly string[] };
+  readonly inspection?: { readonly week: string; readonly at: EpochMs; readonly percent: number; readonly best: number; readonly count: number };
+  /** Gewählter Weg je Zeitalter. */
+  readonly research?: Readonly<Record<string, string>>;
+  readonly relearnWeek?: string;
+  /** Woche, in der der dritte Versuch verbraucht wurde. */
+  readonly thirdTry?: string;
+  readonly trip?: Trip;
+  readonly trips?: { readonly week: string; readonly count: number };
+  readonly vouchers?: readonly Voucher[];
+  /** Fundstücke im Museum. */
+  readonly finds?: Readonly<Record<string, EpochMs>>;
+  /** Gelesene bzw. gefundene Seiten der Stadtchronik. */
+  readonly pages?: number;
+  /** Bisher in Truhen gefundener Schmuck – bestimmt, was als Nächstes drinliegt. */
+  readonly chestDecor?: number;
+  readonly chestRare?: number;
+  /** Seltene Dächer aus Expeditionen. */
+  readonly roofs?: readonly string[];
+  readonly looks?: Readonly<Record<string, HouseLook>>;
+  /** Welches Haus auf dem Platz eines anderen steht (Platz → Skill). */
+  readonly places?: Readonly<Record<string, string>>;
+  /** Schmuck in den Gassen („gasse/platz“ → Schmuckteil). */
+  readonly decor?: Readonly<Record<string, string>>;
+  /** Schmuck im Lager. */
+  readonly stock?: Readonly<Record<string, number>>;
+}
+
+export type Gear = 4 | 8 | 12;
+
+export interface Trip {
+  readonly id: string;
+  readonly gear: Gear;
+  /** Geschaffte Stationen. */
+  readonly done: number;
+  readonly used: readonly SkillId[];
+}
+
+/** Rabatt auf ein Schema; `coins` steht seit dem Fund fest. */
+export interface Voucher {
+  readonly percent: number;
+  readonly coins: number;
+}
+
+export interface HouseLook {
+  readonly wall?: string;
+  readonly roof?: string;
 }
 
 export interface CitySkill {
@@ -181,4 +234,6 @@ export interface CityWorld {
   state(id: string): FSRSState | undefined;
   /** Skills der täglichen Übung, bei denen dieser Fehler vorkommt. */
   lairs?(bug: string): readonly string[];
+  /** Ausprobierte Labs. */
+  readonly labs?: number;
 }

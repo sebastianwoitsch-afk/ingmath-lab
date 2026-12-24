@@ -1,6 +1,6 @@
 /** App-weiter Zustand: Speicher, FSRS-Zustände, Einstellungen. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { accrue, checkMilestones, newCity, type CityState, type CityWorld, type Milestone } from '@core/city';
+import { accrue, checkMilestones, creditAges, newCity, type CityState, type CityWorld, type Milestone } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { DEFAULT_FSRS_PARAMETERS } from '@core/learning/fsrs/params';
 import { createScheduler, type Scheduler } from '@core/learning/fsrs/scheduler';
@@ -91,7 +91,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!cur) return [];
       const now = Date.now() as EpochMs;
       const world = cityWorld(live.current.settings, live.current.states);
-      const { city: next, reached } = checkMilestones(change(cur, world, now), world, now, stageDone);
+      const { city: next, reached } = checkMilestones(creditAges(change(cur, world, now)).city, world, now, stageDone);
       if (next !== cur) await putCity(next);
       return reached;
     },

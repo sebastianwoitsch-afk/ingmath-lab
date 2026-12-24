@@ -1,5 +1,5 @@
 /** Ein Grundstück: leer, Zelt, Bauplatz oder Haus – mit Dunst, Nebel oder ruhend. */
-import { chainOf, creatureById, creaturesInTown, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { chainOf, creatureById, creaturesInTown, isResting, roofById, wallById, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { CreatureGroup } from './CreatureArt';
 import { houseShapes, plotShapes, tentShapes } from './art/houses';
@@ -41,6 +41,7 @@ export const MistDefs = () => (
 
 export function PlotArt({ city, world, id, now, calm }: { city: CityState; world: CityWorld; id: string; now: number; calm: boolean }) {
   const kind = plotKind(city, world, id);
+  const look = { wall: wallById(city.looks?.[id]?.wall)?.color, roof: roofById(city.looks?.[id]?.roof)?.color };
   const weather = kind === 'house' ? weatherOf(world, id, now) : 'clear';
   const level = city.houses[id]?.level ?? 0;
   const site = city.sites?.[id] !== undefined;
@@ -48,10 +49,10 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
   const disturbed = kind === 'house' && weather !== 'fog' && chainOf(city, world, id, now).state === 'fog';
   return (
     <>
-      {kind === 'house' && <Art shapes={houseShapes(level, city.age)} />}
+      {kind === 'house' && <Art shapes={houseShapes(level, city.age, look)} />}
       {kind === 'resting' && (
         <g opacity={0.5} style={{ filter: 'grayscale(1)' }}>
-          <Art shapes={houseShapes(level, city.age)} />
+          <Art shapes={houseShapes(level, city.age, look)} />
         </g>
       )}
       {kind === 'tent' && <Art shapes={tentShapes()} />}

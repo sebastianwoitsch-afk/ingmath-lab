@@ -1,13 +1,16 @@
 /** Ein Viertel von nahem: Gassen (Themenkarten) mit ihren Häusern. */
-import { creatureById, districtById, statueOf, type CityState, type CityWorld } from '@core/city';
+import { arrange, creatureById, districtById, statueOf, swapPlaces, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
+import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
 import { sheetById } from '../../app/services/sheets';
 import { isSkillHidden } from '../../app/services/tracks';
 import { useBackLayer } from '../nav/backstack';
 import { Art } from './art/Art';
+import { decorShapes } from './art/decor';
 import { CreatureGroup } from './CreatureArt';
+import { DecorSheet } from './DecorSheet';
 import { landmarkShapes, lanternShapes, treeShapes } from './art/landmarks';
 import { districtStat } from './CityMap';
 import { MistDefs, PlotArt, plotKind } from './Plot';
@@ -16,12 +19,24 @@ const KIND_LABEL = { empty: 'frei', tent: 'Zelt', ready: 'Bauplatz', house: 'Hau
 
 export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: { id: string; city: CityState; world: CityWorld; now: number; calm: boolean; onHouse: (id: SkillId) => void; onClose: () => void }) {
   useBackLayer(true, onClose);
-  const { settings } = useApp();
+  const { settings, updateCity } = useApp();
+  // Gestalten: Häuser tauschen und Schmuck aufstellen
+  const [edit, setEdit] = useState(false);
+  const [from, setFrom] = useState<string>();
+  const [slot, setSlot] = useState<string>();
   const d = districtById(id)!;
   const stat = districtStat(city, world, id, now);
   // Ganz ausgeblendete Skills erscheinen nur, wenn dort schon ein Haus steht
   const skills = world.skills.filter((s) => s.district === id && (city.houses[s.id] || !isSkillHidden(s.id, settings)));
   const lanes = [...new Set(skills.map((s) => s.lane))].sort((a, b) => laneIndex(a) - laneIndex(b));
+  const ids = skills.map((s) => s.id as string);
+  const at = arrange(ids, city.places);
+  const tap = (plot: string) => {
+    if (!edit) return onHouse(at.get(plot) as SkillId);
+    if (from === undefined || from === plot) return setFrom(from === plot ? undefined : plot);
+    setFrom(undefined);
+    void updateCity((c) => swapPlaces(c, ids, from, plot));
+  };
   const statue = statueOf(city, id);
   const decorated = city.milestones['lane-three'] !== undefined;
   return (
@@ -38,6 +53,18 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
             {stat.haze > 0 && ` · ${stat.haze} im Dunst`}
           </div>
         </div>
+        <button
+          type="button"
+          aria-pressed={edit}
+          onClick={() => {
+            setEdit(!edit);
+            setFrom(undefined);
+          }}
+          className={`mr-1 min-h-10 shrink-0 rounded-xl border px-3 text-sm ${edit ? 'border-accent bg-accent text-accent-ink' : 'border-line'}`}
+          data-testid="edit"
+        >
+          {edit ? 'Fertig' : 'Gestalten'}
+        </button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-2">
         <figure className="relative overflow-hidden rounded-2xl" style={{ background: 'var(--city-land)' }}>
@@ -62,9 +89,17 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
           </svg>
           <figcaption className="absolute left-3 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs">{d.landmarks[city.age]}</figcaption>
         </figure>
+        {edit && (
+          <p className="mt-2 rounded-2xl border border-accent/40 bg-accent/10 p-2.5 text-sm" role="status" data-testid="edit-hint">
+            {from === undefined ? 'Tippe zwei Grundstücke nacheinander an, dann tauschen sie den Platz. Auf ein ＋ stellst du Schmuck.' : `${registry.skill(at.get(from) as SkillId)?.title} ausgewählt. Tippe jetzt den neuen Platz an.`}
+          </p>
+        )}
         {lanes.map((lane) => {
           const sheet = sheetById(lane);
           const inLane = skills.filter((s) => s.lane === lane);
+          // Schmuckplätze füllen die letzte Reihe auf; ist sie voll, kommt beim Gestalten eine dazu
+          const used = Object.keys(city.decor ?? {}).filter((k) => k.startsWith(`${lane}/`)).map((k) => Number(k.slice(lane.length + 1)));
+          const spots = Math.max(edit ? (4 - (inLane.length % 4)) % 4 || 4 : 0, ...used.map((k) => k + 1));
           return (
             <section key={lane} className="mt-3 rounded-2xl p-2" style={{ background: 'var(--city-land)' }} aria-label={sheet?.title ?? d.name}>
               <div className="flex items-center gap-2 px-1">
@@ -83,11 +118,12 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
                 )}
               </div>
               <div className="mt-1 grid grid-cols-4 gap-x-0.5 gap-y-1">
-                {inLane.map((s) => {
+                {inLane.map((plot) => {
+                  const s = { id: at.get(plot.id) as SkillId };
                   const kind = plotKind(city, world, s.id);
                   const title = registry.skill(s.id)!.title;
                   return (
-                    <button key={s.id} type="button" onClick={() => onHouse(s.id)} data-house={s.id} data-kind={kind} aria-label={`${title}: ${KIND_LABEL[kind]}${city.houses[s.id] ? ` Stufe ${city.houses[s.id]!.level}` : ''}`} className="flex min-w-0 flex-col items-center rounded-xl pb-1 active:bg-black/10">
+                    <button key={plot.id} type="button" onClick={() => tap(plot.id)} data-house={s.id} data-plot={plot.id} data-kind={kind} aria-label={`${title}: ${KIND_LABEL[kind]}${city.houses[s.id] ? ` Stufe ${city.houses[s.id]!.level}` : ''}`} className={`flex min-w-0 flex-col items-center rounded-xl pb-1 active:bg-black/10 ${from === plot.id ? 'bg-accent/30 ring-2 ring-accent' : edit ? 'outline-dashed outline-1 -outline-offset-2 outline-[var(--city-ink)]/30' : ''}`}>
                       <svg viewBox="-38 -43 76 69" className="w-full max-w-28 overflow-visible" aria-hidden>
                         <MistDefs />
                         <PlotArt city={city} world={world} id={s.id} now={now} calm={calm} />
@@ -98,10 +134,29 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
                     </button>
                   );
                 })}
+                {Array.from({ length: spots }, (_, k) => {
+                  const key = `${lane}/${k}`;
+                  const id = city.decor?.[key];
+                  const art = id && (
+                    <svg viewBox="-38 -43 76 69" className="w-full max-w-28" aria-hidden>
+                      <Art shapes={decorShapes(id)} />
+                    </svg>
+                  );
+                  return edit ? (
+                    <button key={key} type="button" onClick={() => setSlot(key)} aria-label={id ? 'Schmuck ändern' : 'Schmuck aufstellen'} data-slot={key} className="flex min-h-16 items-center justify-center rounded-xl text-2xl outline-dashed outline-1 -outline-offset-2 outline-[var(--city-ink)]/30" style={{ color: 'var(--city-ink)' }}>
+                      {art || '＋'}
+                    </button>
+                  ) : (
+                    <div key={key} data-decor={id}>
+                      {art}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           );
         })}
+        {slot && <DecorSheet slot={slot} city={city} world={world} now={now} onClose={() => setSlot(undefined)} />}
         <p className="mt-3 px-1 text-xs text-muted">Zelt: nur geschnuppert, zählt nicht. Bauplatz: in der täglichen Übung, Hütte noch nicht gebaut. Punkte unter dem Haus zeigen die Stufe.</p>
       </div>
     </div>

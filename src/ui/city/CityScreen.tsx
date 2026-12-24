@@ -1,5 +1,5 @@
 /** Reiter „Stadt“: Karte, Einsammeln, Aufträge, Meilensteine – oder die Gründung beim ersten Besuch. */
-import { AGES, PRICES, SCENES, accrue, caughtCount, cityHour, collect, creaturesInTown, dayKey, nextMilestones, ownsScheme, partyReady, planVisit, sceneById, SCHEMES, storageFullAt, tickCreatures, weatherOf, type CityJob, type Scene } from '@core/city';
+import { AGES, PRICES, SCENES, FINDS, LANDMARKS, accrue, caughtCount, cityHour, collect, creaturesInTown, dayKey, nextMilestones, ownsScheme, partyReady, partCheck, planVisit, sceneById, SCHEMES, storageFullAt, storageHours, tickCreatures, tripsLeft, weatherOf, type CityJob, type Scene } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../app/context';
@@ -13,6 +13,10 @@ import { ArchiveSheet } from './ArchiveSheet';
 import { BestiarySheet, CreaturePage } from './BestiarySheet';
 import { CityMap } from './CityMap';
 import { DistrictView } from './DistrictView';
+import { LandmarkSheet } from './LandmarkSheet';
+import { MuseumSheet } from './MuseumSheet';
+import { TripSheet } from './TripSheet';
+import { UniversitySheet } from './UniversitySheet';
 import { HallSheet } from './HallSheet';
 import { HouseSheet } from './HouseSheet';
 import { OrderBoard } from './OrderBoard';
@@ -52,13 +56,16 @@ function Founding() {
   );
 }
 
-export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) => void; onJobs: (j: readonly CityJob[]) => void; onResume: (s: SessionSnapshot) => void }) {
+type Place = 'landmark' | 'university' | 'trip' | 'museum';
+
+export function CityScreen({ onJob, onJobs, onResume, onLaws, onExam, onLabs }: { onJob: (j: CityJob) => void; onJobs: (j: readonly CityJob[]) => void; onResume: (s: SessionSnapshot) => void; onLaws: () => void; onExam: () => void; onLabs: () => void }) {
   const { city, cityWorld: world, settings, bugEvents, updateCity } = useApp();
   const now = useNow();
   const [district, setDistrictState] = useState<string | undefined>(lastDistrict);
   const [house, setHouse] = useState<SkillId>();
   const [hall, setHall] = useState(false);
   const [archive, setArchive] = useState(false);
+  const [place, setPlace] = useState<Place>();
   const [book, setBook] = useState(false);
   const [creature, setCreature] = useState<string>();
   const [party, setParty] = useState(false);
@@ -89,9 +96,9 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
     if (!city?.dialogs) return undefined;
     const seen = new Set(city.seen);
     const due = (id: string): boolean =>
-      id === 'intro' || (id === 'fog' && Object.keys(city.houses).some((h) => weatherOf(world, h, now) === 'fog')) || (id === 'tent' && city.tents.length > 0) || (id === 'creatures' && creaturesInTown(city, world).length > 0) || (id === 'site' && Object.keys(city.sites ?? {}).length > 0) || (id === 'archive' && archive) || (id.startsWith('age-') && city.age >= Number(id.slice(4)));
+      id === 'intro' || (id === 'fog' && Object.keys(city.houses).some((h) => weatherOf(world, h, now) === 'fog')) || (id === 'tent' && city.tents.length > 0) || (id === 'creatures' && creaturesInTown(city, world).length > 0) || (id === 'site' && Object.keys(city.sites ?? {}).length > 0) || (id === 'archive' && archive) || id === place || (id.startsWith('age-') && city.age >= Number(id.slice(4)));
     return SCENES.find((s) => !seen.has(s.id) && due(s.id));
-  }, [city, world, now, archive]);
+  }, [city, world, now, archive, place]);
   const festive = !!city && partyReady(city, world, now) && !scene;
   useEffect(() => {
     if (!festive) return;
@@ -115,8 +122,10 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
   const hour = cityHour(city, world, now);
   const pending = Math.floor(accrue(city, world, now).pending);
   const full = storageFullAt(city);
-  const used = Math.min(1, (now - city.collectedAt) / (PRICES.storageHours * HOUR_MS));
-  const left = Math.min(PRICES.storageHours, Math.max(0, Math.ceil((full - now) / HOUR_MS)));
+  const used = Math.min(1, (now - city.collectedAt) / (storageHours(city) * HOUR_MS));
+  const left = Math.min(storageHours(city), Math.max(0, Math.ceil((full - now) / HOUR_MS)));
+  const monument = LANDMARKS.find((l) => l.age <= city.age && !partCheck(city, l.age).done);
+  const openPaths = city.age + 1 - Object.keys(city.research ?? {}).length;
   const doCollect = () => {
     let coins = 0;
     void updateCity((c, w, t) => {
@@ -130,6 +139,10 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
     <>
       {house && <HouseSheet key={house} id={house} city={city} world={world} now={now} calm={calm} onJob={onJob} onHouse={setHouse} onCreature={setCreature} onClose={() => setHouse(undefined)} />}
       {archive && <ArchiveSheet city={city} onClose={() => setArchive(false)} />}
+      {place === 'landmark' && <LandmarkSheet city={city} onHall={() => { setPlace(undefined); setHall(true); }} onClose={() => setPlace(undefined)} />}
+      {place === 'university' && <UniversitySheet city={city} world={world} now={now} onLabs={onLabs} onClose={() => setPlace(undefined)} />}
+      {place === 'trip' && <TripSheet city={city} world={world} now={now} calm={calm} onJob={onJob} onClose={() => setPlace(undefined)} />}
+      {place === 'museum' && <MuseumSheet city={city} onClose={() => setPlace(undefined)} />}
       {book && <BestiarySheet city={city} world={world} onJob={onJob} onClose={() => setBook(false)} />}
       {creature && (
         <CreaturePage
@@ -143,7 +156,7 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
           onClose={() => setCreature(undefined)}
         />
       )}
-      {hall && <HallSheet city={city} world={world} now={now} onJob={onJob} onStory={() => { setHall(false); setReplay(sceneById('intro')); }} onClose={() => setHall(false)} />}
+      {hall && <HallSheet city={city} world={world} now={now} onJob={onJob} onLaws={onLaws} onExam={onExam} onLandmarks={() => { setHall(false); setPlace('landmark'); }} onStory={() => { setHall(false); setReplay(sceneById('intro')); }} onClose={() => setHall(false)} />}
       {replay ? (
         <SceneView scene={replay} town={city.name} onDone={() => setReplay(undefined)} />
       ) : (
@@ -176,7 +189,7 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
           </div>
         </div>
       </div>
-      <CityMap city={city} world={world} now={now} calm={calm} onDistrict={setDistrict} onHall={() => setHall(true)} burst={burst} party={party} />
+      <CityMap city={city} world={world} now={now} calm={calm} onDistrict={setDistrict} onHall={() => setHall(true)} onLandmark={() => setPlace('landmark')} burst={burst} party={party} />
       {party && (
         <p className="anim-pop mt-2 rounded-2xl border border-[#d99a1c]/50 bg-[#f5c451]/10 p-3 text-center text-sm" data-testid="party">
           🎆 <b>Stadtfest!</b> Kein Haus liegt im Nebel. {city.name} feiert dich.
@@ -245,6 +258,19 @@ export function CityScreen({ onJob, onJobs, onResume }: { onJob: (j: CityJob) =>
             {caughtCount(city)} gefangen, {creaturesInTown(city, world).length} in der Stadt
           </div>
         </button>
+        {(
+          [
+            ['landmark', '🏛️ Wahrzeichen', monument ? `${monument.name}: ${partCheck(city, monument.age).built} von 8` : 'alle erreichbaren stehen'],
+            ['university', '🎓 Universität', openPaths ? `${openPaths} ${openPaths === 1 ? 'Weg' : 'Wege'} offen` : 'alles erforscht'],
+            ['trip', '🧭 Expedition', city.trip ? `Station ${city.trip.done + 1} von 3 wartet` : `diese Woche noch ${tripsLeft(city, now)}`],
+            ['museum', '🏺 Museum', `${Object.keys(city.finds ?? {}).length} von ${FINDS.length} Fundstücken`],
+          ] as const
+        ).map(([id, title, sub]) => (
+          <button key={id} type="button" onClick={() => setPlace(id)} className="rounded-2xl border border-line bg-surface p-3 text-left active:bg-surface2" data-testid={`open-${id}`}>
+            <div className="text-sm font-semibold">{title}</div>
+            <div className="text-xs text-muted">{sub}</div>
+          </button>
+        ))}
       </div>
 
       <OrderBoard city={city} world={world} now={now} onJob={onJob} onHouse={setHouse} />

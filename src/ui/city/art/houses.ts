@@ -48,7 +48,7 @@ function roof(i: Iso, s: AgeStyle, x: number, y: number, z: number, w: number, d
     case 'solar': {
       i.box(x - 0.5, y - 0.5, z, w + 1, d + 1, 1.2, s.roof);
       const m = 2;
-      i.poly([[x + m, y + m, z + 1.4], [x + w - m, y + m, z + 1.4], [x + w - m, y + d - m, z + 1.4], [x + m, y + d - m, z + 1.4]], '#2c4f74');
+      i.poly([[x + m, y + m, z + 1.4], [x + w - m, y + m, z + 1.4], [x + w - m, y + d - m, z + 1.4], [x + m, y + d - m, z + 1.4]], s.roof === AGE_STYLES[5]!.roof ? '#2c4f74' : shade(s.roof, -0.12));
       i.line([[x + w / 2, y + m, z + 1.5], [x + w / 2, y + d - m, z + 1.5]], '#7fb2d6', 0.6);
       i.line([[x + m, y + d / 2, z + 1.5], [x + w - m, y + d / 2, z + 1.5]], '#7fb2d6', 0.6);
     }
@@ -85,9 +85,10 @@ const memo = (key: string, draw: (i: Iso) => void): readonly Shape[] => {
 };
 
 /** Haus der Stufe 1 bis 5, Mittelpunkt des Grundstücks im Ursprung. */
-export function houseShapes(level: number, age: number): readonly Shape[] {
-  const s = AGE_STYLES[age]!;
-  return memo(`h${level}/${age}`, (i) => {
+export function houseShapes(level: number, age: number, look: { readonly wall?: string | undefined; readonly roof?: string | undefined } = {}): readonly Shape[] {
+  const base = AGE_STYLES[age]!;
+  const s: AgeStyle = { ...base, wall: look.wall ?? base.wall, roof: look.roof ?? base.roof };
+  return memo(`h${level}/${age}/${look.wall ?? ''}/${look.roof ?? ''}`, (i) => {
     const whole = (x: number, y: number, w: number, d: number, h: number, floors: number, door = true) => {
       block(i, s, x, y, w, d, h, floors, door);
       roof(i, s, x, y, h, w, d);

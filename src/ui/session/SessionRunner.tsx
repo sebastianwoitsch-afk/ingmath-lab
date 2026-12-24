@@ -1,6 +1,6 @@
 /** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
-import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
+import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteLawCard, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, wrongAllowed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
 import { isDaily, isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
 import { couldSlip, exerciseForItem, jobTitle } from '../../app/services/city';
 import { bumpStreak } from '../city/streak';
@@ -218,7 +218,7 @@ export function SessionRunner({
     // Beim Schnuppern gibt es weder Treffer noch neue Wesen
     const hunting = job?.kind === 'hunt';
     const scored = job?.kind !== 'trial' && (hunting || exercise.skills.some(counts));
-    const passed = strict ? taskPassed(r) : r.solved;
+    const passed = strict ? taskPassed(r, wrongAllowed(city, mode, o.finishedAt)) : r.solved;
     const schemes = [...usedSchemes.current];
     const protocol: ProtocolEntry | undefined =
       mode.risk && !passed ? { at: o.finishedAt, generator: exercise.generatorId, level: exercise.difficulty, instruction: exercise.instruction, start: 'start' in exercise ? exercise.start.latex : '', lines: o.lines.map((l) => ({ latex: l.latex, verdict: l.verdict })) } : undefined;
@@ -331,7 +331,10 @@ export function SessionRunner({
   };
 
   const finishLaw = async (rating: Rating, kind: string, ms: number) => {
-    if (store && pendingLaw) await recordLawReview(store, scheduler, pendingLaw.law, pendingLaw.state, rating, kind, nowMs(), ms);
+    if (store && pendingLaw) {
+      await recordLawReview(store, scheduler, pendingLaw.law, pendingLaw.state, rating, kind, nowMs(), ms);
+      if (kind !== 'none') await updateCity((c, _w, now) => noteLawCard(c, pendingLaw.law.id, !!pendingLaw.state, now).city);
+    }
     setPendingLaw(undefined);
     await reload();
   };
@@ -360,6 +363,7 @@ export function SessionRunner({
   const applicable = item && city && !strict ? schemesFor(item.skillId).filter((s) => ownsScheme(city, s.id)) : [];
   const rules: TaskRules = {
     strict,
+    tries: 1 + wrongAllowed(city, mode, nowMs()),
     ...(city && exercise && hintsCost(job)
       ? {
           shop: {

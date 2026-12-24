@@ -1,5 +1,6 @@
 /** Modus „Formelsammlung“: alle fälligen Gesetzeskarten am Stück. */
 import { isLawOutOfPlan } from '../../app/services/tracks';
+import { BLUEPRINT, noteLawCard } from '@core/city';
 import { useMemo, useState } from 'react';
 import { SwipeArea } from '../nav/swipe';
 import type { Rating } from '@core/learning/types';
@@ -9,14 +10,25 @@ import { Button } from '../primitives';
 import { LawReview } from './LawReview';
 
 export function LawSession({ onExit }: { onExit: () => void }) {
-  const { store, scheduler, lawStates, states, settings, reload } = useApp();
+  const { store, scheduler, lawStates, states, settings, reload, city, updateCity } = useApp();
+  const [prints, setPrints] = useState(0);
   const queue = useMemo(() => dueLaws(lawStates, states, nowMs(), settings.newSkillsPerDay * 2, 12, (l) => isLawOutOfPlan(l, settings)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [index, setIndex] = useState(0);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const item = queue[index];
 
   const done = async (rating: Rating, kind: string, ms: number) => {
-    if (store && item) await recordLawReview(store, scheduler, item.law, item.state, rating, kind, nowMs(), ms);
+    if (store && item) {
+      await recordLawReview(store, scheduler, item.law, item.state, rating, kind, nowMs(), ms);
+      let won = 0;
+      if (kind !== 'none')
+        await updateCity((c, _w, now) => {
+          const r = noteLawCard(c, item.law.id, !!item.state, now);
+          won = r.prints;
+          return r.city;
+        });
+      if (won) setPrints((n) => n + won);
+    }
     setRatings((r) => [...r, rating]);
     setIndex((i) => i + 1);
     await reload();
@@ -59,6 +71,11 @@ export function LawSession({ onExit }: { onExit: () => void }) {
           <p className="text-muted">
             {good} von {ratings.length} Gesetzen sicher. Die Wiederholungen sind neu geplant.
           </p>
+          {city && (
+            <p className="text-sm" data-testid="law-prints">
+              {prints > 0 ? `📐 Frau Null stellt dir ${prints === 1 ? 'eine Blaupause' : `${prints} Blaupausen`} aus.` : `📐 Nächste Blaupause: ${city.lawCards?.count ?? 0} von ${BLUEPRINT.lawCards} fälligen Karten.`}
+            </p>
+          )}
           <Button className="mt-2 w-full max-w-xs" onClick={onExit}>
             Zurück
           </Button>

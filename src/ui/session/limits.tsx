@@ -6,6 +6,8 @@ import { Button } from '../primitives';
 export interface TaskRules {
   /** Abnahme oder Zeitalter-Prüfung. */
   readonly strict: boolean;
+  /** Versuche je Aufgabe (fehlt = 2); drei mit dem „Dritten Versuch“ aus der Universität. */
+  readonly tries?: number;
   /** Fehlt, wenn Hinweise gratis sind. */
   readonly shop?: {
     readonly coins: number;
@@ -78,8 +80,10 @@ export function useHintGate(): { ask: (level: Level, run: () => void) => void; o
 }
 
 /** Abnahme und Prüfung: Welcher Versuch läuft, und zählt die Aufgabe noch? */
-export function AttemptBadge({ wrong, max = 2 }: { wrong: number; max?: 1 | 2 }) {
-  if (!useContext(RulesCtx).strict) return null;
+export function AttemptBadge({ wrong, max: fixed }: { wrong: number; max?: 1 }) {
+  const { strict, tries = 2 } = useContext(RulesCtx);
+  if (!strict) return null;
+  const max = fixed ?? tries;
   const out = wrong >= max;
   return (
     <div className={`mt-2 flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs ${out ? 'bg-bad/10 text-bad' : wrong ? 'bg-warn/10 text-warn' : 'bg-surface2 text-muted'}`} data-testid="attempt" role="status">
@@ -88,7 +92,7 @@ export function AttemptBadge({ wrong, max = 2 }: { wrong: number; max?: 1 | 2 })
           <span key={i} className={`h-2 w-2 rounded-full ${i < wrong ? 'bg-bad' : 'bg-ok'}`} />
         ))}
       </span>
-      {out ? 'Diese Aufgabe zählt nicht mehr. Du kannst sie zu Ende rechnen oder aufgeben.' : max === 1 ? 'Ein Versuch: Die erste Antwort zählt.' : wrong ? 'Zweiter und letzter Versuch. Die Aufgabe zählt noch.' : 'Erster von zwei Versuchen. Die Aufgabe zählt.'}
+      {out ? 'Diese Aufgabe zählt nicht mehr. Du kannst sie zu Ende rechnen oder aufgeben.' : max === 1 ? 'Ein Versuch: Die erste Antwort zählt.' : wrong === max - 1 ? `${max === 3 ? 'Dritter' : 'Zweiter'} und letzter Versuch. Die Aufgabe zählt noch.` : wrong ? 'Zweiter von drei Versuchen. Die Aufgabe zählt noch.' : `Erster von ${max === 3 ? 'drei' : 'zwei'} Versuchen. Die Aufgabe zählt.`}
     </div>
   );
 }

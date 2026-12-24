@@ -306,7 +306,7 @@ function MainTabs({
         <UpdateBanner />
         {tab === 'train' && <BackupBanner />}
         {tab === 'train' && <Home onStart={onStart} onPlacement={onPlacement} onLaws={onLaws} onResume={onResume} onSolver={onSolver} onExam={onExam} onContent={onContent} />}
-        {tab === 'city' && <CityScreen onJob={onJob} onJobs={onJobs} onResume={onResume} />}
+        {tab === 'city' && <CityScreen onJob={onJob} onJobs={onJobs} onResume={onResume} onLaws={onLaws} onExam={onExam} onLabs={() => setTab('labs')} />}
         {tab === 'dash' && <Dashboard onStart={onStart} />}
         {tab === 'know' && <KnowledgeScreen />}
         {tab === 'labs' && <LabsScreen onOpen={onOpenLab} />}

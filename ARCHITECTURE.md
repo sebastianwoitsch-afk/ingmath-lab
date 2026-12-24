@@ -508,3 +508,13 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Partialbruch-Sonderfälle** (`modules/fractions-terms/rules/partial.ts`): Bx + C über x² + e und Polynomdivision vorab. `fr/partial-fractions` erlaubt dafür einen ganzrationalen Teil und lineare Zähler über Nennern ohne Nullstelle.
 - **Z8 Addieren, Z9 Nachkommastellen** (`modules/number-systems`): `InBase` trägt jetzt auch Brüche; Parser und Ausgabe kennen `0{,}101_2`.
 - Sechs Fehlermuster und sechs Nebelwesen (Kettenknoter, Spiegelverwechsler, Nennerblinder, Ansatzsparer, Übertragsverlierer, Kommaverleser): zusammen 112 Skills, 128 Wesen.
+
+### Nachtrag 2.0.0-p17: Lieferung 3 der Rechenstadt
+
+- **Vorteile an einer Stelle (`core/city/bonus.ts`):** Alles, was Wahrzeichen und Universität ändern (Lager, Kettenbonus, Rabatte, Lohn, dritter Versuch), wird hier aus dem Zustand berechnet. Preise und Schwellen stehen weiter in `prices.ts`.
+- **Blaupausen und Wahrzeichen (`blueprints.ts`):** `creditAges` schreibt je erreichtem Zeitalter zwei gut, auch rückwirkend und nie doppelt (`printedAges`); `updateCity` ruft es bei jeder Änderung auf. `noteLawCard` zählt nur fällige Karten, jede einmal am Tag. `noteInspection` belohnt die Klausur-Simulation einmal je Woche. Eine Aufgabe gilt ab einer Minute als versucht, auch wenn sie ungelöst bleibt.
+- **Universität (`university.ts`):** 6 × 3 Wege als Daten. Labs zählt `LabView` nach 30 Sekunden und drei Einstellungen in `settings.labsTried`, die Stadt liest nur die Anzahl (`CityWorld.labs`).
+- **Expedition (`trip.ts`):** `chestAt` bestimmt den Inhalt jeder Truhe, dieselbe Funktion speist Anzeige und Auszahlung. Der Münzwert eines Rabatts steht seit dem Fund fest.
+- **Museum (`museum.ts`)** und **Gestaltung (`design.ts`):** `arrange` ordnet Häuser den Plätzen zu und verliert nie eines, auch wenn Skills später ausgeblendet werden oder dazukommen.
+- **Zeichnungen:** `ui/city/art/monuments.ts` (je Wahrzeichen acht Teile mit eigener Tiefe), `decor.ts`, `ui/city/Figure.tsx`.
+- **Prüfung:** `core/city/delivery3.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city3.py`.

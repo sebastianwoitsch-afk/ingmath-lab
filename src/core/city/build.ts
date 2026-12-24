@@ -2,6 +2,7 @@
 import type { SkillId } from '../ids';
 import { difficultyFor } from '../learning/planner/planner';
 import type { FSRSState } from '../learning/types';
+import { buildCut } from './bonus';
 import { accrue } from './income';
 import { AGE_MIN_HOUSES, AGE_PERCENT, PRICES, type Age, type HouseLevel } from './prices';
 import { dayKey, ms, weekKey } from './time';
@@ -38,7 +39,7 @@ export function buildCheck(city: CityState, world: CityWorld, id: string): Build
   const next = level < 5 ? ((level + 1) as HouseLevel) : undefined;
   const coupon = !!next && level > 0 && city.coupons?.[id] !== undefined;
   const site = city.sites?.[id] !== undefined;
-  const cost = next && !coupon ? PRICES.houseCost[next]! : 0;
+  const cost = next && !coupon ? Math.round(PRICES.houseCost[next]! * (1 - buildCut(city, next))) : 0;
   const notDaily = !world.daily(id);
   const learn = !!next && learnLevel(world.state(id)) < next;
   const foundation = next ? weakFoundation(city.houses, world, id, next) : [];

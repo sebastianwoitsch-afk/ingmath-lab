@@ -1,9 +1,11 @@
 /** Stadtkarte: sechs Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
-import { AGES, DISTRICTS, banners, creatureById, creaturesInTown, isResting, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { AGES, DISTRICTS, LANDMARKS, SETS, banners, creatureById, creaturesInTown, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { houseShapes } from './art/houses';
 import { cartShapes, fountainShapes, landmarkShapes, lanternShapes, townHallShapes, treeShapes } from './art/landmarks';
+import { monumentShapes } from './art/monuments';
 import { CreatureGroup } from './CreatureArt';
+import { Figure } from './Figure';
 import { Mist, MistDefs } from './Plot';
 
 /** Mittelpunkte der Viertel im Uhrzeigersinn; das Rathaus steht in der Mitte. */
@@ -22,6 +24,27 @@ const MINI: readonly (readonly [number, number])[] = [
   [-24, 17],
   [24, 17],
   [0, 26],
+];
+
+/** Bauplätze der sechs Wahrzeichen: x, y, Größe. Die Eisenbrücke steht über dem Fluss. */
+const MONUMENT: readonly (readonly [number, number, number])[] = [
+  [22, 146, 0.42],
+  [180, 118, 0.5],
+  [180, 56, 0.5],
+  [340, 140, 0.4],
+  [335, 292, 0.4],
+  [180, 344, 0.52],
+];
+/** Figuren aus dem Museum, rund um den Rathausplatz. */
+const FIGURES: readonly (readonly [number, number])[] = [
+  [134, 240],
+  [164, 243],
+  [138, 172],
+  [224, 172],
+  [128, 152],
+  [234, 152],
+  [152, 314],
+  [208, 314],
 ];
 
 export interface DistrictStat {
@@ -77,7 +100,7 @@ function Fireworks({ calm }: { calm: boolean }) {
   );
 }
 
-export function CityMap({ city, world, now, calm, onDistrict, onHall, burst, party = false }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; burst: { key: number; coins: number } | undefined; party?: boolean }) {
+export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark, burst, party = false }: { city: CityState; world: CityWorld; now: number; calm: boolean; onDistrict: (id: string) => void; onHall: () => void; onLandmark?: () => void; burst: { key: number; coins: number } | undefined; party?: boolean }) {
   const has = (m: string) => city.milestones[m] !== undefined;
   const b = banners(city);
   const guests = creaturesInTown(city, world);
@@ -102,7 +125,7 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst, par
       {Object.values(POS).map(([x, y]) => (
         <path key={`${x}/${y}`} d={`M${HALL[0]} ${HALL[1] + 8}L${x} ${y + 10}`} stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
       ))}
-      {[[16, 134], [344, 128], [180, 34], [16, 396], [346, 392], [180, 392], [150, 120], [212, 128]].map(([x, y]) => (
+      {([[16, 134, 0], [344, 128, 3], [180, 34, 2], [16, 396], [346, 392], [180, 392], [150, 120, 1], [212, 128, 1]] as const).filter(([, , a]) => a === undefined || !city.landmarks?.[a]).map(([x, y]) => (
         <g key={`${x}/${y}`} transform={`translate(${x} ${y})`}>
           <Art shapes={treeShapes()} />
         </g>
@@ -151,6 +174,17 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst, par
           </g>
         );
       })}
+      {LANDMARKS.filter((l) => city.landmarks?.[l.age]).map((l) => {
+        const [x, y, k] = MONUMENT[l.age]!;
+        return (
+          <g key={l.age} {...press(() => onLandmark?.())} aria-label={`${l.name}: ${city.landmarks![l.age]} von 8 Teilen`} data-testid={`map-landmark-${l.age}`}>
+            <rect x={x - 24} y={y - 32} width={48} height={52} fill="transparent" />
+            <g transform={`translate(${x} ${y}) scale(${k})`}>
+              <Art shapes={monumentShapes(l.age, city.landmarks![l.age]!)} />
+            </g>
+          </g>
+        );
+      })}
       <g {...press(onHall)} aria-label={`Rathaus: ${AGES[city.age]!.townHall}`} data-testid="town-hall">
         <rect x={128} y={150} width={104} height={96} fill="transparent" />
         <path className="plate" d={plate(HALL[0], HALL[1], 56)} fill="var(--city-square)" stroke="var(--city-road)" strokeWidth={1.5} />
@@ -175,6 +209,20 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, burst, par
             <path d="M-6 3H6M-4 8H4M-3 -8V11M3 -8V11" stroke="#e8edf2" strokeWidth={0.7} />
             <ellipse cy={-2} rx={8} ry={8} fill="none" stroke="#7a5630" strokeWidth={1.6} />
           </g>
+        )}
+        {has('inspection') && (
+          <g transform={`translate(${HALL[0] + 13} ${HALL[1] + 9})`} data-testid="plaque">
+            <circle r={5.4} fill="#d99a1c" stroke="#7a5208" strokeWidth={0.8} />
+            <circle r={3.9} fill="#f5c451" />
+            <path d="M-2 0.2L-0.6 1.8L2.2 -1.6" fill="none" stroke="#6b4408" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
+        {SETS.map((s, i) =>
+          setDone(city, s.id) ? (
+            <g key={s.id} transform={`translate(${FIGURES[i]![0]} ${FIGURES[i]![1]}) scale(0.72)`} data-testid="figure">
+              <Figure id={s.id} />
+            </g>
+          ) : null,
         )}
         {has('ten-creatures') && (
           <g transform={`translate(${HALL[0] + 32} ${HALL[1] + 12})`} data-testid="statue-ten">

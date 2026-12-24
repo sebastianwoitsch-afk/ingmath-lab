@@ -119,6 +119,21 @@ export const SCENES: readonly Scene[] = [
     lines: [{ who: 'mira', text: 'Willkommen im Archiv. Hier liegen Wege, die fast immer ans Ziel führen. Nicht die schnellsten, aber du kommst an.' }],
   },
   {
+    id: 'landmark',
+    lines: [
+      { who: 'balduin', text: 'Ein Wahrzeichen! Acht Teile, und für jedes brauche ich eine Blaupause. Münzen allein machen noch keinen Turm.' },
+      { who: 'null', text: 'Blaupausen stelle ich aus. Nur gegen Leistung: Prüfungen, fällige Gesetzeskarten oder eine Große Inspektion.' },
+    ],
+  },
+  {
+    id: 'trip',
+    lines: [
+      { who: 'mira', text: 'Draußen im Nebel stehen Reste der alten Stadt. Drei Stationen, an jeder drei Aufgaben. Du kannst jederzeit Pause machen.' },
+      { who: 'mira', text: 'Was in den Truhen liegt, weiß ich vorher. Such dir die Ausrüstung also danach aus, was du brauchst.' },
+    ],
+  },
+  { id: 'university', lines: [{ who: 'mira', text: 'Drei Wege, ein Zeitalter, eine Entscheidung. Umlernen geht, aber nur einmal pro Woche. Und wer unsere Labs ausprobiert, forscht billiger.' }] },
+  {
     id: 'age-1',
     lines: [
       { who: 'null', text: 'Bestanden. Das ist die höchste Form des Lobes, die ich kenne.' },

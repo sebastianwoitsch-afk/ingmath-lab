@@ -1,4 +1,5 @@
 /** Nebel, Stadtstunde und Einkommen aus Zeitstempeln – im Hintergrund läuft nichts. */
+import { chainBonus, incomeBonus, storageHours } from './bonus';
 import { HOUR_MS, PRICES } from './prices';
 import { ms, nextDay } from './time';
 import type { CityState, CityWorld } from './types';
@@ -35,9 +36,9 @@ export function houseIncome(city: CityState, world: CityWorld, id: string, now: 
   const h = city.houses[id];
   if (!h || isResting(city, world, id)) return 0;
   const base = PRICES.houseIncome[h.level]!;
-  if (inFog(world, id, now)) return base * PRICES.fogFactor;
-  const bonus = chainOf(city, world, id, now).state === 'ok' ? PRICES.chainBonus : 0;
-  return base * (1 + Math.min(bonus, PRICES.incomeBonusCap));
+  const fog = inFog(world, id, now);
+  const chain = !fog && chainOf(city, world, id, now).state === 'ok' ? chainBonus(city) : 0;
+  return base * (fog ? PRICES.fogFactor : 1) * (1 + Math.min(chain + incomeBonus(city), PRICES.incomeBonusCap));
 }
 
 /** Eine Stadtstunde: was die Stadt samt Rathaus gerade in einer Stunde verdient. */
@@ -67,13 +68,13 @@ export function incomeBetween(city: CityState, world: CityWorld, from: number, t
 export function accrue(city: CityState, world: CityWorld, now: number): CityState {
   // Uhr wurde zurückgestellt: neu ansetzen, nichts abziehen
   if (now < city.accruedAt) return { ...city, accruedAt: ms(now), collectedAt: ms(Math.min(now, city.collectedAt)) };
-  const full = city.collectedAt + PRICES.storageHours * HOUR_MS;
+  const full = storageFullAt(city);
   const gain = incomeBetween(city, world, city.accruedAt, Math.min(now, full));
   return { ...city, pending: city.pending + gain, accruedAt: ms(now) };
 }
 
 /** Lager voll? Dann verfällt weiteres Einkommen, bis eingesammelt wird. */
-export const storageFullAt = (city: CityState): number => city.collectedAt + PRICES.storageHours * HOUR_MS;
+export const storageFullAt = (city: CityState): number => city.collectedAt + storageHours(city) * HOUR_MS;
 
 export function collect(city: CityState, world: CityWorld, now: number): { readonly city: CityState; readonly coins: number } {
   const c = accrue(city, world, now);

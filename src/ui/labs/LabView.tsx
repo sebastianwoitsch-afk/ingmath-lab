@@ -3,7 +3,8 @@
  * Farbrollen verbinden Formelteile und geometrische Teile.
  */
 import { FunctionPlot } from '../math/FunctionPlot';
-import { useMemo, useRef, useState } from 'react';
+import { LAB_TRY } from '@core/city';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toLatex } from '@core/math/latex';
 import type { LabModel, LabShape, TermRole } from '@core/plugin/lab';
 import { asLatex } from '@core/math/types';
@@ -58,11 +59,40 @@ function Shape({ s }: { s: LabShape }) {
   }
 }
 
+/**
+ * Zählt ein Lab als ausprobiert: 30 Sekunden offen und drei verschiedene Einstellungen,
+ * auf denen man kurz stehen bleibt (ein Zug am Regler zählt also einmal).
+ */
+function useLabTry(id: string, params: Readonly<Record<string, number>>): { readonly done: boolean; readonly seconds: number; readonly tried: number } {
+  const { settings, saveSettings } = useApp();
+  const known = settings.labsTried?.includes(id) === true;
+  const [seconds, setSeconds] = useState(0);
+  const [seen, setSeen] = useState<readonly string[]>([]);
+  const start = useRef(JSON.stringify(params));
+  const key = JSON.stringify(params);
+  useEffect(() => {
+    if (known) return;
+    const t = window.setInterval(() => document.visibilityState === 'visible' && setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [known]);
+  useEffect(() => {
+    if (known || key === start.current) return;
+    const t = window.setTimeout(() => setSeen((x) => (x.includes(key) ? x : [...x, key])), 500);
+    return () => clearTimeout(t);
+  }, [known, key]);
+  const ready = seconds >= LAB_TRY.seconds && seen.length >= LAB_TRY.settings;
+  useEffect(() => {
+    if (!known && ready) void saveSettings({ ...settings, labsTried: [...(settings.labsTried ?? []), id] });
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { done: known || ready, seconds: Math.min(LAB_TRY.seconds, seconds), tried: Math.min(LAB_TRY.settings, seen.length) };
+}
+
 export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: KeypadSpec; onBack: () => void }) {
-  const { settings } = useApp();
+  const { settings, city } = useApp();
   const [editing, setEditing] = useState(false);
   const [params, setParams] = useState<Record<string, number>>(() => Object.fromEntries(model.params.map((p) => [p.key, p.initial])));
   const [msg, setMsg] = useState<string>();
+  const lab = useLabTry(model.id, params);
   const field = useRef<MathFieldHandle>(null);
   const term = useMemo(() => model.toTerm(params), [model, params]);
   const scene = useMemo(() => model.scene(params), [model, params]);
@@ -83,7 +113,14 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
         <button type="button" onClick={onBack} aria-label="Zurück" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
           ←
         </button>
-        <div className="text-sm font-semibold">{model.title}</div>
+        <div className="min-w-0 flex-1">
+          <div className="text-sm font-semibold">{model.title}</div>
+          {city && (
+            <div className={`text-xs ${lab.done ? 'text-ok' : 'text-muted'}`} data-testid="lab-try">
+              {lab.done ? '🎓 Ausprobiert: Forschung ist 1 % günstiger' : `🎓 Ausprobieren: ${lab.seconds} von ${LAB_TRY.seconds} s, ${lab.tried} von ${LAB_TRY.settings} Einstellungen`}
+            </div>
+          )}
+        </div>
       </header>
     <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
       <div className="mt-3 rounded-2xl border border-line bg-surface p-3">

@@ -41,16 +41,17 @@ export const MILESTONES: readonly Milestone[] = [
   { id: 'first-chain', title: 'Eine Lieferkette ist komplett nebelfrei', reward: 'Fuhrwerke fahren durch die Stadt', reached: chainComplete },
   { id: 'first-creature', title: 'Das erste Nebelwesen ist gefangen', reward: 'Fangnetz am Rathaus', reached: ({ city }) => caughtCount(city) >= 1 },
   { id: 'first-scheme', title: 'Das erste Rechenschema ist benutzt', reward: 'Miras Leselampe', reached: ({ city }) => Object.keys(city.schemeUse ?? {}).length > 0 },
-  age(1, 'Griechenland erreicht', 'Rathaus als Säulenhof'),
+  age(1, 'Griechenland erreicht', 'Rathaus als Säulenhof und 2 Blaupausen'),
   { id: 'first-pennant', title: 'Vier Übungstage in einer Woche', reward: 'ein Wimpel am Rathaus', reached: ({ city }) => city.pennants > 0 },
   { id: 'lane-three', title: 'Eine ganze Gasse steht auf Stufe 3', reward: 'Bäume und Pflaster', reached: laneAtThree },
   { id: 'rebuilt', title: 'Ein Rückschlag ist wieder aufgebaut', reward: 'Balduins Helm', reached: ({ city }) => (city.rebuilt ?? 0) > 0 },
+  { id: 'inspection', title: 'Eine Große Inspektion bis zum Ende durchgehalten', reward: 'Ehrenplakette am Rathaus', reached: ({ city }) => (city.inspection?.count ?? 0) > 0 },
   { id: 'golden-page', title: 'Ohne das Schema geschafft, das du früher brauchtest', reward: 'goldene Seite im Archiv', reached: ({ city }) => Object.values(city.schemeUse ?? {}).some((u) => u.golden) },
   { id: 'ten-creatures', title: '10 Nebelwesen sind gefangen', reward: 'Statue „Der Wurzelspalter“', reached: ({ city }) => caughtCount(city) >= 10 },
-  age(2, 'Bagdad erreicht', 'Rathaus als Kuppelbau'),
-  age(3, 'Aufklärung erreicht', 'Bürgerhaus mit Uhrturm'),
-  age(4, 'Industriezeit erreicht', 'Rathaus als Backsteinbau'),
-  age(5, 'Computerzeit erreicht', 'Rathaus als Glasbau'),
+  age(2, 'Bagdad erreicht', 'Rathaus als Kuppelbau und 2 Blaupausen'),
+  age(3, 'Aufklärung erreicht', 'Bürgerhaus mit Uhrturm und 2 Blaupausen'),
+  age(4, 'Industriezeit erreicht', 'Rathaus als Backsteinbau und 2 Blaupausen'),
+  age(5, 'Computerzeit erreicht', 'Rathaus als Glasbau und 2 Blaupausen'),
 ];
 
 export const milestoneById = (id: string): Milestone | undefined => MILESTONES.find((m) => m.id === id);

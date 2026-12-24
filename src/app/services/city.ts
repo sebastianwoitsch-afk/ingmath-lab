@@ -1,5 +1,5 @@
 /** Verbindet die Rechenstadt mit Lernstand, Lerninhalten und Aufgaben. */
-import { CREATURES, DISTRICTS, SITE, STAGE, creatureById, districtById, examSkills, isStrict, riskOf, riskOption, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { CREATURES, DISTRICTS, SITE, STAGE, STATIONS, creatureById, districtById, examSkills, isStrict, riskOf, riskOption, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
@@ -9,7 +9,7 @@ import { sheetForSkill } from './sheets';
 import { exerciseFromPlan } from './exercises';
 import { generatorsFor, isDaily, isSkillLearning } from './tracks';
 
-type CitySettings = Pick<Settings, 'skillStatus' | 'accepted' | 'disabledGenerators'>;
+type CitySettings = Pick<Settings, 'skillStatus' | 'accepted' | 'disabledGenerators' | 'labsTried'>;
 
 let cached: Pick<CityWorld, 'skills'> & { byId: ReadonlyMap<string, CityWorld['skills'][number]> };
 
@@ -69,6 +69,7 @@ export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, F
     learning: (id) => isSkillLearning(id as SkillId, settings),
     daily: (id) => isDaily(id as SkillId, settings, states),
     state: (id) => states.get(id as SkillId),
+    labs: new Set(settings.labsTried).size,
     lairs: (bug) => (lairMap().get(bug) ?? []).filter((id) => isDaily(id as SkillId, settings, states)),
   };
 }
@@ -139,6 +140,10 @@ export function jobItems(job: CityJob, city: CityState, world: CityWorld, settin
   const rng = createRng(seed);
   const rand = () => rng.next();
   const compact = (xs: (PlannedItem | undefined)[]) => xs.filter((x): x is PlannedItem => !!x);
+  if (job.kind === 'trip') {
+    // Gemischt aus der täglichen Übung, möglichst jede Station mit anderen Häusern
+    return compact(examSkills(city, world, rng, (id) => !!planAtLevel(id, levelOf(id), ANY, settings), city.trip?.used ?? []).map((id, i) => planAtLevel(id, levelOf(id), ROUND[i]!, settings, rand)));
+  }
   if (job.kind === 'exam') {
     return compact(examSkills(city, world, rng, (id) => !!planAtLevel(id, levelOf(id), ['scratchpad'], settings)).map((id) => planAtLevel(id, levelOf(id), ['scratchpad'], settings, rand)));
   }
@@ -178,6 +183,7 @@ export function jobTitle(job: CityJob, city: CityState | undefined): { readonly 
   if (job.kind === 'exam') return { title: 'Zeitalter-Prüfung', sub: `Etappe ${job.stage + 1}/3, nur Denkanstoß` };
   if (job.kind === 'site') return { title: 'Baustelle', sub: `Etappe ${job.stage + 1} von ${city?.sites?.[job.skillId]?.lost ?? '?'}, Hinweise gratis` };
   if (job.kind === 'hunt') return { title: `Jagd: ${creatureById(job.creature)?.name ?? 'Nebelwesen'}`, sub: '3 Aufgaben' };
+  if (job.kind === 'trip') return { title: 'Expedition', sub: `Station ${job.stage + 1}/3: ${STATIONS[job.stage] ?? ''}` };
   const o = city?.orders.find((x) => x.id === job.orderId);
   const risk = riskOf(o);
   return { title: o?.title ?? 'Bauauftrag', sub: isStrict(city, job) ? `Abnahme${risk ? ` mit Risiko ${risk}` : ''}, nur Denkanstoß` : `Etappe ${job.stage + 1} von ${o?.stages.length ?? '?'}` };

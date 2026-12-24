@@ -1,6 +1,6 @@
 /** Etappen mit echten Aufgaben: Jagd, Baustelle und Abnahme mit Risiko. */
 import { describe, expect, it } from 'vitest';
-import { CREATURES, newCity, riskOffer, startRisk, type BuildOrder, type CityState } from '@core/city';
+import { CREATURES, TRIP, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
 import type { EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { FSRSState } from '@core/learning/types';
@@ -75,5 +75,31 @@ describe('Baustelle und Abnahme', () => {
   it('häufigste Fehler der letzten acht Wochen', () => {
     const e = (patternId: string, days: number) => ({ patternId: patternId as never, at: (NOW - days * 86_400_000) as EpochMs });
     expect(recentBugs([e('a', 1), e('b', 2), e('b', 3), e('c', 90), e('c', 91), e('c', 92)], NOW)).toEqual(['b', 'a']);
+  });
+});
+
+describe('Expedition', () => {
+  it('jede Station hat drei Aufgaben aus der täglichen Übung, möglichst mit anderen Häusern', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      let c = startTrip(city(3), world, 8, NOW);
+      const used: SkillId[] = [];
+      for (let stage = 0; stage < TRIP.stages; stage++) {
+        const items = jobItems({ kind: 'trip', id: c.trip!.id, stage }, c, world, {}, seed * 10 + stage);
+        expect(items).toHaveLength(3);
+        for (const i of items) expect(() => exerciseForItem(i)).not.toThrow();
+        used.push(...items.map((i) => i.skillId));
+        c = { ...c, trip: { ...c.trip!, done: stage + 1, used } };
+      }
+      expect(new Set(used).size).toBe(9);
+    }
+    const c = startTrip(city(3), world, 4, NOW);
+    expect(jobTitle({ kind: 'trip', id: c.trip!.id, stage: 2 }, c)).toEqual({ title: 'Expedition', sub: 'Station 3/3: Herz des Nebels' });
+  });
+
+  it('ohne genug tägliche Skills nimmt sie nichts anderes dazu', () => {
+    const few = new Map([...states].slice(0, 3));
+    const w = cityWorld({}, few);
+    const c = startTrip(city(2), w, 4, NOW);
+    expect(jobItems({ kind: 'trip', id: c.trip!.id, stage: 0 }, c, w, {}, 3).every((i) => few.has(i.skillId))).toBe(true);
   });
 });

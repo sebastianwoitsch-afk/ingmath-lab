@@ -1,5 +1,5 @@
 /** Ein Grundstück im Detail: Stand, Ausbau, Kleinauftrag, Schnuppern, Aufnehmen und Herausnehmen. */
-import { CREATURE, PRICES, SITE, build, buildCheck, chainOf, creatureById, creaturesInTown, fogStart, houseIncome, isHalfWage, wageFor, weatherOf, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { CREATURE, PRICES, SITE, build, buildCheck, chainBonus, chainOf, creatureById, creaturesInTown, fogStart, houseIncome, isHalfWage, orderWage, weatherOf, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context';
@@ -12,6 +12,7 @@ import { Button } from '../primitives';
 import { AppealCard } from '../session/JobResult';
 import { Coins } from './coins';
 import { CreatureArt } from './CreatureArt';
+import { LookPanel } from './LookPanel';
 import { MistDefs, PlotArt, plotKind } from './Plot';
 import { Sheet } from './Sheet';
 
@@ -56,6 +57,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
   const { settings, saveSettings, states, updateCity } = useApp();
   const nav = useKnowledgeNav();
   const [leave, setLeave] = useState(false);
+  const [look, setLook] = useState(false);
   // Baugerüst: zwei Sekunden, ein Tipp überspringt es
   const [works, setWorks] = useState(false);
   useEffect(() => {
@@ -80,7 +82,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
     onJob(job);
   };
   const half = weather === 'clear' && isHalfWage(city, id, now);
-  const wage = Math.max(1, Math.round(wageFor(city, world, Math.max(1, level), now) * (half ? PRICES.halfWageFactor : 1)));
+  const wage = Math.max(1, Math.round(orderWage(city, world, Math.max(1, level), now, 'small') * (half ? PRICES.halfWageFactor : 1)));
 
   const status =
     kind === 'house'
@@ -203,7 +205,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
         <p className="mt-3 px-1 text-xs text-muted">
           <b className="text-text">Lieferkette:</b>{' '}
           {chain.state === 'ok' ? (
-            `alles nebelfrei${weather === 'fog' ? ' bei den Zulieferern' : ', 15 % Bonus'}.`
+            `alles nebelfrei${weather === 'fog' ? ' bei den Zulieferern' : `, ${Math.round(chainBonus(city) * 100)} % Bonus`}.`
           ) : (
             <>
               {chain.state === 'fog' ? 'Zulieferer im Nebel, der Bonus entfällt: ' : 'Hier fehlt noch ein Haus: '}
@@ -251,12 +253,18 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
               Themenkarte
             </Button>
           )}
+          {(kind === 'house' || kind === 'resting') && (
+            <Button tone="quiet" className="text-sm" aria-expanded={look} onClick={() => setLook(!look)} data-testid="look-open">
+              🎨 Aussehen
+            </Button>
+          )}
           {(kind === 'house' || kind === 'ready') && (
-            <Button tone="quiet" className="text-sm !text-muted" onClick={() => setLeave(true)} data-testid="leave">
+            <Button tone="quiet" className={`text-sm !text-muted ${sheet && kind === 'house' ? 'col-span-2' : ''}`} onClick={() => setLeave(true)} data-testid="leave">
               Herausnehmen
             </Button>
           )}
         </div>
+        {look && (kind === 'house' || kind === 'resting') && <LookPanel id={id} city={city} world={world} now={now} />}
         {leave && (kind === 'house' || kind === 'ready') && (
           <div className="rounded-2xl border border-warn/40 bg-warn/10 p-3 text-sm">
             Der Skill wird nicht mehr fällig{level ? ' und sein Haus ruht: kein Einkommen, kein Nebel. Stufe und' : '. Dein'} Lernstand {level ? 'bleiben' : 'bleibt'} gespeichert.

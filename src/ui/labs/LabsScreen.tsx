@@ -16,7 +16,7 @@ const DESCRIPTION: Record<string, string> = {
 };
 
 export function LabsScreen({ onOpen }: { onOpen: (lab: LabModel) => void }) {
-  const { settings } = useApp();
+  const { settings, city } = useApp();
   // Ein Lab verschwindet, wenn alle seine Skills auf „Aus“ stehen
   const shown = (lab: LabModel) => !lab.skills.length || lab.skills.some((s) => !isSkillHidden(s, settings));
   return (
@@ -33,7 +33,7 @@ export function LabsScreen({ onOpen }: { onOpen: (lab: LabModel) => void }) {
                   <Card className="active:bg-surface2">
                     <div className="flex items-center justify-between">
                       <div className="text-[15px] font-semibold">{lab.title}</div>
-                      <Chip tone="violet">interaktiv</Chip>
+                      {city && settings.labsTried?.includes(lab.id) ? <Chip tone="ok">ausprobiert</Chip> : <Chip tone="violet">interaktiv</Chip>}
                     </div>
                     <p className="mt-1 text-sm text-muted">{DESCRIPTION[lab.id] ?? ''}</p>
                     <div className="mt-2 flex flex-wrap gap-1">
