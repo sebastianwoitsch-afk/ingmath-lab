@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Exercise, TrainingMode } from '@core/learning/types';
 import type { KeypadSpec } from '@core/plugin/keypad';
+import { parseLatex } from '@core/cas/adapter/latex-parser';
+import { parseAsk } from '@core/knowledge/sheet-answer';
+import { variables } from '@core/math/ast';
+import { allSheets } from '../../app/services/sheets';
 import { registry } from '../../app/registry';
 import { exerciseFromPlan } from '../../app/services/exercises';
 import { exerciseVariables } from '../session/types';
@@ -63,4 +67,19 @@ describe('Tastatur: alles Geforderte lässt sich eintippen', () => {
             }
     expect([...gaps].map(([k, v]) => `${k}  (${v.size}×, z. B. ${[...v].slice(0, 2).join(' ‖ ')})`)).toEqual([]);
   }, 120_000);
+
+  it('Mini-Übungen der Themenkarten: jede Antwort lässt sich eintippen', () => {
+    const missing: string[] = [];
+    for (const sheet of allSheets())
+      for (const b of sheet.sections.flatMap((x) => x.blocks))
+        if (b.kind === 'quiz')
+          for (const q of b.items) {
+            const ask = parseAsk(q.ask!);
+            if (ask.kind !== 'value') continue;
+            const names = [...new Set(ask.parts.flatMap((p) => (ask.base ? [] : [...variables(parseLatex(p.want))])))].sort();
+            const can = typable(registry.module(sheet.moduleId)!.keypad, names);
+            for (const p of ask.parts) for (const t of tokens(p.want)) if (!can.has(t)) missing.push(`${sheet.id}: ${t} in ${p.want}`);
+          }
+    expect(missing).toEqual([]);
+  });
 });

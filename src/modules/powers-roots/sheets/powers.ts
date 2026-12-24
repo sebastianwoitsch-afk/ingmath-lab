@@ -231,12 +231,12 @@ export const POWERS_SHEET: TopicSheet = {
         {
           kind: 'quiz',
           items: [
-            { q: r`\((-3)^2=\,?\) und \(-3^2=\,?\)`, answer: tex`9\text{ und }-9`, check: tex`\left(-3\right)^2+\left(-3^2\right)=0` },
-            { q: r`\(5^0+5^{-1}=\,?\)`, answer: tex`1+\frac{1}{5}=\frac{6}{5}`, check: tex`5^0+5^{-1}=\frac{6}{5}` },
-            { q: r`\(a^4\cdot a\cdot a^2=\,?\)`, answer: tex`a^7`, check: tex`a^4\cdot a\cdot a^2=a^7` },
-            { q: r`\(\left(10^3\right)^2=\,?\)`, answer: tex`10^6=1\,000\,000`, check: tex`\left(10^3\right)^2=1000000` },
-            { q: r`\(2^5\cdot5^5=\,?\)`, answer: tex`10^5=100\,000`, check: tex`2^5\cdot 5^5=100000` },
-            { q: r`\(\left(\frac12\right)^{-3}=\,?\)`, answer: tex`2^3=8`, check: tex`\left(\frac{1}{2}\right)^{-3}=8` },
+            { q: r`\((-3)^2=\,?\) und \(-3^2=\,?\)`, answer: tex`9\text{ und }-9`, check: tex`\left(-3\right)^2+\left(-3^2\right)=0`, ask: r`\left(-3\right)^2: 9 ; -3^2: -9` },
+            { q: r`\(5^0+5^{-1}=\,?\)`, answer: tex`1+\frac{1}{5}=\frac{6}{5}`, check: tex`5^0+5^{-1}=\frac{6}{5}`, ask: r`\frac{6}{5}` },
+            { q: r`\(a^4\cdot a\cdot a^2=\,?\)`, answer: tex`a^7`, check: tex`a^4\cdot a\cdot a^2=a^7`, ask: r`a^7` },
+            { q: r`\(\left(10^3\right)^2=\,?\)`, answer: tex`10^6=1\,000\,000`, check: tex`\left(10^3\right)^2=1000000`, ask: r`1000000 @pow` },
+            { q: r`\(2^5\cdot5^5=\,?\)`, answer: tex`10^5=100\,000`, check: tex`2^5\cdot 5^5=100000`, ask: r`100000 @pow` },
+            { q: r`\(\left(\frac12\right)^{-3}=\,?\)`, answer: tex`2^3=8`, check: tex`\left(\frac{1}{2}\right)^{-3}=8`, ask: r`8` },
           ],
         },
       ],

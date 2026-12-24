@@ -142,12 +142,12 @@ export const LINEAR_EQ_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Stell \(E=\frac12mv^2\) nach v um.`, 3, [r`E=\frac{1}{2}m\cdot v^2`, r`2E=m\cdot v^2 # ·2`, r`\frac{2E}{m}=v^2 # :m`, r`v=\sqrt{\frac{2E}{m}} # Wurzel, v > 0`], POS),
   ],
   quiz: quiz(
-    [r`\(x+9=4\)?`, r`x=-5`, r`-5+9=4`],
-    [r`\(\frac x6=3\)?`, r`x=18`, r`\frac{18}{6}=3`],
-    [r`\(4x-1=11\)?`, r`x=3`, r`4\cdot 3-1=11`],
-    [r`\(3(x+2)=3x+6\)?`, r`\text{jede Zahl}`],
-    [r`\(2x+1=2x+5\)?`, r`\text{keine Lösung}`],
-    [r`\(F=m\cdot a\) nach a?`, r`a=\frac{F}{m}`],
+    [r`\(x+9=4\)?`, r`x=-5`, r`-5+9=4`, r`x: -5`],
+    [r`\(\frac x6=3\)?`, r`x=18`, r`\frac{18}{6}=3`, r`x: 18`],
+    [r`\(4x-1=11\)?`, r`x=3`, r`4\cdot 3-1=11`, r`x: 3`],
+    [r`\(3(x+2)=3x+6\)?`, r`\text{jede Zahl}`, '', r`? jede Zahl ist Lösung / es gibt keine Lösung / nur \(x=0\)`],
+    [r`\(2x+1=2x+5\)?`, r`\text{keine Lösung}`, '', r`? es gibt keine Lösung / jede Zahl ist Lösung / nur \(x=4\)`],
+    [r`\(F=m\cdot a\) nach a?`, r`a=\frac{F}{m}`, '', r`a: \frac{F}{m}`],
   ),
   summary: [
     box(r`\text{beide Seiten: }+c,\ -c,\ \cdot c,\ :c\ (c\neq0)`, r`\text{aufräumen}\to\text{sortieren}\to\text{teilen}\to\text{Probe}`, r`\text{Brüche: mal Hauptnenner, jeden Teil}`, r`\text{Formel: das Letzte zuerst rückgängig machen}`),

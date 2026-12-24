@@ -101,12 +101,12 @@ export const BINOMIAL_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(n=150\), \(p=0{,}4\). Berechne σ.`, 3, [r`\sqrt{150\cdot 0{,}4\cdot(1-0{,}4)}`, r`\sqrt{60\cdot 0{,}6} # μ = 60`, r`\sqrt{36}`, r`6`]),
   ],
   quiz: quiz(
-    [r`Erwartungswert eines Würfels?`, r`\frac{1+2+3+4+5+6}{6}=3{,}5`, r`\frac{1+2+3+4+5+6}{6}=3{,}5`],
-    [r`\(n=50\), \(p=0{,}2\). \(\mu\)?`, r`10`, r`50\cdot 0{,}2=10`],
-    [r`„Mehr als 7“ mit der Tafel?`, r`1-P(X\leq7)`],
-    [r`\(E(X)=4\). \(E(3X+1)\)?`, r`13`, r`3\cdot 4+1=13`],
-    [r`\(V(X)=5\). \(V(3X+1)\)?`, r`45`, r`3^2\cdot 5=45`],
-    [r`Poisson mit \(\lambda=1\): \(P(X=0)\)?`, r`e^{-1}\approx0{,}37`],
+    [r`Erwartungswert eines Würfels?`, r`\frac{1+2+3+4+5+6}{6}=3{,}5`, r`\frac{1+2+3+4+5+6}{6}=3{,}5`, r`3{,}5`],
+    [r`\(n=50\), \(p=0{,}2\). \(\mu\)?`, r`10`, r`50\cdot 0{,}2=10`, r`10`],
+    [r`„Mehr als 7“ mit der Tafel?`, r`1-P(X\leq7)`, '', r`? \(1-P(X\leq7)\) / \(1-P(X\leq6)\) / \(P(X\leq7)\)`],
+    [r`\(E(X)=4\). \(E(3X+1)\)?`, r`13`, r`3\cdot 4+1=13`, r`13`],
+    [r`\(V(X)=5\). \(V(3X+1)\)?`, r`45`, r`3^2\cdot 5=45`, r`45`],
+    [r`Poisson mit \(\lambda=1\): \(P(X=0)\)?`, r`e^{-1}\approx0{,}37`, '', r`e^{-1}`],
   ),
   summary: [
     box(r`E(X)=\sum x_i\cdot P(X=x_i)\qquad V(X)=E(X^2)-\mu^2`, r`P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}`, r`\mu=np\qquad\sigma=\sqrt{np(1-p)}`, r`P(X\geq k)=1-P(X\leq k-1)`, r`\text{ohne Zurücklegen: hypergeometrisch}`, r`\text{selten, nur Schnitt bekannt: Poisson}`),

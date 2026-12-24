@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { TopicSheet } from '@core/knowledge/sheet';
 import { verifySheet } from '@core/knowledge/verify-sheet';
 import { registry } from '../registry';
-import { allSheets } from './sheets';
+import { SHEET_WEB } from './sheet-web';
+import { allSheets, sheetLinks } from './sheets';
 
 describe('Themenkarten', () => {
   it.each(allSheets().map((s) => [s.title, s] as const))('%s: jede Formel, jeder Rechenweg und jede Zahl stimmt', (_t, sheet) => {
@@ -40,7 +41,7 @@ describe('Themenkarten', () => {
     const bad: string[] = [];
     const walk = (v: unknown, path: string): void => {
       if (typeof v === 'string') {
-        if (/latex|formula|verifyAs|wrong|right|instance|answer|check|approx/.test(path.split('.').at(-1)!)) return;
+        if (/latex|formula|verifyAs|wrong|right|instance|answer|check|approx|^ask$/.test(path.split('.').at(-1)!)) return;
         if ((v.match(/\\\(/g) ?? []).length !== (v.match(/\\\)/g) ?? []).length) bad.push(`${path}: ${v}`);
         if ((v.match(/\*\*/g) ?? []).length % 2) bad.push(`${path}: ${v}`);
         if (/\\[a-z]/.test(v.replace(/\\\(.*?\\\)/g, ''))) bad.push(`${path}: ${v}`);
@@ -55,5 +56,27 @@ describe('Themenkarten', () => {
     const base = allSheets()[0]!;
     const broken = { ...base, facts: ['\\log_2 32=6'], numbers: [['\\lg 2', '0.31']] } as unknown as TopicSheet;
     expect(verifySheet(broken)).toHaveLength(2);
+  });
+});
+
+describe('Verweise zwischen den Karten', () => {
+  const ids = new Set(allSheets().map((s) => s.id));
+  it('Grundlagen und weiterführende Karten ergeben sich aus den Voraussetzungen', () => {
+    for (const s of allSheets()) {
+      const { base, next } = sheetLinks(s);
+      expect(base.length + next.length, s.id).toBeGreaterThan(0);
+      for (const x of [...base, ...next]) expect(x.id).not.toBe(s.id);
+      expect(base.filter((x) => next.includes(x)), s.id).toEqual([]);
+    }
+    expect(sheetLinks(allSheets().find((s) => s.id === 'pr/logarithm')!).base.map((s) => s.id)).toContain('pr/powers');
+  });
+  it('Verweise im Text führen zu vorhandenen Karten', () => {
+    const refs = [...JSON.stringify(allSheets()).matchAll(/\[\[([^|\]]+)\|([^\]]+)\]\]/g)];
+    expect(refs.length).toBeGreaterThanOrEqual(6);
+    for (const r of refs) expect(ids.has(r[1]!), r[0]).toBe(true);
+  });
+  it('jede Karte hat mindestens eine Seite im Netz, nur https und bekannte Anbieter', () => {
+    expect(Object.keys(SHEET_WEB).sort()).toEqual([...ids].sort());
+    for (const l of Object.values(SHEET_WEB).flat()) expect(l.url).toMatch(/^https:\/\/de\.(serlo|wikipedia|wikibooks)\.org\/\S+$/);
   });
 });

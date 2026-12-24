@@ -128,12 +128,12 @@ export const RATIONAL_RADICAL_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(\sqrt{x+6}=x\)`, 3, [r`\sqrt{x+6}=x`, r`⇒ x+6=x^2 # quadrieren`, r`x^2-x-6=0`, r`x=3\lor x=-2 # Probe: nur 3 stimmt`]),
   ],
   quiz: quiz(
-    [r`Verbotene x bei \(\frac{1}{x^2-4}\)?`, r`x=2,\ x=-2`],
-    [r`\(\frac8x=2\)?`, r`x=4`, r`\frac{8}{4}=2`],
-    [r`\(\sqrt x=9\)?`, r`x=81`, r`\sqrt{81}=9`],
-    [r`\(\sqrt{x-1}=-2\)?`, r`\text{keine Lösung}`],
-    [r`\(\frac{x-5}{x+2}=0\)?`, r`x=5`, r`\frac{5-5}{5+2}=0`],
-    [r`Nach welchem Schritt ist die Probe Pflicht?`, r`\text{Quadrieren}`],
+    [r`Verbotene x bei \(\frac{1}{x^2-4}\)?`, r`x=2,\ x=-2`, '', r`x: 2 ; -2`],
+    [r`\(\frac8x=2\)?`, r`x=4`, r`\frac{8}{4}=2`, r`x: 4`],
+    [r`\(\sqrt x=9\)?`, r`x=81`, r`\sqrt{81}=9`, r`x: 81`],
+    [r`\(\sqrt{x-1}=-2\)?`, r`\text{keine Lösung}`, '', r`? keine Lösung / \(x=5\) / \(x=-3\)`],
+    [r`\(\frac{x-5}{x+2}=0\)?`, r`x=5`, r`\frac{5-5}{5+2}=0`, r`x: 5`],
+    [r`Nach welchem Schritt ist die Probe Pflicht?`, r`\text{Quadrieren}`, '', r`? Quadrieren / Zusammenfassen / Sortieren`],
   ),
   summary: [
     box(r`\text{Bruch: }D\to\cdot\text{Hauptnenner}\to\text{lösen}\to\text{vergleichen}`, r`\text{Wurzel: allein}\to(\ )^2\to\text{lösen}\to\text{Probe}`, r`a=b\implies a^2=b^2\quad\text{(nicht umkehrbar)}`),

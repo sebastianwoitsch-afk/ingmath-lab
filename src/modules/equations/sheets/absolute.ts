@@ -131,12 +131,12 @@ export const ABSOLUTE_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(2\cdot\left|x-1\right|+5=11\)`, 3, [r`2\cdot\left|x-1\right|+5=11`, r`\left|x-1\right|=3 # −5, :2`, r`x-1=3\lor x-1=-3`, r`x=4\lor x=-2`]),
   ],
   quiz: quiz(
-    [r`\(\left|3-8\right|\)?`, r`5`, r`\left|3-8\right|=5`],
-    [r`\(\left|x\right|=-1\)?`, r`\text{keine Lösung}`],
-    [r`\(\left|x-10\right|=4\)?`, r`x=6,\ x=14`, r`\left|6-10\right|=4`],
-    [r`\(\left|x\right|<2\) als Intervall?`, r`{]-2;2[}`],
-    [r`\(\left|x\right|>2\)?`, r`x<-2\ \text{oder}\ x>2`],
-    [r`Mitte und Radius von \([4;10]\)?`, r`\left|x-7\right|\leq3`],
+    [r`\(\left|3-8\right|\)?`, r`5`, r`\left|3-8\right|=5`, r`5`],
+    [r`\(\left|x\right|=-1\)?`, r`\text{keine Lösung}`, '', r`? keine Lösung / \(x=-1\) / \(x=1\) oder \(x=-1\)`],
+    [r`\(\left|x-10\right|=4\)?`, r`x=6,\ x=14`, r`\left|6-10\right|=4`, r`x: 6 ; 14`],
+    [r`\(\left|x\right|<2\) als Intervall?`, r`{]-2;2[}`, '', r`? \(]-2;2[\) / \([-2;2]\) / \(]0;2[\)`],
+    [r`\(\left|x\right|>2\)?`, r`x<-2\ \text{oder}\ x>2`, '', r`? \(x<-2\) oder \(x>2\) / \(-2<x<2\) / \(x>2\)`],
+    [r`Mitte und Radius von \([4;10]\)?`, r`\left|x-7\right|\leq3`, '', r`? \(\left|x-7\right|\leq3\) / \(\left|x-3\right|\leq7\) / \(\left|x-7\right|\leq6\)`],
   ),
   summary: [
     box(r`\left|x-a\right|=\text{Abstand zu }a`, r`\left|x-a\right|=r:\ x=a\pm r`, r`\left|x-a\right|<r:\ \text{innen}\qquad\left|x-a\right|>r:\ \text{außen}`, r`\text{mehrere Beträge: Bereiche bilden}`),

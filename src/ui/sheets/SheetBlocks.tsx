@@ -1,38 +1,11 @@
 /** Darstellung der Bausteine einer Themenkarte (Absatz, Tabelle, Formel, Rechenweg …). */
-import { useState } from 'react';
 import type { SheetBlock } from '@core/knowledge/sheet';
 import { MathStatic } from '../math/MathStatic';
 import { useKnowledgeNav } from '../knowledge/nav';
 import { AnalogyView, FadedView, LifeView, StepLines } from './SheetExamples';
+import { Quiz } from './SheetQuiz';
 import { SheetText } from './SheetText';
 
-
-function Quiz({ items }: { items: Extract<SheetBlock, { kind: 'quiz' }>['items'] }) {
-  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
-  return (
-    <ol className="space-y-2">
-      {items.map((q, i) => (
-        <li key={i} className="rounded-xl border border-line bg-surface p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[15px]">
-              {i + 1}. <SheetText text={q.q} />
-            </span>
-            {!open.has(i) && (
-              <button type="button" className="min-h-9 shrink-0 rounded-lg px-2 text-sm text-accent" onClick={() => setOpen((s) => new Set(s).add(i))}>
-                Lösung
-              </button>
-            )}
-          </div>
-          {open.has(i) && (
-            <div className="mt-1 border-t border-line pt-1">
-              <MathStatic latex={q.answer} fit />
-            </div>
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function SheetBlockView({ b }: { b: SheetBlock }) {
   const nav = useKnowledgeNav();

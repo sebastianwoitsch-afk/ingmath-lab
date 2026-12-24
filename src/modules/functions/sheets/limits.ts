@@ -139,12 +139,12 @@ export const LIMITS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Für welches a ist f stetig: \(ax+1\) für \(x<2\), \(x^2+3\) für \(x\geq2\)?`, 3, [r`2a+1=2^2+3 # beide Stücke bei 2 gleichsetzen`, r`2a+1=7`, r`2a=6 # −1`, r`a=3 # :2`]),
   ],
   quiz: quiz(
-    [r`\(\lim_{x\to3}(x^2+1)\)?`, r`10`, r`3^2+1=10`],
-    [r`\(\lim_{x\to\infty}\frac{5x-1}{x+4}\)?`, r`5`],
-    [r`\(\lim_{x\to\infty}\frac{7}{x}\)?`, r`0`],
-    [r`\(\lim_{x\to0}\frac{x^2+6x}{x}\)?`, r`x+6\to6`, r`\frac{x^2+6x}{x}=x+6`],
-    [r`Links läuft f gegen 2, rechts gegen 5. Grenzwert?`, r`\text{gibt es nicht (Sprung)}`],
-    [r`\(f(x)=2x\), \(\varepsilon=0{,}4\). Welches δ?`, r`\delta=0{,}2`, r`\frac{0{,}4}{2}=0{,}2`],
+    [r`\(\lim_{x\to3}(x^2+1)\)?`, r`10`, r`3^2+1=10`, r`10`],
+    [r`\(\lim_{x\to\infty}\frac{5x-1}{x+4}\)?`, r`5`, '', r`5`],
+    [r`\(\lim_{x\to\infty}\frac{7}{x}\)?`, r`0`, '', r`0`],
+    [r`\(\lim_{x\to0}\frac{x^2+6x}{x}\)?`, r`x+6\to6`, r`\frac{x^2+6x}{x}=x+6`, r`6`],
+    [r`Links läuft f gegen 2, rechts gegen 5. Grenzwert?`, r`\text{gibt es nicht (Sprung)}`, '', r`? es gibt keinen / \(3{,}5\) / \(5\)`],
+    [r`\(f(x)=2x\), \(\varepsilon=0{,}4\). Welches δ?`, r`\delta=0{,}2`, r`\frac{0{,}4}{2}=0{,}2`, r`\delta: 0{,}2`],
   ),
   summary: [
     box(r`\text{einsetzen}\to\text{bei }\frac00\text{ kürzen}\to\text{einsetzen}`, r`x\to\infty:\ \text{durch die höchste Potenz teilen}`, r`\text{Grenzwert}\iff\text{links}=\text{rechts}`, r`\text{stetig}\iff\lim_{x\to a}f(x)=f(a)`, r`\text{Gerade: }\delta=\frac{\varepsilon}{\left|m\right|}`),

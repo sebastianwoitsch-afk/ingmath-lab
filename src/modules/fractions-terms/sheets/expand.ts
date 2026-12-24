@@ -139,12 +139,12 @@ export const EXPAND_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Vereinfache \((x+3)^2-(x-3)^2\).`, 3, [r`(x+3)^2-(x-3)^2`, r`x^2+6x+9-(x^2-6x+9) # beide Binome`, r`x^2+6x+9-x^2+6x-9 # Minusklammer`, r`12x`]),
   ],
   quiz: quiz(
-    [r`\(4\cdot(x-3)\)?`, r`4x-12`, r`4(x-3)=4x-12`],
-    [r`\((x-6)^2\)?`, r`x^2-12x+36`, r`(x-6)^2=x^2-12x+36`],
-    [r`\((x+8)(x-8)\)?`, r`x^2-64`, r`(x+8)(x-8)=x^2-64`],
-    [r`Klammere aus: \(15x-10\).`, r`5(3x-2)`, r`15x-10=5(3x-2)`],
-    [r`\(-(4-x)\)?`, r`x-4`, r`-(4-x)=x-4`],
-    [r`\(61\cdot59\) im Kopf?`, r`3600-1=3599`, r`61\cdot 59=3599`],
+    [r`\(4\cdot(x-3)\)?`, r`4x-12`, r`4(x-3)=4x-12`, r`4x-12 @sum`],
+    [r`\((x-6)^2\)?`, r`x^2-12x+36`, r`(x-6)^2=x^2-12x+36`, r`x^2-12x+36 @sum`],
+    [r`\((x+8)(x-8)\)?`, r`x^2-64`, r`(x+8)(x-8)=x^2-64`, r`x^2-64 @sum`],
+    [r`Klammere aus: \(15x-10\).`, r`5(3x-2)`, r`15x-10=5(3x-2)`, r`5(3x-2) @product`],
+    [r`\(-(4-x)\)?`, r`x-4`, r`-(4-x)=x-4`, r`x-4 @sum`],
+    [r`\(61\cdot59\) im Kopf?`, r`3600-1=3599`, r`61\cdot 59=3599`, r`3599`],
   ),
   summary: [
     box(r`a(b+c)=ab+ac\qquad-(a+b)=-a-b`, r`(a+b)^2=a^2+2ab+b^2`, r`(a-b)^2=a^2-2ab+b^2`, r`(a+b)(a-b)=a^2-b^2`),

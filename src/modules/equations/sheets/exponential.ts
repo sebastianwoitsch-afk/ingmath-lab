@@ -51,7 +51,7 @@ export const EXPONENTIAL_EQ_SHEET: TopicSheet = {
       id: 'prereq',
       title: '2. Was du schon kennen musst',
       blocks: [
-        { kind: 'p', text: r`Aus der Karte Logarithmus (über ⋮ erreichbar) vor allem diese zwei Dinge:` },
+        { kind: 'p', text: r`Aus der Karte [[pr/logarithm|Logarithmus]] vor allem diese zwei Dinge:` },
         { kind: 'formula', latex: tex`\log_b x=y\iff b^y=x`, law: prLaw('def-log') },
         { kind: 'formula', latex: tex`\ln\left(b^x\right)=x\cdot\ln b`, law: prLaw('log-power'), check: 'identity', domain: { b: 'R+' } },
         { kind: 'p', text: r`Und Potenzgesetze zum Umschreiben: \(4^x=\left(2^2\right)^x=2^{2x}\), \(2^{x+3}=8\cdot2^x\).` },
@@ -166,12 +166,12 @@ export const EXPONENTIAL_EQ_SHEET: TopicSheet = {
         {
           kind: 'quiz',
           items: [
-            { q: r`\(2^x=32\)`, answer: tex`x=5`, check: tex`2^5=32` },
-            { q: r`\(10^{x-1}=1000\)`, answer: tex`x-1=3,\ x=4`, check: tex`10^{4-1}=1000` },
-            { q: r`\(e^x=1\)`, answer: tex`x=0`, check: tex`e^0=1` },
-            { q: r`\(e^x=-3\)`, answer: tex`L=\emptyset` },
-            { q: r`\(7\cdot2^x=56\)`, answer: tex`2^x=8,\ x=3`, check: tex`7\cdot 2^3=56` },
-            { q: r`\(e^{3x}=10\)`, answer: tex`x=\frac{\ln 10}{3}`, check: tex`e^{3\cdot\frac{\ln 10}{3}}=10` },
+            { q: r`\(2^x=32\)`, answer: tex`x=5`, check: tex`2^5=32`, ask: r`x: 5` },
+            { q: r`\(10^{x-1}=1000\)`, answer: tex`x-1=3,\ x=4`, check: tex`10^{4-1}=1000`, ask: r`x: 4` },
+            { q: r`\(e^x=1\)`, answer: tex`x=0`, check: tex`e^0=1`, ask: r`x: 0` },
+            { q: r`\(e^x=-3\)`, answer: tex`L=\emptyset`, ask: r`? keine Lösung / \(x=-\ln 3\) / \(x=\ln 3\)` },
+            { q: r`\(7\cdot2^x=56\)`, answer: tex`2^x=8,\ x=3`, check: tex`7\cdot 2^3=56`, ask: r`x: 3` },
+            { q: r`\(e^{3x}=10\)`, answer: tex`x=\frac{\ln 10}{3}`, check: tex`e^{3\cdot\frac{\ln 10}{3}}=10`, ask: r`x: \frac{\ln 10}{3}` },
           ],
         },
       ],

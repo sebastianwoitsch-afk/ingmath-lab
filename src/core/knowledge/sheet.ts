@@ -41,6 +41,14 @@ export interface LifeExample {
   readonly numbers?: readonly SheetNumber[];
 }
 
+export interface QuizItem {
+  readonly q: string;
+  readonly answer: Latex;
+  readonly check?: Latex;
+  /** Was einzutippen oder auszuwählen ist, in der Kurzschreibweise aus sheet-answer.ts. */
+  readonly ask?: string;
+}
+
 export type SheetBlock =
   | { readonly kind: 'p'; readonly text: string }
   | { readonly kind: 'h'; readonly text: string }
@@ -59,8 +67,8 @@ export type SheetBlock =
   /** Lückenbeispiel: die letzten `hide` Zeilen sind verdeckt und werden einzeln aufgedeckt. */
   | { readonly kind: 'faded'; readonly title: string; readonly task: string; readonly hide: number; readonly steps: readonly SheetStep[]; readonly domain?: SheetDomain }
   | { readonly kind: 'note'; readonly tone: 'tip' | 'warn'; readonly text: string }
-  /** Mini-Übung: Frage und Lösung zum Aufdecken; `check` wird im Test nachgerechnet. */
-  | { readonly kind: 'quiz'; readonly items: readonly { readonly q: string; readonly answer: Latex; readonly check?: Latex }[] }
+  /** Mini-Übung: Frage, Lösung und erwartete Eingabe (`ask`, siehe sheet-answer.ts); `check` wird im Test nachgerechnet. */
+  | { readonly kind: 'quiz'; readonly items: readonly QuizItem[] }
   /** Merkkasten „Auf einen Blick“. */
   | { readonly kind: 'box'; readonly lines: readonly Latex[] };
 

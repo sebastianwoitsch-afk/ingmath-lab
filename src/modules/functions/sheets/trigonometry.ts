@@ -87,12 +87,12 @@ export const TRIGONOMETRY_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Vereinfache \((\sin x+\cos x)^2\).`, 3, [r`(\sin x+\cos x)^2`, r`\sin^2 x+2\sin x\cos x+\cos^2 x # 1. Binom`, r`1+2\sin x\cos x # Pythagoras im Kreis`, r`1+\sin(2x) # doppelter Winkel`]),
   ],
   quiz: quiz(
-    [r`Wie viel Grad sind \(\frac\pi3\)?`, r`\frac{180}{3}=60`, r`\frac{180}{3}=60`],
-    [r`\(\cos60^{\circ}\)?`, r`\frac12`, r`\cos 60^{\circ}=\frac{1}{2}`],
-    [r`\(\sin150^{\circ}\)?`, r`\frac12`, r`\sin 150^{\circ}=\frac{1}{2}`],
-    [r`Periode von \(\sin(4x)\)?`, r`\frac{2\pi}{4}=\frac{\pi}{2}`, r`\frac{2\pi}{4}=\frac{\pi}{2}`],
-    [r`Größter Wert von \(3\sin x+2\)?`, r`5`, r`3\cdot 1+2=5`],
-    [r`\(\sin x=0{,}6\), x spitz. Wie groß ist \(\cos x\)?`, r`\sqrt{1-0{,}36}=0{,}8`, r`\sqrt{1-0{,}6^2}=0{,}8`],
+    [r`Wie viel Grad sind \(\frac\pi3\)?`, r`\frac{180}{3}=60`, r`\frac{180}{3}=60`, r`60 @°`],
+    [r`\(\cos60^{\circ}\)?`, r`\frac12`, r`\cos 60^{\circ}=\frac{1}{2}`, r`\frac{1}{2}`],
+    [r`\(\sin150^{\circ}\)?`, r`\frac12`, r`\sin 150^{\circ}=\frac{1}{2}`, r`\frac{1}{2}`],
+    [r`Periode von \(\sin(4x)\)?`, r`\frac{2\pi}{4}=\frac{\pi}{2}`, r`\frac{2\pi}{4}=\frac{\pi}{2}`, r`\frac{\pi}{2}`],
+    [r`Größter Wert von \(3\sin x+2\)?`, r`5`, r`3\cdot 1+2=5`, r`5`],
+    [r`\(\sin x=0{,}6\), x spitz. Wie groß ist \(\cos x\)?`, r`\sqrt{1-0{,}36}=0{,}8`, r`\sqrt{1-0{,}6^2}=0{,}8`, r`0{,}8`],
   ),
   summary: [
     box(r`\pi=180^{\circ}`, r`\sin=\text{Höhe},\ \cos=\text{Seite},\ \tan=\frac{\sin}{\cos}`, r`\sin^2x+\cos^2x=1`, r`f(x)=a\sin\left(b(x-c)\right)+d,\quad T=\frac{2\pi}{b}`, r`\sin(a+b)=\sin a\cos b+\cos a\sin b`, r`\sin2x=2\sin x\cos x`),

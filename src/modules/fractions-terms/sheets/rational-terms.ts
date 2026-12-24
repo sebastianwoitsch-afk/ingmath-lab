@@ -150,12 +150,12 @@ export const RATIONAL_TERMS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Zerlege \(\frac{2x+1}{(x-1)^2}\).`, 3, [r`\frac{2x+1}{(x-1)^2}`, r`\frac{2(x-1)+3}{(x-1)^2} # Zähler mit (x − 1) schreiben`, r`\frac{2(x-1)}{(x-1)^2}+\frac{3}{(x-1)^2}`, r`\frac{2}{x-1}+\frac{3}{(x-1)^2}`]),
   ],
   quiz: quiz(
-    [r`Kürze \(\frac{x^2-x}{x}\).`, r`x-1`, r`\frac{x^2-x}{x}=x-1`],
-    [r`Hauptnenner von \(\frac{1}{x}\) und \(\frac{1}{x^2}\)?`, r`x^2`],
-    [r`\(\frac{4}{x}+\frac{x}{4}\)?`, r`\frac{16+x^2}{4x}`, r`\frac{4}{x}+\frac{x}{4}=\frac{16+x^2}{4x}`],
-    [r`\(\frac{x-7}{7-x}\)?`, r`-1`, r`\frac{x-7}{7-x}=-1`],
-    [r`A in \(\frac{8}{(x-3)(x+1)}=\frac{A}{x-3}+\frac{B}{x+1}\)?`, r`\frac{8}{3+1}=2`, r`\frac{8}{3+1}=2`],
-    [r`Ansatz für \(\frac{x}{(x+5)^2}\)?`, r`\frac{A}{x+5}+\frac{B}{(x+5)^2}`],
+    [r`Kürze \(\frac{x^2-x}{x}\).`, r`x-1`, r`\frac{x^2-x}{x}=x-1`, r`x-1`],
+    [r`Hauptnenner von \(\frac{1}{x}\) und \(\frac{1}{x^2}\)?`, r`x^2`, '', r`x^2`],
+    [r`\(\frac{4}{x}+\frac{x}{4}\)?`, r`\frac{16+x^2}{4x}`, r`\frac{4}{x}+\frac{x}{4}=\frac{16+x^2}{4x}`, r`\frac{16+x^2}{4x} @fraction`],
+    [r`\(\frac{x-7}{7-x}\)?`, r`-1`, r`\frac{x-7}{7-x}=-1`, r`-1`],
+    [r`A in \(\frac{8}{(x-3)(x+1)}=\frac{A}{x-3}+\frac{B}{x+1}\)?`, r`\frac{8}{3+1}=2`, r`\frac{8}{3+1}=2`, r`A: 2`],
+    [r`Ansatz für \(\frac{x}{(x+5)^2}\)?`, r`\frac{A}{x+5}+\frac{B}{(x+5)^2}`, '', r`? \(\frac{A}{x+5}+\frac{B}{(x+5)^2}\) / \(\frac{A}{x}+\frac{B}{x+5}\) / \(\frac{A}{(x+5)^2}\)`],
   ),
   summary: [
     box(r`\text{kürzen: erst faktorisieren}`, r`\frac{a}{b}+\frac{c}{d}=\frac{ad+bc}{bd}`, r`\frac{p(x)}{(x-a)(x-b)}=\frac{A}{x-a}+\frac{B}{x-b}`, r`A:\ (x-a)\text{ zuhalten},\ x=a\text{ einsetzen}`, r`(x-a)^2:\ \frac{A}{x-a}+\frac{B}{(x-a)^2}`),

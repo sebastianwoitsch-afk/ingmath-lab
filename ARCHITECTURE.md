@@ -543,3 +543,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Minispiele:** `core/city/minigame.ts` rechnet ab (`payMini`: halber Lohn der Stufe 1 je Runde, richtig minus falsch, je Skill einmal für den Schutz vor Münzenjagd, kein Übungstag). `app/services/minigames.ts` erzeugt die Fragen aus Aufgaben und Gesetzeskarten der täglich geübten Häuser. Bei den Paaren stellt `clash` sicher, dass keine linke Seite auch zu einer fremden rechten passt.
 - **Blitzfragen „Stimmt das?“** kennen jetzt das richtige Ergebnis und den Denkfehler (`truth`, `fromBug`) und zeigen beides in der Auflösung.
 - **Prüfung:** `core/city/schemes.test.ts`, `core/city/minigame.test.ts`, `app/services/minigames.test.ts`, im Browser `qa/city5.py`.
+
+### Nachtrag 2.0.0-p20: Mini-Übungen mit Prüfung, verlinkte Themenkarten
+
+- **Mini-Übungen:** Jede der 195 Fragen trägt in `ask` die erwartete Eingabe in Kurzschreibweise (`core/knowledge/sheet-answer.ts`): Term mit verlangter Form, mehrere Lösungen, benannte Größen, Zahl zu einer Basis oder Auswahl. `checkAnswer` unterscheidet richtig, falsch, „Wert stimmt, Form fehlt“ und unlesbar; nur falsch zählt als Fehlversuch. Richtig gerundete Kommazahlen gelten.
+- **Oberfläche:** `ui/sheets/SheetQuiz.tsx`. Die Tastatur des Moduls hängt über `QuizDock` unten in der Karte (Portal) und ist nur bei offener Frage da. Nichts davon schreibt Lernstand.
+- **Verweise:** `[[karte|Text]]` in Kartentexten (`SheetText`). `sheetLinks` leitet Grundlagen und weiterführende Karten aus den Voraussetzungen der Skills ab. `app/services/sheet-web.ts` listet freie Seiten (Serlo, Wikipedia, Wikibooks), geladen wird davon nichts.
+- **Prüfung:** `core/knowledge/sheet-answer.test.ts`, `sheets.test.ts`, `keypad-reach.test.ts` (alle Antworten eintippbar), im Browser `qa/sheets2.py`.

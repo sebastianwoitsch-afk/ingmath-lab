@@ -140,12 +140,12 @@ export const TREE_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Münze dreimal: genau zweimal Kopf.`, 3, [r`3\cdot\frac{1}{2}\cdot\frac{1}{2}\cdot\frac{1}{2} # drei Pfade: KKZ, KZK, ZKK`, r`3\cdot\left(\frac{1}{2}\right)^3`, r`3\cdot\frac{1}{8}`, r`\frac{3}{8}`]),
   ],
   quiz: quiz(
-    [r`Münze zweimal: beide Kopf?`, r`\frac12\cdot\frac12=\frac14`, r`\frac{1}{2}\cdot\frac{1}{2}=\frac{1}{4}`],
-    [r`3 rote, 1 blaue Kugel, zwei ohne Zurücklegen: beide rot?`, r`\frac34\cdot\frac23=\frac12`, r`\frac{3}{4}\cdot\frac{2}{3}=\frac{1}{2}`],
-    [r`Gegenteil von „mindestens ein Treffer“?`, r`\text{kein Treffer}`],
-    [r`Zwei Würfe: mindestens eine Sechs?`, r`1-\frac{25}{36}=\frac{11}{36}`, r`1-\frac{25}{36}=\frac{11}{36}`],
-    [r`Reihe: 0,8 und 0,5?`, r`0{,}4`, r`0{,}8\cdot 0{,}5=0{,}4`],
-    [r`Parallel: 0,8 und 0,5?`, r`1-0{,}2\cdot0{,}5=0{,}9`, r`1-0{,}2\cdot 0{,}5=0{,}9`],
+    [r`Münze zweimal: beide Kopf?`, r`\frac12\cdot\frac12=\frac14`, r`\frac{1}{2}\cdot\frac{1}{2}=\frac{1}{4}`, r`\frac{1}{4}`],
+    [r`3 rote, 1 blaue Kugel, zwei ohne Zurücklegen: beide rot?`, r`\frac34\cdot\frac23=\frac12`, r`\frac{3}{4}\cdot\frac{2}{3}=\frac{1}{2}`, r`\frac{1}{2}`],
+    [r`Gegenteil von „mindestens ein Treffer“?`, r`\text{kein Treffer}`, '', r`? kein Treffer / genau ein Treffer / höchstens ein Treffer`],
+    [r`Zwei Würfe: mindestens eine Sechs?`, r`1-\frac{25}{36}=\frac{11}{36}`, r`1-\frac{25}{36}=\frac{11}{36}`, r`\frac{11}{36}`],
+    [r`Reihe: 0,8 und 0,5?`, r`0{,}4`, r`0{,}8\cdot 0{,}5=0{,}4`, r`0{,}4`],
+    [r`Parallel: 0,8 und 0,5?`, r`1-0{,}2\cdot0{,}5=0{,}9`, r`1-0{,}2\cdot 0{,}5=0{,}9`, r`0{,}9`],
   ),
   summary: [
     box(r`\text{entlang: }\cdot\qquad\text{verschiedene Pfade: }+`, r`\text{ohne Zurücklegen: Zahlen schrumpfen}`, r`P(\text{mind. einer})=1-(1-p)^n`, r`\text{Reihe: }R_1R_2\qquad\text{Parallel: }1-(1-R_1)(1-R_2)`),

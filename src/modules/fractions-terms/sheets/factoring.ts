@@ -129,12 +129,12 @@ export const FACTORING_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Löse \(x^3+x^2-6x=0\).`, 3, [r`x^3+x^2-6x=0`, r`x\cdot(x^2+x-6)=0 # x ausklammern`, r`x\cdot(x+3)(x-2)=0 # Vieta`, r`x=0\lor x=-3\lor x=2 # Nullprodukt`]),
   ],
   quiz: quiz(
-    [r`\(x^2-36\)?`, r`(x-6)(x+6)`, r`x^2-36=(x-6)(x+6)`],
-    [r`\(x^2+14x+49\)?`, r`(x+7)^2`, r`x^2+14x+49=(x+7)^2`],
-    [r`\(x^2+7x+10\)?`, r`(x+2)(x+5)`, r`x^2+7x+10=(x+2)(x+5)`],
-    [r`\(x^2-x-12\)?`, r`(x-4)(x+3)`, r`x^2-x-12=(x-4)(x+3)`],
-    [r`\(7x^2+21x\)?`, r`7x(x+3)`, r`7x^2+21x=7x(x+3)`],
-    [r`Nullstellen von \((x-1)(x+4)\)?`, r`x=1,\ x=-4`],
+    [r`\(x^2-36\)?`, r`(x-6)(x+6)`, r`x^2-36=(x-6)(x+6)`, r`(x-6)(x+6) @product`],
+    [r`\(x^2+14x+49\)?`, r`(x+7)^2`, r`x^2+14x+49=(x+7)^2`, r`(x+7)^2 @product`],
+    [r`\(x^2+7x+10\)?`, r`(x+2)(x+5)`, r`x^2+7x+10=(x+2)(x+5)`, r`(x+2)(x+5) @product`],
+    [r`\(x^2-x-12\)?`, r`(x-4)(x+3)`, r`x^2-x-12=(x-4)(x+3)`, r`(x-4)(x+3) @product`],
+    [r`\(7x^2+21x\)?`, r`7x(x+3)`, r`7x^2+21x=7x(x+3)`, r`7x(x+3) @product`],
+    [r`Nullstellen von \((x-1)(x+4)\)?`, r`x=1,\ x=-4`, '', r`x: 1 ; -4`],
   ),
   summary: [
     box(r`\text{1. Ausklammern}`, r`\text{2. }a^2-b^2=(a-b)(a+b)`, r`\text{3. }a^2\pm2ab+b^2=(a\pm b)^2`, r`\text{4. }x^2+px+q:\ \text{Produkt }q,\ \text{Summe }p`),

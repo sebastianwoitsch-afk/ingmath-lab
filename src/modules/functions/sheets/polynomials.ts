@@ -141,12 +141,12 @@ export const POLYNOMIALS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Alle Nullstellen von \(2x^3-8x^2+8x\).`, 3, [r`2x^3-8x^2+8x=0`, r`2x\cdot(x^2-4x+4)=0 # 2x ausklammern`, r`2x\cdot(x-2)^2=0 # 2. Binom`, r`x=0\lor x=2 # 0 einfach, 2 doppelt`]),
   ],
   quiz: quiz(
-    [r`Grad von \(5x^4-x^7+2\)?`, r`7`],
-    [r`Wohin läuft \(-2x^3\) für \(x\to\infty\)?`, r`\text{nach }-\infty`],
-    [r`Was macht der Graph von \((x+1)^2(x-4)\) bei \(-1\)?`, r`\text{er berührt die x-Achse}`],
-    [r`Waagerechte Asymptote von \(\frac{4x+1}{2x-3}\)?`, r`y=2`],
-    [r`Waagerechte Asymptote von \(\frac{x}{x^2+1}\)?`, r`y=0`],
-    [r`\(\frac{x^2-1}{x-1}\) bei \(x=1\): Pol oder Lücke?`, r`\text{Lücke bei }(1\mid2)`],
+    [r`Grad von \(5x^4-x^7+2\)?`, r`7`, '', r`7`],
+    [r`Wohin läuft \(-2x^3\) für \(x\to\infty\)?`, r`\text{nach }-\infty`, '', r`? nach \(-\infty\) / nach \(+\infty\) / gegen 0`],
+    [r`Was macht der Graph von \((x+1)^2(x-4)\) bei \(-1\)?`, r`\text{er berührt die x-Achse}`, '', r`? er berührt die x-Achse / er schneidet die x-Achse / er hat dort eine Lücke`],
+    [r`Waagerechte Asymptote von \(\frac{4x+1}{2x-3}\)?`, r`y=2`, '', r`y: 2`],
+    [r`Waagerechte Asymptote von \(\frac{x}{x^2+1}\)?`, r`y=0`, '', r`y: 0`],
+    [r`\(\frac{x^2-1}{x-1}\) bei \(x=1\): Pol oder Lücke?`, r`\text{Lücke bei }(1\mid2)`, '', r`? Lücke / Pol`],
   ),
   summary: [
     box(r`\text{außen zählt nur }a_nx^n`, r`\text{einfache Nullstelle: durch, doppelte: berühren}`, r`\text{Nenner}=0:\ \text{Pol, wenn nicht kürzbar, sonst Lücke}`, r`Z<N:\ y=0\qquad Z=N:\ y=\frac{a_Z}{a_N}`),

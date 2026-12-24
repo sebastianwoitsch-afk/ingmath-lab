@@ -173,12 +173,12 @@ export const ROOTS_SHEET: TopicSheet = {
         {
           kind: 'quiz',
           items: [
-            { q: r`\(\sqrt{144}=\,?\)`, answer: tex`12`, check: tex`\sqrt{144}=12` },
-            { q: r`\(\sqrt[3]{64}=\,?\)`, answer: tex`4`, check: tex`\sqrt[3]{64}=4` },
-            { q: r`\(\sqrt3\cdot\sqrt{12}=\,?\)`, answer: tex`\sqrt{36}=6`, check: tex`\sqrt{3}\cdot\sqrt{12}=6` },
-            { q: r`\(27^{\frac23}=\,?\)`, answer: tex`3^2=9`, check: tex`27^{\frac{2}{3}}=9` },
-            { q: r`\(\sqrt{18}+\sqrt2=\,?\)`, answer: tex`3\sqrt{2}+\sqrt{2}=4\sqrt{2}`, check: tex`\sqrt{18}+\sqrt{2}=4\sqrt{2}` },
-            { q: r`\(\frac{1}{\sqrt2}=\,?\) (Nenner rational)`, answer: tex`\frac{\sqrt{2}}{2}`, check: tex`\frac{1}{\sqrt{2}}=\frac{\sqrt{2}}{2}` },
+            { q: r`\(\sqrt{144}=\,?\)`, answer: tex`12`, check: tex`\sqrt{144}=12`, ask: r`12` },
+            { q: r`\(\sqrt[3]{64}=\,?\)`, answer: tex`4`, check: tex`\sqrt[3]{64}=4`, ask: r`4` },
+            { q: r`\(\sqrt3\cdot\sqrt{12}=\,?\)`, answer: tex`\sqrt{36}=6`, check: tex`\sqrt{3}\cdot\sqrt{12}=6`, ask: r`6` },
+            { q: r`\(27^{\frac23}=\,?\)`, answer: tex`3^2=9`, check: tex`27^{\frac{2}{3}}=9`, ask: r`9` },
+            { q: r`\(\sqrt{18}+\sqrt2=\,?\)`, answer: tex`3\sqrt{2}+\sqrt{2}=4\sqrt{2}`, check: tex`\sqrt{18}+\sqrt{2}=4\sqrt{2}`, ask: r`4\sqrt{2}` },
+            { q: r`\(\frac{1}{\sqrt2}=\,?\) (Nenner rational)`, answer: tex`\frac{\sqrt{2}}{2}`, check: tex`\frac{1}{\sqrt{2}}=\frac{\sqrt{2}}{2}`, ask: r`\frac{\sqrt{2}}{2} @rational` },
           ],
         },
       ],

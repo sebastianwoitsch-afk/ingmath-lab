@@ -27,7 +27,7 @@ export const HYPERBOLIC_SHEET = sheet({
       ),
     ], S('hyperbolic')),
     sec('prereq', 'Was du schon kennen musst', [
-      ul(r`**Die Zahl e:** \(e\approx2{,}718\), die Grundzahl für stetiges Wachstum (Karte Exponentialfunktion).`, r`**Negativer Exponent:** \(e^{-x}=\frac{1}{e^x}\).`, r`**Potenzen malnehmen:** \(e^x\cdot e^{-x}=e^0=1\). Daraus folgt gleich alles.`),
+      ul(r`**Die Zahl e:** \(e\approx2{,}718\), die Grundzahl für stetiges Wachstum (Karte [[fn/growth|Exponentialfunktion]]).`, r`**Negativer Exponent:** \(e^{-x}=\frac{1}{e^x}\).`, r`**Potenzen malnehmen:** \(e^x\cdot e^{-x}=e^0=1\). Daraus folgt gleich alles.`),
     ]),
     sec('definition', 'Definition: Mittelwert und halbe Differenz', [
       show(r`\cosh x=\frac{e^x+e^{-x}}{2},\quad\sinh x=\frac{e^x-e^{-x}}{2}`, L('hyperbolic')),
@@ -126,12 +126,12 @@ export const HYPERBOLIC_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Zeige: \(2\sinh x\cosh x=\sinh2x\). Starte mit den Definitionen.`, 3, [r`2\cdot\frac{e^x-e^{-x}}{2}\cdot\frac{e^x+e^{-x}}{2}`, r`\frac{(e^x-e^{-x})(e^x+e^{-x})}{2} # eine 2 kürzen`, r`\frac{(e^x)^2-(e^{-x})^2}{2} # 3. Binom`, r`\frac{e^{2x}-e^{-2x}}{2} # das ist sinh 2x`]),
   ],
   quiz: quiz(
-    [r`\(\cosh0\)?`, r`1`, r`\cosh 0=1`],
-    [r`\(\sinh0\)?`, r`0`, r`\sinh 0=0`],
-    [r`Kleinster Wert von cosh?`, r`1`],
-    [r`\(\cosh x=\frac{5}{3}\), \(x>0\). Wie groß ist \(\sinh x\)?`, r`\sqrt{\frac{25}{9}-1}=\frac43`, r`\sqrt{\left(\frac{5}{3}\right)^2-1}=\frac{4}{3}`],
-    [r`\(\cosh x+\sinh x\)?`, r`e^x`],
-    [r`Wohin läuft \(\tanh x\) für \(x\to\infty\)?`, r`1`],
+    [r`\(\cosh0\)?`, r`1`, r`\cosh 0=1`, r`1`],
+    [r`\(\sinh0\)?`, r`0`, r`\sinh 0=0`, r`0`],
+    [r`Kleinster Wert von cosh?`, r`1`, '', r`1`],
+    [r`\(\cosh x=\frac{5}{3}\), \(x>0\). Wie groß ist \(\sinh x\)?`, r`\sqrt{\frac{25}{9}-1}=\frac43`, r`\sqrt{\left(\frac{5}{3}\right)^2-1}=\frac{4}{3}`, r`\frac{4}{3}`],
+    [r`\(\cosh x+\sinh x\)?`, r`e^x`, '', r`e^x`],
+    [r`Wohin läuft \(\tanh x\) für \(x\to\infty\)?`, r`1`, '', r`1`],
   ),
   summary: [
     box(r`\cosh x=\frac{e^x+e^{-x}}{2}\qquad\sinh x=\frac{e^x-e^{-x}}{2}`, r`\tanh x=\frac{\sinh x}{\cosh x}`, r`\cosh^2x-\sinh^2x=1`, r`\cosh x\geq1,\ \sinh\text{ steigt immer}`),

@@ -118,12 +118,12 @@ export const BINARY_MATH_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Schreib 3,25 im Dualsystem.`, 3, [r`3{,}25`, r`3+\frac{1}{4}`, r`2+1+\frac{1}{4} # in Stellenwerte zerlegen`, r`11{,}01_2 # keine Halben: dort steht 0`]),
   ],
   quiz: quiz(
-    [r`\(1_2+1_2\)?`, r`10_2`, r`1_2+1_2=10_2`],
-    [r`\(111_2+1_2\)?`, r`1000_2`, r`111_2+1_2=1000_2`],
-    [r`\(1010_2+101_2\)?`, r`1111_2\text{, kein Übertrag}`, r`1010_2+101_2=1111_2`],
-    [r`\(0{,}01_2\) als Dezimalzahl?`, r`0{,}25`, r`0{,}01_2=0{,}25`],
-    [r`\(0{,}75\) im Dualsystem?`, r`0{,}11_2`, r`0{,}75=0{,}11_2`],
-    [r`Hört 0,1 im Dualsystem auf?`, r`\text{Nein, 10 ist keine Zweierpotenz}`],
+    [r`\(1_2+1_2\)?`, r`10_2`, r`1_2+1_2=10_2`, r`10 @2`],
+    [r`\(111_2+1_2\)?`, r`1000_2`, r`111_2+1_2=1000_2`, r`1000 @2`],
+    [r`\(1010_2+101_2\)?`, r`1111_2\text{, kein Übertrag}`, r`1010_2+101_2=1111_2`, r`1111 @2`],
+    [r`\(0{,}01_2\) als Dezimalzahl?`, r`0{,}25`, r`0{,}01_2=0{,}25`, r`0{,}25`],
+    [r`\(0{,}75\) im Dualsystem?`, r`0{,}11_2`, r`0{,}75=0{,}11_2`, r`0{,}11 @2`],
+    [r`Hört 0,1 im Dualsystem auf?`, r`\text{Nein, 10 ist keine Zweierpotenz}`, '', r`? nein / ja`],
   ),
   summary: [
     box(r`1_2+1_2=10_2\qquad 1_2+1_2+1_2=11_2`, r`\text{Stellen hinter dem Komma: }\frac{1}{2},\ \frac{1}{4},\ \frac{1}{8},\ \frac{1}{16}`, r`\text{Umwandeln: verdoppeln, Ziffer vor dem Komma notieren}`),

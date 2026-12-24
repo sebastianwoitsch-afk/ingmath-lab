@@ -151,12 +151,12 @@ export const NORMAL_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(\lambda=0{,}2\) pro Jahr. Nach welcher Zeit ist die Hälfte ausgefallen?`, 3, [r`e^{-0{,}2t}=0{,}5`, r`-0{,}2t=\ln 0{,}5 # ln`, r`-0{,}2t=-\ln 2 # ln ½ = −ln 2`, r`t=5\ln 2 # :(−0,2) # 3.47`]),
   ],
   quiz: quiz(
-    [r`\(\mu=20\), \(\sigma=4\). z für 26?`, r`1{,}5`, r`\frac{26-20}{4}=1{,}5`],
-    [r`\(\Phi(0)\)?`, r`0{,}5`, r`\Phi(0)=0{,}5`],
-    [r`\(\Phi(1)\approx0{,}8413\). \(\Phi(-1)\)?`, r`0{,}1587`, r`1-0{,}8413=0{,}1587`],
-    [r`Wie viel liegt etwa in \(\mu\pm2\sigma\)?`, r`95\,\%`],
-    [r`\(\mu=10\), \(\sigma=2\), \(z=-1\). x?`, r`8`, r`10-1\cdot 2=8`],
-    [r`Mittlere Lebensdauer 50 h. \(\lambda\)?`, r`\frac{1}{50}=0{,}02`, r`\frac{1}{50}=0{,}02`],
+    [r`\(\mu=20\), \(\sigma=4\). z für 26?`, r`1{,}5`, r`\frac{26-20}{4}=1{,}5`, r`1{,}5`],
+    [r`\(\Phi(0)\)?`, r`0{,}5`, r`\Phi(0)=0{,}5`, r`0{,}5`],
+    [r`\(\Phi(1)\approx0{,}8413\). \(\Phi(-1)\)?`, r`0{,}1587`, r`1-0{,}8413=0{,}1587`, r`0{,}1587`],
+    [r`Wie viel liegt etwa in \(\mu\pm2\sigma\)?`, r`95\,\%`, '', r`95 @% ~0.5`],
+    [r`\(\mu=10\), \(\sigma=2\), \(z=-1\). x?`, r`8`, r`10-1\cdot 2=8`, r`8`],
+    [r`Mittlere Lebensdauer 50 h. \(\lambda\)?`, r`\frac{1}{50}=0{,}02`, r`\frac{1}{50}=0{,}02`, r`0{,}02`],
   ),
   summary: [
     box(r`z=\frac{x-\mu}{\sigma}\qquad x=\mu+z\sigma`, r`P(X\leq x)=\Phi(z)\qquad P(X>x)=1-\Phi(z)`, r`\Phi(-z)=1-\Phi(z)`, r`P(X\leq k)\approx\Phi\left(\frac{k+0{,}5-\mu}{\sigma}\right)`, r`P(T\leq t)=1-e^{-\lambda t}`),

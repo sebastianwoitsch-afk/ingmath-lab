@@ -28,7 +28,7 @@ export const QUADRATIC_EQ_SHEET = sheet({
       ),
     ]),
     sec('choose', 'Welcher Weg? Erst hinschauen', [
-      table(['Du siehst', 'Weg'], [r`kein x-Glied: \(x^2-9=0\)`, 'Wurzel ziehen'], [r`keine Zahl: \(x^2-5x=0\)`, 'x ausklammern'], [r`kleine ganze Zahlen: \(x^2-5x+6=0\)`, 'Vieta (Karte Faktorisieren)'], ['alles andere', 'pq- oder abc-Formel'], [r`\(x^4\) und \(x^2\)`, 'Substitution']),
+      table(['Du siehst', 'Weg'], [r`kein x-Glied: \(x^2-9=0\)`, 'Wurzel ziehen'], [r`keine Zahl: \(x^2-5x=0\)`, 'x ausklammern'], [r`kleine ganze Zahlen: \(x^2-5x+6=0\)`, 'Vieta (Karte [[fr/factoring|Faktorisieren]])'], ['alles andere', 'pq- oder abc-Formel'], [r`\(x^4\) und \(x^2\)`, 'Substitution']),
     ]),
     sec('pure', 'Ohne x-Glied oder ohne Zahl', [
       show(r`x^2=c\iff x=\sqrt c\lor x=-\sqrt c\quad(c\ge0)`, L('square-root-both')),
@@ -150,12 +150,12 @@ export const QUADRATIC_EQ_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(x^4-10x^2+9=0\)`, 3, [r`x^4-10x^2+9=0`, r`(x^2-1)(x^2-9)=0 # z = x², Vieta`, r`x^2=1\lor x^2=9`, r`x=1\lor x=-1\lor x=3\lor x=-3`]),
   ],
   quiz: quiz(
-    [r`\(x^2=49\)?`, r`x=\pm7`],
-    [r`\(x^2+8x=0\)?`, r`x=0,\ x=-8`, r`(-8)^2+8\cdot(-8)=0`],
-    [r`\(x^2+4=0\)?`, r`\text{keine reelle Lösung}`],
-    [r`\(x^2-7x+12=0\)?`, r`x=3,\ x=4`, r`4^2-7\cdot 4+12=0`],
-    [r`Diskriminante von \(x^2+6x+9\)?`, r`3^2-9=0:\ \text{eine Lösung}`, r`3^2-9=0`],
-    [r`Welches z ersetzt man in \(e^{2x}-e^x-6=0\)?`, r`z=e^x`],
+    [r`\(x^2=49\)?`, r`x=\pm7`, '', r`x: 7 ; -7`],
+    [r`\(x^2+8x=0\)?`, r`x=0,\ x=-8`, r`(-8)^2+8\cdot(-8)=0`, r`x: 0 ; -8`],
+    [r`\(x^2+4=0\)?`, r`\text{keine reelle Lösung}`, '', r`? keine reelle Lösung / \(x=\pm2\) / \(x=-2\)`],
+    [r`\(x^2-7x+12=0\)?`, r`x=3,\ x=4`, r`4^2-7\cdot 4+12=0`, r`x: 3 ; 4`],
+    [r`Diskriminante von \(x^2+6x+9\)?`, r`3^2-9=0:\ \text{eine Lösung}`, r`3^2-9=0`, r`0`],
+    [r`Welches z ersetzt man in \(e^{2x}-e^x-6=0\)?`, r`z=e^x`, '', r`z: e^x`],
   ),
   summary: [
     box(r`x^2=c:\ x=\pm\sqrt{c}\qquad x^2+px=0:\ x\text{ ausklammern}`, r`x_{1,2}=-\frac{p}{2}\pm\sqrt{\left(\frac{p}{2}\right)^2-q}`, r`x_{1,2}=\frac{-b\pm\sqrt{b^2-4ac}}{2a}`, r`D>0:\ 2\qquad D=0:\ 1\qquad D<0:\ 0`, r`x^4,x^2:\ z=x^2`),

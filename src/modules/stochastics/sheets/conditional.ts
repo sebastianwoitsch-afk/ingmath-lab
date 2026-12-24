@@ -145,12 +145,12 @@ export const CONDITIONAL_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`10 % der Mails sind Spam. Der Filter fängt 90 % davon, aber auch 10 % der guten. Eine Mail wurde gefiltert: Spam?`, 3, [r`\frac{0{,}1\cdot 0{,}9}{0{,}1\cdot 0{,}9+0{,}9\cdot 0{,}1} # Spam-Pfad durch alle gefilterten`, r`\frac{0{,}09}{0{,}09+0{,}09}`, r`\frac{0{,}09}{0{,}18}`, r`0{,}5`]),
   ],
   quiz: quiz(
-    [r`Was steht rechts vom Strich in \(P(B\mid A)\)?`, r`\text{was man schon weiß}`],
-    [r`40 Raucher, davon 10 Sportler. \(P(\text{Sport}\mid\text{raucht})\)?`, r`\frac{10}{40}=0{,}25`, r`\frac{10}{40}=0{,}25`],
-    [r`\(P(A)=0{,}6\), \(P(B\mid A)=0{,}5\). \(P(A\cap B)\)?`, r`0{,}3`, r`0{,}6\cdot 0{,}5=0{,}3`],
-    [r`Unabhängig mit 0,2 und 0,5. \(P(A\cap B)\)?`, r`0{,}1`, r`0{,}2\cdot 0{,}5=0{,}1`],
-    [r`\(P(A)=0{,}7\), \(P(A\cap B)=0{,}4\). \(P(A\cap\overline{B})\)?`, r`0{,}3`, r`0{,}7-0{,}4=0{,}3`],
-    [r`Zwei unvereinbare Ereignisse mit \(P>0\): unabhängig?`, r`\text{Nein, sogar abhängig}`],
+    [r`Was steht rechts vom Strich in \(P(B\mid A)\)?`, r`\text{was man schon weiß}`, '', r`? was man schon weiß / wonach gefragt ist / beides zusammen`],
+    [r`40 Raucher, davon 10 Sportler. \(P(\text{Sport}\mid\text{raucht})\)?`, r`\frac{10}{40}=0{,}25`, r`\frac{10}{40}=0{,}25`, r`0{,}25`],
+    [r`\(P(A)=0{,}6\), \(P(B\mid A)=0{,}5\). \(P(A\cap B)\)?`, r`0{,}3`, r`0{,}6\cdot 0{,}5=0{,}3`, r`0{,}3`],
+    [r`Unabhängig mit 0,2 und 0,5. \(P(A\cap B)\)?`, r`0{,}1`, r`0{,}2\cdot 0{,}5=0{,}1`, r`0{,}1`],
+    [r`\(P(A)=0{,}7\), \(P(A\cap B)=0{,}4\). \(P(A\cap\overline{B})\)?`, r`0{,}3`, r`0{,}7-0{,}4=0{,}3`, r`0{,}3`],
+    [r`Zwei unvereinbare Ereignisse mit \(P>0\): unabhängig?`, r`\text{Nein, sogar abhängig}`, '', r`? nein, sie sind abhängig / ja, sie sind unabhängig`],
   ),
   summary: [
     box(r`P(B\mid A)=\frac{P(A\cap B)}{P(A)}`, r`\text{Bayes}=\frac{\text{gesuchter Pfad}}{\text{alle Pfade mit diesem Ergebnis}}`, r`\text{unabhängig}\iff P(A\cap B)=P(A)\cdot P(B)`),

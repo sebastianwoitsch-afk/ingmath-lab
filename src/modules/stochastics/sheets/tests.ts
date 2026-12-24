@@ -144,12 +144,12 @@ export const TESTS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(p=0{,}25\). Wie viele Versuche für 90 % mindestens ein Treffer?`, 3, [r`1-0{,}75^n\ge 0{,}9`, r`0{,}75^n\le 0{,}1`, r`n\cdot\ln 0{,}75\le\ln 0{,}1 # ln`, r`n\ge\frac{\ln 0{,}1}{\ln 0{,}75} # 8,004, also 9 Versuche`], { n: 'R+' }),
   ],
   quiz: quiz(
-    [r`Wohin gehört das, was du zeigen willst?`, r`\text{in }H_1`],
-    [r`\(H_1\colon p<0{,}3\). Welcher Rand wird abgelehnt?`, r`\text{der linke (wenige Treffer)}`],
-    [r`\(P(X\leq20)=0{,}96\). Fehler 1. Art bei \(K=\{21;\ldots\}\)?`, r`0{,}04`, r`1-0{,}96=0{,}04`],
-    [r`\(H_0\) stimmt, wird aber verworfen. Welcher Fehler?`, r`\text{1. Art}`],
-    [r`Wie werden α und β gleichzeitig kleiner?`, r`\text{größere Stichprobe}`],
-    [r`\(\mu=80\), \(\sigma=6\), links 5 %. Grenze?`, r`80-1{,}64\cdot6=70{,}16`, r`80-1{,}64\cdot 6=70{,}16`],
+    [r`Wohin gehört das, was du zeigen willst?`, r`\text{in }H_1`, '', r`? in \(H_1\) / in \(H_0\) / in den Annahmebereich`],
+    [r`\(H_1\colon p<0{,}3\). Welcher Rand wird abgelehnt?`, r`\text{der linke (wenige Treffer)}`, '', r`? der linke (wenige Treffer) / der rechte (viele Treffer) / beide`],
+    [r`\(P(X\leq20)=0{,}96\). Fehler 1. Art bei \(K=\{21;\ldots\}\)?`, r`0{,}04`, r`1-0{,}96=0{,}04`, r`0{,}04`],
+    [r`\(H_0\) stimmt, wird aber verworfen. Welcher Fehler?`, r`\text{1. Art}`, '', r`? Fehler 1. Art / Fehler 2. Art / gar keiner`],
+    [r`Wie werden α und β gleichzeitig kleiner?`, r`\text{größere Stichprobe}`, '', r`? größere Stichprobe / kleinere Stichprobe / breiterer Annahmebereich`],
+    [r`\(\mu=80\), \(\sigma=6\), links 5 %. Grenze?`, r`80-1{,}64\cdot6=70{,}16`, r`80-1{,}64\cdot 6=70{,}16`, r`70{,}16`],
   ),
   summary: [
     box(r`H_0:\text{ Normalfall}\qquad H_1:\text{ Vermutung}`, r`\text{rechtsseitig 5\,\%: behalten bis }\mu+1{,}64\sigma\text{, aufgerundet}`, r`\text{Tafel: }P(X\leq k-1)\geq1-\alpha`, r`\text{1. Art: }H_0\text{ zu Unrecht verworfen}`, r`\text{2. Art: }H_0\text{ zu Unrecht behalten}`, r`n\geq\frac{\ln(1-P)}{\ln(1-p)}`),

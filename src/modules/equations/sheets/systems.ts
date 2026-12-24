@@ -137,12 +137,12 @@ export const SYSTEMS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(x+y+z=9\), \(y-z=1\), \(2z=4\) (die Treppe steht schon)`, 3, [r`x+y+z=9\land y-z=1\land 2z=4`, r`x+y+z=9\land y-z=1\land z=2 # :2`, r`x+y+z=9\land y=3\land z=2 # einsetzen`, r`x=4\land y=3\land z=2`]),
   ],
   quiz: quiz(
-    [r`\(x+y=10\), \(x-y=4\)?`, r`x=7,\ y=3`, r`7-3=4`],
-    [r`\(y=2x\), \(x+y=9\)?`, r`x=3,\ y=6`, r`3+6=9`],
-    [r`\(x+y=3\), \(x+y=5\)?`, r`\text{keine Lösung}`],
-    [r`\(x+y=3\), \(2x+2y=6\)?`, r`\text{unendlich viele}`],
-    [r`Determinante zu \(3x+2y\), \(x+4y\)?`, r`3\cdot4-2\cdot1=10`, r`3\cdot 4-2\cdot 1=10`],
-    [r`Wie viele Gleichungen für 3 Unbekannte?`, r`3`],
+    [r`\(x+y=10\), \(x-y=4\)?`, r`x=7,\ y=3`, r`7-3=4`, r`x: 7 ; y: 3`],
+    [r`\(y=2x\), \(x+y=9\)?`, r`x=3,\ y=6`, r`3+6=9`, r`x: 3 ; y: 6`],
+    [r`\(x+y=3\), \(x+y=5\)?`, r`\text{keine Lösung}`, '', r`? keine Lösung / genau eine / unendlich viele`],
+    [r`\(x+y=3\), \(2x+2y=6\)?`, r`\text{unendlich viele}`, '', r`? unendlich viele / keine Lösung / genau eine`],
+    [r`Determinante zu \(3x+2y\), \(x+4y\)?`, r`3\cdot4-2\cdot1=10`, r`3\cdot 4-2\cdot 1=10`, r`10`],
+    [r`Wie viele Gleichungen für 3 Unbekannte?`, r`3`, '', r`3`],
   ),
   summary: [
     box(r`\text{gleich machen}\to\text{addieren}\to\text{lösen}`, r`\text{einsetzen}\to\text{Probe}`, r`x=\frac{ce-bf}{ae-bd}`, r`\text{Gauß: Treppe bauen, von unten einsetzen}`, r`0=5:\ \text{keine}\qquad0=0:\ \text{unendlich viele}`),

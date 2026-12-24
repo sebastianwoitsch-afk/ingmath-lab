@@ -268,6 +268,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     title: 'Wissen: Karten, Tafeln, Lexikon',
     blocks: [
       { p: 'Themenkarten: Vor dem ersten Skill eines neuen Themas erscheint eine Themenkarte – ein vollständiges Infoblatt mit Idee, Definition, allen Rechengesetzen samt Herleitung, Verfahren, typischen Fehlern, Kopfrechentricks und Mini-Übung. „Kenne ich schon“ überspringt sie. Jederzeit erreichbar über ⋮ oben rechts (auch in jeder Aufgabe), unter Wissen in der Kategorie „📄 Themenkarten“ und auf der Skill-Seite im Lexikon. Jede Karte beginnt mit einem Leitbild, zeigt Alltags- und Technikbeispiele zum Aufklappen und Aufgaben, bei denen von Mal zu Mal mehr Zeilen fehlen. Zu jedem Skill der App gibt es eine Karte, insgesamt 32, geordnet nach Bereichen.' },
+      { p: 'Mini-Übung: Am Ende jeder Karte tippst du deine Antworten ein, und die App prüft sie sofort. Stimmt der Wert, aber noch nicht die Form (etwa ungekürzt), bekommst du einen Hinweis statt eines Fehlers. Für den Lernstand zählt die Übung nicht. Oben auf der Karte stehen die Karten mit den Grundlagen, unten die weiterführenden und freie Erklärseiten im Netz. Nur diese Seiten brauchen Internet.' },
       { p: 'Wissenskarten bilden deine Formelsammlung. Jede Karte enthält das Gesetz, die Bedingungen, eine Herleitung Schritt für Schritt, Merkhilfen, typische Fehler und die passenden Skills. Karten mit ⚡ sind Abkürzungen: Sie zeigen einen kurzen Weg und den langen Weg, den er ersetzt.' },
       {
         list: [

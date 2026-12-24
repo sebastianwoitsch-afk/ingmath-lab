@@ -1,0 +1,49 @@
+/**
+ * Freie deutsche Erklärseiten zu den Themenkarten, Stand Dezember 2026. Nur Seiten ohne Anmeldung und ohne Werbung:
+ * Serlo (gemeinnützig), Wikibooks und Wikipedia. Die App selbst lädt davon nichts, erst der Tipp öffnet den Browser.
+ */
+export interface WebLink {
+  readonly title: string;
+  readonly url: string;
+}
+
+const serlo = (title: string, path: string): WebLink => ({ title, url: `https://de.serlo.org/mathe/${path}` });
+const wiki = (title: string, page: string): WebLink => ({ title, url: `https://de.wikipedia.org/wiki/${page}` });
+const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
+
+export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'pr/powers': [serlo('Potenzen und Wurzeln, Übersicht', '16392/potenzen-und-wurzeln')],
+  'pr/roots': [serlo('Potenzen und Wurzeln, Übersicht', '16392/potenzen-und-wurzeln')],
+  'pr/logarithm': [serlo('Logarithmen, Rechenregeln', '43367/2-logarithmen'), serlo('Aufgaben zum Rechnen mit Logarithmen', '23768/aufgaben-zum-rechnen-mit-logarithmen')],
+  'fr/fractions': [serlo('Rechnen mit Brüchen, Überblick', '50493/rechnen-mit-bruechen-ueberblick'), serlo('Brüche addieren und subtrahieren', '1619/brueche-addieren-und-subtrahieren')],
+  'fr/expand': [serlo('Überblick zu den binomischen Formeln', '18631/ueberblick-zu-den-binomischen-formeln')],
+  'fr/factoring': [serlo('Überblick zu den binomischen Formeln', '18631/ueberblick-zu-den-binomischen-formeln'), serlo('Linearfaktorzerlegung durchführen', '2189/linearfaktorzerlegung-durchfuehren')],
+  'fr/rational-terms': [serlo('Rechnen mit Bruchtermen', '156343/rechnen-mit-bruchtermen'), wiki('Partialbruchzerlegung', 'Partialbruchzerlegung')],
+  'eq/linear': [serlo('Aufgaben zu linearen Gleichungen und Ungleichungen', '40789/aufgaben-zu-linearen-gleichungen-und-ungleichungen')],
+  'eq/systems': [serlo('Einführung in lineare Gleichungssysteme, Teil 2', '72174/einfuehrung-in-lineare-gleichungssysteme-teil-2'), wiki('Gauß-Verfahren', 'Gau%C3%9Fsches_Eliminationsverfahren')],
+  'eq/quadratic': [serlo('Lösung von quadratischen Gleichungen', '221122/loesung-von-quadratischen-gleichungen'), serlo('Die pq-Formel', '26529/die-pq-formel-zur-loesung-quadratischer-gleichungen')],
+  'eq/rational-radical': [serlo('Bruchgleichungen lösen', '1851/bruchgleichungen-loesen'), serlo('Wurzelgleichungen', '261339/wurzelgleichungen')],
+  'eq/absolute': [serlo('Aufgaben mit Betragsgleichungen', '40789/aufgaben-zu-linearen-gleichungen-und-ungleichungen')],
+  'eq/inequalities': [serlo('Ungleichungen lösen', '1995/ungleichungen-loesen'), serlo('Gemischte Aufgaben zu Ungleichungen', '26254/gemischte-aufgaben-zu-ungleichungen')],
+  'eq/polynomial': [serlo('Nullstellen von Polynomen, Berechnungsmethoden', '51979/berechnungsmethoden-nullstellen-von-polynomfunktionen'), serlo('Aufgaben zum Newton-Verfahren', '26420/aufgaben-zum-newtonschen-naeherungsverfahren')],
+  'eq/exponential': [serlo('Exponentialgleichung', '2003/exponentialgleichung')],
+  'st/laplace': [serlo('Zufallsexperiment und Laplace', '60088/zufallsexperiment')],
+  'st/tree': [serlo('Baumdiagramm und Pfadregeln', 'stochastik/grundbegriffe-methoden/baumdiagramm-vierfeldertafel/baumdiagramm'), serlo('Aufgaben zum Baumdiagramm', '25616/aufgaben-zum-baumdiagramm')],
+  'st/combinatorics': [serlo('Binomialkoeffizient', '28557/binomialkoeffizient'), serlo('Kombinatorik', 'stochastik/kombinatorik/kombinatorik')],
+  'st/conditional': [serlo('Bedingte Wahrscheinlichkeit', '1973/bedingte-wahrscheinlichkeit'), serlo('Von der Vierfeldertafel zum Baumdiagramm', '270032/von-der-vierfeldertafel-zum-baumdiagramm')],
+  'st/binomial': [serlo('Binomialverteilung', '1587/binomialverteilung'), serlo('Standardabweichung', '1635/standardabweichung')],
+  'st/normal': [serlo('Normalverteilung', 'stochastik/wichtige-modelle-verteilungen/normalverteilung/normalverteilung'), serlo('Aufgaben zur Normalverteilung', '30081/aufgaben-zur-normalverteilung')],
+  'st/tests': [serlo('Hypothesentest', '1965/hypothesentest'), serlo('Einführung in Hypothesentests', '268745/einfuehrung-in-hypothesentests')],
+  'ns/systems': [serlo('Hexadezimalsystem', '97552/hexadezimalsystem'), wiki('Zweierkomplement', 'Zweierkomplement')],
+  'ns/binary-math': [wiki('Dualsystem, mit Grundrechenarten', 'Dualsystem')],
+  'fn/concept': [serlo('Was ist eine Funktion?', '1583/was-ist-eine-funktion')],
+  'fn/linear-quadratic': [serlo('Parabeln verschieben, stauchen und strecken', '18807/ueberblick-zu-parabeln-verschieben-stauchen-und-strecken')],
+  'fn/transformations': [serlo('Transformationen von Funktionen, Überblick', '309705/transformationen-von-funktionen-ein-ueberblick'), serlo('Umkehrfunktion', '1815/umkehrfunktion')],
+  'fn/polynomials': [serlo('Asymptoten berechnen', 'funktionen/kurvendiskussion/grenzwerte-asymptoten/berechnung-asymptote-gebrochenrationalen-funktionen'), serlo('Aufgaben zu gebrochen-rationalen Funktionen', '26403/aufgaben-zu-gebrochen-rationalen-funktionen')],
+  'fn/growth': [serlo('Wachstumsprozesse, Übersicht', '247251/wachstumsprozesse-eine-uebersicht'), serlo('Aufgaben zum exponentiellen Wachstum', '40847/aufgaben-zum-exponentiellen-wachstum')],
+  'fn/trigonometry': [serlo('Sinus, Kosinus und Tangens', '1565/sinus-kosinus-und-tangens'), serlo('Aufgaben zur allgemeinen Sinusfunktion', '112676/aufgaben-zur-allgemeinen-sinusfunktion')],
+  'fn/hyperbolic': [wiki('Sinus hyperbolicus und Kosinus hyperbolicus', 'Sinus_Hyperbolicus')],
+  'fn/limits': [book('Ing-Mathematik: Grenzwerte und Stetigkeit', 'Ing_Mathematik:_Grenzwerte_und_Stetigkeit'), wiki('Stetige Funktion, mit ε-δ', 'Stetige_Funktion')],
+};
+
+export const siteOf = (url: string): string => (url.includes('serlo') ? 'Serlo' : url.includes('wikibooks') ? 'Wikibooks' : 'Wikipedia');

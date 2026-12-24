@@ -133,12 +133,12 @@ export const LAPLACE_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Zwei Würfel: Wie wahrscheinlich ist die Augensumme mindestens 4?`, 3, [r`1-\frac{1+2}{36} # Gegenteil: Summe 2 oder 3`, r`1-\frac{3}{36}`, r`1-\frac{1}{12}`, r`\frac{11}{12}`]),
   ],
   quiz: quiz(
-    [r`Münze: Wahrscheinlichkeit für Zahl?`, r`\frac12`],
-    [r`Würfel: \(P(\text{gerade})\)?`, r`\frac36=\frac12`, r`\frac{3}{6}=\frac{1}{2}`],
-    [r`\(P(A)=0{,}85\). \(P(\overline{A})\)?`, r`0{,}15`, r`1-0{,}85=0{,}15`],
-    [r`Zwei Würfel: Augensumme 12?`, r`\frac{1}{36}`],
-    [r`Zwei Würfel: Pasch (zwei gleiche)?`, r`\frac{6}{36}=\frac16`, r`\frac{6}{36}=\frac{1}{6}`],
-    [r`Was bedeutet \(A\cap B\)?`, r`A\text{ und }B`],
+    [r`Münze: Wahrscheinlichkeit für Zahl?`, r`\frac12`, '', r`\frac{1}{2}`],
+    [r`Würfel: \(P(\text{gerade})\)?`, r`\frac36=\frac12`, r`\frac{3}{6}=\frac{1}{2}`, r`\frac{1}{2}`],
+    [r`\(P(A)=0{,}85\). \(P(\overline{A})\)?`, r`0{,}15`, r`1-0{,}85=0{,}15`, r`0{,}15`],
+    [r`Zwei Würfel: Augensumme 12?`, r`\frac{1}{36}`, '', r`\frac{1}{36}`],
+    [r`Zwei Würfel: Pasch (zwei gleiche)?`, r`\frac{6}{36}=\frac16`, r`\frac{6}{36}=\frac{1}{6}`, r`\frac{1}{6}`],
+    [r`Was bedeutet \(A\cap B\)?`, r`A\text{ und }B`, '', r`? A und B treten beide ein / A oder B tritt ein / A tritt ein, B nicht`],
   ),
   summary: [
     box(r`P(E)=\frac{\text{günstige}}{\text{mögliche}}\quad(\text{alles gleich wahrscheinlich})`, r`0\le P\le1`, r`P(\overline{A})=1-P(A)`, r`P(A\cup B)=P(A)+P(B)-P(A\cap B)`),

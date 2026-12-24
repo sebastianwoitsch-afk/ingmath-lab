@@ -154,12 +154,12 @@ export const FRACTIONS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`\(\frac{\frac12-\frac15}{\frac{3}{4}}\)`, 3, [r`\frac{\frac{1}{2}-\frac{1}{5}}{\frac{3}{4}}`, r`\frac{\frac{3}{10}}{\frac{3}{4}} # Zähler ausrechnen`, r`\frac{3}{10}\cdot\frac{4}{3} # Kehrwert`, r`\frac{2}{5}`]),
   ],
   quiz: quiz(
-    [r`Kürze \(\frac{45}{60}\).`, r`\frac34`, r`\frac{45}{60}=\frac{3}{4}`],
-    [r`\(\frac12+\frac13\)?`, r`\frac56`, r`\frac{1}{2}+\frac{1}{3}=\frac{5}{6}`],
-    [r`\(\frac23\) von 24?`, r`16`, r`\frac{2}{3}\cdot 24=16`],
-    [r`\(4:\frac13\)?`, r`12`, r`4:\frac{1}{3}=12`],
-    [r`\(64\cdot25\)?`, r`16\cdot100=1600`, r`64\cdot 25=1600`],
-    [r`Ist 5814 durch 9 teilbar?`, r`5+8+1+4=18:\ \text{ja}`, r`5+8+1+4=18`],
+    [r`Kürze \(\frac{45}{60}\).`, r`\frac34`, r`\frac{45}{60}=\frac{3}{4}`, r`\frac{3}{4} @lowest`],
+    [r`\(\frac12+\frac13\)?`, r`\frac56`, r`\frac{1}{2}+\frac{1}{3}=\frac{5}{6}`, r`\frac{5}{6}`],
+    [r`\(\frac23\) von 24?`, r`16`, r`\frac{2}{3}\cdot 24=16`, r`16`],
+    [r`\(4:\frac13\)?`, r`12`, r`4:\frac{1}{3}=12`, r`12`],
+    [r`\(64\cdot25\)?`, r`16\cdot100=1600`, r`64\cdot 25=1600`, r`1600`],
+    [r`Ist 5814 durch 9 teilbar?`, r`5+8+1+4=18:\ \text{ja}`, r`5+8+1+4=18`, r`? ja / nein`],
   ),
   summary: [
     box(r`\frac{a}{b}=\frac{a\cdot k}{b\cdot k}`, r`\frac{a}{b}+\frac{c}{d}=\frac{ad+bc}{bd}`, r`\frac{a}{b}\cdot\frac{c}{d}=\frac{ac}{bd}`, r`\frac{a}{b}:\frac{c}{d}=\frac{a}{b}\cdot\frac{d}{c}`),

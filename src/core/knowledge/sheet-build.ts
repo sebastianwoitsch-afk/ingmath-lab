@@ -58,10 +58,10 @@ export const wrong = (bad: string, instance: string, counter: string, right: str
   ...(domain ? { domain } : {}),
 });
 export const analogy = (title: string, picture: string, map: Block<'analogy'>['map'], limit: string): SheetBlock => ({ kind: 'analogy', title, picture, map, limit });
-/** Mini-Übung: [Frage, Lösung, Prüfgleichung?]. */
-export const quiz = (...items: (readonly [q: string, answer: string, check?: string])[]): SheetBlock => ({
+/** Mini-Übung: [Frage, Lösung, Prüfgleichung (oder ''), Eingabe]. */
+export const quiz = (...items: (readonly [q: string, answer: string, check: string, ask: string])[]): SheetBlock => ({
   kind: 'quiz',
-  items: items.map(([q, answer, check]) => ({ q, answer: asLatex(answer), ...(check ? { check: asLatex(check) } : {}) })),
+  items: items.map(([q, answer, check, ask]) => ({ q, answer: asLatex(answer), ask, ...(check ? { check: asLatex(check) } : {}) })),
 });
 export const box = (...lines: string[]): SheetBlock => ({ kind: 'box', lines: lines.map(asLatex) });
 

@@ -134,12 +134,12 @@ export const POLYNOMIAL_EQ_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Löse \(x^3-2x^2-5x+6=0\).`, 3, [r`x^3-2x^2-5x+6=0`, r`(x-1)(x^2-x-6)=0 # 1 − 2 − 5 + 6 = 0, Horner`, r`(x-1)(x-3)(x+2)=0 # Vieta`, r`x=1\lor x=3\lor x=-2`]),
   ],
   quiz: quiz(
-    [r`Ist 1 Lösung von \(x^3+2x^2-3=0\)?`, r`1+2-3=0:\ \text{ja}`, r`1+2-3=0`],
-    [r`Horner-Zahlen von \(x^4-3x+2\)?`, r`1,\ 0,\ 0,\ -3,\ 2`],
-    [r`\(f(2)=-1\), \(f(3)=4\). Wo ist eine Nullstelle?`, r`\text{zwischen 2 und 3}`],
-    [r`Breite 8, nach 4 Halbierungen?`, r`0{,}5`, r`\frac{8}{2^4}=0{,}5`],
-    [r`Newton: Höhe 6, Steigung 3. Wie weit?`, r`2\text{ nach links}`, r`\frac{6}{3}=2`],
-    [r`Wo versagt Newton?`, r`\text{bei Steigung }0`],
+    [r`Ist 1 Lösung von \(x^3+2x^2-3=0\)?`, r`1+2-3=0:\ \text{ja}`, r`1+2-3=0`, r`? ja / nein`],
+    [r`Horner-Zahlen von \(x^4-3x+2\)?`, r`1,\ 0,\ 0,\ -3,\ 2`, '', r`? \(1,\ 0,\ 0,\ -3,\ 2\) / \(1,\ -3,\ 2\) / \(1,\ 0,\ -3,\ 2\)`],
+    [r`\(f(2)=-1\), \(f(3)=4\). Wo ist eine Nullstelle?`, r`\text{zwischen 2 und 3}`, '', r`? zwischen 2 und 3 / links von 2 / rechts von 3`],
+    [r`Breite 8, nach 4 Halbierungen?`, r`0{,}5`, r`\frac{8}{2^4}=0{,}5`, r`0{,}5`],
+    [r`Newton: Höhe 6, Steigung 3. Wie weit?`, r`2\text{ nach links}`, r`\frac{6}{3}=2`, r`? 2 nach links / 2 nach rechts / 18 nach links`],
+    [r`Wo versagt Newton?`, r`\text{bei Steigung }0`, '', r`? bei Steigung 0 / bei Funktionswert 0 / bei jedem negativen x`],
   ),
   summary: [
     box(r`\text{raten}\to(x-r)\text{ herausteilen}\to\text{Rest lösen}`, r`\text{Horner: herunter, mal }r\text{, addieren}`, r`m=\frac{a+b}{2},\ \text{Breite nach }n:\ \frac{b-a}{2^n}`, r`x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}`),

@@ -148,12 +148,12 @@ export const COMBINATORICS_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`5 rote, 3 blaue Kugeln, 2 gleichzeitig: beide rot.`, 3, [r`\frac{\binom{5}{2}}{\binom{8}{2}}`, r`\frac{\frac{5\cdot 4}{2}}{\frac{8\cdot 7}{2}}`, r`\frac{10}{28}`, r`\frac{5}{14}`]),
   ],
   quiz: quiz(
-    [r`4 Bücher auf einem Regal anordnen?`, r`4!=24`, r`4!=24`],
-    [r`3-stelliges Schloss mit Ziffern 0 bis 9?`, r`10^3=1000`, r`10^3=1000`],
-    [r`\(\binom{6}{2}\)?`, r`15`, r`\binom{6}{2}=15`],
-    [r`\(\binom{9}{8}\)?`, r`9`, r`\binom{9}{8}=9`],
-    [r`Klassensprecher und Vertreter aus 20?`, r`20\cdot19=380`, r`20\cdot 19=380`],
-    [r`2 Leute zum Tafelputzen aus 20?`, r`\binom{20}{2}=190`, r`\binom{20}{2}=190`],
+    [r`4 Bücher auf einem Regal anordnen?`, r`4!=24`, r`4!=24`, r`24`],
+    [r`3-stelliges Schloss mit Ziffern 0 bis 9?`, r`10^3=1000`, r`10^3=1000`, r`1000`],
+    [r`\(\binom{6}{2}\)?`, r`15`, r`\binom{6}{2}=15`, r`15`],
+    [r`\(\binom{9}{8}\)?`, r`9`, r`\binom{9}{8}=9`, r`9`],
+    [r`Klassensprecher und Vertreter aus 20?`, r`20\cdot19=380`, r`20\cdot 19=380`, r`380`],
+    [r`2 Leute zum Tafelputzen aus 20?`, r`\binom{20}{2}=190`, r`\binom{20}{2}=190`, r`190`],
   ),
   summary: [
     box(r`\text{Reihenfolge, mit Wiederholung: }n^k`, r`\text{Reihenfolge, ohne: }\frac{n!}{(n-k)!}`, r`\text{alle anordnen: }n!`, r`\text{Reihenfolge egal: }\binom{n}{k}=\frac{n!}{k!(n-k)!}`),

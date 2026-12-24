@@ -28,7 +28,7 @@ export const LINEAR_QUADRATIC_SHEET = sheet({
       ),
     ]),
     sec('prereq', 'Was du schon kennen musst', [
-      ul(r`**Einsetzen:** \(f(2)\) heißt, überall 2 für x einsetzen (Karte Funktionsbegriff).`, r`**Lineare Gleichungen lösen**, zum Beispiel \(2x-6=0\).`, r`**Binomische Formeln:** \((x-3)^2=x^2-6x+9\).`),
+      ul(r`**Einsetzen:** \(f(2)\) heißt, überall 2 für x einsetzen (Karte [[fn/concept|Funktionsbegriff]]).`, r`**Lineare Gleichungen lösen**, zum Beispiel \(2x-6=0\).`, r`**Binomische Formeln:** \((x-3)^2=x^2-6x+9\).`),
     ]),
     sec('linear', 'Geraden: Steigung und Achsenabschnitt', [
       show(r`f(x)=mx+t,\quad m=\frac{y_2-y_1}{x_2-x_1}`, L('slope')),
@@ -160,12 +160,12 @@ export const LINEAR_QUADRATIC_SHEET = sheet({
     faded('Drei Zeilen fehlen', r`Wo schneiden sich \(y=3x-1\) und \(y=x+5\)?`, 3, [r`3x-1=x+5 # gleichsetzen`, r`2x-1=5 # −x`, r`2x=6 # +1`, r`x=3 # y = 8`]),
   ],
   quiz: quiz(
-    [r`Steigung von \(y=-2x+7\)?`, r`m=-2`],
-    [r`Wo schneidet \(y=4x-3\) die y-Achse?`, r`(0\mid-3)`, r`4\cdot 0-3=-3`],
-    [r`Scheitel von \((x-4)^2+1\)?`, r`(4\mid1)`],
-    [r`\(x_S\) von \(x^2+8x\)?`, r`-\frac{8}{2}=-4`, r`-\frac{8}{2\cdot 1}=-4`],
-    [r`Nullstellen von \((x+2)(x-6)\)?`, r`x=-2,\ x=6`],
-    [r`Öffnung von \(-3x^2+5\)?`, r`\text{nach unten, höchster Punkt }(0\mid5)`],
+    [r`Steigung von \(y=-2x+7\)?`, r`m=-2`, '', r`m: -2`],
+    [r`Wo schneidet \(y=4x-3\) die y-Achse?`, r`(0\mid-3)`, r`4\cdot 0-3=-3`, r`x: 0 ; y: -3`],
+    [r`Scheitel von \((x-4)^2+1\)?`, r`(4\mid1)`, '', r`x: 4 ; y: 1`],
+    [r`\(x_S\) von \(x^2+8x\)?`, r`-\frac{8}{2}=-4`, r`-\frac{8}{2\cdot 1}=-4`, r`x_S: -4`],
+    [r`Nullstellen von \((x+2)(x-6)\)?`, r`x=-2,\ x=6`, '', r`x: -2 ; 6`],
+    [r`Öffnung von \(-3x^2+5\)?`, r`\text{nach unten, höchster Punkt }(0\mid5)`, '', r`? nach unten / nach oben / nach rechts`],
   ),
   summary: [
     box(r`f(x)=mx+t\qquad m=\frac{y_2-y_1}{x_2-x_1}`, r`f(x)=ax^2+bx+c\qquad x_S=-\frac{b}{2a}`, r`f(x)=a(x-x_S)^2+y_S`, r`f(x)=a(x-x_1)(x-x_2)`),

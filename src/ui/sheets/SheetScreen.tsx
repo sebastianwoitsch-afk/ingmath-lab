@@ -3,16 +3,20 @@
  * Abschnitte. Optional springt sie direkt zu einem Abschnitt; unten „Zur ersten Aufgabe“, wenn
  * sie vor dem Üben geöffnet wurde.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TopicSheet } from '@core/knowledge/sheet';
 import { Button } from '../primitives';
 import { useApp } from '../../app/context';
 import { isSheetSeen, withSheetSeen } from '../../app/services/sheets';
 import { SheetBlockView } from './SheetBlocks';
+import { QuizDock } from './SheetQuiz';
+import { BaseCards, MoreCards } from './SheetMore';
 import { SheetText } from './SheetText';
 
 export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet: TopicSheet; section?: string; onClose: () => void; continueLabel?: string }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  const quiz = useMemo(() => ({ dock, moduleId: sheet.moduleId }), [dock, sheet.moduleId]);
   const { settings, saveSettings } = useApp();
   // Geöffnet = gesehen: keine Pflichtkarte mehr, kein „neu“ in Wissen
   useEffect(() => {
@@ -48,6 +52,7 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
         <p className="mt-3 text-[15px] leading-relaxed text-muted">
           <SheetText text={sheet.lead} />
         </p>
+        <BaseCards sheet={sheet} />
         <nav aria-label="Inhalt" className="mt-3 flex flex-wrap gap-1.5">
           {sheet.sections.map((s) => (
             <button key={s.id} type="button" onClick={() => jump(s.id)} className="min-h-8 rounded-full border border-line px-2.5 text-xs text-muted active:bg-surface2">
@@ -55,6 +60,7 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
             </button>
           ))}
         </nav>
+        <QuizDock.Provider value={quiz}>
         {sheet.sections.map((s) => (
           <details key={s.id} open data-section={s.id} className="mt-4 rounded-2xl border border-line bg-surface p-3">
             <summary className="cursor-pointer text-base font-semibold">{s.title}</summary>
@@ -65,10 +71,13 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
             </div>
           </details>
         ))}
+        </QuizDock.Provider>
+        <MoreCards sheet={sheet} />
         <Button className="mt-5 w-full" onClick={onClose}>
           {continueLabel ?? 'Schließen'}
         </Button>
       </div>
+      <div ref={setDock} className="shrink-0" />
     </div>
   );
 }
