@@ -12,6 +12,7 @@ import { Coins, fmt } from './coins';
 import { ArchiveSheet } from './ArchiveSheet';
 import { BankSheet, daysLeft } from './BankSheet';
 import { FairSheet } from './FairSheet';
+import { GamesSheet } from './GamesSheet';
 import { PeopleSheet } from './PeopleSheet';
 import { ShipSheet } from './ShipSheet';
 import { BestiarySheet, CreaturePage } from './BestiarySheet';
@@ -61,7 +62,7 @@ function Founding() {
   );
 }
 
-type Place = 'landmark' | 'university' | 'trip' | 'museum' | 'bank' | 'fair' | 'ship' | 'people';
+type Place = 'landmark' | 'university' | 'trip' | 'museum' | 'bank' | 'fair' | 'ship' | 'people' | 'games';
 
 export function CityScreen({ onJob, onJobs, onResume, onLaws, onExam, onLabs }: { onJob: (j: CityJob) => void; onJobs: (j: readonly CityJob[]) => void; onResume: (s: SessionSnapshot) => void; onLaws: () => void; onExam: () => void; onLabs: () => void }) {
   const { city, cityWorld: world, settings, bugEvents, updateCity } = useApp();
@@ -133,7 +134,7 @@ export function CityScreen({ onJob, onJobs, onResume, onLaws, onExam, onLabs }: 
   const openPaths = city.age + 1 - Object.keys(city.research ?? {}).length;
   const booths = boothsOf(now).filter((b) => !roundOf(city, b, now)?.result).length;
   const tile = ([id, title, sub]: readonly [Place, string, string]) => (
-    <button key={id} type="button" onClick={() => setPlace(id)} className="rounded-2xl border border-line bg-surface p-3 text-left active:bg-surface2" data-testid={`open-${id}`}>
+    <button key={id} type="button" onClick={() => setPlace(id)} className={`rounded-2xl border border-line bg-surface p-3 text-left active:bg-surface2 ${id === 'games' ? 'col-span-2' : ''}`} data-testid={`open-${id}`}>
       <div className="text-sm font-semibold">{title}</div>
       <div className="text-xs text-muted">{sub}</div>
     </button>
@@ -159,6 +160,7 @@ export function CityScreen({ onJob, onJobs, onResume, onLaws, onExam, onLabs }: 
       {place === 'fair' && <FairSheet city={city} world={world} now={now} onClose={() => setPlace(undefined)} />}
       {place === 'ship' && <ShipSheet city={city} world={world} now={now} onClose={() => setPlace(undefined)} />}
       {place === 'people' && <PeopleSheet city={city} world={world} now={now} onClose={() => setPlace(undefined)} />}
+      {place === 'games' && <GamesSheet city={city} world={world} now={now} onClose={() => setPlace(undefined)} />}
       {book && <BestiarySheet city={city} world={world} onJob={onJob} onClose={() => setBook(false)} />}
       {creature && (
         <CreaturePage
@@ -294,6 +296,7 @@ export function CityScreen({ onJob, onJobs, onResume, onLaws, onExam, onLabs }: 
             ['fair', '🎪 Jahrmarkt', booths ? `${booths} ${booths === 1 ? 'Bude' : 'Buden'} offen` : 'morgen wieder'],
             ['ship', '⚓ Kontor', `„${shipName(shipAt(now))}“ ist da`],
             ['people', '🏘️ Bewohner', `${Object.keys(city.residents ?? {}).length} von ${RESIDENTS.length} eingezogen`],
+            ['games', '🎲 Zwischendurch', 'Wahr oder falsch · Paare finden'],
           ] as const
         ).map(tile)}
       </div>

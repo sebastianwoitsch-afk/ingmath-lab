@@ -478,7 +478,7 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Risiko (`core/city/risk.ts`):** `riskOption` enthält die Tabelle aus dem Konzept (Aufgabenstufe, nötige richtige, Mischung). `startRisk` schreibt `attempt` an den Auftrag; jede Aufgabe wird dort mit `noteAttempt` festgehalten, damit Verlassen oder Verwerfen der Sitzung nichts ungeschehen macht. `applyFall` senkt das Haus und legt die Baustelle (`sites`) an, `rebuild` gibt je Etappe eine Stufe zurück, `appeal` stellt den Stand vor der Abnahme her. Abnahmen mit Risiko schreiben keinen Lernstand.
 - **Löhne (`wage.ts`, `payMode`):** Mit Risiko zählt der Lohn der eigenen Hausstufe mal 3 oder 6. In Aufträgen kosten Hinweise Münzen (`hintsCost`), dafür entfällt der halbe Lohn nach „Nächste Zeile“.
 - **Hinweise kaufen:** `ui/session/limits.tsx` stellt Regeln (`TaskRules`) und `useHintGate` bereit; die Aufgabenansichten fragen dort nach, bevor sie einen Hinweis zeigen.
-- **Schemata (`schemes.ts`, `archive.ts`):** 14 Rechenwege als Daten mit `next(eingaben, bisher)`. Jeder Schritt kennt seinen Sollwert, Tests rechnen alle durch.
+- **Schemata (`schemes.ts`, `archive.ts`):** Rechenwege (anfangs 14, seit p19 32) als Daten mit `next(eingaben, bisher)`. Jeder Schritt kennt seinen Sollwert, Tests rechnen alle durch.
 - **Nebelwesen:** `bestiary.ts` (Texte, Kennung = Fehlermuster), `creatures.ts` (auftauchen, treffen, fangen, ausbüxen). Ein Treffer zählt nur, wenn `couldSlip` sagt, dass der Fehler in der Aufgabe möglich war. Bilder entstehen aus der Kennung (`ui/city/art/creature.ts`).
 - **Jagdaufgaben:** `ModulePlugin.traps` mit `defineTrap`. Sie sind über `registry.trapFor` und `registry.generator` erreichbar, aber nie im normalen Lernplan. `exerciseForItem` würfelt neu, bis der gesuchte Fehler in der Aufgabe wirklich vorkommt.
 - **Neue Fehlermuster:** je Modul in `bugs/extra.ts`, dazu `core/power-product-from-sum`.
@@ -535,3 +535,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Klausurtermin:** `settings.examPlan`; `examFocus` liefert die Bereiche, solange der Termin bevorsteht. `CityWorld.focus` steuert Aufträge und die ruhigen Häuser der Zeitwahl, `suggestSkills` nur die Reihenfolge.
 - **Rückkehr:** `comeback` gewichtet Häuser im Nebel nach verlorenem Einkommen und unterbrochenen Lieferketten.
 - **Prüfung:** `core/city/delivery4.test.ts`, `app/services/city-jobs.test.ts`, im Browser `qa/city4.py`.
+
+### Nachtrag 2.0.0-p19: Lieferung 4b der Rechenstadt
+
+- **18 weitere Schemata:** `scheme-kit.ts` enthält Typen und Rechenhelfer, `scheme-algebra.ts`, `scheme-functions.ts` und `scheme-data.ts` die neuen Rechenwege. `schemes.ts` fügt alle 32 zusammen. Ein Schritt kann eine eigene Toleranz (`tol`) und die Φ-Tafel (`table`) mitbringen; Werte unter 0,1 prüft `stepOk` jetzt genauer.
+- **Archiv:** Filter nach Viertel, Regal nach Preis sortiert, Angebote nach einem Rückschlag zuerst.
+- **Minispiele:** `core/city/minigame.ts` rechnet ab (`payMini`: halber Lohn der Stufe 1 je Runde, richtig minus falsch, je Skill einmal für den Schutz vor Münzenjagd, kein Übungstag). `app/services/minigames.ts` erzeugt die Fragen aus Aufgaben und Gesetzeskarten der täglich geübten Häuser. Bei den Paaren stellt `clash` sicher, dass keine linke Seite auch zu einer fremden rechten passt.
+- **Blitzfragen „Stimmt das?“** kennen jetzt das richtige Ergebnis und den Denkfehler (`truth`, `fromBug`) und zeigen beides in der Auflösung.
+- **Prüfung:** `core/city/schemes.test.ts`, `core/city/minigame.test.ts`, `app/services/minigames.test.ts`, im Browser `qa/city5.py`.

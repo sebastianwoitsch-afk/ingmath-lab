@@ -51,10 +51,14 @@ export function ArchiveSheet({ city, onClose }: { city: CityState; onClose: () =
   const { updateCity } = useApp();
   const [open, setOpen] = useState<string>();
   const [voucher, setVoucher] = useState(0);
+  const [district, setDistrict] = useState<string>();
   const vouchers = city.vouchers ?? [];
   const lamp = city.milestones['first-scheme'] !== undefined;
-  const mine = SCHEMES.filter((s) => ownsScheme(city, s.id));
-  const shop = SCHEMES.filter((s) => !ownsScheme(city, s.id));
+  const shown = SCHEMES.filter((s) => !district || s.district === district);
+  const mine = shown.filter((s) => ownsScheme(city, s.id));
+  // Sonderangebote zuerst, dann vom günstigsten zum teuersten
+  const onSale = (s: Scheme) => (city.sales?.includes(s.id) ? 0 : 1);
+  const shop = shown.filter((s) => !ownsScheme(city, s.id)).sort((a, b) => onSale(a) - onSale(b) || a.price - b.price);
   const list = (xs: readonly Scheme[]) => (
     <ul className="space-y-2">
       {xs.map((s) => (
@@ -69,6 +73,13 @@ export function ArchiveSheet({ city, onClose }: { city: CityState; onClose: () =
           „Ein Schema führt dich Feld für Feld zum Ziel. Es ist selten der schnellste Weg, aber fast immer ein sicherer. Gekauft gehört es dir für immer.“
         </p>
         <p className="mt-2 text-xs text-muted">In einer passenden Aufgabe steht dein Schema oben über der Aufgabe. In Abnahmen und Prüfungen bleibt es hier. Wer eins benutzt, bekommt keinen Meisterbonus.</p>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Viertel">
+          {[undefined, ...DISTRICTS].map((d) => (
+            <button key={d?.id ?? 'all'} type="button" aria-pressed={district === d?.id} onClick={() => setDistrict(d?.id)} className={`min-h-9 rounded-full border px-3 text-xs ${district === d?.id ? 'border-accent bg-accent/10 font-semibold' : 'border-line bg-surface'}`} data-testid={`archive-filter-${d?.id ?? 'all'}`}>
+              {d?.name ?? 'Alle'}
+            </button>
+          ))}
+        </div>
         <SectionTitle>Deine Schemata</SectionTitle>
         {list(mine)}
             {vouchers.length > 0 && (

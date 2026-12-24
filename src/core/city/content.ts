@@ -152,6 +152,13 @@ export const SCENES: readonly Scene[] = [
   { id: 'ship', lines: [{ who: 'balduin', text: 'Das Handelsschiff liegt am Kontor. Drei Angebote, eins davon ist günstig, eins zu teuer. Der Kapitän sagt nicht, welches, also rechne nach.' }] },
   { id: 'people', lines: [{ who: 'mira', text: 'Mit jedem Haus kommen Leute. Alle haben kleine Wünsche und eine Geschichte dazu, und die schreibe ich auf.' }] },
   {
+    id: 'games',
+    lines: [
+      { who: 'balduin', text: 'Feierabend auf der Bank vor dem Rathaus! Wahr oder falsch, Paare finden, je Runde ein kleiner Lohn.' },
+      { who: 'null', text: 'Raten bringt nichts ein: Jede falsche Antwort hebt eine richtige auf. Und als Übung zählt es nicht, dafür ist es zu leicht.' },
+    ],
+  },
+  {
     id: 'age-1',
     lines: [
       { who: 'null', text: 'Bestanden. Das ist die höchste Form des Lobes, die ich kenne.' },

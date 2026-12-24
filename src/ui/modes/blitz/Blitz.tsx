@@ -70,7 +70,8 @@ export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
               : q.equivalence
                 ? 'Haben beide Aussagen dieselbe Lösungsmenge?'
                 : 'Stimmt diese Gleichung?';
-  const bug = answer?.option?.fromBug ? registry.bugPattern(answer.option.fromBug) : undefined;
+  const trap = answer?.option?.fromBug ?? (answer && q.kind === 'true-false' ? q.fromBug : undefined);
+  const bug = trap ? registry.bugPattern(trap) : undefined;
 
   return (
     <div className="h-full overflow-y-auto px-4 pb-6">
@@ -132,6 +133,11 @@ export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
                 const trick = registry.generator(exercise.generatorId)?.title ?? 'Trick';
                 return sec <= target ? `${trick}: in ${sec.toLocaleString('de-DE')} s – unter dem Richtwert von ${target} s.` : `${trick}: ${sec.toLocaleString('de-DE')} s, Richtwert ${target} s – den Trick noch einmal üben.`;
               })()}
+            </p>
+          )}
+          {q.kind === 'true-false' && !q.isTrue && q.truth && (
+            <p className="mt-1 text-sm">
+              Richtig wäre <MathStatic latex={q.truth.latex} />
             </p>
           )}
           {bug && (

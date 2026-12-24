@@ -241,12 +241,14 @@ function buildBlitz(core: TaskCore, ctx: BuildContext, lines: ExprNode[], ruleId
     question = { kind, stem: toTerm(core.start), options };
   } else if (kind === 'true-false') {
     const isTrue = ctx.rng.chance(0.5);
-    const rhs = isTrue ? final : ctx.rng.pick(ds).ast;
+    const wrong = isTrue ? undefined : ctx.rng.pick(ds);
+    const rhs = wrong?.ast ?? final;
+    const solution = { truth: toTerm(final), ...(wrong ? { fromBug: wrong.bug } : {}) };
     if (isStatement(core.start)) {
       const left = toTerm(core.start);
       const right = toTerm(rhs);
-      question = { kind, claim: { ...toTerm(and(core.start, rhs)), latex: asLatex(`${left.latex}\\iff ${right.latex}`) }, isTrue, equivalence: { left, right } };
-    } else question = { kind, claim: toTerm(equal(core.start, rhs)), isTrue };
+      question = { kind, claim: { ...toTerm(and(core.start, rhs)), latex: asLatex(`${left.latex}\\iff ${right.latex}`) }, isTrue, ...solution, equivalence: { left, right } };
+    } else question = { kind, claim: toTerm(equal(core.start, rhs)), isTrue, ...solution };
   } else {
     const known = ruleIds.map((id, k) => (ctx.rules.some((r) => r.id === id) ? k : -1)).filter((k) => k >= 0);
     // Reines Ausrechnen ist kein Gesetz, nach dem man fragen sollte – wenn es einen anderen Schritt gibt

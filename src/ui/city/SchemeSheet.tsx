@@ -1,6 +1,7 @@
 /** Ein Rechenschema: Zahlen eintragen, dann Feld für Feld rechnen; jeder Schritt wird nachgeprüft. */
 import { schemeById, stepOk, parseNumber, show, type Raw, type Scheme } from '@core/city';
 import { useState } from 'react';
+import { PhiTable } from '../knowledge/PhiTable';
 import { RichText } from '../math/MathStatic';
 import { Button } from '../primitives';
 import { Sheet } from './Sheet';
@@ -46,7 +47,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
   };
   const check = () => {
     if (!value.trim() || !step) return;
-    if (stepOk(step.want, value)) accept(value.trim());
+    if (stepOk(step.want, value, step.tol)) accept(value.trim());
     else setWrong((n) => n + 1);
   };
   const wanted = step?.want === undefined ? '' : typeof step.want === 'number' ? show(step.want) : step.want.replace('-', '−');
@@ -120,6 +121,14 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
                   Prüfen
                 </Button>
               </div>
+              {step.table === 'phi' && (
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer text-accent">Φ-Tafel aufklappen</summary>
+                  <div className="mt-2 max-h-72 overflow-auto rounded-xl border border-line bg-bg p-2">
+                    <PhiTable onPick={setValue} />
+                  </div>
+                </details>
+              )}
               {(wrong > 0 || step.tip) && (
                 <p className={`mt-2 text-xs ${wrong ? 'text-bad' : 'text-muted'}`} role={wrong ? 'alert' : undefined}>
                   {wrong > 0 && 'Das passt noch nicht. '}

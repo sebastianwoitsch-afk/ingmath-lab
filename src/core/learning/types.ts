@@ -178,6 +178,9 @@ export type BlitzQuestion =
       /** Bei Termen „A = B“, bei Aussagen „A ⇔ B“ (dann gesetzt: equivalence). */
       readonly claim: MathTerm;
       readonly isTrue: boolean;
+      /** Richtiges Ergebnis und der Denkfehler hinter dem falschen (für die Auflösung). */
+      readonly truth?: MathTerm;
+      readonly fromBug?: BugPatternId;
       readonly equivalence?: { readonly left: MathTerm; readonly right: MathTerm };
     };
 

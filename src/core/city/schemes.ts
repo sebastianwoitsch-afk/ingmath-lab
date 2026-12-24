@@ -1,88 +1,12 @@
 /**
  * Rechenschemata: feste Rechenwege, die Feld für Feld führen. Zahlen kommen aus der Aufgabe,
  * jeder Zwischenschritt wird nachgerechnet. Unten steht immer der schnellere Weg.
+ * Hier stehen die ersten 14, die übrigen in scheme-algebra, scheme-functions und scheme-data.
  */
-export type Raw = Readonly<Record<string, string>>;
-
-export interface SchemeInput {
-  readonly key: string;
-  /** Beschriftung, Formeln in \( … \). */
-  readonly label: string;
-  readonly example: string;
-  /** Text statt Zahl (Ziffernfolge, + oder −). */
-  readonly text?: boolean;
-  /** Darf leer bleiben und gilt dann als dieser Wert. */
-  readonly empty?: string;
-}
-
-export interface SchemeStep {
-  readonly ask: string;
-  /** Erwarteter Wert; fehlt er, zählt jede Zahl (die App kennt die Funktion nicht). */
-  readonly want?: number | string;
-  readonly tip?: string;
-}
-
-export interface Scheme {
-  readonly id: string;
-  readonly title: string;
-  readonly icon: string;
-  readonly district: string;
-  /** 0 = geschenkt. */
-  readonly price: number;
-  readonly works: string;
-  readonly drawback: string;
-  readonly faster: string;
-  /** Skills, deren Aufgaben das Schema lösen hilft. */
-  readonly skills: readonly string[];
-  /** Form, die in die Felder gehört. */
-  readonly form: string;
-  readonly inputs: readonly SchemeInput[];
-  /** Grund, warum es mit diesen Zahlen nicht geht. */
-  problem?(v: Raw): string | undefined;
-  /** Nächster Schritt oder `undefined`, wenn alles gerechnet ist. */
-  next(v: Raw, done: readonly string[]): SchemeStep | undefined;
-  result(v: Raw, done: readonly string[]): string;
-}
-
-/** „3/4“, „−2,5“, „12“ → Zahl. */
-export function parseNumber(s: string): number | undefined {
-  const t = s.trim().replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.');
-  const m = /^(-?\d+(?:\.\d+)?)(?:\/(-?\d+(?:\.\d+)?))?$/.exec(t);
-  if (!m) return undefined;
-  const d = m[2] === undefined ? 1 : Number(m[2]);
-  return d === 0 ? undefined : Number(m[1]) / d;
-}
-
-/** Ganze Zahlen exakt, alles andere auf zwei Nachkommastellen. */
-export function stepOk(want: number | string | undefined, answer: string): boolean {
-  if (typeof want === 'string') return answer.trim().replace(/\s/g, '').replace(/[−–]/g, '-').toUpperCase() === want.replace(/[−–]/g, '-').toUpperCase();
-  const n = parseNumber(answer);
-  if (n === undefined) return false;
-  if (want === undefined) return true;
-  return Number.isInteger(want) ? Math.abs(n - want) < 1e-9 : Math.abs(n - want) <= 0.0051 * Math.max(1, Math.min(10, Math.abs(want)));
-}
-
-const N = (v: Raw, k: string): number => parseNumber(v[k] ?? '') ?? NaN;
-export const show = (x: number): string => {
-  const r = Math.round(x * 1e4) / 1e4;
-  return (Object.is(r, -0) ? 0 : r).toLocaleString('de-DE', { maximumFractionDigits: 4, useGrouping: false }).replace('-', '−');
-};
-const signed = (x: number): string => (x < 0 ? `− ${show(-x)}` : `+ ${show(x)}`);
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
-const whole = (...xs: number[]): boolean => xs.every((x) => Number.isInteger(x));
-/** Feste Schrittfolge. */
-const line = (steps: readonly SchemeStep[], i: number): SchemeStep | undefined => steps[i];
-
-/** Primfaktoren der Reihe nach. */
-export const primes = (n: number): number[] => {
-  const out: number[] = [];
-  let k = Math.abs(n);
-  for (let p = 2; k > 1; p++) while (k % p === 0) {
-    out.push(p);
-    k /= p;
-  }
-  return out;
-};
+import { ALGEBRA } from './scheme-algebra';
+import { DATA } from './scheme-data';
+import { FUNCTIONS } from './scheme-functions';
+import { N, gcd, line, parseNumber, polyTex, primes, show, signed, whole, type Raw, type Scheme, type SchemeStep } from './scheme-kit';
 
 const sys = (v: Raw): { rows: number[][]; three: boolean } => {
   const three = ['a3', 'b3', 'c3', 'd3', 'c1', 'c2'].every((k) => (v[k] ?? '').trim() !== '');
@@ -93,7 +17,7 @@ const sys = (v: Raw): { rows: number[][]; three: boolean } => {
 
 const DIGITS = '0123456789ABCDEF';
 
-export const SCHEMES: readonly Scheme[] = [
+const BASIC: readonly Scheme[] = [
   {
     id: 'denominators',
     title: 'Alle Nenner malnehmen',
@@ -675,15 +599,8 @@ function eliminate(rows: readonly (readonly number[])[]): { second: number[][]; 
   return { second, last: [1, 2].map((j) => p[0]! * q[j]! - q[0]! * p[j]!) };
 }
 
-const polyTex = (c: readonly number[]): string => {
-  const names = ['x^2', 'x', ''];
-  const parts = c.flatMap((k, i) => {
-    if (k === 0) return [];
-    const abs = Math.abs(k) === 1 && names[i] ? '' : show(Math.abs(k)).replace(',', '{,}');
-    return [`${k < 0 ? '-' : '+'}${abs}${names[i]}`];
-  });
-  return parts.join('').replace(/^\+/, '') || '0';
-};
+/** Alle Schemata. */
+export const SCHEMES: readonly Scheme[] = [...BASIC, ...ALGEBRA, ...FUNCTIONS, ...DATA];
 
 export const schemeById = (id: string): Scheme | undefined => SCHEMES.find((s) => s.id === id);
 export const schemesFor = (skillId: string): readonly Scheme[] => SCHEMES.filter((s) => s.skills.includes(skillId));
