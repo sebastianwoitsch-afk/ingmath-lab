@@ -53,7 +53,7 @@ async def main():
             await page.get_by_role('button', name='Zurück in die Stadt').click(); await page.wait_for_timeout(500); await leave_scenes(page)
             # Archiv und Schema
             await page.get_by_test_id('open-archive').click(); await page.wait_for_timeout(400); await leave_scenes(page); await shot(page, f'{theme}-09-archiv'); await width_ok(page, 'Archiv')
-            check(await page.locator('[data-testid^="archive-"]').count() == 32, '32 Schemata')
+            check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 32, '32 Schemata')
             await page.get_by_test_id('archive-denominators').get_by_role('button').click(); await page.wait_for_timeout(300)
             for k, v in dict(a='1', b='6', op='+', c='3', d='4').items(): await page.locator(f'[data-field="{k}"]').fill(v)
             await shot(page, f'{theme}-10-schema'); await page.get_by_role('button', name='Los geht').click(); await page.wait_for_timeout(200)
