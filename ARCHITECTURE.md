@@ -500,3 +500,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - `core/math/polynomial.ts`: `isTidyTerm`/`sumIsOpen` entscheiden unabhängig von der Schreibweise, ob eine Summe fertig zusammengefasst ist (−(10x) wie (−10)x, ba wie ab, x/2 wie ½x). `numeric-value` nimmt auch −a/b, `fn/vertex-form` jede Reihenfolge.
 - `src/app/typed-answers.test.ts` tippt die letzte Zeile jedes Lösungswegs samt umgestellter Schreibweisen ein und verlangt „fertig“.
 - `core/minus-distribution` erkennt auch −(a + b)² und −(a + b)(c + d) mit vergessener Klammer. Hinweise „a = a“ entfallen, „eher umständlicher“ erscheint nicht mehr, wenn die Zeile der Zielform näher kommt.
+
+### Nachtrag 2.0.0-p16: sechs neue Skills
+
+- **F20 Verkettung, F21 Symmetrie** (`modules/functions/generators/composition.ts`): `makeApplyInner` setzt von innen nach außen ein, Zielform `fn/substituted` verlangt, dass kein f(…) mehr dasteht.
+- **Bruchungleichungen** (`modules/equations/rules/rational-ineq.ts`): alles auf eine Seite, ein Bruch, dann Vorzeichen von Zähler und Nenner. Auch im Löser für eigene Ungleichungen mit linearem Zähler und Nenner.
+- **Partialbruch-Sonderfälle** (`modules/fractions-terms/rules/partial.ts`): Bx + C über x² + e und Polynomdivision vorab. `fr/partial-fractions` erlaubt dafür einen ganzrationalen Teil und lineare Zähler über Nennern ohne Nullstelle.
+- **Z8 Addieren, Z9 Nachkommastellen** (`modules/number-systems`): `InBase` trägt jetzt auch Brüche; Parser und Ausgabe kennen `0{,}101_2`.
+- Sechs Fehlermuster und sechs Nebelwesen (Kettenknoter, Spiegelverwechsler, Nennerblinder, Ansatzsparer, Übertragsverlierer, Kommaverleser): zusammen 112 Skills, 128 Wesen.

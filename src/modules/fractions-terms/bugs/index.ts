@@ -131,4 +131,17 @@ export const pbzMissingSquare: BugPattern = {
   mutate: () => [],
 };
 
-export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, ...MENTAL_BUG_PATTERNS, ...FR_EXTRA_PATTERNS];
+/** Sonderfälle: nur eine Zahl über x² + e, oder Ansatz trotz zu großem Zählergrad (Tabelle und Auswahl). */
+export const pbzSpecialAnsatz: BugPattern = {
+  id: frBug('pbz-special-ansatz'),
+  title: 'Partialbrüche: Ansatz im Sonderfall falsch',
+  category: 'distribution',
+  misconception: 'Über x² + e reicht eine Zahl nicht, dort steht Bx + C. Und ist der Zählergrad nicht kleiner als der Nennergrad, kommt erst die Polynomdivision.',
+  wrongLaw: asLatex('\\frac{3x}{(x-1)(x^2+1)}=\\frac{A}{x-1}+\\frac{B}{x^2+1}'),
+  correctLaw: asLatex('\\frac{3x}{(x-1)(x^2+1)}=\\frac{A}{x-1}+\\frac{Bx+C}{x^2+1}'),
+  applicableTo: expr,
+  remediationSkills: [frSkill('partial-fractions-special')],
+  mutate: () => [],
+};
+
+export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, pbzSpecialAnsatz, ...MENTAL_BUG_PATTERNS, ...FR_EXTRA_PATTERNS];

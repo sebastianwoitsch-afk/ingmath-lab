@@ -1,4 +1,4 @@
-/** Modul 6 „Funktionen“ als ModulePlugin (F1–F19). */
+/** Modul 6 „Funktionen“ als ModulePlugin (F1–F21). */
 import { FN_TRAPS } from './traps';
 import type { ModuleManifest, ModulePlugin } from '@core/plugin/types';
 import { FN_WHY } from './why';
@@ -31,7 +31,7 @@ export const manifest: ModuleManifest = {
   title: 'Funktionen',
   shortTitle: 'Funktionen',
   tier: 2,
-  description: 'Funktionsbegriff, D und W, Geraden, Parabeln in Scheitelpunktform, Transformationen, Polynome mit Vielfachheit und Verhalten im Unendlichen, Umkehrfunktionen, maximaler Definitionsbereich, e-Funktion und Wachstum, Bogenmaß, Sinusfunktionen, Hyperbelfunktionen, Additionstheoreme, rationale Funktionen, injektiv/surjektiv, Grenzwerte, Stetigkeit und ε-δ – mit Graphen.',
+  description: 'Funktionsbegriff, D und W, Verkettung, Symmetrie, Geraden, Parabeln in Scheitelpunktform, Transformationen, Polynome mit Vielfachheit und Verhalten im Unendlichen, Umkehrfunktionen, maximaler Definitionsbereich, e-Funktion und Wachstum, Bogenmaß, Sinusfunktionen, Hyperbelfunktionen, Additionstheoreme, rationale Funktionen, injektiv/surjektiv, Grenzwerte, Stetigkeit und ε-δ – mit Graphen.',
   dependsOn: [FR, PR, EQ],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
 };

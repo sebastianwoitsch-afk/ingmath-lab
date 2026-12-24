@@ -28,7 +28,7 @@ describe('Modul „Gleichungen & Ungleichungen“', () => {
     reg.register(fractionsTermsModule);
     reg.register(equationsModule);
     expect(reg.validate()).toEqual([]);
-    expect(reg.allLaws()).toHaveLength(25 + 27 + 30);
+    expect(reg.allLaws()).toHaveLength(25 + 28 + 31);
     expect(reg.lawsForBug('eq/ineq-no-flip' as never)[0]?.code).toBe('U3');
   });
 

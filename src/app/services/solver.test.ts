@@ -203,3 +203,19 @@ describe('Eigene Aufgabe: Funktionen', () => {
     expect(setToLatex(s.definition!, 'paren')).toBe('[-2, 1)\\cup (1, \\infty)');
   });
 });
+
+describe('Eigene Aufgabe: neue Bereiche aus p16', () => {
+  it('Bruchungleichung, Partialbruch-Sonderfälle, Dualzahlen mit Komma', () => {
+    expect(final('\\frac{1}{x}<2')).toBe('x<0\\lor x>\\frac{1}{2}');
+    expect(final('\\frac{x+1}{x-2}\\ge 0')).toBe('x\\le -1\\lor x>2');
+    const ways = (l: string) => run(l, 'simplify').s.ways.map((w) => toLatex(w.final));
+    expect(ways('\\frac{5x^2+x}{(x-1)(x^2+1)}')).toContain('\\frac{3}{x-1}+\\frac{2x+3}{x^{2}+1}');
+    expect(ways('\\frac{x^2+1}{x^2-1}')).toContain('1-\\frac{1}{x+1}+\\frac{1}{x-1}');
+    expect(final('1011_2+110_2')).toBe('10001_{2}');
+    expect(final('1011_2+110_2', 'convert', { base: 10 })).toBe('17');
+    expect(run('0{,}625').options.goals).toEqual(['evaluate', 'convert']);
+    expect(run('0{,}1').options.goals).toEqual(['evaluate']);
+    expect(final('0{,}101_2', 'convert')).toMatch(/0\{,\}625|\\frac\{5\}\{8\}/);
+    expect(final('0{,}625', 'convert', { base: 2 })).toBe('0{,}101_{2}');
+  });
+});

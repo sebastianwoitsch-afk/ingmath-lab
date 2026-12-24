@@ -7,10 +7,10 @@ const r = String.raw;
 export const TRANSFORMATIONS_SHEET = sheet({
   id: 'fn/transformations',
   moduleId: FN,
-  title: 'Transformationen und Umkehrfunktion',
+  title: 'Transformationen, Symmetrie und Umkehrfunktion',
   icon: '🎚️',
-  minutes: 14,
-  skills: [S('transformations'), S('inverse')],
+  minutes: 16,
+  skills: [S('transformations'), S('symmetry'), S('inverse')],
   lead: r`Wer einen Graphen kennt, kennt unendlich viele: Du verschiebst, streckst oder spiegelst ihn nur. Und mit der Umkehrfunktion läuft die Maschine rückwärts.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -40,9 +40,16 @@ export const TRANSFORMATIONS_SHEET = sheet({
       tip(r`Reihenfolge in der Höhe: erst mal a, dann plus d. Punkt vor Strich, genau wie im Term.`),
     ], S('transformations')),
     sec('symmetry', 'Symmetrie prüfen', [
+      p(r`Falte das Blatt an der y-Achse. Liegen beide Hälften aufeinander, ist der Graph **achsensymmetrisch**. Oder dreh das Blatt eine halbe Umdrehung um den Ursprung. Sieht es danach gleich aus, ist er **punktsymmetrisch**.`),
+      show(r`f(-x)=f(x)\ \text{(Achse)},\quad f(-x)=-f(x)\ \text{(Punkt)}`, L('symmetry')),
       ul(r`**Achsensymmetrisch zur y-Achse:** \(f(-x)=f(x)\), zum Beispiel \(x^2\), \(\cos x\).`, r`**Punktsymmetrisch zum Ursprung:** \(f(-x)=-f(x)\), zum Beispiel \(x^3\), \(\sin x\).`),
       steps(r`\(f(x)=x^4-3x^2\): setze \(-x\) ein`, [r`(-x)^4-3\cdot(-x)^2`, r`x^4-3x^2 # gleich f(x): achsensymmetrisch`]),
-    ]),
+      steps(r`\(f(x)=x^3-2x\): setze \(-x\) ein`, [r`(-x)^3-2\cdot(-x)`, r`-x^3+2x`, r`-(x^3-2x) # das ist −f(x): punktsymmetrisch`]),
+      h('Auf einen Blick'),
+      table(['Hochzahlen', 'Symmetrie', 'Beispiel'], ['nur gerade', 'Achse', r`\(x^4-3x^2+5\)`], ['nur ungerade', 'Punkt', r`\(x^3-2x\)`], ['gemischt', 'keine von beiden', r`\(x^3+x^2\)`]),
+      warn(r`Eine Zahl ohne x zählt als \(x^0\), also **gerade**. Deshalb ist \(x^3+2\) nicht punktsymmetrisch zum Ursprung.`),
+      p(r`Symmetrie spart Arbeit: Kennst du \(f(3)=5\), kennst du auch \(f(-3)\). Bei der Achse ist es 5, beim Punkt \(-5\).`),
+    ], S('symmetry')),
     sec('inverse', 'Die Umkehrfunktion: rückwärts rechnen', [
       p(r`Morgens ziehst du erst die Socken an, dann die Schuhe. Abends machst du es **rückgängig in umgekehrter Reihenfolge**: erst Schuhe, dann Socken. Bei \(f(x)=2x+3\) heißt das: erst „mal 2“, dann „plus 3“. Rückwärts: erst „minus 3“, dann „durch 2“.`),
       show(r`f^{-1}\left(f(x)\right)=x`, L('inverse')),
@@ -146,10 +153,11 @@ export const TRANSFORMATIONS_SHEET = sheet({
     [r`\(P(2\mid5)\) auf f. Wo liegt er bei \(f(x)-3\)?`, r`(2\mid2)`, r`5-3=2`],
     [r`Umkehrung von \(\frac{x}{3}\)?`, r`3x`],
     [r`Umkehrung von \(e^x\)?`, r`\ln x`],
+    [r`Welche Symmetrie hat \(x^5-x\)?`, r`\text{Punktsymmetrie, nur ungerade Hochzahlen}`],
     [r`\(f(3)=10\). Was ist \(f^{-1}(10)\)?`, r`3`],
   ),
   summary: [
-    box(r`a\cdot f\left(b(x-c)\right)+d`, r`\text{außen }(a,d):\ \text{Höhe, wie erwartet}`, r`\text{innen }(b,c):\ \text{Breite und Seite, umgekehrt}`, r`f^{-1}\left(f(x)\right)=x\qquad f^{-1}\neq\frac{1}{f}`, r`(a\mid b)\text{ auf }f\ \Rightarrow\ (b\mid a)\text{ auf }f^{-1}`),
+    box(r`a\cdot f\left(b(x-c)\right)+d`, r`\text{außen }(a,d):\ \text{Höhe, wie erwartet}`, r`\text{innen }(b,c):\ \text{Breite und Seite, umgekehrt}`, r`f^{-1}\left(f(x)\right)=x\qquad f^{-1}\neq\frac{1}{f}`, r`\text{gerade Hochzahlen: Achse}\qquad\text{ungerade: Punkt}`, r`(a\mid b)\text{ auf }f\ \Rightarrow\ (b\mid a)\text{ auf }f^{-1}`),
     p(r`**Merksatz:** Außen wie gelesen, innen umgekehrt.`),
   ],
 });

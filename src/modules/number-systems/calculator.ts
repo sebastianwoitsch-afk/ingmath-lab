@@ -9,4 +9,9 @@ export const NS_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'ns.octal': 'base-n',
   'ns.groups': 'base-n',
   'ns.twos-complement': 'none',
+  'ns.binary-add': 'base-n',
+  'ns.binary-carry-table': 'base-n',
+  'ns.binary-fraction': 'value',
+  'ns.binary-doubling': 'value',
+  'ns.binary-fraction-choice': 'value',
 };

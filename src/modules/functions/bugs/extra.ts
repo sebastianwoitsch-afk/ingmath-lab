@@ -1,5 +1,7 @@
 /** Weitere Fehlermuster zu Funktionen (Nebelwesen, p15); sie entstehen in Auswahl- und Tabellenaufgaben. */
+import { mutateEverywhere } from '@core/cas/bugs/helpers';
 import type { BugPattern } from '@core/cas/types';
+import { isOp, op } from '@core/math/ast';
 import { asLatex } from '@core/math/types';
 import { fnBug, fnSkill } from '../ids';
 
@@ -27,4 +29,33 @@ export const secondAngleMissing: BugPattern = {
   mutate: () => [],
 };
 
-export const FN_EXTRA_PATTERNS: readonly BugPattern[] = [zeroVsIntercept, secondAngleMissing];
+export const compositionOrder: BugPattern = {
+  id: fnBug('composition-order'),
+  title: 'Verkettung in falscher Reihenfolge',
+  category: 'functions',
+  misconception: 'f(g(x)) heißt: erst g, dann f. Der ganze Term g(x) kommt an die Stelle von x in f. Meist ist g(f(x)) etwas anderes.',
+  wrongLaw: asLatex('f(g(x))=g(f(x))'),
+  correctLaw: asLatex('(f\\circ g)(x)=f\\left(g(x)\\right)'),
+  applicableTo: ['expression'],
+  remediationSkills: [fnSkill('composition')],
+  mutate: (ast) =>
+    mutateEverywhere(ast, fnBug('composition-order'), (n) => {
+      if (!isOp(n, 'Apply') || !isOp(n.args[1]!, 'Apply')) return [];
+      const inner = n.args[1];
+      return [{ buggy: op('Apply', inner.args[0]!, op('Apply', n.args[0]!, inner.args[1]!)), correct: n }];
+    }),
+};
+
+export const symmetrySwapped: BugPattern = {
+  id: fnBug('symmetry-swapped'),
+  title: 'Achsen- und Punktsymmetrie verwechselt',
+  category: 'functions',
+  misconception: 'Bleibt der Term bei −x gleich, spiegelt sich der Graph an der y-Achse. Dreht sich das Vorzeichen des ganzen Terms um, ist er punktsymmetrisch zum Ursprung.',
+  wrongLaw: asLatex('f(-x)=-f(x)\\implies\\text{achsensymmetrisch}'),
+  correctLaw: asLatex('f(-x)=-f(x)\\implies\\text{punktsymmetrisch}'),
+  applicableTo: ['expression'],
+  remediationSkills: [fnSkill('symmetry')],
+  mutate: () => [],
+};
+
+export const FN_EXTRA_PATTERNS: readonly BugPattern[] = [zeroVsIntercept, secondAngleMissing, compositionOrder, symmetrySwapped];

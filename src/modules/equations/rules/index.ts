@@ -20,13 +20,14 @@ import {
   zeroProduct,
 } from './quadratic';
 import { absCases, chainSolve, flipNegated, isolateRoot, multiplyDenominators, SPECIAL_RULES, squareBoth } from './special';
+import { ineqOneFraction, RATIONAL_INEQ_RULES, signQuotient } from './rational-ineq';
 import { eliminate, invertFor, substituteKnown, SYSTEM_RULES } from './system-formula';
 import { absRegions, ADVANCED_RULES, expFactor, expIsolate, expLogBoth, expSameBase, expTakeLog, factorByRoot, gaussStep, solveLinearSymbolic, solveRegions } from './advanced';
 
 export const evaluateNumbers = makeEvaluateAll(eqRule('evaluate'), asLatex('\\frac{300\\cdot 0{,}4}{120}=1'), [eqSkill('formulas')], { foldDivide: true });
 
 /** Alle Regeln des Moduls (je ID einmal) – für Regel-Chips, Gesetze und Blitz-Optionen. */
-export const EQ_RULES: readonly RewriteRule[] = [...LINEAR_RULES, ...QUADRATIC_RULES, ...SPECIAL_RULES, ...SYSTEM_RULES, ...ADVANCED_RULES, invertFor('x'), evaluateNumbers, probeRule];
+export const EQ_RULES: readonly RewriteRule[] = [...LINEAR_RULES, ...QUADRATIC_RULES, ...SPECIAL_RULES, ...SYSTEM_RULES, ...ADVANCED_RULES, ...RATIONAL_INEQ_RULES, invertFor('x'), evaluateNumbers, probeRule];
 
 const LINEAR = [clearFractions, simplifySides, sortLinear, divideCoefficient, swapSides];
 
@@ -43,6 +44,7 @@ export const EQ_STRATEGY = {
   absolute: [absCases, sortLinear, divideCoefficient, flipNegated, swapSides],
   absIneq: [absCases, chainSolve, sortLinear, divideCoefficient, flipNegated],
   quadIneq: [signRule, factorVieta, toZero],
+  rationalIneq: [ineqOneFraction, signQuotient],
   exponential: [expFactor, zeroProduct, expIsolate, expSameBase, expTakeLog, expLogBoth, simplifySides, sortLinear, divideCoefficient, solveLinearSymbolic, swapSides],
   gauss: [gaussStep, substituteKnown, simplifySides, sortLinear, divideCoefficient, swapSides],
   polynomial: [splitPlusMinus, factorByRoot, zeroProduct, factorVieta, normalizeLead, pqFormula, dropEmpty, toZero, sortLinear, divideCoefficient, swapSides],

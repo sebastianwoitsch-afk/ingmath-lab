@@ -24,7 +24,7 @@ export const manifest: ModuleManifest = {
   title: 'Zahlensysteme',
   shortTitle: 'Zahlensysteme',
   tier: 1,
-  description: 'Dual-, Oktal- und Hexadezimalsystem im Kopf umrechnen, Bitgruppen, Zweierkomplement – für SPS, Mikrocontroller und Registerwerte.',
+  description: 'Dual-, Oktal- und Hexadezimalsystem im Kopf umrechnen, Bitgruppen, Zweierkomplement, Addieren mit Übertrag und Nachkommastellen – für SPS, Mikrocontroller und Registerwerte.',
   dependsOn: [PR],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
 };

@@ -39,6 +39,13 @@ export function makeApply(defs: Readonly<Record<string, FunctionDef>> | undefine
 
 export const applyStatic = makeApply(undefined);
 
+/** Wie makeApply, aber von innen nach außen: f(g(2)) setzt zuerst g(2) ein. */
+export function makeApplyInner(defs: Readonly<Record<string, FunctionDef>> | undefined): RewriteRule {
+  const base = makeApply(defs);
+  const nested = (n: ExprNode): boolean => n.kind === 'op' && (n.op === 'Apply' || n.args.some(nested));
+  return { ...base, apply: (ast) => base.apply(ast).filter((a) => !(isOp(a.before, 'Apply') && nested(a.before.args[1]!))) };
+}
+
 export const evaluateFn = makeEvaluateAll(fnRule('evaluate'), asLatex('3^2+1=10'), [F1], { foldDivide: true });
 
 /** Steht schon ein Quadrat (x + k)² im Term? Dann ist die Ergänzung erledigt. */

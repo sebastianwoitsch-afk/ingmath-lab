@@ -183,6 +183,14 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
       return { s: `\\binom{${print(a).s}}{${print(b).s}}`, prec: P.atom };
     case 'InBase': {
       // 47 in Basis 16 → 2F_{16}; Nicht-Ganzzahlen bleiben als Operator sichtbar
+      if (isNum(a) && isNum(b) && a.value.den > 1 && a.value.num > 0) {
+        const places = fractionPlaces(a.value.den, b.value.num);
+        if (places !== undefined) {
+          const all = ((a.value.num * b.value.num ** places) / a.value.den).toString(b.value.num).toUpperCase().padStart(places + 1, '0');
+          const text = `${all.slice(0, -places)}{,}${all.slice(-places)}`;
+          return { s: `${/[A-F]/.test(all) ? `\\mathrm{${text}}` : text}_{${b.value.num}}`, prec: P.atom };
+        }
+      }
       if (isNum(a) && isNum(b) && a.value.den === 1 && b.value.den === 1 && a.value.num >= 0) {
         // Hex-Buchstaben aufrecht (\mathrm), damit 2F nicht wie das Produkt 2·F aussieht
         const digits = a.value.num.toString(b.value.num).toUpperCase();
@@ -209,3 +217,9 @@ function negativeLeadProduct(args: readonly ExprNode[]): ExprNode | undefined {
 }
 
 export const toLatex = (n: ExprNode): string => print(n).s;
+
+/** Wie viele Nachkommastellen braucht ein Bruch mit diesem Nenner in der Basis? undefined = endet nicht. */
+export function fractionPlaces(den: number, base: number): number | undefined {
+  for (let k = 0; k <= 12; k++) if (base ** k % den === 0) return k;
+  return undefined;
+}

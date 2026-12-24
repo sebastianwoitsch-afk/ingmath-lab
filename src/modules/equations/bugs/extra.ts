@@ -8,6 +8,7 @@ import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { eqBug, eqSkill } from '../ids';
 import { rel, surd } from '../rules/atoms';
+import { multipliedWithoutCases } from '../rules/rational-ineq';
 import { degree, isRel, soleVar, toPoly } from '../rules/poly';
 
 type Rel = Extract<ExprNode, { kind: 'op' }>;
@@ -79,4 +80,20 @@ export const newtonSign: BugPattern = {
   mutate: () => [],
 };
 
-export const EQ_EXTRA_PATTERNS: readonly BugPattern[] = [pqSignOfQ, denominatorSkipsTerm, newtonSign];
+export const ineqRationalNoCases: BugPattern = {
+  id: eqBug('ineq-rational-no-cases'),
+  title: 'Mit dem Nenner malgenommen, ohne sein Vorzeichen zu prüfen',
+  category: 'equation-solving',
+  misconception: 'Der Nenner kann negativ sein, dann dreht sich das Zeichen. Bring lieber alles auf eine Seite und prüfe die Vorzeichen, oder sieh dir beide Fälle einzeln an.',
+  wrongLaw: asLatex('\\frac{1}{x}<2\\iff 1<2x'),
+  correctLaw: asLatex('\\frac{1}{x}<2\\iff x<0\\lor x>\\frac{1}{2}'),
+  applicableTo: ['inequality'],
+  remediationSkills: [eqSkill('ineq-rational')],
+  mutate: (ast) =>
+    mutateEverywhere(ast, eqBug('ineq-rational-no-cases'), (n) => {
+      const v = isRel(n) ? soleVar(n) : undefined;
+      return v ? multipliedWithoutCases(n as Rel, v).map((buggy) => ({ buggy })) : [];
+    }),
+};
+
+export const EQ_EXTRA_PATTERNS: readonly BugPattern[] = [pqSignOfQ, denominatorSkipsTerm, newtonSign, ineqRationalNoCases];

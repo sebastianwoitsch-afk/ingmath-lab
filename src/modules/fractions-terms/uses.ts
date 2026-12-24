@@ -14,4 +14,5 @@ export const FR_USES: Readonly<Record<string, string>> = {
   'fr.rational-add': 'Mehrere Bruchterme einer Formel auf einen Nenner bringen, um sie gleichzusetzen oder zu integrieren.',
   'fr.partial-fractions': 'Integrale gebrochenrationaler Funktionen und Laplace-Rücktransformation in der Regelungstechnik.',
   'fr.partial-fractions-double': 'Dasselbe bei doppelten Polen – typisch für aperiodische Grenzfälle in der Schwingungslehre.',
+  'fr.partial-fractions-special': 'Schwingende Systeme haben Nenner wie s² + ω²: Der Ansatz Bs + C liefert Sinus- und Kosinusanteile.',
 };

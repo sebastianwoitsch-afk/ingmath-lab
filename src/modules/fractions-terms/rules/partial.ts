@@ -2,12 +2,13 @@
 import { applyEverywhere } from '@core/cas/rules/helpers';
 import type { RewriteRule } from '@core/cas/types';
 import { add, div, isNum, isOp, mul, neg, num, numR, pow, sym, variables } from '@core/math/ast';
-import { polyCoeffs } from '@core/math/polynomial';
+import { polyCoeffs, simplifyProduct } from '@core/math/polynomial';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type Rational } from '@core/math/types';
 import { frRule, frSkill } from '../ids';
 
-const SKILL = [frSkill('partial-fractions'), frSkill('partial-fractions-double')];
+const SKILL = [frSkill('partial-fractions'), frSkill('partial-fractions-double'), frSkill('partial-fractions-special')];
+const SPECIAL = [frSkill('partial-fractions-special')];
 
 const evalP = (p: readonly Rational[], x: Rational): Rational => p.reduceRight((acc, c) => Q.add(Q.mul(acc, x), c), Q.ZERO);
 const degreeOf = (p: readonly Rational[]): number => {
@@ -110,4 +111,85 @@ export const pbzSplit: RewriteRule = {
   },
 };
 
-export const PARTIAL_RULES: readonly RewriteRule[] = [pbzFactorDenominator, pbzSplit];
+/** Koeffizienten (aufsteigend) → Polynom, höchste Potenz zuerst. */
+const polyAst = (p: readonly Rational[], v: string): ExprNode => {
+  const terms = p.flatMap((c, i) => (Q.isZero(c) ? [] : [simplifyProduct(i === 0 ? numR(c) : mul(numR(c), i === 1 ? sym(v) : pow(sym(v), num(i))))])).reverse();
+  return terms.length === 0 ? num(0) : terms.length === 1 ? terms[0]! : add(...terms);
+};
+const timesP = (a: readonly Rational[], b: readonly Rational[]): Rational[] => {
+  const out: Rational[] = Array.from({ length: a.length + b.length - 1 }, () => Q.ZERO);
+  a.forEach((x, i) => b.forEach((y, j) => (out[i + j] = Q.add(out[i + j]!, Q.mul(x, y)))));
+  return out;
+};
+const denominatorPoly = (d: ExprNode, v: string): Rational[] | undefined => {
+  if (!isOp(d, 'Multiply')) return polyCoeffs(d, v);
+  let acc: Rational[] = [Q.ONE];
+  for (const f of d.args) {
+    const p = isNum(f) ? [f.value] : polyCoeffs(f, v);
+    if (!p) return undefined;
+    acc = timesP(acc, p);
+  }
+  return acc;
+};
+
+/** Zählergrad ≥ Nennergrad: erst teilen, der Rest wird zerlegt. */
+export const pbzDivideFirst: RewriteRule = {
+  id: frRule('pbz-divide-first'),
+  name: 'Erst Polynomdivision',
+  law: asLatex('\\frac{x^2+1}{x^2-1}=1+\\frac{2}{x^2-1}'),
+  skills: SPECIAL,
+  apply(ast) {
+    return applyEverywhere(ast, this.id, (n) => {
+      if (!isOp(n, 'Divide')) return undefined;
+      const vs = [...variables(n.args[1]!)];
+      if (vs.length !== 1) return undefined;
+      const v = vs[0]!;
+      const p = polyCoeffs(n.args[0]!, v);
+      const q = denominatorPoly(n.args[1]!, v);
+      if (!p || !q) return undefined;
+      const [dp, dq] = [degreeOf(p), degreeOf(q)];
+      if (dq < 2 || dp < dq) return undefined;
+      const rest = [...p];
+      const quot: Rational[] = Array.from({ length: dp - dq + 1 }, () => Q.ZERO);
+      for (let i = dp - dq; i >= 0; i--) {
+        const c = Q.div(rest[i + dq] ?? Q.ZERO, q[dq]!)!;
+        quot[i] = c;
+        for (let j = 0; j <= dq; j++) rest[i + j] = Q.sub(rest[i + j] ?? Q.ZERO, Q.mul(c, q[j] ?? Q.ZERO));
+      }
+      if (degreeOf(rest) < 0) return polyAst(quot, v);
+      const whole = polyAst(quot, v);
+      return add(...(isOp(whole, 'Add') ? whole.args : [whole]), div(polyAst(rest, v), n.args[1]!));
+    });
+  },
+};
+
+/** P/((x − a)(x² + e)) = A/(x − a) + (Bx + C)/(x² + e). */
+export const pbzQuadraticFactor: RewriteRule = {
+  id: frRule('pbz-quadratic-factor'),
+  name: 'Ansatz mit Bx + C über x² + e',
+  law: asLatex('\\frac{P(x)}{(x-a)(x^2+e)}=\\frac{A}{x-a}+\\frac{Bx+C}{x^2+e}'),
+  skills: SPECIAL,
+  apply(ast) {
+    return applyEverywhere(ast, this.id, (n) => {
+      if (!isOp(n, 'Divide') || !isOp(n.args[1]!, 'Multiply') || n.args[1].args.length !== 2) return undefined;
+      const vs = [...variables(n)];
+      if (vs.length !== 1) return undefined;
+      const v = vs[0]!;
+      const [f1, f2] = n.args[1].args as [ExprNode, ExprNode];
+      const [lf, qf] = rootOf(f1, v) ? [f1, f2] : [f2, f1];
+      const a = rootOf(lf, v);
+      const q = polyCoeffs(qf, v);
+      const p = polyCoeffs(n.args[0]!, v);
+      if (!a || !q || !p || degreeOf(q) !== 2 || !Q.eq(q[2]!, Q.ONE) || !Q.isZero(q[1] ?? Q.ZERO) || (q[0] ?? Q.ZERO).num <= 0 || degreeOf(p) > 2) return undefined;
+      const A = Q.div(evalP(p, a), evalP(q, a))!;
+      const B = Q.sub(p[2] ?? Q.ZERO, A);
+      const C = Q.add(p[1] ?? Q.ZERO, Q.mul(a, B));
+      const first = A.num < 0 ? neg(div(numR(Q.neg(A)), lf)) : div(numR(A), lf);
+      const second = div(polyAst([C, B], v), qf);
+      const parts = [...(Q.isZero(A) ? [] : [first]), ...(Q.isZero(B) && Q.isZero(C) ? [] : [second])];
+      return parts.length > 1 ? add(...parts) : parts[0];
+    });
+  },
+};
+
+export const PARTIAL_RULES: readonly RewriteRule[] = [pbzFactorDenominator, pbzSplit, pbzDivideFirst, pbzQuadraticFactor];

@@ -115,6 +115,14 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     typicalBugs: [b('abs-one-case'), b('ineq-no-flip')],
     labs: [eqLab('number-line')],
   }),
+  node({
+    id: s('ineq-rational'),
+    title: 'Bruchungleichungen',
+    canDo: '\\(\\frac{1}{x}<2\\) lösen: alles auf eine Seite, Vorzeichentabelle, Nenner nie 0',
+    prerequisites: [s('ineq-linear'), s('rational')],
+    typicalBugs: [b('ineq-rational-no-cases'), b('ineq-no-flip')],
+    labs: [eqLab('number-line')],
+  }),
   // Phase 8a
   node({
     id: s('exp-equations'),

@@ -60,6 +60,7 @@ export const CREATURES: readonly Creature[] = [
   c('fr', 'fr/binomial-last-sign', 'Endminuskleber', '(−)²', '(x − 3)² = x² − 6x − 9', 'Am Ende steht ein Quadrat, und das ist nie negativ.'),
   c('fr', 'fr/pairwise-product', 'Paartänzer', ')(', '(x + 2)(x + 3) = x² + 6', 'Jeder mit jedem: Zwei mal zwei Summanden geben vier Produkte.'),
   c('fr', 'fr/left-to-right', 'Linksrechner', '+·', '2 + 3 · 4 = 20', 'Punkt vor Strich, nicht einfach von links nach rechts.'),
+  c('fr', 'fr/pbz-special-ansatz', 'Ansatzsparer', 'x²+1', 'x : ((x − 1)(x² + 1)) = A : (x − 1) + B : (x² + 1)', 'Über x² + 1 gehört Bx + C. Ist der Zählergrad nicht kleiner, erst teilen.'),
   c('eq', 'eq/one-side-only', 'Waagenkipper', '=', '2x + 3 = 7, also 2x = 7', 'Was links passiert, passiert auch rechts.'),
   c('eq', 'eq/move-without-sign', 'Seitenspringer', '±4', 'x − 4 = 6, also x = 6 − 4', 'Wer die Seite wechselt, wechselt das Vorzeichen.'),
   c('eq', 'eq/divide-coefficient-wrong', 'Abzieher', '3x', '3x = 12, also x = 12 − 3', '3x heißt 3 mal x, also hilft nur Teilen.'),
@@ -82,6 +83,7 @@ export const CREATURES: readonly Creature[] = [
   c('eq', 'eq/pq-sign-of-q', 'Qverdreher', '−q', 'x² + 4x − 5 = 0, unter der Wurzel 4 − 5', 'Unter der Wurzel steht minus q. Ist q negativ, wird daraus plus.'),
   c('eq', 'eq/denominator-skips-term', 'Summandenvergesser', '+2', '1/x + 2 = 3/x, also 1 + 2 = 3', 'Mal Hauptnenner trifft jeden Summanden, auch den ohne Bruch.'),
   c('eq', 'eq/newton-sign', 'Newtonumdreher', 'x₁', 'x₁ = x₀ + f(x₀) : f′(x₀)', 'Alter Wert minus Funktion durch Ableitung. Der Bruch darf nicht kopfstehen.'),
+  c('eq', 'eq/ineq-rational-no-cases', 'Nennerblinder', '1/x', '1/x < 2, also 1 < 2x', 'Der Nenner kann negativ sein. Lieber alles auf eine Seite und Vorzeichen prüfen.'),
   c('fn', 'fn/slope-inverted', 'Steigungsdreher', 'Δ', 'm = Δx : Δy', 'Hoch durch rüber, nie andersherum.'),
   c('fn', 'fn/vertex-sign', 'Scheitelspiegler', '∪', '(x − 2)² + 1 hat S(−2 | 1)', 'Der Scheitel liegt da, wo die Klammer null wird.'),
   c('fn', 'fn/square-no-balance', 'Ergänzungsschummler', '(+3)', 'x² + 6x + 2 = (x + 3)² + 2', 'Was du ergänzt, musst du wieder abziehen.'),
@@ -104,6 +106,8 @@ export const CREATURES: readonly Creature[] = [
   c('fn', 'fn/cosh-trig-identity', 'Hyperbelhochstapler', 'ch', 'cosh² x + sinh² x = 1', 'Bei cosh und sinh steht ein Minus: cosh² − sinh² = 1.'),
   c('fn', 'fn/zero-vs-intercept', 'Achsenverwechsler', 'f(0)', 'Nullstelle gesucht, f(0) berechnet', 'Nullstelle heißt: f(x) ist 0. f(0) ist der y-Achsenabschnitt.'),
   c('fn', 'fn/second-angle-missing', 'Zweitwinkelvergesser', '∠', 'sin x = 1/2 auf [0; 2π), also nur x = π/6', 'Am Einheitskreis nach dem Zwilling schauen: hier 5π/6.'),
+  c('fn', 'fn/composition-order', 'Kettenknoter', '∘', 'f(x) = x², g(x) = x + 3, also f(g(x)) = x² + 3', 'Erst innen, dann außen: g(x) kommt als Ganzes in f.'),
+  c('fn', 'fn/symmetry-swapped', 'Spiegelverwechsler', '−x', 'f(−x) = −f(x), also achsensymmetrisch', 'Gleich heißt Achse, Vorzeichen gedreht heißt Punkt.'),
   c('st', 'st/path-add', 'Pfadaddierer', '⅓', '1/2 und dann 1/3 ergibt 5/6', 'Entlang eines Pfades malnehmen.'),
   c('st', 'st/paths-multiply', 'Astverknoter', '∥', 'Pfad 1 oder Pfad 2: P₁ · P₂', 'Verschiedene Pfade zusammenzählen.'),
   c('st', 'st/no-replacement-ignored', 'Zurückleger', '3/5', '3 von 5 Kugeln sind rot, zwei Rote ohne Zurücklegen: 3/5 · 3/5', 'Ohne Zurücklegen wird der Topf kleiner.'),
@@ -140,6 +144,8 @@ export const CREATURES: readonly Creature[] = [
   c('ns', 'ns/groups-from-left', 'Gruppenlinkser', '4|', '101111₂ von links geteilt: 1011 und 11, also B3₁₆ (richtig ist 2F₁₆)', 'Gruppen immer von rechts bilden.'),
   c('ns', 'ns/ones-complement', 'Einsunterschlager', '~', '−13 ist 11110010₂', 'Erst umdrehen, dann 1 dazu.'),
   c('ns', 'ns/sign-bit-ignored', 'Vorzeichenbitblinder', '±1', '10000000₂ mit 8 Bit und Vorzeichen ist +128', 'Beginnt es mit 1, ist die Zahl negativ: Das linke Bit zählt −128.'),
+  c('ns', 'ns/carry-lost', 'Übertragsverlierer', '1+1', '11₂ + 1₂ = 10₂', '1 + 1 ist 10₂: 0 hinschreiben, 1 nach links mitnehmen.'),
+  c('ns', 'ns/binary-point-decimal', 'Kommaverleser', '0,1', '0,1₂ = 0,1', 'Hinter dem Komma kommen Halbe, Viertel, Achtel: 0,1₂ ist 0,5.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

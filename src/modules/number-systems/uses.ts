@@ -7,4 +7,6 @@ export const NS_USES: Readonly<Record<string, string>> = {
   'ns.octal': 'Ältere Steuerungen und Dateirechte arbeiten mit Oktalzahlen.',
   'ns.groups': 'Hex-Werte schnell in einzelne Bits zerlegen, z. B. Statusregister auswerten.',
   'ns.twos-complement': 'Negative Messwerte (Temperatur, Weg) im Mikrocontroller richtig deuten.',
+  'ns.binary-add': 'So rechnet jeder Prozessor. Auch Überläufe in Zählern und Registern erklären sich damit.',
+  'ns.binary-fraction': 'Festkommazahlen in Reglern und warum 0,1 im Computer nie ganz genau ist.',
 };

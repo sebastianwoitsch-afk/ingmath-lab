@@ -15,6 +15,8 @@ export const FR_WHY: Readonly<Record<string, string>> = {
   'fr/factor-vieta': 'Zwei Zahlen mit passender Summe und passendem Produkt liefern die Linearfaktoren.',
   'fr/cancel-factors': 'Nur gemeinsame FAKTOREN dürfen gekürzt werden – jetzt stehen sie als Produkt da.',
   'fr/pbz-factor-denominator': 'Für die Partialbruchzerlegung braucht man die Linearfaktoren des Nenners.',
+  'fr/pbz-divide-first': 'Der Ansatz passt nur, wenn der Zählergrad kleiner ist. Die Division spaltet den ganzen Teil ab.',
+  'fr/pbz-quadratic-factor': 'x² + e hat keine Nullstelle und bleibt ganz. Darüber braucht es Bx + C, sonst geht die Gleichung nicht auf.',
   'fr/pbz-split': 'Jeder Linearfaktor bekommt einen eigenen einfachen Bruch – die Zähler A, B werden danach bestimmt.',
   'fr/mental-square-five': 'Endziffer 5: a·(a + 1) und 25 anhängen geht im Kopf schneller als ausmultiplizieren.',
   'fr/mental-near-square': 'Über die runde Nachbarzahl wird das Quadrat zur leichten Kopfrechnung.',

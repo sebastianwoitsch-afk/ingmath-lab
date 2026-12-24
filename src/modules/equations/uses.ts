@@ -13,6 +13,7 @@ export const EQ_USES: Readonly<Record<string, string>> = {
   'eq.absolute': 'Toleranzen: |x − Nennmaß| ≤ Toleranz beschreibt zulässige Abweichungen.',
   'eq.ineq-linear': 'Auslegung mit Sicherheiten: Die Spannung muss kleiner sein als die zulässige.',
   'eq.ineq-quadratic': 'Bereiche bestimmen, in denen eine quadratische Kennlinie über einer Grenze liegt.',
+  'eq.ineq-rational': 'Ab welcher Drehzahl oder Stückzahl unterschreiten die Kosten je Teil eine Grenze?',
   'eq.ineq-absolute': 'Toleranzfelder und Passungen als Betragsungleichung beschreiben.',
   'eq.exp-equations': 'Abkühlzeit, Entladezeit oder Lebensdauer aus Exponentialmodellen bestimmen.',
   'eq.gauss': 'Stabkräfte in Fachwerken und Ströme in Netzwerken mit drei Unbekannten.',

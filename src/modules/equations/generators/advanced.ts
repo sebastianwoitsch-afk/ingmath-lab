@@ -272,6 +272,121 @@ export const hornerRestGen: Spec = {
   },
 };
 
+/* ───────────── Bruchungleichungen ───────────── */
+
+const REL = { '<': 'kleiner als', '\\le ': 'höchstens', '>': 'größer als', '\\ge ': 'mindestens' } as const;
+
+/** (a·x + b)/(x − p) ∘ k mit ganzzahligen Grenzen n (Zähler) und p (Nenner). */
+export const ineqRationalGen: Spec = {
+  id: eqGen('ineq-rational'),
+  title: 'Bruchungleichung lösen',
+  skills: [eqSkill('ineq-rational')],
+  modes: ['scratchpad', 'blitz', 'gap-fill'],
+  difficulties: ALL,
+  provokes: [eqBug('ineq-rational-no-cases')],
+  strategy: EQ_STRATEGY.rationalIneq,
+  makeCore(rng, d, mode): TaskCore {
+    const p = rng.int(-5, 5);
+    const op = rng.pick(['<', '\\le ', '>', '\\ge '] as const);
+    const twoSteps = mode === 'gap-fill';
+    const k = d <= 1 && !twoSteps ? 0 : nonZero(rng, -4, 4);
+    let a: number;
+    let n: number;
+    if (d === 2) {
+      // c/(x − p) ∘ k: Zähler nur eine Zahl
+      a = 0;
+      n = p + nonZero(rng, -4, 4);
+    } else {
+      a = d <= 1 ? 1 : nonZero(rng, -3, 3);
+      n = rng.int(-5, 5);
+    }
+    if (n === p || a === k) return ineqRationalGen.makeCore(rng, d, mode);
+    const b = -(a - k) * n - k * p; // (a − k)x + b + kp hat die Nullstelle n
+    const top = a === 0 ? String(b) : `${coef(a)}${b === 0 ? '' : signed(b)}`;
+    if (Math.abs(b) > 30 || (a === 0 && b === 0) || b === -a * p) return ineqRationalGen.makeCore(rng, d, mode);
+    return {
+      start: P(`\\frac{${top}}{${p === 0 ? 'x' : `x${signed(-p)}`}}${op}${k}`),
+      instruction: k === 0 ? 'Löse die Ungleichung. Schau auf die Vorzeichen von Zähler und Nenner.' : `Für welche x ist der Bruch ${REL[op]} ${k < 0 ? `−${-k}` : k}? Bring erst alles auf eine Seite.`,
+      targetForms: ISOLATED,
+      domain: { variables: [{ name: 'x', set: 'R', role: 'unknown', excluded: [Q.rat(p)] }] },
+      askSolutionSet: true,
+    };
+  },
+};
+
+/** Vorzeichentabelle: +1 oder −1 für Zähler, Nenner und Bruch in jedem Bereich. */
+export const ineqSignTableGen: Spec = {
+  id: eqGen('ineq-sign-table'),
+  title: 'Vorzeichentabelle ausfüllen',
+  skills: [eqSkill('ineq-rational')],
+  modes: ['scratchpad'],
+  difficulties: ALL,
+  provokes: [],
+  strategy: EQ_STRATEGY.rationalIneq,
+  makeCore(rng, d): TaskCore {
+    const lo = rng.int(-5, 3);
+    const hi = lo + rng.int(1, 5);
+    const zeroFirst = rng.chance(0.5);
+    const [n, p] = zeroFirst ? [lo, hi] : [hi, lo];
+    const s = d >= 3 && rng.chance(0.5) ? -1 : 1;
+    const top = s > 0 ? `x${n === 0 ? '' : signed(-n)}` : n === 0 ? '-x' : `${n}-x`;
+    const bottom = p === 0 ? 'x' : `x${signed(-p)}`;
+    const probe = [lo - 1, (lo + hi) / 2, hi + 1];
+    const sign = (x: number): number => (x > 0 ? 1 : -1);
+    const tops = probe.map((x) => sign(s * (x - n)));
+    const bots = probe.map((x) => sign(x - p));
+    const mk = (v: number, text: string): TableCell => cell(Q.rat(v), { mistakes: [{ value: Q.rat(-v), text }] });
+    return {
+      start: P(`\\frac{${top}}{${bottom}}`),
+      instruction: `Fülle die Vorzeichentabelle für ${m(`\\frac{${top}}{${bottom}}`)} aus. Trag 1 für plus und −1 für minus ein.`,
+      targetForms: [],
+      domain: X,
+      table: {
+        corner: asLatex(''),
+        colHeads: [asLatex(`x<${lo}`), asLatex(`${lo}<x<${hi}`), asLatex(`x>${hi}`)],
+        rowHeads: [asLatex(top), asLatex(bottom), asLatex('\\text{Bruch}')],
+        cells: [
+          tops.map((v) => mk(v, `Setz eine Zahl aus dem Bereich in den Zähler ein.`)),
+          bots.map((v) => mk(v, `Setz eine Zahl aus dem Bereich in den Nenner ein.`)),
+          tops.map((v, i) => mk(v * bots[i]!, 'Gleiche Vorzeichen geben plus, verschiedene minus.')),
+        ],
+        hints: ['Nimm aus jedem Bereich eine Testzahl und setz sie ein. Nur das Vorzeichen zählt.', 'Bruch: plus durch plus und minus durch minus gibt plus, sonst minus.'],
+      },
+    };
+  },
+};
+
+/** Warum nicht einfach mal x? */
+export const ineqRationalChoiceGen: Spec = {
+  id: eqGen('ineq-rational-choice'),
+  title: 'Bruchungleichung: Falle erkennen',
+  skills: [eqSkill('ineq-rational')],
+  modes: ['scratchpad'],
+  difficulties: ALL,
+  provokes: [eqBug('ineq-rational-no-cases')],
+  strategy: EQ_STRATEGY.rationalIneq,
+  makeCore(rng): TaskCore {
+    const c = rng.int(1, 6);
+    const k = rng.int(1, 5);
+    const less = rng.chance(0.5);
+    const b = Q.rat(c, k);
+    const lim = b.den === 1 ? String(b.num) : `\\frac{${b.num}}{${b.den}}`;
+    const right = less ? `x<0\\ \\text{oder}\\ x>${lim}` : `0<x<${lim}`;
+    const wrong = less ? `x>${lim}` : `x<${lim}`;
+    const other = less ? `0<x<${lim}` : `x<0\\ \\text{oder}\\ x>${lim}`;
+    return choiceCore({
+      instruction: `Löse ${m(`\\frac{${c}}{x}${less ? '<' : '>'}${k}`)}.`,
+      question: 'Welche Lösung stimmt?',
+      options: shuffle(rng, [
+        { text: m(right), correct: true, feedback: less ? 'Richtig: Für negative x ist der Bruch negativ und damit immer kleiner.' : 'Richtig: Für negative x ist der Bruch negativ, die fallen alle weg.' },
+        { text: m(wrong), correct: false, feedback: less ? 'Teste x = −1: Der Bruch ist negativ, also kleiner. Diese Lösungen fehlen, weil nur mal x gerechnet wurde.' : 'Teste x = −1: Der Bruch ist negativ, also nicht größer. Beim Malnehmen mit x muss man negative x getrennt ansehen.', bug: eqBug('ineq-rational-no-cases') },
+        { text: m(other), correct: false, feedback: `Teste ${m(`x=${2 * c}`)}: Dann ist der Bruch ${m('\\frac{1}{2}')}.` },
+      ]),
+      explanation: 'x kann positiv oder negativ sein. Mal x dreht das Zeichen nur bei negativem x. Deshalb zwei Fälle ansehen oder alles auf eine Seite bringen und die Vorzeichen prüfen.',
+    });
+  },
+};
+
 /* ───────────── E17 Newton, E20 Bisektion ───────────── */
 
 const sq = (a: number): string => `x^{2}-${a}`;

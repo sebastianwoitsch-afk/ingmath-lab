@@ -17,7 +17,7 @@ export const NS_KEYPAD: KeypadSpec = {
         [d('7'), d('8'), d('9'), hex('A'), hex('B'), hex('C')],
         [d('4'), d('5'), d('6'), hex('D'), hex('E'), hex('F')],
         [d('1'), d('2'), d('3'), sub('2'), sub('8'), sub('16')],
-        [d('0'), k('mul', '\\cdot', ins('\\cdot'), 'operator', 'mal'), k('plus', '+', ins('+'), 'operator', 'plus'), k('minus', '-', ins('-'), 'operator', 'minus'), k('pow', '\\square^{\\square}', ins('#@^{#?}'), 'structure', 'Potenz'), k('gap', '␣', ins('\\,'), 'operator', 'Gruppenabstand', false)],
+        [d('0'), k('mul', '\\cdot', ins('\\cdot'), 'operator', 'mal'), k('plus', '+', ins('+'), 'operator', 'plus'), k('minus', '-', ins('-'), 'operator', 'minus'), k('pow', '\\square^{\\square}', ins('#@^{#?}'), 'structure', 'Potenz'), k('dec', ',', ins('{,}'), 'digit', 'Komma', false)],
       ],
     },
   ],

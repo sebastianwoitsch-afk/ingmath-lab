@@ -113,13 +113,18 @@ const BASES = [2, 8, 10, 16] as const;
 
 const hasOp = (e: ExprNode, o: string): boolean => e.kind === 'op' && (e.op === o || e.args.some((a) => hasOp(a, o)));
 
+/** Summe aus Zahlen derselben Basis: 1011_2 + 110_2. */
+export const isBasedSum = (ast: ExprNode): boolean => isOp(ast, 'Add') && ast.args.every((a) => isOp(a, 'InBase') && sourceBase(a) === sourceBase(ast.args[0]!));
+
 /** Quellbasis einer Eingabe wie 1011_2 (sonst 10). */
 export function sourceBase(ast: ExprNode): number {
+  if (isOp(ast, 'Add') && isBasedSum(ast)) return sourceBase(ast.args[0]!);
   const b = isOp(ast, 'InBase') ? ast.args[1] : undefined;
   return b?.kind === 'num' ? b.value.num : 10;
 }
 
-const isNaturalNumber = (e: ExprNode): boolean => e.kind === 'num' && e.value.den === 1 && e.value.num >= 0;
+/** Lässt sich im Dualsystem ohne Ende-Problem schreiben: ganze Zahlen und Brüche mit Zweierpotenz im Nenner. */
+const isConvertible = (e: ExprNode): boolean => e.kind === 'num' && e.value.num >= 0 && e.value.den <= 256 && Number.isInteger(Math.log2(e.value.den));
 
 /** Welche Ziele passen zur Eingabe – und welches ist voreingestellt? */
 export function goalOptions(ast: ExprNode): GoalOptions {
@@ -138,11 +143,12 @@ export function goalOptions(ast: ExprNode): GoalOptions {
   }
   if (hasOp(ast, 'InBase')) {
     const from = sourceBase(ast);
-    const bases = BASES.filter((b) => b !== from);
-    return { goals: ['convert'], goal: 'convert', variables: [], bases, base: from === 10 ? 2 : 10 };
+    const sum = isBasedSum(ast);
+    const bases = BASES.filter((b) => sum || b !== from);
+    return { goals: ['convert'], goal: 'convert', variables: [], bases, base: sum ? from : from === 10 ? 2 : 10 };
   }
   if (vars.length === 0) {
-    const convertible = isNaturalNumber(ast);
+    const convertible = isConvertible(ast);
     return {
       goals: convertible ? ['evaluate', 'convert'] : ['evaluate'],
       goal: 'evaluate',

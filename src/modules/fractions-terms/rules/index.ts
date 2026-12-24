@@ -1,7 +1,7 @@
 import type { RewriteRule } from '@core/cas/types';
 import { binomialExpand, collectLikeTerms, distribute, expandNumerator } from './algebra';
 import { cancelFactors, factorBinomial, factorCommon, factorVieta } from './factor';
-import { PARTIAL_RULES, pbzFactorDenominator, pbzSplit } from './partial';
+import { PARTIAL_RULES, pbzDivideFirst, pbzFactorDenominator, pbzQuadraticFactor, pbzSplit } from './partial';
 import { MENTAL_RULES } from './mental';
 import { addSameDenominator, commonDenominator, evaluateAll, multiplyFractions, nestedFraction, reduceNumberFraction } from './fractions';
 
@@ -31,5 +31,5 @@ export const FR_STRATEGY = {
   factor: [factorCommon, factorBinomial, factorVieta],
   rationalReduce: [factorCommon, factorBinomial, factorVieta, cancelFactors],
   rationalAdd: [addSameDenominator, commonDenominator, expandNumerator, collectLikeTerms, evaluateAll],
-  partialFractions: [pbzFactorDenominator, pbzSplit],
+  partialFractions: [pbzDivideFirst, pbzFactorDenominator, pbzSplit, pbzQuadraticFactor],
 } as const satisfies Record<string, readonly RewriteRule[]>;

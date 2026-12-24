@@ -300,4 +300,14 @@ export const EQ_GLOSSARY = glossary(EQ, [
     skills: ['eq.exp-equations'],
     cards: ['X1'],
   },
+  {
+    id: 'ineq-rational',
+    kind: 'term',
+    name: 'Bruchungleichung',
+    aliases: ['Vorzeichentabelle', 'Fallunterscheidung beim Nenner'],
+    meaning: 'Eine Ungleichung mit der Unbekannten im Nenner. Weil der Nenner negativ sein kann, bringt man alles auf eine Seite und prüft die Vorzeichen von Zähler und Nenner.',
+    example: '\\(\\frac{1}{x} < 2 \\iff x < 0 \\lor x > \\frac{1}{2}\\)',
+    skills: ['eq.ineq-rational'],
+    cards: ['U7'],
+  },
 ]);

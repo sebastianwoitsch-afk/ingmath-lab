@@ -3,15 +3,16 @@ import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
 import { defineGenerator, type GeneratorSpec } from '@core/learning/generator/factory';
-import type { DifficultyLevel, ExerciseGenerator, NumberPolicy, Rng, TaskCore } from '@core/learning/types';
-import { add, mul, neg, num, pow, sym } from '@core/math/ast';
+import { choiceCore, shuffle } from '@core/learning/generator/choice';
+import type { CellMistake, DifficultyLevel, ExerciseGenerator, NumberPolicy, Rng, TableCell, TaskCore } from '@core/learning/types';
+import { add, mul, neg, num, numR, pow, sym } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import * as Q from '@core/math/rational';
-import type { ExprNode } from '@core/math/types';
+import { asLatex, type ExprNode } from '@core/math/types';
 import { NS_BUG_PATTERNS } from '../bugs';
-import { BASE_NAME, digitsOf, inBase } from '../digits';
+import { BASE_NAME, digitsOf, inBase, inBaseR } from '../digits';
 import { NS, nsBug, nsGen, nsSkill } from '../ids';
-import { NS_RULES, strategyFor } from '../rules';
+import { addBased, NS_RULES, strategyFor } from '../rules';
 import { NS_TARGET_FORMS } from '../target-forms';
 
 type Spec = Omit<GeneratorSpec, 'moduleId'>;
@@ -160,8 +161,193 @@ export const twosGen: Spec = {
   },
 };
 
+/* ───────────── Addieren ───────────── */
+
+/** Summanden mit mindestens einem Übertrag; ab Stufe 3 mit Überträgen, die weiterlaufen. */
+function carryPair(rng: Rng, d: DifficultyLevel): [number, number] {
+  const hi = d <= 1 ? 7 : d <= 2 ? 15 : d <= 4 ? 63 : 127;
+  for (;;) {
+    const a = rng.int(d <= 1 ? 1 : 5, hi);
+    const b = rng.int(1, hi);
+    if ((a & b) === 0) continue;
+    if (d >= 3 && ((a & b) << 1 & (a ^ b)) === 0) continue;
+    return [Math.max(a, b), Math.min(a, b)];
+  }
+}
+
+export const binaryAddGen: Spec = {
+  id: nsGen('binary-add'),
+  title: 'Dualzahlen addieren',
+  skills: [nsSkill('binary-add')],
+  modes: ['scratchpad', 'blitz'],
+  difficulties: ALL,
+  provokes: [nsBug('carry-lost')],
+  strategy: [addBased],
+  makeCore(rng, d) {
+    const [a, b] = carryPair(rng, d);
+    return {
+      start: add(inBase(a, 2), inBase(b, 2)),
+      instruction: 'Addiere schriftlich im Dualsystem, von rechts nach links. Denk an den Übertrag: 1 + 1 ist 10.',
+      targetForms: [{ id: 'ns/in-base', params: { base: 2 } }],
+      domain: { variables: [], params: { from: 2, to: 2 } },
+    };
+  },
+};
+
+/** Schriftliche Addition mit Übertragszeile. */
+export const binaryCarryTableGen: Spec = {
+  id: nsGen('binary-carry-table'),
+  title: 'Schriftlich addieren mit Übertrag',
+  skills: [nsSkill('binary-add')],
+  modes: ['scratchpad'],
+  difficulties: ALL,
+  provokes: [nsBug('carry-lost')],
+  strategy: [addBased],
+  makeCore(rng, d) {
+    const [a, b] = carryPair(rng, d <= 2 ? d : 2);
+    const n = (a + b).toString(2).length;
+    const bit = (x: number, i: number): number => (x >> i) & 1;
+    const cols = Array.from({ length: n }, (_, k) => n - 1 - k);
+    // Übertrag, der in Stelle i ankommt
+    const carry = (i: number): number => (((a % 2 ** i) + (b % 2 ** i)) >> i) & 1;
+    const given = (s: string): TableCell => ({ given: asLatex(s) });
+    const cell = (v: number, mistakes: readonly CellMistake[] = []): TableCell => ({ answer: Q.rat(v), answerLatex: asLatex(String(v)), ...(mistakes.length ? { mistakes } : {}) });
+    return {
+      start: add(inBase(a, 2), inBase(b, 2)),
+      instruction: `Rechne \\(${a.toString(2)}_2+${b.toString(2)}_2\\) schriftlich, von rechts nach links. Trag in jede Spalte den Übertrag ein, der von rechts ankommt, und darunter die Ziffer der Summe.`,
+      targetForms: [],
+      domain: { variables: [], params: { from: 2, to: 2 } },
+      table: {
+        corner: asLatex('\\text{Stelle}'),
+        colHeads: cols.map((i) => asLatex(String(2 ** i))),
+        rowHeads: [asLatex('\\text{Zahl 1}'), asLatex('\\text{Zahl 2}'), asLatex('\\text{Übertrag}'), asLatex('\\text{Summe}')],
+        cells: [
+          cols.map((i) => given(String(bit(a, i)))),
+          cols.map((i) => given(String(bit(b, i)))),
+          cols.map((i) => (i === 0 ? given('0') : cell(carry(i)))),
+          cols.map((i) => {
+            const raw = bit(a, i) + bit(b, i) + carry(i);
+            const noCarry = bit(a, i) ^ bit(b, i);
+            return cell(raw % 2, [
+              ...(noCarry !== raw % 2 ? [{ value: Q.rat(noCarry), text: 'Hier kommt noch ein Übertrag von rechts dazu.', bug: nsBug('carry-lost') }] : []),
+              ...(raw >= 2 ? [{ value: Q.rat(raw), text: `${raw} gibt es als Dualziffer nicht: ${raw % 2} hinschreiben, 1 nach links mitnehmen.` }] : []),
+            ]);
+          }),
+        ],
+        hints: ['Rechts anfangen. 1 + 1 = 10: 0 hinschreiben, 1 als Übertrag in die nächste Spalte links.', '1 + 1 + 1 = 11: 1 hinschreiben, 1 mitnehmen.'],
+      },
+    };
+  },
+};
+
+/* ───────────── Nachkommastellen ───────────── */
+
+const fractionPolicy = (d: DifficultyLevel): NumberPolicy => ({ ...nsNumberPolicy(d), maxDenominator: 16, decimalPlaces: 4 });
+
+/** Dual mit Komma ↔ dezimal. */
+export const binaryFractionGen: Spec = {
+  id: nsGen('binary-fraction'),
+  title: 'Dualzahlen mit Komma umrechnen',
+  skills: [nsSkill('binary-fraction')],
+  modes: ['scratchpad', 'gap-fill'],
+  difficulties: ALL,
+  provokes: [nsBug('binary-point-decimal')],
+  policy: fractionPolicy,
+  ...base,
+  makeCore(rng, d) {
+    const places = d <= 1 ? 2 : d <= 3 ? 3 : 4;
+    const whole = d <= 2 ? 0 : rng.int(0, d <= 4 ? 7 : 12);
+    const v = Q.rat(whole * 2 ** places + (rng.int(1, 2 ** (places - 1)) * 2 - 1), 2 ** places);
+    const toDec = rng.chance(0.5);
+    const from = toDec ? 2 : 10;
+    const to = toDec ? 10 : 2;
+    const shown = toDec ? inBaseR(v, 2) : numR(v);
+    return {
+      start: shown,
+      instruction: toDec ? 'Rechne ins Dezimalsystem um. Hinter dem Komma stehen Halbe, Viertel, Achtel und Sechzehntel.' : 'Schreibe die Zahl im Dualsystem. Zerlege sie in Zweier, Einer, Halbe, Viertel, Achtel und so weiter.',
+      targetForms: [{ id: 'ns/in-base', params: { base: to } }],
+      domain: { variables: [], params: { from, to, decimals: 1 } },
+    };
+  },
+};
+
+/** Verdopplungsverfahren: immer mal 2, die Ziffer vor dem Komma notieren. */
+export const binaryDoublingGen: Spec = {
+  id: nsGen('binary-doubling'),
+  title: 'Nachkommastellen durch Verdoppeln',
+  skills: [nsSkill('binary-fraction')],
+  modes: ['scratchpad'],
+  difficulties: ALL,
+  provokes: [],
+  policy: fractionPolicy,
+  ...base,
+  makeCore(rng, d) {
+    const places = d <= 2 ? 3 : 4;
+    const n = rng.int(1, 2 ** (places - 1)) * 2 - 1;
+    const den = 2 ** places;
+    const dec = (x: number): string => String(x).replace('.', '{,}');
+    let r = n;
+    const rows = Array.from({ length: places }, () => {
+      const before = r;
+      const twice = 2 * r;
+      const digit = twice >= den ? 1 : 0;
+      r = twice - digit * den;
+      return { before, twice, digit };
+    });
+    return {
+      start: numR(Q.rat(n, den)),
+      instruction: `Wandle ${dec(n / den).replace('{,}', ',')} ins Dualsystem um: immer verdoppeln. Die Ziffer vor dem Komma ist die nächste Dualziffer, mit dem Rest geht es weiter.`,
+      targetForms: [],
+      domain: { variables: [], params: { from: 10, to: 2, decimals: 1 } },
+      table: {
+        corner: asLatex('\\text{Schritt}'),
+        colHeads: [asLatex('\\text{mal }2'), asLatex('\\text{Ziffer}')],
+        rowHeads: rows.map((_, i) => asLatex(String(i + 1))),
+        cells: rows.map((x) => [
+          { answer: Q.rat(x.twice, den), answerLatex: asLatex(dec(x.twice / den)) },
+          { answer: Q.rat(x.digit), answerLatex: asLatex(String(x.digit)), mistakes: [{ value: Q.rat(1 - x.digit), text: x.digit ? 'Das Ergebnis ist mindestens 1, also ist die Ziffer 1.' : 'Das Ergebnis liegt unter 1, also ist die Ziffer 0.' }] },
+        ]),
+        hints: [`Schritt 1: 2 · ${dec(n / den).replace('{,}', ',')} = ${dec((2 * n) / den).replace('{,}', ',')}.`, 'Steht vor dem Komma eine 1, zieh sie ab, bevor du weiter verdoppelst.'],
+      },
+    };
+  },
+};
+
+/** Was ist 0,1₂ wert? */
+export const binaryFractionChoiceGen: Spec = {
+  id: nsGen('binary-fraction-choice'),
+  title: 'Dualzahl mit Komma lesen',
+  skills: [nsSkill('binary-fraction')],
+  modes: ['scratchpad'],
+  difficulties: ALL,
+  provokes: [nsBug('binary-point-decimal')],
+  policy: fractionPolicy,
+  ...base,
+  makeCore(rng, d) {
+    const places = d <= 2 ? rng.int(1, 2) : rng.int(2, 3);
+    const n = rng.int(1, 2 ** (places - 1)) * 2 - 1;
+    const bits = n.toString(2).padStart(places, '0');
+    const de = (x: number): string => String(x).replace('.', ',');
+    const value = n / 2 ** places;
+    const tex = (x: number): string => `\\(${de(x).replace(',', '{,}')}\\)`;
+    const names = ['1/2', '1/4', '1/8'];
+    const parts = [...bits].flatMap((b, i) => (b === '1' ? [names[i]!] : []));
+    return choiceCore({
+      instruction: `Im Dualsystem steht \\(0{,}${bits}_2\\).`,
+      question: 'Welche Dezimalzahl ist das?',
+      options: shuffle(rng, [
+        { text: tex(value), correct: true, feedback: `Richtig: ${parts.join(' + ')} = ${de(value)}.` },
+        { text: tex(Number(`0.${bits}`)), correct: false, feedback: 'Das sind Zehntel, Hundertstel und Tausendstel. Im Dualsystem sind die Stellen Halbe, Viertel und Achtel wert.', bug: nsBug('binary-point-decimal') },
+        { text: tex(n / 10 ** String(n).length), correct: false, feedback: `Die Ziffern hinter dem Komma sind keine eigene Zahl ${n}. Jede Stelle hat ihren eigenen Wert.` },
+        { text: tex(value / 2), correct: false, feedback: 'Die erste Stelle nach dem Komma ist schon 1/2 wert, nicht erst 1/4.' },
+      ]),
+      explanation: 'Nach dem Komma halbiert sich der Wert von Stelle zu Stelle: 1/2, 1/4, 1/8, 1/16.',
+    });
+  },
+};
+
 const env = { lawPool: NS_RULES, bugPatterns: () => [...NS_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: nsLookup };
 
-export const NS_GENERATORS: readonly ExerciseGenerator[] = [placeValueGen, binToDecGen, decToBinGen, hexGen, octalGen, groupsGen, twosGen].map((spec) =>
+export const NS_GENERATORS: readonly ExerciseGenerator[] = [placeValueGen, binToDecGen, decToBinGen, hexGen, octalGen, groupsGen, twosGen, binaryAddGen, binaryCarryTableGen, binaryFractionGen, binaryDoublingGen, binaryFractionChoiceGen].map((spec) =>
   defineGenerator({ ...spec, moduleId: NS }, env),
 );

@@ -29,15 +29,26 @@ export const collected: TargetFormChecker = {
   },
 };
 
-/** Summe von Brüchen c/(x − a) bzw. c/(x − a)² mit Zahl c im Zähler. */
+const hasDivision = (n: ExprNode): boolean => n.kind === 'op' && ((n.op === 'Divide' && variables(n.args[1]!).size > 0) || n.args.some(hasDivision));
+/** x² + px + q ohne reelle Nullstelle. */
+const irreducible = (d: ExprNode): boolean => {
+  const q = polyCoeffs(d, [...variables(d)][0] ?? 'x');
+  return !!q && q.length === 3 && Q.sub(Q.mul(q[1]!, q[1]!), Q.mul(Q.rat(4), Q.mul(q[2]!, q[0]!))).num < 0;
+};
+
+/** Summe von Brüchen c/(x − a) bzw. c/(x − a)² mit Zahl c, dazu (Bx + C)/(x² + e) ohne Nullstelle und ein Polynom aus der Division. */
 export const partialFractions: TargetFormChecker = {
   id: 'fr/partial-fractions',
   label: 'in Partialbrüchen',
   check(ast) {
     const terms = isOp(ast, 'Add') ? ast.args : [ast];
+    const v = [...variables(ast)][0] ?? 'x';
     const ok = (t: ExprNode): boolean => {
       if (isOp(t, 'Negate')) return ok(t.args[0]!);
-      if (!isOp(t, 'Divide') || !isNum(t.args[0]!)) return false;
+      if (isOp(ast, 'Add') && !hasDivision(t)) return polyCoeffs(t, v) !== undefined; // ganzrationaler Teil
+      if (!isOp(t, 'Divide')) return false;
+      if (irreducible(t.args[1]!)) return (polyCoeffs(t.args[0]!, v)?.length ?? 9) <= 2;
+      if (!isNum(t.args[0]!)) return false;
       const d = t.args[1]!;
       const lin = (e: ExprNode) => {
         const vs = [...variables(e)];
@@ -47,7 +58,7 @@ export const partialFractions: TargetFormChecker = {
       };
       return lin(d) || (isOp(d, 'Power') && isNum(d.args[1]!) && lin(d.args[0]!));
     };
-    return terms.every(ok) ? [] : [{ formId: this.id, message: 'Jeder Summand soll eine Zahl durch einen Linearfaktor (oder sein Quadrat) sein.' }];
+    return terms.every(ok) ? [] : [{ formId: this.id, message: 'Zerlege weiter: Über einem Linearfaktor steht nur eine Zahl, über x² + e steht Bx + C.' }];
   },
 };
 

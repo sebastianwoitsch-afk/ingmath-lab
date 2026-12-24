@@ -9,8 +9,8 @@ export const RATIONAL_TERMS_SHEET = sheet({
   moduleId: FR,
   title: 'Bruchterme und Partialbrüche',
   icon: '🎼',
-  minutes: 14,
-  skills: [S('rational-reduce'), S('rational-add'), S('partial-fractions'), S('partial-fractions-double')],
+  minutes: 17,
+  skills: [S('rational-reduce'), S('rational-add'), S('partial-fractions'), S('partial-fractions-double'), S('partial-fractions-special')],
   lead: r`Bruchterme sind ganz normale Brüche, in denen Buchstaben stehen. Alle Regeln bleiben gleich. Neu ist nur der Rückweg: einen großen Bruch in kleine zerlegen.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -63,6 +63,18 @@ export const RATIONAL_TERMS_SHEET = sheet({
       p(r`B findest du auch durch Zuhalten: \(3\cdot2-1=5\) ✓. A bekommst du danach, indem du eine bequeme Zahl wie \(x=0\) einsetzt.`),
       steps(r`A mit \(x=0\): links \(-\frac14\), rechts \(\frac{A}{-2}+\frac54\)`, [r`-\frac{1}{4}=-\frac{A}{2}+\frac{5}{4}`, r`-\frac{3}{2}=-\frac{A}{2} # −5/4`, r`A=3 # ·(−2)`]),
     ], S('partial-fractions-double')),
+    sec('special', 'Zwei Sonderfälle: x² + 1 im Nenner und zu großer Zähler', [
+      h('Der Nenner lässt sich nicht weiter zerlegen'),
+      p(r`\(x^2+1\) wird nie 0, es gibt also keine Linearfaktoren. Der Faktor bleibt ganz, und darüber kommt \(Bx+C\) statt nur einer Zahl. **Merkregel: Oben steht immer ein Grad weniger als unten.**`),
+      show(r`\frac{P(x)}{(x-a)(x^2+1)}=\frac{A}{x-a}+\frac{Bx+C}{x^2+1}`, L('partial-fractions-special')),
+      p(r`Beispiel \(\frac{5x^2+x}{(x-1)(x^2+1)}\):`),
+      steps(r`A durch Zuhalten mit \(x=1\)`, [r`\frac{5\cdot 1^2+1}{1^2+1}`, r`3`]),
+      p(r`**B:** Vor \(x^2\) steht rechts \(A+B\), links 5. Also \(B=5-3=2\). **C:** Setz \(x=0\) ein: links 0, rechts \(-3+C\). Also \(C=3\).`),
+      steps('Ergebnis', [r`\frac{5x^2+x}{(x-1)(x^2+1)}`, r`\frac{3}{x-1}+\frac{2x+3}{x^2+1}`]),
+      h('Der Zähler ist zu groß'),
+      p(r`Wie bei \(\frac75=1+\frac25\): Erst die Ganzen herausholen, dann den Rest zerlegen. Das ist nötig, sobald der **Zählergrad nicht kleiner** ist als der Nennergrad.`),
+      steps(r`\(\frac{x^2+1}{x^2-1}\)`, [r`\frac{x^2+1}{x^2-1}`, r`1+\frac{2}{x^2-1} # Polynomdivision, Rest 2`, r`1+\frac{2}{(x-1)(x+1)}`, r`1+\frac{1}{x-1}-\frac{1}{x+1}`]),
+    ], S('partial-fractions-special')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`\frac{x+3}{x+5}=\frac{3}{5}`, r`\frac{1+3}{1+5}=\frac{3}{5}`, r`Für \(x=1\) sind es \(\frac46\). Summanden kürzt man nicht!`, r`\frac{3x}{5x}=\frac{3}{5}`),
       wrong(r`\frac{1}{x}+\frac{1}{2}=\frac{2}{x+2}`, r`\frac{1}{2}+\frac{1}{2}=\frac{2}{4}`, r`Für \(x=2\) müsste 1 herauskommen.`, r`\frac{1}{x}+\frac{1}{2}=\frac{x+2}{2x}`),

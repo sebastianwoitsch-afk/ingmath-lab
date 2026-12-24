@@ -1,4 +1,4 @@
-/** Micro-Skill-Graph „Funktionen“ – F1–F19 (vollständig). F13, F14, F15, F18 und F19 sind Ingenieur-Ergänzungen. */
+/** Micro-Skill-Graph „Funktionen“ – F1–F21 (vollständig). F13, F14, F15, F18 und F19 sind Ingenieur-Ergänzungen. */
 import type { SkillNode } from '@core/learning/types';
 import { eqSkill } from '../equations/ids';
 import { frSkill } from '../fractions-terms/ids';
@@ -32,4 +32,6 @@ export const FN_SKILLS: readonly SkillNode[] = [
   node({ id: s('continuity'), title: 'F18 Stetigkeit', canDo: 'Stetigkeit an einer Stelle prüfen, Parameter für einen stetigen Übergang wählen, Lücken stetig schließen', prerequisites: [s('limits')], typicalBugs: [b('removable-as-pole')], labs: [RATIONAL], track: 'engineering' }),
   node({ id: s('epsilon-delta'), title: 'F19 ε-δ-Definition', canDo: 'zu \\(\\varepsilon\\) ein passendes \\(\\delta\\) für lineare und einfache quadratische Funktionen finden und begründen', prerequisites: [s('continuity')], typicalBugs: [b('delta-epsilon-swapped')], labs: [EPS], track: 'engineering' }),
   node({ id: s('max-domain'), title: 'F16 Maximaler Definitionsbereich', canDo: 'Bedingungen sammeln (Nenner ≠ 0, Radikand ≥ 0, ln-Argument > 0) und als Menge schreiben', prerequisites: [s('function-concept'), eqSkill('set-notation'), eqSkill('ineq-linear')], typicalBugs: [b('domain-forgotten')] }),
+  node({ id: s('composition'), title: 'F20 Verkettung von Funktionen', canDo: '\\(f(g(x))\\) bilden und berechnen, \\(f\\circ g\\) lesen, innere und äußere Funktion finden', prerequisites: [s('function-concept'), frSkill('binomial')], typicalBugs: [b('composition-order')] }),
+  node({ id: s('symmetry'), title: 'F21 Symmetrie von Funktionen', canDo: '\\(f(-x)\\) berechnen und Achsen- oder Punktsymmetrie am Term und am Graphen erkennen', prerequisites: [s('function-concept'), frSkill('distribute')], typicalBugs: [b('symmetry-swapped')], labs: [TRANSFORM] }),
 ];

@@ -8,4 +8,5 @@ export const NS_WHY: Readonly<Record<string, string>> = {
   'ns/fill': 'Jede Stelle braucht eine Ziffer – nicht benutzte Potenzen bekommen eine 0.',
   'ns/collect': 'Die Ziffern vor den Potenzen von links nach rechts lesen.',
   'ns/model': 'Den passenden Ansatz (z. B. Zweierkomplement) einsetzen.',
+  'ns/add-based': 'Stelle für Stelle von rechts: Bei 1 + 1 bleibt 0 stehen, die 1 wandert nach links.',
 };

@@ -24,7 +24,7 @@ describe('Rechenstadt mit den echten Inhalten', () => {
       expect(DISTRICTS.some((d) => d.id === s.district), s.id).toBe(true);
       lanes.set(s.lane, (lanes.get(s.lane) ?? 0) + 1);
     }
-    expect(lanes.size).toBe(31);
+    expect(lanes.size).toBe(32);
     expect(Math.max(...lanes.values())).toBeLessThanOrEqual(7);
     // Lernreihenfolge: Voraussetzungen zuerst – sonst wäre die Startstadt zu klein
     const pos = new Map(world.skills.map((s, i) => [s.id, i]));

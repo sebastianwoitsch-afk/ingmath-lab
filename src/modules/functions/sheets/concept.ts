@@ -9,8 +9,8 @@ export const CONCEPT_SHEET = sheet({
   moduleId: FN,
   title: 'Funktionsbegriff',
   icon: '🥤',
-  minutes: 13,
-  skills: [S('function-concept'), S('max-domain'), S('bijective')],
+  minutes: 16,
+  skills: [S('function-concept'), S('max-domain'), S('bijective'), S('composition')],
   lead: r`Eine Funktion ist eine Maschine mit einer festen Regel: Du gibst eine Zahl hinein und bekommst **genau eine** heraus.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -50,6 +50,17 @@ export const CONCEPT_SHEET = sheet({
       p(r`Frag nach dem kleinsten und größten Ergebnis. Bei \(f(x)=x^2+3\) ist \(x^2\) mindestens 0, also ist das Ergebnis mindestens 3: \(W=[3;\infty[\).`),
       p(r`Ist eine Zahl c in der Wertemenge? Dann muss \(f(x)=c\) lösbar sein. \(x^2+3=1\) hieße \(x^2=-2\), das geht nicht. Also gehört 1 nicht zu W.`),
     ]),
+    sec('composition', 'Zwei Maschinen hintereinander: die Verkettung', [
+      p(r`Stell zwei Maschinen in eine Reihe. Was aus der ersten herauskommt, fällt in die zweite. Morgens ziehst du erst die Socke an, dann den Schuh. Umgekehrt geht es schief. Genauso ist bei Funktionen die **Reihenfolge** wichtig.`),
+      show(r`(f\circ g)(x)=f\left(g(x)\right)`, L('composition')),
+      p(r`Gelesen: „f nach g“. **g steht näher am x und kommt zuerst dran.** g heißt innere Funktion, f äußere Funktion.`),
+      steps(r`\(f(x)=x^2\), \(g(x)=x+3\), gesucht \(f(g(2))\)`, [r`(2+3)^2 # erst innen: g(2) = 2 + 3`, r`5^2`, r`25 # dann außen: quadrieren`]),
+      steps(r`Als Term: \(f(g(x))\)`, [r`(x+3)^2 # der ganze Term g(x) kommt an die Stelle von x`, r`x^2+6x+9 # 1. Binom`]),
+      steps(r`Andersherum: \(g(f(x))\)`, [r`x^2+3 # erst quadrieren, dann plus 3`]),
+      p(r`Die beiden Ergebnisse sind verschieden: \(f\circ g\neq g\circ f\). Und der Kringel \(\circ\) ist **kein Malpunkt**.`),
+      h('Rückwärts: innen und außen finden'),
+      p(r`Setz in Gedanken eine Zahl für x ein. Der **erste** Rechenschritt gehört zu g, der **letzte** zu f. Bei \(\sqrt{x^2+1}\) rechnest du zuerst \(x^2+1\) und ziehst zuletzt die Wurzel, also \(g(x)=x^2+1\) und \(f(x)=\sqrt{x}\). Genau diese Zerlegung brauchst du später für die Kettenregel.`),
+    ], S('composition')),
     sec('bijective', 'Injektiv, surjektiv, bijektiv', [
       p(r`Stell dir ein Kino vor: Die Eingaben sind die Besucher, die Zielmenge sind die Sitze.`),
       table(['Wort', 'Im Kino', 'Heißt'], ['injektiv', 'kein Sitz ist doppelt besetzt', 'jedes Ergebnis kommt höchstens einmal vor'], ['surjektiv', 'kein Sitz bleibt leer', 'jede Zahl der Zielmenge kommt mindestens einmal vor'], ['bijektiv', 'jeder Sitz genau einmal besetzt', 'beides zugleich: umkehrbar']),
@@ -147,10 +158,11 @@ export const CONCEPT_SHEET = sheet({
     [r`D von \(\ln(x-2)\)?`, r`x>2`],
     [r`Gehört \(-1\) zur Wertemenge von \(\sqrt{x}\)?`, r`\text{Nein, }\sqrt{x}\geq0`],
     [r`Ist \(x^3\) von \(\mathbb{R}\) nach \(\mathbb{R}\) bijektiv?`, r`\text{Ja: steigt ständig, trifft jede Zahl}`],
+    [r`\(f(x)=x^2\), \(g(x)=x+1\). Was ist \(f(g(3))\)?`, r`16`, r`(3+1)^2=16`],
     [r`\(f(x)=2x\). Was ist \(f(x+3)\)?`, r`2(x+3)=2x+6`, r`2(x+3)=2x+6`],
   ),
   summary: [
-    box(r`\text{Ein }x\ \rightarrow\ \text{genau ein }f(x)`, r`\frac{1}{\square}:\ \square\neq0\qquad\sqrt{\square}:\ \square\geq0\qquad\ln\square:\ \square>0`, r`\text{injektiv: jedes Ergebnis höchstens einmal}`, r`\text{surjektiv: jedes Ergebnis mindestens einmal}`, r`\text{bijektiv: jedes genau einmal}`),
+    box(r`\text{Ein }x\ \rightarrow\ \text{genau ein }f(x)`, r`(f\circ g)(x)=f\left(g(x)\right):\ \text{erst }g,\text{ dann }f`, r`\frac{1}{\square}:\ \square\neq0\qquad\sqrt{\square}:\ \square\geq0\qquad\ln\square:\ \square>0`, r`\text{injektiv: jedes Ergebnis höchstens einmal}`, r`\text{surjektiv: jedes Ergebnis mindestens einmal}`, r`\text{bijektiv: jedes genau einmal}`),
     p(r`**Merksatz:** Erst fragen, was hinein darf, dann rechnen.`),
   ],
 });

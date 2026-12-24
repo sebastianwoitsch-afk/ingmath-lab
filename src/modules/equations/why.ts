@@ -18,6 +18,8 @@ export const EQ_WHY: Readonly<Record<string, string>> = {
   'eq/pq': 'Normierte quadratische Gleichung: Die pq-Formel liefert beide Lösungen auf einmal.',
   'eq/substitute': 'Nur gerade Potenzen: Mit z = x² wird daraus eine quadratische Gleichung.',
   'eq/sign-rule': 'Bei Ungleichungen mit Produkten entscheiden die Vorzeichen der Faktoren.',
+  'eq/ineq-one-fraction': 'Ob der Nenner positiv ist, weiß man nicht. Deshalb nicht malnehmen, sondern alles auf eine Seite bringen und mit 0 vergleichen.',
+  'eq/sign-quotient': 'Ein Bruch ist negativ, wenn Zähler und Nenner verschiedene Vorzeichen haben. Wechseln kann das nur an ihren Nullstellen.',
   'eq/isolate-root': 'Die Wurzel muss allein stehen, bevor man quadriert – sonst bleibt sie im Mischterm.',
   'eq/square-both': 'Quadrieren beseitigt die Wurzel – kann aber Scheinlösungen erzeugen, daher am Ende die Probe.',
   'eq/multiply-denominators': 'Mit dem Hauptnenner multiplizieren beseitigt die Bruchterme – vorher D notieren.',

@@ -19,4 +19,6 @@ export const FN_USES: Readonly<Record<string, string>> = {
   'fn.continuity': 'Stückweise Modelle müssen an den Nahtstellen zusammenpassen – sonst springt die Rechnung.',
   'fn.epsilon-delta': 'Die genaue Idee hinter Toleranzen: Wie genau muss die Eingabe sein, damit das Ergebnis genau genug ist?',
   'fn.max-domain': 'Formeln haben Gültigkeitsgrenzen – Nenner, Wurzeln und ln zeigen, wo eine Formel versagt.',
+  'fn.composition': 'Messketten: Der Sensor macht aus der Temperatur eine Spannung, der Wandler daraus eine Zahl. Später brauchst du es für die Kettenregel.',
+  'fn.symmetry': 'Bei symmetrischen Bauteilen und Lasten reicht es, eine Hälfte zu rechnen.',
 };

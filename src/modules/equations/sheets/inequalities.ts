@@ -9,8 +9,8 @@ export const INEQUALITIES_SHEET = sheet({
   moduleId: EQ,
   title: 'Ungleichungen und Intervalle',
   icon: '🪞',
-  minutes: 13,
-  skills: [S('ineq-linear'), S('ineq-quadratic'), S('set-notation')],
+  minutes: 16,
+  skills: [S('ineq-linear'), S('ineq-quadratic'), S('ineq-rational'), S('set-notation')],
   lead: r`Eine Ungleichung hat meist nicht eine Lösung, sondern einen ganzen Bereich. Gerechnet wird wie bei Gleichungen, mit **einer** Ausnahme: Mal minus dreht das Zeichen.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -48,6 +48,16 @@ export const INEQUALITIES_SHEET = sheet({
       table(['Bereich', r`\(x-1\)`, r`\(x-3\)`, 'Produkt'], [r`\(x<1\)`, '−', '−', '+'], ['1 bis 3', '+', '−', '−'], [r`\(x>3\)`, '+', '+', '+']),
       p(r`Diese **Vorzeichentabelle** klappt auch bei drei und mehr Faktoren und bei Brüchen.`),
     ], S('ineq-quadratic')),
+    sec('rational', 'Bruchungleichungen: x steht im Nenner', [
+      p(r`Eine Pizza für \(12\) € teilen sich x Leute. Wann zahlt jeder weniger als 4 €? Bei Personen ist x sicher positiv, da darfst du mit x malnehmen. In der Mathematik kann x aber auch **negativ** sein. Dann würde sich das Zeichen drehen, und du weißt vorher nicht, ob.`),
+      p(r`**Der sichere Weg:** nicht malnehmen, sondern alles auf eine Seite bringen und mit 0 vergleichen.`),
+      steps(r`\(\frac1x<2\)`, [r`\frac{1}{x}<2`, r`\frac{1}{x}-2<0 # −2`, r`\frac{1-2x}{x}<0 # auf einen Bruch`, r`x<0\lor x>\frac{1}{2} # Vorzeichentabelle`]),
+      p(r`Das Vorzeichen kann nur dort wechseln, wo Zähler oder Nenner 0 ist: hier bei \(\frac12\) und bei 0.`),
+      table(['Bereich', r`\(1-2x\)`, r`\(x\)`, 'Bruch'], [r`\(x<0\)`, '+', '−', '−'], [r`0 bis \(\frac12\)`, '+', '+', '+'], [r`\(x>\frac12\)`, '−', '+', '−']),
+      show(r`\frac{a}{b}>0\iff(a>0\land b>0)\lor(a<0\land b<0)`, L('ineq-rational')),
+      steps(r`\(\frac{x+1}{x-2}\geq0\)`, [r`\frac{x+1}{x-2}\ge 0 # Nullstellen −1 (oben) und 2 (unten)`, r`x\le -1\lor x>2 # −1 gehört dazu, 2 nicht`]),
+      tip(r`Die Nullstelle des **Nenners** gehört nie dazu, auch nicht bei \(\leq\) oder \(\geq\). Dort ist der Bruch gar nicht definiert.`),
+    ], S('ineq-rational')),
     sec('notation', 'Intervalle und Mengen schreiben', [
       p(r`Eine **eckige Klammer zur Zahl hin** \([\,\) nimmt die Zahl mit, **von der Zahl weg** \(]\,\) lässt sie draußen. Stell sie dir als Hände vor, die die Zahl festhalten oder loslassen.`),
       table(['Ungleichung', 'Intervall'], [r`\(2\leq x\leq5\)`, r`\([2;5]\)`], [r`\(2<x<5\)`, r`\(]2;5[\)`], [r`\(2\leq x<5\)`, r`\([2;5[\)`], [r`\(x\geq2\)`, r`\([2;\infty[\)`], [r`\(x<5\)`, r`\(]-\infty;5[\)`]),
@@ -59,7 +69,7 @@ export const INEQUALITIES_SHEET = sheet({
     sec('mistakes', 'Typische Fehler', [
       wrong(r`-2x<6\iff x<-3`, r`\left|-4-(-3)\right|=-1`, r`Probe mit \(x=-4\): \(-2\cdot(-4)=8\), und \(8<6\) ist falsch. Das Zeichen muss sich drehen: \(x>-3\).`, r`\frac{-2x}{-2}=x`, undefined, r`-2x<6\iff x>-3`),
       wrong(r`x^2>9\iff x>3`, r`(-4)^2=-16`, r`Auch \(-4\) passt: \((-4)^2=16>9\). Es fehlt der linke Teil \(x<-3\).`, r`(-4)^2=16`, undefined, r`x^2>9\iff x<-3\lor x>3`),
-      ul(r`\(x^2<9\iff x<\pm3\): Das gibt es nicht. Richtig ist \(-3<x<3\).`, r`Mit einem Term malnehmen, dessen Vorzeichen man nicht kennt: \(\frac1x<2\) nicht einfach mal x! Fälle unterscheiden: \(x>0\) und \(x<0\).`),
+      ul(r`\(x^2<9\iff x<\pm3\): Das gibt es nicht. Richtig ist \(-3<x<3\).`, r`Mit einem Term malnehmen, dessen Vorzeichen man nicht kennt: \(\frac1x<2\) nicht einfach mal x! Teste \(x=-1\): \(-1<2\) stimmt, aber aus \(1<2x\) würde \(1<-2\).`),
     ]),
     sec('tricks', 'Kopfrechentricks', [
       ul(r`**Testzahl:** Setze eine Zahl aus dem Ergebnis ein, am liebsten 0. Stimmt die erste Ungleichung? Dann ist die Richtung richtig.`, r`**Merksatz Parabel (nach oben offen):** kleiner 0 ist innen, größer 0 ist außen.`, r`**Immer positiv:** \(x^2+5>0\) gilt für alle x, da brauchst du nichts zu rechnen.`),
@@ -142,6 +152,7 @@ export const INEQUALITIES_SHEET = sheet({
     [r`\(-x>4\)?`, r`x<-4`],
     [r`\(x+3\leq1\)?`, r`x\leq-2`],
     [r`\(x^2<25\)?`, r`-5<x<5`],
+    [r`\(\frac{1}{x}>0\)?`, r`x>0`],
     [r`\(3<x\leq8\) als Intervall?`, r`{]3;8]}`],
     [r`\([1;6]\cap[4;9]\)?`, r`[4;6]`],
     [r`\(x^2+1<0\)?`, r`\emptyset\ \text{(keine Lösung)}`],

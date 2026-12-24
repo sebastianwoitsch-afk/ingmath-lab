@@ -372,7 +372,7 @@ describe('Nebelwesen', () => {
 
   it('Statue, sobald ein Viertel vollständig ist', () => {
     const all = Object.fromEntries(C.CREATURES.filter((x) => x.home === 'ns').map((x, i) => [x.id, { seen: T0 as EpochMs, hits: 0, caught: T0 as EpochMs, total: i }]));
-    expect(C.statueOf(city({}, { creatures: all }), 'ns')).toBe('ns/sign-bit-ignored');
+    expect(C.statueOf(city({}, { creatures: all }), 'ns')).toBe('ns/binary-point-decimal');
     expect(C.statueOf(city({}, { creatures: all }), 'st')).toBeUndefined();
   });
 

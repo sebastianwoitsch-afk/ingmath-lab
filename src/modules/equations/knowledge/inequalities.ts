@@ -1,4 +1,5 @@
 /** Betrag B1–B3 und Ungleichungen U1–U6. */
+import { ineqOneFraction, signQuotient } from '../rules/rational-ineq';
 import type { Law } from '@core/knowledge/types';
 import { eqBug, eqSkill } from '../ids';
 import { divideCoefficient, sortLinear } from '../rules/linear';
@@ -254,5 +255,31 @@ export const INEQUALITY_LAWS: readonly Law[] = [
     skills: [eqSkill('ineq-absolute')],
     visual: LAB.line,
     tags: ['formelsammlung', 'klausur', 'ingenieur'],
+  }),
+  law({
+    id: L('ineq-rational'),
+    kind: 'consequence',
+    code: 'U7',
+    title: 'Bruchungleichung',
+    statement: tex`\frac{a}{b}>0\iff\left(a>0\land b>0\right)\lor\left(a<0\land b<0\right)`,
+    verifyAs: tex`\frac{x-c}{x-d}>0\iff\left(x-c>0\land x-d>0\right)\lor\left(x-c<0\land x-d<0\right)`,
+    check: 'equivalence',
+    conditions: dom({ x: 'R', c: 'R', d: 'R' }),
+    conditionsText: 'b ≠ 0; an der Nullstelle des Nenners ist die Klammer immer offen',
+    derivedFrom: [L('sign-product')],
+    derivation: {
+      idea: 'Ein Bruch hat dasselbe Vorzeichen wie das Produkt aus Zähler und Nenner. Beispiel 1/x < 2:',
+      kind: 'argument',
+      steps: [
+        { latex: tex`\frac{1-2x}{x}<0`, because: 'alles auf eine Seite, ein Bruch' },
+        { latex: tex`x<0\lor x>\frac{1}{2}`, because: 'Nullstellen 1/2 und 0, außen verschiedene Vorzeichen' },
+      ],
+    },
+    howTo: ['Alles auf eine Seite, auf einen Bruch bringen, rechts steht 0.', 'Nullstellen von Zähler und Nenner auf den Zahlenstrahl.', 'Vorzeichen je Bereich mit einer Testzahl bestimmen.', 'Nullstelle des Nenners nie mitnehmen.'],
+    mnemonics: [{ text: 'Nie mal x, wenn du das Vorzeichen von x nicht kennst.', type: 'satz' }],
+    pitfalls: [eqBug('ineq-rational-no-cases')],
+    rules: [ineqOneFraction.id, signQuotient.id],
+    skills: [eqSkill('ineq-rational')],
+    visual: LAB.line,
   }),
 ];

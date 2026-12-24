@@ -140,7 +140,7 @@ export const FR_GLOSSARY = glossary(FR, [
     meaning: 'Einen Bruchterm in eine Summe einfacher Brüche zerlegen, deren Nenner die Linearfaktoren des ursprünglichen Nenners sind. Bei doppelter Nullstelle kommen beide Potenzen vor.',
     example: '\\(\\frac{5x - 1}{(x-1)(x+1)} = \\frac{2}{x-1} + \\frac{3}{x+1}\\)',
     related: ['rational-term', 'factorize'],
-    skills: ['fr.partial-fractions', 'fr.partial-fractions-double'],
+    skills: ['fr.partial-fractions', 'fr.partial-fractions-double', 'fr.partial-fractions-special'],
   },
   {
     id: 'like-terms',

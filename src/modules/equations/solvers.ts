@@ -43,6 +43,7 @@ export const EQ_SOLVERS: readonly SolverRecipe[] = [
   solver('absolute', 'Betrag: Fallunterscheidung', EQ_STRATEGY.absolute, ['abs-cases'], 2, (i) => has(i, 'Abs')),
   solver('abs-inequality', 'Betragsungleichung', EQ_STRATEGY.absIneq, ['abs-cases', 'chain-solve'], 2, (i) => has(i, 'Abs')),
   solver('quad-inequality', 'Vorzeichen der Faktoren', EQ_STRATEGY.quadIneq, ['sign-rule'], 2, (i) => !isOp(i.ast, 'Equal') && has(i, 'Power', 'Multiply')),
+  solver('rational-inequality', 'Alles auf eine Seite, Vorzeichen prüfen', EQ_STRATEGY.rationalIneq, ['sign-quotient'], 3, (i) => !isOp(i.ast, 'Equal') && has(i, 'Divide')),
   solver('chain', 'Doppelungleichung', EQ_STRATEGY.absIneq, ['chain-solve'], 2, (i) => isOp(i.ast, 'And')),
   solver('exponential', 'Isolieren, gleiche Basis oder logarithmieren', EQ_STRATEGY.exponential, ['exp-isolate', 'exp-same-base', 'exp-take-log', 'exp-log-both', 'exp-factor'], 1, expInX),
   solver('polynomial', 'Nullstelle raten, Horner, Rest lösen', EQ_STRATEGY.polynomial, ['factor-by-root'], 1, (i) => has(i, 'Power')),

@@ -27,4 +27,7 @@ export const EQ_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'eq.ineq-linear': 'inequality',
   'eq.ineq-quadratic': 'inequality',
   'eq.ineq-absolute': 'inequality',
+  'eq.ineq-rational': 'function',
+  'eq.ineq-sign-table': 'function',
+  'eq.ineq-rational-choice': 'function',
 };

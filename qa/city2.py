@@ -36,7 +36,7 @@ async def main():
             c = await city(page); check(bool(c.get('creatures')) and c.get('party'), 'Wesen eingezogen, Fest vermerkt', list(c['creatures']))
             # Bestiarium
             await page.get_by_test_id('open-bestiary').click(); await page.wait_for_timeout(400); await shot(page, f'{theme}-03-bestiarium'); await width_ok(page, 'Bestiarium')
-            n = await page.locator('[data-creature]').count(); check(n == 122, 'alle 122 Seiten', n)
+            n = await page.locator('[data-creature]').count(); check(n == 128, 'alle 128 Seiten', n)
             here = list(c['creatures'])[0]
             await page.locator('[data-state="unknown"]').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-04-unbekannt'); await page.go_back(); await page.wait_for_timeout(300)
             await page.get_by_test_id('creature-here').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-05-wesen')
@@ -118,7 +118,7 @@ async def main():
         # 3 Statuen, Fangnetz, goldene Seite
         b, page = await new(p)
         await fresh(page, rows=[row('ns.hex', 20, now + 9 * DAY, now)]); await stadt(page); await page.get_by_role('button', name='Stadt gründen').click(); await page.wait_for_timeout(700); await leave_scenes(page)
-        crea = {k: {'seen': now, 'hits': 0, 'caught': now, **({'gold': now} if i % 3 == 0 else {})} for i, k in enumerate(['ns/digit-order', 'ns/exponent-from-one', 'ns/hex-letter', 'ns/groups-from-left', 'ns/ones-complement', 'ns/sign-bit-ignored', 'core/root-of-sum', 'fr/vieta-sign', 'eq/pq-sign', 'st/path-add'])}
+        crea = {k: {'seen': now, 'hits': 0, 'caught': now, **({'gold': now} if i % 3 == 0 else {})} for i, k in enumerate(['ns/digit-order', 'ns/exponent-from-one', 'ns/hex-letter', 'ns/groups-from-left', 'ns/ones-complement', 'ns/sign-bit-ignored','ns/carry-lost','ns/binary-point-decimal', 'core/root-of-sum', 'fr/vieta-sign', 'eq/pq-sign', 'st/path-add'])}
         await fresh(page, city={'creatures': crea, 'milestones': {'first-house': now, 'first-creature': now, 'ten-creatures': now, 'five-clear': now}}); await stadt(page); await leave_scenes(page); await shot(page, '30-statuen')
         await page.locator('[data-district="ns"]').click(); await page.wait_for_timeout(300); check(await page.get_by_test_id('statue').count() == 1, 'Statue im Botenviertel'); await shot(page, '31-botenviertel')
         await page.go_back(); await page.wait_for_timeout(300); await page.get_by_test_id('open-bestiary').click(); await page.wait_for_timeout(300); await page.locator('[data-creature="ns/sign-bit-ignored"]').scroll_into_view_if_needed(); await shot(page, '32-goldene'); await page.locator('[data-creature="ns/digit-order"]').click(); await page.wait_for_timeout(300); await shot(page, '33-gefangen')

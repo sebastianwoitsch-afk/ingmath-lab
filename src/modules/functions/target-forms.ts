@@ -18,4 +18,15 @@ export const vertexFormTarget: TargetFormChecker = {
   },
 };
 
-export const FN_TARGET_FORMS: readonly TargetFormChecker[] = [vertexFormTarget];
+const hasApply = (n: ExprNode): boolean => n.kind === 'op' && (n.op === 'Apply' || n.args.some(hasApply));
+
+/** Kein f(…) mehr im Term. */
+export const substitutedTarget: TargetFormChecker = {
+  id: 'fn/substituted',
+  label: 'eingesetzt',
+  check(ast) {
+    return hasApply(ast) ? [{ formId: 'fn/substituted', message: 'Setze den Funktionsterm ein, bis kein f(…) oder g(…) mehr dasteht.' }] : [];
+  },
+};
+
+export const FN_TARGET_FORMS: readonly TargetFormChecker[] = [vertexFormTarget, substitutedTarget];

@@ -140,4 +140,14 @@ export const FR_SKILLS = [
     typicalBugs: [frBug('pbz-missing-square')],
     track: 'engineering',
   },
+  {
+    id: s('partial-fractions-special'),
+    moduleId: FR,
+    tier: 1,
+    title: 'Partialbruchzerlegung (Sonderfälle)',
+    canDo: 'Nenner mit \\(x^2+e\\) über \\(Bx+C\\) zerlegen, bei zu großem Zählergrad erst teilen',
+    prerequisites: [s('partial-fractions')],
+    typicalBugs: [frBug('pbz-special-ansatz')],
+    track: 'engineering',
+  },
 ] as const satisfies readonly SkillNode[];

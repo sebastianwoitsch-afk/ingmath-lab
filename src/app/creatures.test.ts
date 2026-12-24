@@ -106,6 +106,11 @@ describe('Nebelwesen', () => {
     ['eq', 'eq/ineq-no-flip', '\\ln(0.9)\\cdot x\\le\\ln(0.05)', 'x\\le\\frac{\\ln(0.05)}{\\ln(0.9)}'],
     ['eq', 'eq/ineq-no-flip', '0.9^x\\le 0.05', 'x\\le\\frac{\\ln(0.05)}{\\ln(0.9)}'],
     ['st', 'st/zero-factorial', '\\binom{8}{0}', '0'],
+    ['eq', 'eq/ineq-rational-no-cases', '\\frac{1}{x}<2', '1<2x'],
+    ['eq', 'eq/ineq-rational-no-cases', '\\frac{1}{x}<2', 'x>\\frac{1}{2}'],
+    ['eq', 'eq/ineq-rational-no-cases', '\\frac{x+1}{x-2}\\ge 3', 'x+1\\ge 3(x-2)'],
+    ['ns', 'ns/carry-lost', '1011_2+110_2', '1101_2'],
+    ['ns', 'ns/binary-point-decimal', '0{,}101_2', '0{,}101'],
   ];
   it('zu frühes Umdrehen beim Logarithmieren gilt nicht als vergessenes Umdrehen', () => {
     const cur = P('x\\cdot\\ln(0.9)\\ge\\ln(0.05)');

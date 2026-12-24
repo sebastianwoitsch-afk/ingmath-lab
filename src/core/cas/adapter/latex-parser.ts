@@ -27,7 +27,7 @@ export class LatexParseError extends Error {}
 
 type Tok =
   | { t: 'num'; v: string }
-  | { t: 'based'; v: string; value: number; base: number }
+  | { t: 'based'; v: string; value: number; base: number; scale?: number }
   | { t: 'letter'; v: string }
   | { t: 'cmd'; v: string }
   | { t: 'ch'; v: string };
@@ -130,6 +130,16 @@ function tokenize(src: string): Tok[] {
     }
     // Zahl mit Basis: 1011_2, 2F_{16}, 17_8, 0010\,1111_2 (Ziffern müssen zur Basis passen)
     if (/[0-9A-F]/.test(c)) {
+      // mit Komma: 0{,}101_2 = 0·1 + 1·½ + 0·¼ + 1·⅛
+      const fr = /^([0-9A-F]+)(?:\{,\}|\.)([0-9A-F]+)_(?:\{(2|8|16)\}|([28]))/.exec(src.slice(i));
+      if (fr) {
+        const base = Number(fr[3] ?? fr[4]);
+        const digits = fr[1]! + fr[2]!;
+        if (![...digits].every((d) => parseInt(d, 16) < base)) throw new LatexParseError(`Eine Ziffer passt nicht zur Basis ${base}`);
+        out.push({ t: 'based', v: fr[0], value: parseInt(digits, base), base, scale: base ** fr[2]!.length });
+        i += fr[0].length;
+        continue;
+      }
       const m = /^((?:[0-9A-F]|\\[,;:]|\s)+?)_(?:\{(2|8|10|16)\}|([28]))/.exec(src.slice(i));
       if (m) {
         const digits = m[1]!.replace(/\\[,;:]|\s/g, '');
@@ -401,7 +411,7 @@ class Parser {
     const k = this.next();
     switch (k.t) {
       case 'based':
-        return op('InBase', num(k.value), num(k.base));
+        return op('InBase', numR(rat(k.value, k.scale ?? 1)), num(k.base));
       case 'num': {
         if (!k.v.includes('.')) return num(Number(k.v));
         const r = fromDecimalString(k.v);

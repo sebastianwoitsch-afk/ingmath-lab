@@ -7,6 +7,7 @@ import { num, numR } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import * as Q from '@core/math/rational';
 import { asLatex, type DomainSpec, type Latex, type Rational } from '@core/math/types';
+import { FR_TARGET_FORMS } from '../../fractions-terms/target-forms';
 import { FN_TARGET_FORMS } from '../target-forms';
 
 export const ALL: readonly DifficultyLevel[] = [1, 2, 3, 4, 5];
@@ -16,7 +17,7 @@ export function fnNumberPolicy(d: DifficultyLevel): NumberPolicy {
   return { maxAbsCoefficient: d <= 2 ? 20 : 40, maxAbsIntermediate: d <= 2 ? 200 : 500, maxDenominator: 12, maxExponent: 4, allowNegative: true };
 }
 
-export const fnLookup = (id: TargetFormId): TargetFormChecker | undefined => coreTargetFormLookup(id) ?? FN_TARGET_FORMS.find((t) => t.id === id);
+export const fnLookup = (id: TargetFormId): TargetFormChecker | undefined => coreTargetFormLookup(id) ?? [...FN_TARGET_FORMS, ...FR_TARGET_FORMS].find((t) => t.id === id);
 
 export const X: DomainSpec = { variables: [{ name: 'x', set: 'R', role: 'unknown' }] };
 export const m = (latex: string): string => `\\(${latex}\\)`;

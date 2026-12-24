@@ -74,7 +74,7 @@ describe('Modul „Zahlensysteme“', () => {
         for (const d of gen.difficulties) {
           for (let seed = 1; seed <= (mode === 'scratchpad' ? 15 : 5); seed++) {
             const ex = gen.generate({ rng: createRng(seed * 7919 + d), mode, difficulty: d, policy: nsNumberPolicy(d) });
-            verifyExercise(ex, nsNumberPolicy, nsLookup);
+            verifyExercise(ex, gen.policy ?? nsNumberPolicy, nsLookup);
           }
         }
       });

@@ -58,4 +58,12 @@ export const FN_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'fn.is-continuous': 'function',
   'fn.epsilon-delta-linear': 'fraction',
   'fn.epsilon-delta-quadratic': 'none',
+  'fn.compose-term': 'function',
+  'fn.compose-value': 'function',
+  'fn.compose-order': 'function',
+  'fn.decompose': 'function',
+  'fn.mirror-term': 'function',
+  'fn.symmetry-type': 'function',
+  'fn.symmetry-graph': 'function',
+  'fn.symmetry-values': 'none',
 };

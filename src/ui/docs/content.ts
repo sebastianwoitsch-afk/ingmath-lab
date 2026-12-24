@@ -204,7 +204,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben, 2 richtige geben die Stufe zurück. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Archiv: 14 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt. In passenden Aufgaben stehen deine Schemata oben. Wer eins benutzt, bekommt keinen Meisterbonus.',
-          'Nebelwesen: Jedes der 122 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Es kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 128 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Es kostet nie Münzen oder Stufen.',
           'Ich habe 2, 5 oder 15 Minuten: öffnet sofort die passenden Etappen.',
           'Zeitalter: Stehen genug Häuser, tippst du aufs Rathaus und legst eine Prüfung in drei Etappen ab. Durchfallen kostet nichts, bestandene Etappen bleiben.',
           'Woche: Vier Übungstage bringen einen Wimpel ans Rathaus. Verpasste Tage nehmen nichts weg.',
@@ -252,7 +252,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📚',
     title: 'Wissen: Karten, Tafeln, Lexikon',
     blocks: [
-      { p: 'Themenkarten: Vor dem ersten Skill eines neuen Themas erscheint eine Themenkarte – ein vollständiges Infoblatt mit Idee, Definition, allen Rechengesetzen samt Herleitung, Verfahren, typischen Fehlern, Kopfrechentricks und Mini-Übung. „Kenne ich schon“ überspringt sie. Jederzeit erreichbar über ⋮ oben rechts (auch in jeder Aufgabe), unter Wissen in der Kategorie „📄 Themenkarten“ und auf der Skill-Seite im Lexikon. Jede Karte beginnt mit einem Leitbild, zeigt Alltags- und Technikbeispiele zum Aufklappen und Aufgaben, bei denen von Mal zu Mal mehr Zeilen fehlen. Zu jedem Skill der App gibt es eine Karte, insgesamt 31, geordnet nach Bereichen.' },
+      { p: 'Themenkarten: Vor dem ersten Skill eines neuen Themas erscheint eine Themenkarte – ein vollständiges Infoblatt mit Idee, Definition, allen Rechengesetzen samt Herleitung, Verfahren, typischen Fehlern, Kopfrechentricks und Mini-Übung. „Kenne ich schon“ überspringt sie. Jederzeit erreichbar über ⋮ oben rechts (auch in jeder Aufgabe), unter Wissen in der Kategorie „📄 Themenkarten“ und auf der Skill-Seite im Lexikon. Jede Karte beginnt mit einem Leitbild, zeigt Alltags- und Technikbeispiele zum Aufklappen und Aufgaben, bei denen von Mal zu Mal mehr Zeilen fehlen. Zu jedem Skill der App gibt es eine Karte, insgesamt 32, geordnet nach Bereichen.' },
       { p: 'Wissenskarten bilden deine Formelsammlung. Jede Karte enthält das Gesetz, die Bedingungen, eine Herleitung Schritt für Schritt, Merkhilfen, typische Fehler und die passenden Skills. Karten mit ⚡ sind Abkürzungen: Sie zeigen einen kurzen Weg und den langen Weg, den er ersetzt.' },
       {
         list: [
