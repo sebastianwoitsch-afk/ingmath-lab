@@ -28,6 +28,19 @@ export interface PlotPoint {
   readonly label?: string;
   /** Leerer Kreis (Lücke) statt gefülltem Punkt. */
   readonly open?: boolean;
+  /** Fußpunkt auf der x-Achse, der nicht auf einem Graphen liegt. */
+  readonly foot?: boolean;
+  /** Beschriftung links vom Punkt oder darunter statt rechts oben. */
+  readonly place?: 'left' | 'below';
+}
+
+/** Hilfslinie von Punkt zu Punkt, mit Beschriftung in der Mitte. */
+export interface PlotLine {
+  readonly from: readonly [number, number];
+  readonly to: readonly [number, number];
+  readonly label?: string;
+  readonly arrow?: boolean;
+  readonly dashed?: boolean;
 }
 
 export interface PlotSpec {
@@ -39,6 +52,18 @@ export interface PlotSpec {
   readonly asymptotes?: readonly { readonly kind: 'v' | 'h'; readonly at: number }[];
   /** x-Achse in Schritten von π/2 beschriften (Trigonometrie). */
   readonly piAxis?: boolean;
+  /** Fläche zwischen Kurve Nr. `curve` und der x-Achse. */
+  readonly areas?: readonly { readonly curve: number; readonly from: number; readonly to: number }[];
+  readonly lines?: readonly PlotLine[];
+  /** Säulen der Breite 1 um x (Verteilungen, Treppen). */
+  readonly bars?: readonly { readonly x: number; readonly h: number; readonly on?: boolean; readonly tone?: 'main' | 'ghost'; readonly label?: string }[];
+  /** Säulen sind eine vollständige Verteilung (Summe 1, wird geprüft). */
+  readonly barSum?: boolean;
+  /** Teilung der x-Achse, wenn die übliche zu grob ist. */
+  readonly xStep?: number;
+  readonly yStep?: number;
+  /** y-Achse ohne Zahlen (Dichten). */
+  readonly bareY?: boolean;
 }
 
 export type Segment = readonly (readonly [number, number])[];

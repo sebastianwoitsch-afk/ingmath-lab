@@ -590,3 +590,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Oberfläche:** `GuidedTask`, `ChoiceStep`, `SetupStep`; gerechnet wird in `LinePad` oder `TableTask` mit gemeinsamem `OutcomeTracker`. Der Zwischenstand liegt neben dem Entwurf (`saveGuide`).
 - **Kern:** neue Regel `eq/root-odd` (x³ = c); `nextVisible` überspringt Schritte, die man der Zeile nicht ansieht.
 
+
+### Nachtrag 2.0.0-p25: Bilder auf den Themenkarten
+
+- **97 Bilder auf 38 Karten**, ein bis drei je Karte. Sie stehen als Daten in `modules/*/sheets/pictures.ts` und werden in `app/pictures.ts` (`illustrated`) beim Registrieren in die Karten gesetzt: Abschnitt plus Suchtext, das Bild folgt auf den ersten Baustein, der den Text enthält. Ein Bild ohne Platz bleibt weg, `misplaced` meldet es im Test.
+- **13 Bildarten** (`core/knowledge/picture/types.ts`): Streifen, Fläche, Raster, Kästchen, Waage, Zahlenstrahl, Graph, Baum, Mengenkreise, Einheitskreis, Ablauf, Entscheidungsfragen, Kette/Reserve. Kurzschreibweise in `picture/build.ts`.
+- **Prüfung** (`picture/verify.ts`, Teil von `verifySheet`): Flächen sind Breite mal Höhe, die Waage ist im Gleichgewicht, Punkte liegen auf dem Graphen, Äste ergeben zusammen 1, Legenden stimmen mit der Zeichnung überein. `pictures.test.ts` vergleicht zusätzlich jede Zahl im Bild mit dem Text des Abschnitts; neue Zahlen brauchen dort ihre Rechnung.
+- **Zeichnen** (`ui/pictures/*`): reines SVG mit den Farben des Themas, keine Bilddateien. `FunctionPlot` kann jetzt Flächen, Hilfslinien und Säulen (`PlotSpec.areas`, `lines`, `bars`, `xStep`, `yStep`, `bareY`).
+- **Browser:** `qa/pictures.py` fotografiert alle Bilder bei 360 px in hell und dunkel und meldet Text außerhalb der Zeichnung oder übereinander.

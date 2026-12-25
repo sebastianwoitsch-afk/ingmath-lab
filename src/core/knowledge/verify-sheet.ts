@@ -8,6 +8,7 @@ import { checkEquivalence } from '../cas/equivalence';
 import { evalFloat } from '../math/evaluate';
 import { isOp, variables } from '../math/ast';
 import type { DomainSpec, ExprNode } from '../math/types';
+import { verifyPicture } from './picture/verify';
 import { splitEquation } from './verify';
 import type { SheetDomain, SheetNumber, SheetStep, TopicSheet } from './sheet';
 
@@ -115,6 +116,7 @@ export function verifySheet(sheet: TopicSheet): SheetIssue[] {
         for (const c of b.calc) checkSteps(b.title, c.steps, b.domain, (m) => add(where, m));
         for (const n of b.numbers ?? []) checkNumber(n, (m) => add(where, `${b.title}: ${m}`));
       }
+      if (b.kind === 'picture') for (const m of verifyPicture(b.picture)) add(where, m);
       if (b.kind === 'wrong') {
         if (holds(b.instance) !== 'no') add(where, `falsche Regel ohne Gegenbeispiel: ${b.instance}`);
         if (holds(b.right, b.domain) !== 'yes') add(where, `richtige Regel gilt nicht: ${b.right}`);

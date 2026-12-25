@@ -1,6 +1,7 @@
 /** Darstellung der Bausteine einer Themenkarte (Absatz, Tabelle, Formel, Rechenweg …). */
 import type { SheetBlock } from '@core/knowledge/sheet';
 import { MathStatic } from '../math/MathStatic';
+import { PictureView } from '../pictures/PictureView';
 import { useKnowledgeNav } from '../knowledge/nav';
 import { AnalogyView, FadedView, LifeView, StepLines } from './SheetExamples';
 import { Quiz } from './SheetQuiz';
@@ -74,6 +75,8 @@ export function SheetBlockView({ b }: { b: SheetBlock }) {
       );
     case 'analogy':
       return <AnalogyView b={b} />;
+    case 'picture':
+      return <PictureView picture={b.picture} />;
     case 'life':
       return <LifeView b={b} />;
     case 'faded':

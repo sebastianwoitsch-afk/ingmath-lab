@@ -1,6 +1,7 @@
 /** Funktionsgraph als SVG: Gitter, Achsen, Kurven, markierte Punkte, Asymptoten (gestrichelt). */
 import { useId, useMemo } from 'react';
 import { sampleSpec, tickStep, type PlotSpec } from '@core/cas/plot';
+import { Bars, PlotLines, labelAt } from './PlotMarks';
 
 const TONE: Record<string, string> = {
   main: 'var(--c-accent)',
@@ -32,17 +33,22 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
   if (spec.piAxis) {
     for (let k = Math.ceil(x0 / (Math.PI / 2)); k * (Math.PI / 2) <= x1; k++) xs.push({ v: (k * Math.PI) / 2, t: piLabel(k) });
   } else {
-    const s = tickStep(x0, x1);
-    for (let v = Math.ceil(x0 / s) * s; v <= x1 + 1e-9; v += s) xs.push({ v, t: String(Math.round(v * 100) / 100).replace('.', ',') });
+    const s = spec.xStep ?? tickStep(x0, x1);
+    for (let k = Math.ceil(x0 / s - 1e-9); k * s <= x1 + 1e-9; k++) { const v = Math.round(k * s * 1e6) / 1e6; xs.push({ v, t: String(Math.round(v * 100) / 100).replace('.', ',') }); }
   }
   const ys: number[] = [];
-  const t = tickStep(y0, y1);
+  const t = spec.yStep ?? tickStep(y0, y1);
   for (let v = Math.ceil(y0 / t) * t; v <= y1 + 1e-9; v += t) ys.push(v);
-  const ax = x0 <= 0 && x1 >= 0 ? sx(0) : undefined;
+  const ax = x0 <= 0 && x1 >= 0 && !spec.bars ? sx(0) : undefined;
   const ay = y0 <= 0 && y1 >= 0 ? sy(0) : undefined;
 
+  // Stehen die y-Zahlen am linken Rand, brauchen sie Platz (auch „−2,5“)
+  const pad = (ax ?? 0) < 12 && !spec.bareY ? 24 : 14;
+  // Ein Name unter der Achse ersetzt die Achsenzahl dort
+  const named = (v: number) => spec.points?.some((p) => p.place === 'below' && p.y === 0 && Math.abs(p.x - v) < (x1 - x0) * 0.09);
+
   return (
-    <svg viewBox={`-14 -6 ${W + 24} ${H + 22}`} className="w-full select-none" role="img" aria-label={label ?? 'Funktionsgraph'} data-testid="function-plot">
+    <svg viewBox={`${-pad} -6 ${W + pad + 10} ${H + 22}`} className="w-full select-none" role="img" aria-label={label ?? 'Funktionsgraph'} data-testid="function-plot">
       <rect x={0} y={0} width={W} height={H} fill="var(--c-surface)" />
       {xs.map((g) => (
         <line key={`gx${g.v}`} x1={sx(g.v)} x2={sx(g.v)} y1={0} y2={H} stroke="var(--c-line)" strokeWidth={0.6} />
@@ -53,14 +59,14 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
       {ay !== undefined && <line x1={0} x2={W} y1={ay} y2={ay} stroke="var(--c-muted)" strokeWidth={1.1} />}
       {ax !== undefined && <line x1={ax} x2={ax} y1={0} y2={H} stroke="var(--c-muted)" strokeWidth={1.1} />}
       {xs
-        .filter((g) => g.v !== 0)
+        .filter((g) => (g.v !== 0 || spec.bars) && !named(g.v))
         .map((g) => (
           <text key={`tx${g.v}`} x={sx(g.v)} y={(ay ?? H) + 11} fontSize={8.5} textAnchor="middle" fill="var(--c-muted)">
             {g.t}
           </text>
         ))}
       {ys
-        .filter((v) => v !== 0)
+        .filter((v) => v !== 0 && !spec.bareY)
         .map((v) => (
           <text key={`ty${v}`} x={(ax ?? 0) - 3} y={sy(v) + 3} fontSize={8.5} textAnchor="end" fill="var(--c-muted)">
             {String(v).replace('.', ',')}
@@ -77,6 +83,15 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
         <clipPath id={clip}>
           <rect x={0} y={0} width={W} height={H} />
         </clipPath>
+        {spec.areas?.map((a, i) =>
+          (sampled[a.curve]?.segments ?? []).map((seg, k) => {
+            const inside = seg.filter(([x]) => x >= a.from && x <= a.to);
+            if (inside.length < 2) return null;
+            const pts = [[inside[0]![0], 0] as const, ...inside, [inside.at(-1)![0], 0] as const];
+            return <polygon key={`ar${i}-${k}`} points={pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')} fill="var(--c-accent)" opacity={0.28} />;
+          }),
+        )}
+        <Bars spec={spec} sx={sx} sy={sy} />
         {sampled.map(({ curve, segments }, ci) =>
           segments.map((seg, si) => (
             <polyline
@@ -93,11 +108,12 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
           )),
         )}
       </g>
+      <PlotLines spec={spec} sx={sx} sy={sy} />
       {spec.points?.map((p, i) => (
         <g key={`p${i}`}>
           <circle cx={sx(p.x)} cy={sy(p.y)} r={3.4} fill={p.open ? 'var(--c-surface)' : 'var(--c-text)'} stroke="var(--c-text)" strokeWidth={1.3} />
           {p.label && (
-            <text x={sx(p.x) + 5} y={sy(p.y) - 5} fontSize={9} fill="var(--c-text)">
+            <text {...labelAt(p, sx, sy, W)} fontSize={spec.points!.some((q) => q.place) || spec.lines || spec.bars ? 11 : 10} fill="var(--c-text)" stroke="var(--c-surface)" strokeWidth={3} paintOrder="stroke">
               {p.label}
             </text>
           )}

@@ -6,6 +6,7 @@
  */
 import type { LawId, ModuleId, SkillId } from '../ids';
 import type { Latex, NumberSet } from '../math/types';
+import type { Picture } from './picture/types';
 
 /** Variablenbereiche für die Prüfung („x: R+“). Ohne Angabe: reell. */
 export type SheetDomain = Readonly<Record<string, NumberSet>>;
@@ -66,6 +67,8 @@ export type SheetBlock =
   | ({ readonly kind: 'life' } & LifeExample)
   /** Lückenbeispiel: die letzten `hide` Zeilen sind verdeckt und werden einzeln aufgedeckt. */
   | { readonly kind: 'faded'; readonly title: string; readonly task: string; readonly hide: number; readonly steps: readonly SheetStep[]; readonly domain?: SheetDomain }
+  /** Zeichnung mit einem Satz darunter; wird nachgerechnet (picture/verify.ts). */
+  | { readonly kind: 'picture'; readonly picture: Picture }
   | { readonly kind: 'note'; readonly tone: 'tip' | 'warn'; readonly text: string }
   /** Mini-Übung: Frage, Lösung und erwartete Eingabe (`ask`, siehe sheet-answer.ts); `check` wird im Test nachgerechnet. */
   | { readonly kind: 'quiz'; readonly items: readonly QuizItem[] }

@@ -13,18 +13,19 @@ import { powersRootsModule } from '@modules/powers-roots';
 import { numberSystemsModule } from '@modules/number-systems';
 import { stochasticsModule } from '@modules/stochastics';
 import { functionsModule } from '@modules/functions';
+import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p24';
+export const APP_VERSION = '2.0.0-p25';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept
-registry.register(basicsArithmeticModule);
-registry.register(withApplied(powersRootsModule));
-registry.register(withApplied(fractionsTermsModule));
-registry.register(withApplied(equationsModule));
-registry.register(withApplied(stochasticsModule));
-registry.register(numberSystemsModule);
-registry.register(functionsModule);
+registry.register(illustrated(basicsArithmeticModule));
+registry.register(illustrated(withApplied(powersRootsModule)));
+registry.register(illustrated(withApplied(fractionsTermsModule)));
+registry.register(illustrated(withApplied(equationsModule)));
+registry.register(illustrated(withApplied(stochasticsModule)));
+registry.register(illustrated(numberSystemsModule));
+registry.register(illustrated(functionsModule));
 
 const issues = registry.validate();
 if (issues.length) {
