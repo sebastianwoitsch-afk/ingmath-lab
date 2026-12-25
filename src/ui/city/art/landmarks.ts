@@ -1,4 +1,4 @@
-/** Leitgebäude der sechs Viertel (je Zeitalter eines) und die sechs Rathäuser. */
+/** Leitgebäude der sieben Viertel (je Zeitalter eines) und die sechs Rathäuser. */
 import { Iso, shade, type Shape } from './iso';
 
 type Draw = (i: Iso) => void;
@@ -440,6 +440,63 @@ const POST: readonly Draw[] = [
   },
 ];
 
+/** Altstadt: Häuser, in denen man rechnen lernt. */
+const OLD_TOWN: readonly Draw[] = [
+  (i) => {
+    i.box(-16, -13, 0, 30, 24, 13, SAND);
+    i.box(-17, -14, 13, 32, 26, 2, '#c49356');
+    i.onLeft(-5, 11, 0, 8, 9, '#7d5430');
+    i.box(-12, -10, 15, 14, 12, 8, '#e0bb82');
+    for (const [x, y] of [[-12, 19], [-6, 21], [0, 20], [7, 21], [13, 18]] as const) i.disc([x, y, 0], 2.4, 1.6, '#8c7a5e');
+  },
+  (i) => {
+    i.box(-23, -15, 0, 46, 32, 3, '#d6ccb8');
+    i.box(-13, -9, 3, 26, 16, 15, '#e9dfca');
+    columns(i, -18, 13, 36, 3, 17, 6);
+    i.box(-21, -13, 20, 42, 29, 2.4, '#efe5cf');
+    i.gable(-21, -13, 22.4, 42, 29, 8, '#c9683f', '#efe5cf');
+    i.disc([0, 16, 26], 2.6, 2.6, '#f2c14e');
+  },
+  (i) => {
+    i.box(-17, -14, 0, 34, 27, 17, '#ebd3a2');
+    for (const x of [-13, -3, 7]) i.onLeft(x, 13, 3, 6, 9, '#2f7f8a');
+    i.onRight(17, -6, 0, 8, 11, '#8a4f2e');
+    i.box(-18, -15, 17, 36, 29, 2, '#f4e3bd');
+    i.dome(-4, -1, 19, 10, '#d08a34', 0.85);
+    i.tube(13, -10, 17, 2.4, 14, '#f0dcb0');
+    i.dome(13, -10, 31, 3, '#2f9c95');
+  },
+  (i) => {
+    i.box(-20, -13, 0, 40, 25, 18, '#f0e2c2');
+    windows(i, -20, -13, 40, 25, 18, 2, 5, 3, '#9fc0d6');
+    i.gable(-20, -13, 18, 40, 25, 13, '#8a4b3c', '#f0e2c2');
+    i.onLeft(-4, 12, 0, 8, 11, '#6b4630');
+    i.box(-3, -3, 28, 6, 6, 9, '#e3d2ab');
+    i.disc([0, 3, 32], 1.8, 2.4, '#d9a441');
+    i.hip(-3, -3, 37, 6, 6, 7, '#5f3a30');
+  },
+  (i) => {
+    i.box(-23, -13, 0, 46, 26, 24, BRICK);
+    windows(i, -23, -13, 46, 26, 24, 3, 7, 3, '#f0d79a');
+    i.box(-24, -14, 24, 48, 28, 2, '#e0cfb8');
+    i.hip(-22, -12, 26, 44, 24, 8, '#5d5a5c', 0);
+    i.box(-6, 12, 0, 12, 5, 28, '#c97558');
+    i.onLeft(-3.5, 17, 0, 7, 11, '#4a342c');
+    i.disc([0, 17, 22], 3, 3, '#fff8e8');
+    i.line([[0, 17, 22], [0, 17, 24.2]], '#33302a', 0.9);
+  },
+  (i) => {
+    i.box(-21, -14, 0, 42, 28, 4, '#dfe8ee');
+    i.box(-18, -12, 4, 22, 22, 22, GLASS);
+    windows(i, -18, -12, 22, 22, 26, 4, 4, 4, '#e9f7ff');
+    i.box(4, -8, 4, 15, 18, 12, '#f2a65a');
+    i.box(6, -6, 16, 11, 14, 8, '#7fcf8d');
+    i.box(-19, -13, 26, 24, 24, 1.6, '#f2f6f8');
+    i.poly([[-15, -9, 28], [0, -9, 28], [0, 5, 28], [-15, 5, 28]], '#2c4f74');
+    i.onLeft(8, 10, 5, 7, 8, '#4a5a68');
+  },
+];
+
 const HALLS: readonly Draw[] = [
   (i) => {
     i.box(-22, -22, 0, 44, 44, 8, SAND);
@@ -513,7 +570,7 @@ const HALLS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST };
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

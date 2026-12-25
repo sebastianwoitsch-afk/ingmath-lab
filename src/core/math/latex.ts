@@ -143,7 +143,8 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
       for (let i = 1; i < args.length; i++) {
         const f = args[i]!;
         const pf = print(f);
-        const sep = implicitOk(args[i - 1]!, f) ? '' : pf.prec < P.mul ? '' : '\\cdot ';
+        // Zahl mal negative Zahl: 6·(−3) mit Malpunkt, sonst liest es sich wie minus
+        const sep = implicitOk(args[i - 1]!, f) ? '' : pf.prec < P.mul && !(isNum(f) && isNum(args[i - 1]!)) ? '' : '\\cdot ';
         s += sep + wrap(pf, P.mul + 0.1);
       }
       return { s, prec: P.mul };
@@ -207,6 +208,8 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
 function negativeLeadProduct(args: readonly ExprNode[]): ExprNode | undefined {
   const first = args[0];
   if (!first || args.length < 2) return undefined;
+  // (−3)·(−6): beide Klammern bleiben stehen
+  if (isNum(first) && isNum(args[1]!) && args[1].value.num < 0) return undefined;
   const lead = negativeLead(first);
   if (!lead) return undefined;
   const rest = args.slice(1);

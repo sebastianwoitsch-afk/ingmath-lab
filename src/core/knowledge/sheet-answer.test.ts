@@ -12,7 +12,7 @@ const run = (src: string, input: string, q = '') => checkAnswer(ask(src), ask(sr
 
 describe('Alle Mini-Übungen', () => {
   it('jede Frage hat eine geprüfte Eingabe', () => {
-    expect(items).toHaveLength(195);
+    expect(items).toHaveLength(219);
     for (const { id, q } of items) {
       const a = parseAsk(q.ask!);
       if (a.kind === 'pick') {
@@ -71,7 +71,7 @@ describe('Alle Mini-Übungen', () => {
       for (const p of a.parts) if (!same(p.want)) open.push(`${id}: ${p.want} ↔ ${q.answer}`);
     }
     // von Hand verglichen: Schreibweisen mit ±, Punkten (x | y), Prozent und →
-    expect(open.map((x) => x.split(':')[0])).toEqual(['eq/quadratic 1', 'eq/quadratic 1', 'st/normal 4', 'fn/linear-quadratic 2', 'fn/linear-quadratic 2', 'fn/linear-quadratic 3', 'fn/linear-quadratic 3', 'fn/transformations 2', 'fn/transformations 2', 'fn/transformations 3', 'fn/transformations 3', 'fn/limits 4']);
+    expect(open.map((x) => x.split(':')[0])).toEqual(['gr/percent 1', 'eq/quadratic 1', 'eq/quadratic 1', 'st/normal 4', 'fn/linear-quadratic 2', 'fn/linear-quadratic 2', 'fn/linear-quadratic 3', 'fn/linear-quadratic 3', 'fn/transformations 2', 'fn/transformations 2', 'fn/transformations 3', 'fn/transformations 3', 'fn/limits 4']);
   });
 });
 

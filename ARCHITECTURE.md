@@ -572,3 +572,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Kurze Wege im Bug-Hunt:** Auf Stufe 1 und 2 genügen drei Zeilen, sonst sind es mindestens vier.
 - **Prüfung:** `modules/levels.test.ts` prüft für jeden Typ, dass benachbarte Stufen sich unterscheiden (höchstens 35 % gleich, mindestens 50 % neu), dass es mindestens 20 verschiedene Aufgaben gibt und dass kein LaTeX im Fließtext steht. Das gilt auch für alle künftigen Typen. Im Browser `qa/levels.py`.
 
+### Nachtrag 2.0.0-p23: Grundrechnen
+
+- **Modul `modules/basics-arithmetic` (Kürzel `gr`):** zehn Skills G1–G10, 21 Aufgabentypen, 12 Wissenskarten R1–R12, vier Themenkarten, 13 Fehlermuster. Steht in der Kursreihenfolge vorn. Kein Skill eines anderen Bereichs setzt einen davon voraus; bei bestehenden Nutzern landen alle über `reconcileContent` auf „Test“.
+- **Aufgaben:** Vorzeichen und Rechenreihenfolge laufen Zeile für Zeile über `GR_RULES` (Vorzeichen, Klammer, Hochzahl, Punkt, Strich). Alles andere fragt mit `askCore` nach Werten. Startterme mit „minus minus“ entstehen als Baum, weil der Parser sie sofort zusammenfasst.
+- **Kern:** `toLatex` schreibt Zahl mal negative Zahl mit Malpunkt und lässt bei (−3)·(−6) beide Klammern stehen. Im Bug-Hunt des Moduls steht der Fehler als Rechnung da (`tidyStructure`), nicht nur sein Ergebnis.
+- **Rechenstadt:** Viertel „Altstadt“ südlich der Karte (Höhe 546 statt 410), sechs Leitgebäude, drei Bewohner, 13 Nebelwesen, geschenktes Schema „Über ein Prozent“.
+

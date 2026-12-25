@@ -24,7 +24,7 @@ describe('Rechenstadt mit den echten Inhalten', () => {
       expect(DISTRICTS.some((d) => d.id === s.district), s.id).toBe(true);
       lanes.set(s.lane, (lanes.get(s.lane) ?? 0) + 1);
     }
-    expect(lanes.size).toBe(32);
+    expect(lanes.size).toBe(36);
     expect(Math.max(...lanes.values())).toBeLessThanOrEqual(7);
     // Lernreihenfolge: Voraussetzungen zuerst – sonst wäre die Startstadt zu klein
     const pos = new Map(world.skills.map((s, i) => [s.id, i]));
@@ -84,12 +84,12 @@ describe('Grafiken', () => {
       for (let l = 1; l <= 5; l++) sets.push(houseShapes(l, a.id));
       for (const d of DISTRICTS) sets.push(landmarkShapes(d.id, a.id));
     }
-    expect(sets).toHaveLength(3 + 6 + 30 + 36);
+    expect(sets).toHaveLength(3 + 6 + 30 + 42);
     for (const s of sets) {
       expect(s.length).toBeGreaterThan(3);
       for (const p of s) expect(p.d).not.toMatch(/NaN|undefined|Infinity/);
     }
     // jedes Leitgebäude ist ein eigenes Bild
-    expect(new Set(DISTRICTS.flatMap((d) => AGES.map((a) => JSON.stringify(landmarkShapes(d.id, a.id))))).size).toBe(36);
+    expect(new Set(DISTRICTS.flatMap((d) => AGES.map((a) => JSON.stringify(landmarkShapes(d.id, a.id))))).size).toBe(42);
   });
 });

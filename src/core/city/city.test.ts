@@ -315,9 +315,9 @@ describe('Woche und Meilensteine', () => {
 });
 
 describe('Texte', () => {
-  it('sechs Viertel mit je sechs Leitgebäuden, Szenen mit höchstens drei Sätzen', () => {
-    expect(C.DISTRICTS).toHaveLength(6);
-    expect(new Set(C.DISTRICTS.flatMap((d) => d.landmarks)).size).toBe(36);
+  it('sieben Viertel mit je sechs Leitgebäuden, Szenen mit höchstens drei Sätzen', () => {
+    expect(C.DISTRICTS).toHaveLength(7);
+    expect(new Set(C.DISTRICTS.flatMap((d) => d.landmarks)).size).toBe(42);
     for (const s of C.SCENES) for (const l of s.lines) expect(l.text.replace(/„[^“]*“/g, '').split(/[.!?](?:\s|$)/).filter((x) => x.trim()).length, l.text).toBeLessThanOrEqual(3);
     for (let a = 1; a <= 5; a++) expect(C.sceneById(`age-${a}`)).toBeDefined();
   });

@@ -36,7 +36,7 @@ async def main():
             c = await city(page); check(bool(c.get('creatures')) and c.get('party'), 'Wesen eingezogen, Fest vermerkt', list(c['creatures']))
             # Bestiarium
             await page.get_by_test_id('open-bestiary').click(); await page.wait_for_timeout(400); await shot(page, f'{theme}-03-bestiarium'); await width_ok(page, 'Bestiarium')
-            n = await page.locator('[data-creature]').count(); check(n == 128, 'alle 128 Seiten', n)
+            n = await page.locator('[data-creature]').count(); check(n == 141, 'alle 141 Seiten', n)
             here = list(c['creatures'])[0]
             await page.locator('[data-state="unknown"]').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-04-unbekannt'); await page.go_back(); await page.wait_for_timeout(300)
             await page.get_by_test_id('creature-here').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-05-wesen')
@@ -53,7 +53,7 @@ async def main():
             await page.get_by_role('button', name='Zurück in die Stadt').click(); await page.wait_for_timeout(500); await leave_scenes(page)
             # Archiv und Schema
             await page.get_by_test_id('open-archive').click(); await page.wait_for_timeout(400); await leave_scenes(page); await shot(page, f'{theme}-09-archiv'); await width_ok(page, 'Archiv')
-            check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 32, '32 Schemata')
+            check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 33, '33 Schemata')
             await page.get_by_test_id('archive-denominators').get_by_role('button').click(); await page.wait_for_timeout(300)
             for k, v in dict(a='1', b='6', op='+', c='3', d='4').items(): await page.locator(f'[data-field="{k}"]').fill(v)
             await shot(page, f'{theme}-10-schema'); await page.get_by_role('button', name='Los geht').click(); await page.wait_for_timeout(200)

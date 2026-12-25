@@ -12,6 +12,10 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'gr/numbers': [wiki('Operatorrangfolge (Punkt vor Strich)', 'Operatorrangfolge'), wiki('Größter gemeinsamer Teiler', 'Gr%C3%B6%C3%9Fter_gemeinsamer_Teiler')],
+  'gr/decimals': [wiki('Rundung', 'Rundung')],
+  'gr/percent': [wiki('Prozent', 'Prozent'), wiki('Dreisatz', 'Dreisatz')],
+  'gr/units': [wiki('Vorsätze für Maßeinheiten', 'Vors%C3%A4tze_f%C3%BCr_Ma%C3%9Feinheiten')],
   'pr/powers': [serlo('Potenzen und Wurzeln, Übersicht', '16392/potenzen-und-wurzeln')],
   'pr/roots': [serlo('Potenzen und Wurzeln, Übersicht', '16392/potenzen-und-wurzeln')],
   'pr/logarithm': [serlo('Logarithmen, Rechenregeln', '43367/2-logarithmen'), serlo('Aufgaben zum Rechnen mit Logarithmen', '23768/aufgaben-zum-rechnen-mit-logarithmen')],

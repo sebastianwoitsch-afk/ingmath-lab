@@ -114,7 +114,7 @@ describe('Lexikon: Funktionen', () => {
   it('Suche findet Begriffe, Suchwörter und Symbole', () => {
     expect(searchEntries('Asymp').length).toBeGreaterThanOrEqual(0);
     expect(searchEntries('Hauptnenner')[0]?.id).toBe('fr.common-denominator');
-    expect(searchEntries('kgV')[0]?.id).toBe('fr.common-denominator');
+    expect(searchEntries('kgV').slice(0, 2).map((e) => e.id)).toEqual(['gr.lcm', 'fr.common-denominator']);
     expect(searchEntries('\\in').map((e) => e.id)).toContain('core.element');
     expect(searchEntries('∈').map((e) => e.id)).toEqual(['core.element']);
     expect(searchEntries('ℝ').map((e) => e.id)).toEqual(['core.reals']);

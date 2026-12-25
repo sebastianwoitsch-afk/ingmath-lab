@@ -57,6 +57,14 @@ describe('Schemata allgemein', () => {
 });
 
 describe('Werkstatt, Energie, Brücken', () => {
+  it('Über ein Prozent: jede der drei Größen lässt sich finden', () => {
+    expect(run('one-percent', { w: 204, p: 85 }).result).toBe('Grundwert: 240');
+    expect(run('one-percent', { g: 240, p: 15 }).result).toBe('Prozentwert: 36');
+    expect(run('one-percent', { w: 36, g: 240 }).result).toBe('Prozentsatz: 15 %');
+    expect(problem('one-percent', { w: 1 })).toContain('genau zwei');
+    expect(problem('one-percent', { w: 1, g: 2, p: 50 })).toContain('genau zwei');
+    expect(problem('one-percent', { w: 1, p: 0 })).toContain('0 Prozent');
+  });
   it('Kehrwert nehmen', () => {
     expect(run('flip', { a: 5, b: 6, c: 3, d: 4 }).result).toBe('\\(\\frac{10}{9}\\)');
     expect(run('flip', { a: 5, b: 2, c: 6 }).result).toBe('\\(\\frac{5}{12}\\)');

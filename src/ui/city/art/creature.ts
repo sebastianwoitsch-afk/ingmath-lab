@@ -11,6 +11,7 @@ const PALETTE: Readonly<Record<string, readonly [body: string, dark: string, bel
   eq: ['#6bbfd6', '#1f6a80', '#dbf3fa'],
   fn: ['#7fcf8d', '#2d7340', '#e0f6e4'],
   st: ['#f08a8a', '#8f3030', '#fce1e1'],
+  gr: ['#b7a58a', '#5f4d33', '#f1e8d8'],
   ns: ['#e6cf5f', '#7d6a12', '#fbf5d3'],
 };
 

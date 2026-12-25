@@ -1,7 +1,7 @@
 /**
  * Rechenschemata: feste Rechenwege, die Feld für Feld führen. Zahlen kommen aus der Aufgabe,
  * jeder Zwischenschritt wird nachgerechnet. Unten steht immer der schnellere Weg.
- * Hier stehen die ersten 14, die übrigen in scheme-algebra, scheme-functions und scheme-data.
+ * Hier stehen die ersten 15, die übrigen in scheme-algebra, scheme-functions und scheme-data.
  */
 import { ALGEBRA } from './scheme-algebra';
 import { DATA } from './scheme-data';
@@ -17,7 +17,47 @@ const sys = (v: Raw): { rows: number[][]; three: boolean } => {
 
 const DIGITS = '0123456789ABCDEF';
 
+/** Prozentrechnung: Genau eine der drei Größen fehlt. */
+const lacks = (v: Raw): string => ['w', 'g', 'p'].filter((k) => parseNumber(v[k] ?? '') === undefined).join('');
+
 const BASIC: readonly Scheme[] = [
+  {
+    id: 'one-percent',
+    title: 'Über ein Prozent',
+    icon: '🏷️',
+    district: 'gr',
+    price: 0,
+    works: 'jeder Prozentaufgabe mit einer unbekannten Größe',
+    drawback: 'ein Schritt mehr als mit dem Faktor',
+    faster: 'Schneller geht es mit dem Faktor: 15 % Rabatt heißt mal 0,85, rückwärts durch 0,85.',
+    skills: ['gr.percent', 'gr.fraction-percent'],
+    form: 'Prozentwert, Grundwert, Prozentsatz: zwei davon eintragen, das Gesuchte bleibt leer',
+    inputs: [
+      { key: 'w', label: 'Prozentwert (der Teil)', example: '204', empty: '?', text: true },
+      { key: 'g', label: 'Grundwert (das Ganze)', example: '', empty: '?', text: true },
+      { key: 'p', label: 'Prozentsatz (ohne %)', example: '85', empty: '?', text: true },
+    ],
+    problem(v) {
+      const open = lacks(v);
+      if (open.length !== 1) return 'Trag genau zwei Zahlen ein und lass das Gesuchte leer.';
+      if (open === 'g' && N(v, 'p') === 0) return 'Mit 0 Prozent lässt sich das Ganze nicht bestimmen.';
+      if (open === 'p' && N(v, 'g') === 0) return 'Das Ganze darf nicht 0 sein.';
+      return undefined;
+    },
+    next(v, done) {
+      const [w, g, p] = [N(v, 'w'), N(v, 'g'), N(v, 'p')];
+      const open = lacks(v);
+      if (open === 'g')
+        return line([{ ask: `Ein Prozent: ${show(w)} : ${show(p)}`, want: w / p, tip: 'Der Teil sind so viele Prozent, also durch diese Zahl teilen.' }, { ask: `Hundert Prozent: ${show(w / p)} · 100`, want: (w / p) * 100 }], done.length);
+      const one = { ask: `Ein Prozent vom Ganzen: ${show(g)} : 100`, want: g / 100, tip: 'Komma zwei Stellen nach links.' };
+      return line([one, open === 'w' ? { ask: `${show(p)} Prozent: ${show(g / 100)} · ${show(p)}`, want: (g / 100) * p } : { ask: `Wie viele Prozent stecken im Teil? ${show(w)} : ${show(g / 100)}`, want: w / (g / 100) }], done.length);
+    },
+    result(v) {
+      const [w, g, p] = [N(v, 'w'), N(v, 'g'), N(v, 'p')];
+      const open = lacks(v);
+      return open === 'g' ? `Grundwert: ${show((w / p) * 100)}` : open === 'w' ? `Prozentwert: ${show((g * p) / 100)}` : `Prozentsatz: ${show((w / g) * 100)} %`;
+    },
+  },
   {
     id: 'denominators',
     title: 'Alle Nenner malnehmen',

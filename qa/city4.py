@@ -17,7 +17,7 @@ async def main():
             await fresh(page, rows=rows); await stadt(page); await page.get_by_role('button', name='Stadt gründen').click(); await page.wait_for_timeout(900); await scenes(page)
             seen = (await city(page))['seen']
             await fresh(page, city={'coins': 400000, 'seen': seen}); await stadt(page); await scenes(page)
-            c = await city(page); check(len(c.get('residents', {})) == 18, 'alle Bewohner eingezogen', len(c.get('residents', {})))
+            c = await city(page); check(len(c.get('residents', {})) == 21, 'alle Bewohner eingezogen', len(c.get('residents', {})))
             await shot(page, f'{theme}-01-karte'); await page.get_by_test_id('open-bank').scroll_into_view_if_needed(); await shot(page, f'{theme}-02-kacheln'); await width_ok(page, 'Stadt')
             # Bank
             await tap(page, 'open-bank'); await scenes(page); await tap(page, 'rate-compound')

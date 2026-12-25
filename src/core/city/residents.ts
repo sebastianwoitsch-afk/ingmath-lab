@@ -1,4 +1,4 @@
-/** Bewohner: 18 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+/** Bewohner: 21 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
 import { addStock, decorById } from './design';
 import { cityHour, isResting } from './income';
 import { RESIDENT_SHARE } from './prices';
@@ -82,6 +82,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('ns-mara', 2, 'Mara Prüfziffer', 'Postmeisterin', 'Eine Ziffer mehr auf dem Umschlag, und ich merke jeden Tippfehler. Fast jeden.',
     w('Einen Wegweiser zum Schalter für verlorene Sendungen.', 3, 'signpost', 'In Maras Regal liegt ein einziger Brief, der nie ankam. Zwei Ziffern waren vertauscht. Seitdem gibt es die Prüfziffer.'),
     w('Einen Park für die Brieftauben im Ruhestand.', 6, 'park', 'Die Tauben sitzen in Achterreihen auf dem Pavillon. Mara schwört, sie hätten das von selbst angefangen.')),
+  r('gr-karl', 0, 'Karl Minus', 'Kellermeister', 'Mein Keller liegt bei minus drei. Zwei Treppen tiefer, und ich friere schon beim Rechnen.',
+    w('Eine Laterne für die Treppe unter null.', 2, 'lantern', 'Karl schreibt Schulden mit roter Kreide an die Wand. Wischt er eine weg, ist er reicher. „Minus minus“, sagt er und grinst.'),
+    w('Eine Bank ganz oben, bei plus eins.', 2, 'bench', 'Auf der Bank rechnet Karl nach, wie viele Stufen es bis zum tiefsten Fass sind. Die Null zählt er nie mit, seine Knie schon.')),
+  r('gr-berta', 1, 'Berta Hundert', 'Krämerin', 'Zehn Prozent mehr, zehn Prozent weniger, und schon fehlt mir ein Pfennig. Wo ist der nur geblieben?',
+    w('Einen Wegweiser zu meinem Laden.', 3, 'signpost', 'Berta hat den Pfennig gefunden. Er steckte im zweiten Rabatt, der auf den höheren Preis ging.'),
+    w('Ein Blumenbeet, genau ein Hundertstel vom Marktplatz.', 4, 'flowers', 'Das Beet ist winzig, aber Berta kennt seinen Anteil auswendig. Ein Prozent Rosen, neunundneunzig Prozent Pflaster.')),
+  r('gr-theo', 2, 'Theo Dreisatz', 'Baumeister', 'Drei Maurer, acht Tage. Sechs Maurer, vier Tage. Hundert Maurer, keiner kommt mehr durchs Tor.',
+    w('Eine Hecke, damit nicht jeder über die Baustelle läuft.', 4, 'hedge', 'Theo stellte einmal wirklich hundert Leute ein. Seitdem weiß er, wo der Dreisatz aufhört und das Gedränge anfängt.'),
+    w('Einen Teich in der Größe von genau einem Ar.', 6, 'pond', 'Zehn Meter mal zehn Meter. Theos Lehrling hatte zehn Quadratmeter ausgehoben. Die Enten warteten sehr geduldig auf den Rest.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

@@ -1,0 +1,38 @@
+import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
+import { coreTargetFormLookup } from '@core/cas/target-forms';
+import { defineGenerator } from '@core/learning/generator/factory';
+import type { ExerciseGenerator } from '@core/learning/types';
+import { GR_BUG_PATTERNS } from '../bugs';
+import { GR } from '../ids';
+import { GR_RULES } from '../rules';
+import { percentChainGen, percentGen, prefixGen, relationGen, ruleOfThreeGen, scientificGen, speedGen, unitGen } from './applied';
+import { convertGen, decimalCalcGen, decimalCompareGen, estimateGen, roundingGen, samePercentGen } from './decimals';
+import { gcdGen, orderBuildGen, orderGen, primeGen, signedAddGen, signedLifeGen, signedMulGen } from './numbers';
+
+export { grNumberPolicy } from './common';
+
+const env = { lawPool: GR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...GR_BUG_PATTERNS], lookup: coreTargetFormLookup };
+
+export const GR_GENERATORS: readonly ExerciseGenerator[] = [
+  signedAddGen,
+  signedMulGen,
+  signedLifeGen,
+  orderGen,
+  orderBuildGen,
+  gcdGen,
+  primeGen,
+  decimalCalcGen,
+  decimalCompareGen,
+  roundingGen,
+  estimateGen,
+  convertGen,
+  samePercentGen,
+  percentGen,
+  percentChainGen,
+  ruleOfThreeGen,
+  relationGen,
+  scientificGen,
+  prefixGen,
+  unitGen,
+  speedGen,
+].map((spec) => defineGenerator({ ...spec, moduleId: GR }, env));

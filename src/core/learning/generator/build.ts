@@ -165,12 +165,14 @@ function buildChoice(core: TaskCore, ctx: BuildContext): BuildResult {
 type Base = Omit<Extract<Exercise, { mode: 'scratchpad' }>, 'mode' | 'start' | 'targetForms' | 'reference'>;
 
 function buildBugHunt(core: TaskCore, ctx: BuildContext, lines: ExprNode[], base: Base): BuildResult {
+  // Reine Zahlenaufgaben: Der Fehler soll als Rechnung dastehen, nicht nur als sein Ergebnis
+  const numbersOnly = ctx.moduleId === ('gr' as ModuleId);
   const candidates: { lines: ExprNode[]; faulty: number; bug: BugPatternId }[] = [];
   for (let i = 1; i < lines.length; i++) {
     for (const pattern of ctx.bugPatterns) {
       for (const m of pattern.mutate(lines[i - 1]!)) {
         // Sachaufgaben: den falschen Ansatz zeigen, nicht nur seine ausgerechnete Zahl
-        const buggy = core.domain.bindings ? tidyStructure(m.result) : tidy(m.result);
+        const buggy = core.domain.bindings || numbersOnly ? tidyStructure(m.result) : tidy(m.result);
         if (!isProvablyWrong(buggy, lines[i - 1]!, core)) continue;
         const cont = solvePath(buggy, ctx.rules).map((s) => s.ast);
         const all = [...lines.slice(0, i), buggy, ...cont].slice(0, 5);

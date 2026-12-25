@@ -5,6 +5,7 @@ import { createStepEngine } from '@core/cas/engine';
 import { CORE_TARGET_FORMS, coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
 import { createRegistry } from '@core/plugin/registry';
+import { basicsArithmeticModule } from '@modules/basics-arithmetic';
 import { equationsModule } from '@modules/equations';
 import { fractionsTermsModule } from '@modules/fractions-terms';
 import { powersRootsModule } from '@modules/powers-roots';
@@ -12,10 +13,11 @@ import { numberSystemsModule } from '@modules/number-systems';
 import { stochasticsModule } from '@modules/stochastics';
 import { functionsModule } from '@modules/functions';
 
-export const APP_VERSION = '2.0.0-p22';
+export const APP_VERSION = '2.0.0-p23';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept
+registry.register(basicsArithmeticModule);
 registry.register(powersRootsModule);
 registry.register(fractionsTermsModule);
 registry.register(equationsModule);

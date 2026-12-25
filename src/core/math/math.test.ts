@@ -75,7 +75,7 @@ describe('LaTeX-Ausgabe', () => {
     expect(toLatex(P(input))).toBe(out);
   });
   it('klammert negative Zahlen in Produkten und Potenzen', () => {
-    expect(toLatex(mul(num(2), num(-3)))).toBe('2\\left(-3\\right)');
+    expect(toLatex(mul(num(2), num(-3)))).toBe('2\\cdot \\left(-3\\right)');
     expect(toLatex(pow(num(-1), num(2)))).toBe('\\left(-1\\right)^{2}');
     expect(toLatex(add(sym('a'), neg(sym('b'))))).toBe('a-b');
     expect(toLatex(pow(num(1, 2), num(2)))).toBe('\\left(\\frac{1}{2}\\right)^{2}');

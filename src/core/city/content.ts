@@ -72,6 +72,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Das Hauptpostamt', 'Der Signalturm', 'Das Archiv der Zeichen'],
     orders: ['Die geheime Nachricht', 'Die Signalkette', 'Der eilige Bote', 'Das neue Zeichenbuch', 'Die Prüfziffer', 'Der Turm am Horizont'],
   },
+  {
+    id: 'gr',
+    name: 'Altstadt',
+    landmarks: ['Zählsteinhaus', 'Säulenhalle der Zahlen', 'Haus der Rechentafeln', 'Alte Rechenschule', 'Volksschule', 'Lernwerkstatt'],
+    projects: ['Die neue Stadtmauer', 'Das Haus der Maße', 'Der große Kornkeller'],
+    orders: ['Das Pflaster am Alten Markt', 'Die Waage im Torhaus', 'Der Brunnen der Handwerker', 'Das Maß aller Ellen', 'Der Keller unter null', 'Die Glocke im Zwölferschlag'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

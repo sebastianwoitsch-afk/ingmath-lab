@@ -24,6 +24,9 @@ const LOOK: Readonly<Record<string, readonly [hat: string, tool: string]>> = {
   'ns-nele': ['short', 'lamp'],
   'ns-anton': ['cap', 'paper'],
   'ns-mara': ['bun', 'letter'],
+  'gr-karl': ['cap', 'lamp'],
+  'gr-berta': ['scarf', 'scale'],
+  'gr-theo': ['helmet', 'paper'],
 };
 
 function Hat({ kind, hair, coat }: { kind: string; hair: string; coat: string }) {
