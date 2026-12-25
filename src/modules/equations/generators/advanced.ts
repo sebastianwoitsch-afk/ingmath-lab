@@ -1,6 +1,6 @@
 /** Phase 8a: Exponentialgleichungen, Gauß 3×3, Polynome mit Horner, Newton, Bisektion, mehrere Beträge, Mengenschreibweise. */
 import { parseLatex } from '@core/cas/adapter/latex-parser';
-import { again, askCore, tx } from '@core/learning/generator/ask';
+import { again, askCore, noOnes, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { CellMistake, DifficultyLevel, TableCell, TaskCore } from '@core/learning/types';
 import * as Q from '@core/math/rational';
@@ -11,7 +11,7 @@ import { hornerDivide } from '../rules/advanced';
 import { ALL, coef, ISOLATED, nonZero, par, plus, signed, type Spec, X } from './common';
 
 const P = parseLatex;
-const m = (s: string) => `\\(${s}\\)`;
+const m = (s: string) => `\\(${noOnes(s)}\\)`;
 const dec = (r: Rational): string => {
   for (let d = 0; d <= 4; d++) {
     if (10 ** d % r.den === 0) {

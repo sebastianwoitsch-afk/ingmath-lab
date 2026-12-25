@@ -8,6 +8,7 @@ import { isKeySpec, KEYPAD_COLUMNS, type KeyAction, type KeySlot, type KeySpec, 
 import { MathStatic } from '../math/MathStatic';
 import type { MathFieldHandle } from '../math/MathField';
 import { useKnowledgeNav } from '../knowledge/nav';
+import { guardTap } from './tap-guard';
 
 export interface KeypadActions {
   readonly onClone?: () => void;
@@ -37,6 +38,7 @@ const press =
   (fn: () => void, haptics: boolean) =>
   (e: PointerEvent): void => {
     e.preventDefault();
+    guardTap(e.nativeEvent);
     if (haptics) navigator.vibrate?.(8);
     fn();
   };

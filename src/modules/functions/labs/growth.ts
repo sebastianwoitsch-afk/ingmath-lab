@@ -2,6 +2,9 @@
  * Lab „Wachstum“: exponentiell a·e^{kt}, beschränkt S − (S − a)e^{−kt} und logistisch S/(1 + b e^{−kt})
  * im Vergleich. Markiert: Schranke S und – beim exponentiellen Modell – die Verdopplungszeit ln 2 / k.
  */
+import { numR } from '@core/math/ast';
+import { toLatex } from '@core/math/latex';
+import { rat } from '@core/math/rational';
 import { parseLatex } from '@core/cas/adapter/latex-parser';
 import type { LabModel } from '@core/plugin/lab';
 import { asLatex } from '@core/math/types';
@@ -17,8 +20,8 @@ const MODELS = ['exponentiell', 'beschränkt', 'logistisch'] as const;
 function curve(model: number, a: number, k: number, S: number, v = 'x'): string {
   if (model === 0) return `${a === 1 ? '' : `${a}\\cdot `}e^{${kTex(k)}${v}}`;
   if (model === 1) return `${S}-${S - a}\\cdot e^{-${kTex(k)}${v}}`;
-  const b = S / a - 1;
-  return `\\frac{${S}}{1+${fmt(b).replace(',', '{,}')}\\cdot e^{-${kTex(k)}${v}}}`;
+  const b = toLatex(numR(rat(S - a, a)));
+  return `\\frac{${S}}{1+${b}\\cdot e^{-${kTex(k)}${v}}}`;
 }
 function value(model: number, a: number, k: number, S: number, t: number): number {
   if (model === 0) return a * Math.exp(k * t);
@@ -30,6 +33,7 @@ export const growthLab: LabModel<K> = {
   id: fnLab('growth'),
   moduleId: FN,
   title: 'Wachstum',
+  decimals: true,
   skills: [fnSkill('growth'), fnSkill('bounded-growth'), fnSkill('exp')],
   params: [
     { key: 'model', label: 'Modell (0 exponentiell, 1 beschränkt, 2 logistisch)', min: 0, max: 2, step: 1, initial: 0 },
@@ -56,17 +60,17 @@ export const growthLab: LabModel<K> = {
     const T = Math.log(2) / kk;
     const text =
       md === 0
-        ? `Verdopplungszeit ln 2 / k = ${fmt(T)} – von ${a} auf ${2 * a} auf ${4 * a} …`
+        ? `Verdopplungszeit ln 2 / k ≈ ${fmt(T)} – von ${a} auf ${2 * a} auf ${4 * a} …`
         : md === 1
           ? `Zunahme ∝ Abstand zur Schranke: am Anfang ${fmt(kk * (S - a))} pro Zeiteinheit, dann immer weniger`
           : `S-Kurve: am steilsten bei f = S/2 = ${fmt(S / 2)}`;
     const half = md === 2 ? Math.log(S / a - 1) / kk : undefined;
     return {
       width: 360,
-      height: 44,
+      height: 54,
       shapes: [
         { type: 'label', x: 180, y: 14, text: `${MODELS[md]}`, role: 'factor-a' },
-        { type: 'label', x: 180, y: 34, text, role: 'result' },
+        { type: 'label', x: 180, y: 36, text, role: 'result' },
       ],
       plot: {
         curves: [{ latex: asLatex(curve(md, a, kk, S)), tone: 'main', label: 'f' }],

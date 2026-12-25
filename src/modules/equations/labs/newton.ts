@@ -67,7 +67,7 @@ export const newtonLab: LabModel<K> = {
           shapes.push({ type: 'segment', x1: X(x), y1: Y(0), x2: X(x), y2: Y(y), role: 'muted' });
           shapes.push({ type: 'segment', x1: X(x), y1: Y(y), x2: X(nx), y2: Y(0), role: 'exponent' });
         }
-        rows.push(`x${k + 1} = ${fmt(nx)}`);
+        rows.push(`x${k + 1} ≈ ${fmt(nx)}`);
         x = nx;
       }
     } else {

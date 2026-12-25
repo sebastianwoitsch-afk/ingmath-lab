@@ -387,7 +387,7 @@ export const limitInfinityGen: Spec = {
     const lessDeg = rng.chance(0.3);
     const [p, q] = [nonZero(rng, -9, 9), rng.int(1, 9)];
     // Stufe 3: Potenzen in wechselnder Reihenfolge, Grad 3
-    const body = d >= 3 ? `\\frac{${q}${plus(p)}x${lessDeg ? '' : `${a > 0 ? '+' : ''}${a}x^3`}${lessDeg ? `${a > 0 ? '+' : ''}${a}x^2` : ''}}{${p}x^2${b > 0 ? '+' : ''}${b}x^3}` : lessDeg ? `\\frac{${a}x${plus(rng.int(-5, 5))}}{${b}x^2${plus(nonZero(rng, -5, 5))}}` : `\\frac{${a}x^2${plus(rng.int(-5, 5))}x}{${b}x^2${plus(nonZero(rng, -9, 9))}}`;
+    const body = d >= 3 ? `\\frac{${q}${plus(p)}x${lessDeg ? '' : `${a > 0 ? '+' : ''}${a}x^3`}${lessDeg ? `${a > 0 ? '+' : ''}${a}x^2` : ''}}{${p}x^2${b > 0 ? '+' : ''}${b}x^3}` : lessDeg ? `\\frac{${a}x${plus(rng.int(-5, 5))}}{${b}x^2${plus(nonZero(rng, -5, 5))}}` : `\\frac{${a}x^2${plus(nonZero(rng, -5, 5))}x}{${b}x^2${plus(nonZero(rng, -9, 9))}}`;
     const val = lessDeg ? Q.ZERO : Q.rat(a, b);
     return {
       start: sym('f'),
@@ -542,7 +542,7 @@ export const isContinuousGen: Spec = {
         question: `Ist f an der Stelle ${m(`x_0=${x0}`)} stetig?`,
         options: shuffle(rng, [
           { text: `Ja, links- und rechtsseitiger Grenzwert sind beide ${lv}`, correct: ok, feedback: ok ? `Richtig: ${left.replace('x^2', `${x0}²`)} = ${lv} und f(${x0}) = ${lv + jump}.` : `Links ergibt sich ${lv}, rechts aber ${lv + jump}.` },
-          ...(ok ? [{ text: `Nein, links ${lv}, rechts ${lv + 1}`, correct: false, feedback: `Rechts ergibt sich 2·${x0} ${plus(t)} = ${lv} – kein Sprung.` }] : [{ text: `Nein, links ${lv}, rechts ${lv + jump} – ein Sprung der Höhe ${Math.abs(jump)}`, correct: true, feedback: 'Richtig: Die beiden Teile treffen sich nicht – Sprungstelle.' }]),
+          ...(ok ? [{ text: `Nein, links ${lv}, rechts ${lv + 1}`, correct: false, feedback: `Rechts ergibt sich 2·${x0}${t === 0 ? '' : ` ${t < 0 ? '−' : '+'} ${Math.abs(t)}`} = ${lv} – kein Sprung.` }] : [{ text: `Nein, links ${lv}, rechts ${lv + jump} – ein Sprung der Höhe ${Math.abs(jump)}`, correct: true, feedback: 'Richtig: Die beiden Teile treffen sich nicht – Sprungstelle.' }]),
           { text: 'Ja, weil beide Teilfunktionen stetig sind', correct: false, feedback: 'Stetige Teile reichen nicht: An der Nahtstelle müssen sie denselben Wert haben.' },
         ]),
         explanation: 'Stetig an x₀ ⇔ linksseitiger Grenzwert = rechtsseitiger Grenzwert = f(x₀).',

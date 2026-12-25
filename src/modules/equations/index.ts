@@ -50,6 +50,12 @@ export const equationsModule: ModulePlugin = {
   solvers: EQ_SOLVERS,
   glossary: EQ_GLOSSARY,
   calculator: EQ_CALCULATOR,
+  bugLaws: {
+    'eq/pq-sign-of-q': 'eq/pq',
+    'eq/denominator-skips-term': 'eq/multiply-both',
+    'eq/newton-sign': 'eq/newton-bisection',
+    'eq/interval-bracket': 'fn/domain-range',
+  },
 };
 
 export { EQ_SKILLS };

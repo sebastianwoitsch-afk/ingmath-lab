@@ -123,7 +123,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: '\\(\\alpha = 0{,}05\\)',
     related: ['significance', 'error-1'],
     skills: ['st.test-table', 'st.test-errors'],
-    cards: ['T1'],
+    cards: ['TE1'],
   },
   {
     id: 'beta',
@@ -136,7 +136,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: 'Alternativtest: \\(\\beta = P_{p=0{,}3}(X \\notin K)\\)',
     related: ['error-2', 'alpha'],
     skills: ['st.test-errors'],
-    cards: ['T2'],
+    cards: ['TE2'],
   },
   {
     id: 'lambda',
@@ -162,7 +162,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: '\\(H_0\\colon p \\le 0{,}1\\) gegen \\(H_1\\colon p > 0{,}1\\)',
     related: ['null-hypothesis'],
     skills: ['st.hypotheses'],
-    cards: ['T1'],
+    cards: ['TE1'],
   },
   {
     id: 'binom',
@@ -356,7 +356,7 @@ export const ST_GLOSSARY = glossary(ST, [
     confusion: '\\(P_B(A)\\) und \\(P_A(B)\\) sind meist verschieden.',
     related: ['bayes', 'core.given', 'fourfold'],
     skills: ['st.conditional', 'st.bayes'],
-    cards: ['B1'],
+    cards: ['BW1'],
   },
   {
     id: 'bayes',
@@ -376,7 +376,7 @@ export const ST_GLOSSARY = glossary(ST, [
     counterExample: 'Ziehen ohne Zurücklegen: die Züge hängen voneinander ab.',
     related: ['conditional-term'],
     skills: ['st.independence'],
-    cards: ['B5'],
+    cards: ['BW5'],
   },
   {
     id: 'random-variable',
@@ -537,7 +537,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: 'Neues Medikament besser? \\(H_0\\colon p \\le 0{,}6\\), \\(H_1\\colon p > 0{,}6\\)',
     related: ['hypothesis-sign', 'rejection-region', 'test-sides'],
     skills: ['st.hypotheses'],
-    cards: ['T1'],
+    cards: ['TE1'],
     labs: ['st.test'],
   },
   {
@@ -558,7 +558,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: 'Rechtsseitig: \\(K = \\{17; \\ldots; 50\\}\\)',
     related: ['significance', 'test-sides'],
     skills: ['st.test-sigma', 'st.test-table'],
-    cards: ['T1'],
+    cards: ['TE1'],
     labs: ['st.test'],
   },
   {
@@ -579,7 +579,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: 'Ein fairer Würfel wird wegen zufällig vieler Sechsen als gezinkt eingestuft (\\(H_0\\): „fair“).',
     related: ['error-2', 'alpha'],
     skills: ['st.test-errors'],
-    cards: ['T2'],
+    cards: ['TE2'],
   },
   {
     id: 'error-2',
@@ -590,7 +590,7 @@ export const ST_GLOSSARY = glossary(ST, [
     example: '\\(\\beta = P_{p = 0{,}7}(X \\notin K)\\)',
     related: ['error-1', 'beta'],
     skills: ['st.test-errors'],
-    cards: ['T2'],
+    cards: ['TE2'],
   },
   {
     id: 'sample-size',

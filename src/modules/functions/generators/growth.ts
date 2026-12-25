@@ -352,12 +352,12 @@ export const factorToKGen: Spec = {
     ] as const);
     const a = rng.pick([100, 200, 500, 1000]);
     return choiceCore({
-      instruction: `Ein Bestand von ${a} ${p > 0 ? 'wächst' : 'nimmt'} jährlich um ${Math.abs(p)} % ${p > 0 ? '' : 'ab'}.`,
+      instruction: `Ein Bestand von ${a} ${p > 0 ? 'wächst' : 'nimmt'} jährlich um ${Math.abs(p)} %${p > 0 ? '' : ' ab'}.`,
       question: 'Welcher Term beschreibt den Bestand nach t Jahren?',
       options: shuffle(rng, [
         { text: m(`f(t)=${a}\\cdot e^{\\ln(${q})\\cdot t}`), correct: true, feedback: `Richtig: Faktor q = ${q.replace('{,}', ',')} pro Jahr, also k = ln q. Gleichwertig: ${a} · ${q.replace('{,}', ',')}ᵗ.` },
         { text: m(`f(t)=${a}\\cdot e^{${q}t}`), correct: false, feedback: 'Im Exponenten der e-Funktion steht k = ln q, nicht der Faktor q.', bug: fnBug('factor-k-confused') },
-        { text: m(`f(t)=${a}\\cdot ${Math.abs(p)}^{t}`), correct: false, feedback: `Der Faktor ist 1 ${p > 0 ? '+' : '−'} ${Math.abs(p) / 100} = ${q.replace('{,}', ',')}, nicht die Prozentzahl.` },
+        { text: m(`f(t)=${a}\\cdot ${Math.abs(p)}^{t}`), correct: false, feedback: `Der Faktor ist 1 ${p > 0 ? '+' : '−'} ${String(Math.abs(p) / 100).replace('.', ',')} = ${q.replace('{,}', ',')}, nicht die Prozentzahl.` },
         { text: m(`f(t)=${a}${p > 0 ? '+' : '-'}${(a * Math.abs(p)) / 100}\\cdot t`), correct: false, feedback: 'Das wäre lineares Wachstum – bei Prozent pro Jahr wächst der Bestand jedes Jahr um denselben Faktor.' },
       ]),
       explanation: 'Wachstum um p % pro Zeiteinheit: q = 1 + p/100, f(t) = a·qᵗ = a·e^{(ln q)·t}.',

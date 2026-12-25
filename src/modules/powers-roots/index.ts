@@ -51,6 +51,12 @@ export const powersRootsModule: ModulePlugin = {
   solvers: PR_SOLVERS,
   glossary: PR_GLOSSARY,
   calculator: PR_CALCULATOR,
+  bugLaws: {
+    'core/power-product-from-sum': 'pr/same-exponent-product',
+    'pr/coefficient-not-powered': 'pr/same-exponent-product',
+    'pr/zero-exponent-zero': 'pr/zero-exponent',
+    'pr/log-of-one': 'pr/def-log',
+  },
 };
 
 export { PR_SKILLS };

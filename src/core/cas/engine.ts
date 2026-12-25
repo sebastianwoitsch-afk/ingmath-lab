@@ -1,16 +1,17 @@
 /**
  * Fassade der CAS-Schicht: bewertet einen Schmierblatt-Schritt vollständig.
  */
-import { equals, variables } from '../math/ast';
+import { equals, isStatement, variables } from '../math/ast';
 import { complexity } from '../math/complexity';
 import { normalize } from '../math/normalize';
-import type { DomainSpec, ExprNode } from '../math/types';
+import { asLatex, type DomainSpec, type ExprNode } from '../math/types';
 import { detectBugs } from './bugs/detect';
 import { DEFAULT_COUNTEREXAMPLE_POLICY, findCounterexample } from './counterexample/counterexample';
 import { checkEquivalence } from './equivalence';
 import { evaluateSetLine } from './set-line';
 import { evaluateValueStep } from './value-line';
 import { looksLikeSet } from './solve/notation';
+import { onlyRounded, ROUNDED_NOTE } from './solve/rounded';
 import { checkTargetForms, coreTargetFormLookup } from './target-forms';
 import type {
   CasAdapter,
@@ -45,6 +46,10 @@ function appliedRules(prev: ExprNode, cur: ExprNode, rules: readonly RewriteRule
   const target = normalize(cur);
   return rules.filter((r) => r.apply(prev).some((app) => equals(normalize(app.result), target))).map((r) => r.id);
 }
+
+/** Zahl direkt vor einem Zahlenbruch: 2\frac{1}{2} */
+const MIXED_NUMBER = /(?<![\d.,}^])(\d+)\s*(\\frac\{\d+\}\{\d+\})/g;
+const MIXED_NOTE = 'Du meinst eine gemischte Zahl. Ohne Zeichen steht hier aber ein Mal: \\(2\\frac{1}{2}\\) wird als \\(2\\cdot\\frac{1}{2}\\) gelesen. Schreib \\(\\frac{5}{2}\\) oder \\(2+\\frac{1}{2}\\).';
 
 export function createStepEngine(deps: StepEngineDeps): StepEngine {
   const now = deps.now ?? (() => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
@@ -93,6 +98,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
           verdict: 'parse-error',
           targetForm: EMPTY_REPORT,
           progress: { complexity: 0, delta: 0, direction: 'neutral' },
+          ...(/=.*(?:,(?!\d)|;|\\text).*=/.test(req.current.replace(/\{,\}/g, '')) ? { note: 'Mehrere Lösungen verbindest du mit ∨ (oder), zum Beispiel \\(x=2\\lor x=3\\), oder schreibst L = {2; 3}. Bei Gleichungssystemen steht ∧ (und) dazwischen.' } : {}),
           elapsedMs: now() - t0,
         };
       }
@@ -106,8 +112,19 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
       }
 
       const eq = checkEquivalence(prev, cur, { domain: req.domain, adapter: deps.adapter });
+      // „x = −3 ∨ x = 6“ → „x = 6“: Was die Ausgangsgleichung nicht erfüllt, durfte wegfallen
+      if (eq.relation === 'lost-solutions' && req.origin && isStatement(req.origin.ast)) {
+        const whole = checkEquivalence(req.origin.ast, cur, { domain: req.domain, adapter: deps.adapter }).relation;
+        if (whole === 'equivalent' || whole === 'equivalent-restricted') {
+          return { ...base, verdict: 'equivalent', evidence: eq.evidence, targetForm, progress, remark: `Scheinlösung aussortiert. ${(eq.note ?? '').replace(/^Verloren: /, 'Die Ausgangsgleichung erfüllt sie nicht: ')}`.trim(), elapsedMs: now() - t0 };
+        }
+      }
       const verdict: StepVerdict = eq.relation;
-      const extra = { ...(eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
+      // „2½“ heißt hier 2 · ½ – wer die gemischte Zahl meint, soll erfahren, warum es nicht passt
+      const mixed = eq.relation === 'not-equivalent' && req.current.search(MIXED_NUMBER) >= 0 ? deps.adapter.parse(asLatex(req.current.replace(MIXED_NUMBER, '($1+$2)'))) : undefined;
+      const meantMixed = !!mixed?.ok && checkEquivalence(prev, mixed.term.ast, { domain: req.domain }).relation === 'equivalent';
+      const rounded = eq.relation === 'not-equivalent' && !!eq.sets && onlyRounded(eq.sets.before, eq.sets.after);
+      const extra = { ...(rounded ? { note: ROUNDED_NOTE } : meantMixed ? { note: MIXED_NOTE } : eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
       const domainNote =
         eq.relation === 'equivalent-restricted'
           ? { lostPoints: eq.lostPoints, message: eq.note ?? 'Gilt nur eingeschränkt.' }

@@ -1,4 +1,4 @@
-/** Z10–Z14 und T1–T3: Normalverteilung, Näherung, Hypothesentests, Mindestumfang, Exponentialverteilung. */
+/** Z10–Z14 und TE1–TE3: Normalverteilung, Näherung, Hypothesentests, Mindestumfang, Exponentialverteilung. */
 import type { Law } from '@core/knowledge/types';
 import { stBug, stLab, stSkill } from '../ids';
 import { L, law, NONE, R, tex } from './helpers';
@@ -129,7 +129,7 @@ export const NORMAL_LAWS: readonly Law[] = [
   law({
     id: L('significance-test'),
     kind: 'definition',
-    code: 'T1',
+    code: 'TE1',
     title: 'Signifikanztest: Hypothesen und Ablehnungsbereich',
     statement: tex`P(X\ge k)\le\alpha`,
     check: 'none',
@@ -159,7 +159,7 @@ export const NORMAL_LAWS: readonly Law[] = [
   law({
     id: L('test-errors'),
     kind: 'definition',
-    code: 'T2',
+    code: 'TE2',
     title: 'Fehler 1. und 2. Art',
     statement: tex`\alpha=P_{p_0}(X\in K),\quad \beta=P_{p_1}(X\notin K)`,
     check: 'none',
@@ -181,7 +181,7 @@ export const NORMAL_LAWS: readonly Law[] = [
   law({
     id: L('sample-size'),
     kind: 'consequence',
-    code: 'T3',
+    code: 'TE3',
     title: 'Mindeststichprobenumfang',
     statement: tex`1-(1-p)^n\ge P`,
     check: 'none',

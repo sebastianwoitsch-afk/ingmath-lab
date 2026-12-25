@@ -126,21 +126,21 @@ export const EQ_SKILLS: readonly SkillNode[] = [
   // Phase 8a
   node({
     id: s('exp-equations'),
-    title: 'L3 Exponentialgleichungen',
+    title: 'Exponentialgleichungen',
     canDo: 'gleiche Basis, Logarithmieren mit ln, Substitution \\(u=e^x\\)',
     prerequisites: [prSkill('log-laws'), s('substitution'), s('linear')],
     typicalBugs: [b('ln-one-summand'), prBug('log-power-outside')],
   }),
   node({
     id: s('gauss'),
-    title: 'E15 Gauß-Verfahren 3×3',
+    title: 'Gauß-Verfahren 3×3',
     canDo: 'Stufenform herstellen, rückwärts einsetzen; keine oder unendlich viele Lösungen erkennen',
     prerequisites: [s('system')],
     typicalBugs: [b('gauss-rhs-forgotten'), b('null-row-empty')],
   }),
   node({
     id: s('poly-division'),
-    title: 'E16 Polynomdivision und Horner-Schema',
+    title: 'Polynomdivision und Horner-Schema',
     canDo: 'Nullstelle raten (Teiler des Absolutglieds), mit Horner abspalten, vollständig faktorisieren',
     prerequisites: [s('pq'), frSkill('factor-vieta')],
     typicalBugs: [b('horner-missing-zero'), b('remainder-ignored')],
@@ -148,7 +148,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
   }),
   node({
     id: s('newton'),
-    title: 'E17 Newton-Verfahren (Ing.)',
+    title: 'Newton-Verfahren',
     canDo: '\\(x_{n+1}=x_n-\\frac{f(x_n)}{f\\prime(x_n)}\\), ein bis zwei Schritte',
     prerequisites: [s('poly-division')],
     typicalBugs: [b('newton-sign')],
@@ -157,7 +157,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
   }),
   node({
     id: s('abs-multiple'),
-    title: 'E18 Mehrere Beträge (Ing.)',
+    title: 'Mehrere Beträge',
     canDo: 'Fallunterscheidung an allen Knickstellen, Lösung mit Bereich abgleichen',
     prerequisites: [s('absolute'), s('ineq-absolute')],
     typicalBugs: [b('abs-no-cases'), b('abs-one-case')],
@@ -166,7 +166,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
   }),
   node({
     id: s('set-notation'),
-    title: 'E19 Intervall- und Mengenschreibweise',
+    title: 'Intervall- und Mengenschreibweise',
     canDo: 'Intervalle, Vereinigung und Schnitt, \\(\\{x\\in\\mathbb{R}\\mid\\ldots\\}\\) lesen und schreiben',
     prerequisites: [s('ineq-linear')],
     typicalBugs: [b('interval-bracket')],
@@ -174,7 +174,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
   }),
   node({
     id: s('bisection'),
-    title: 'E20 Bisektionsverfahren (Ing.)',
+    title: 'Bisektionsverfahren',
     canDo: 'Vorzeichenwechsel prüfen, Intervall halbieren, Genauigkeit nach k Schritten',
     prerequisites: [s('set-notation')],
     typicalBugs: [],

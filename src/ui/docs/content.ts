@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p27 · Gesamtprüfung', 'Beim Tippen auf „Prüfen“ wird keine Antwort mehr versehentlich mit angetippt. Dazu kommen genauere Rückmeldungen, zum Beispiel wenn ein Ergebnis nur gerundet ist, durch 0 geteilt wird oder eine Scheinlösung wegfällt.'],
           ['p26 · Doku', 'Überarbeitete Einführung und Dokumentation, mit einem Beispiel für deine ersten fünf Tage.'],
           ['p25 · Bilder', 'Auf jeder Themenkarte sind ein bis drei Zeichnungen, zum Beispiel Bruchstreifen, eine Waage oder ein Graph mit Markierungen.'],
           ['p24 · Anwenden', 'Sachaufgaben in vier Schritten und die Frage „Welches Verfahren passt?“. Ab Stufe 4 steht das Verfahren nicht mehr in der Aufgabe.'],

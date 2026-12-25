@@ -93,7 +93,7 @@ export const ruleOfThreeGen: Spec = {
       const more = b > a;
       const extra = d === 4;
       return ask({
-        instruction: extra ? `${a} Pumpen leeren ein Becken in ${t} Stunden. Kurz vor dem Start ${more ? `kommen ${b - a} gleiche Pumpen dazu` : `fallen ${a - b} Pumpen aus`}. Wie lange (${m('x')} in Stunden) dauert es jetzt?` : `${a} Maschinen brauchen für einen Auftrag ${t} Stunden. Wie viele Stunden ${m('x')} brauchen ${b} gleiche Maschinen?`,
+        instruction: extra ? `${a} Pumpen leeren ein Becken in ${t} Stunden. Kurz vor dem Start ${more ? b - a === 1 ? 'kommt 1 gleiche Pumpe dazu' : `kommen ${b - a} gleiche Pumpen dazu` : a - b === 1 ? 'fällt 1 Pumpe aus' : `fallen ${a - b} Pumpen aus`}. Wie lange (${m('x')} in Stunden) dauert es jetzt?` : `${a} Maschinen brauchen für einen Auftrag ${t} Stunden. Wie viele Stunden ${m('x')} brauchen ${b} gleiche Maschinen?`,
         find: [{ name: 'x', value: r, wrong: [[round((b * t) / a), `${more ? 'Mehr' : 'Weniger'} Maschinen brauchen ${more ? 'weniger' : 'mehr'} Zeit, nicht umgekehrt.`, INV], [a * t, 'So lange bräuchte eine allein. Verteil die Arbeit noch.'], ...(extra ? [[round((a * t) / Math.abs(b - a)), 'Rechne mit der neuen Gesamtzahl der Pumpen, nicht nur mit der Änderung.'] as const] : [])] }],
         check: `${b}\\cdot x=${a}\\cdot ${t}`,
         hints: ['Frag zuerst: Dauert es länger oder kürzer? Dann: Wie lange bräuchte eine allein?', `Eine allein bräuchte ${m(`${a}\\cdot ${t}=${a * t}`)} Stunden.`],

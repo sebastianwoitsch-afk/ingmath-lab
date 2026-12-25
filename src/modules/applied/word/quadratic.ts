@@ -1,6 +1,6 @@
 /** Sachaufgaben mit quadratischen Gleichungen: Eine der beiden Lösungen passt oft nicht zur Geschichte. */
 import { bugPatternId } from '@core/ids';
-import { tx } from '@core/learning/generator/ask';
+import { amount, tx } from '@core/learning/generator/ask';
 import { B, eqGen, WORD } from '../ids';
 import { type Situations, wordGenerators } from '../story';
 
@@ -101,8 +101,8 @@ const situations: Situations = {
         equation: `${h}+${v}\\cdot x-5\\cdot x^2=0`,
         mistakes: [[`${h}+${v}\\cdot x-5\\cdot x^2=${h}`, `Bei ${h} m ist die Kugel erst wieder auf Höhe des Turms. Der Boden hat die Höhe 0.`], [`${h}+${v}\\cdot x+5\\cdot x^2=0`, 'Die Erdanziehung bremst die Kugel und holt sie zurück. Deshalb steht in der Formel ein Minus.'], [`5\\cdot x^2=${h}`, 'So wäre es, wenn die Kugel nur fallen gelassen wird.']],
         hints: ['Welche Höhe hat der Boden?', `Die Höhe soll 0 sein: ${tx(`${h}+${v}\\cdot x-5\\cdot x^2=0`)}.`],
-        answer: `Sie schlägt nach ${t} Sekunden auf.`,
-        noAnswer: [[`Sie schlägt nach ${t} und nach −${s} Sekunden auf.`, `−${s} Sekunden hieße: vor dem Abschuss. Da galt die Formel noch nicht.`, B.impossible], [`Sie schlägt nach ${s} Sekunden auf.`, 'Das Minus darf man nicht einfach weglassen. Setz zur Probe ein.', B.impossible]],
+        answer: `Sie schlägt nach ${amount(t, 'Sekunde', 'Sekunden')} auf.`,
+        noAnswer: [[`Sie schlägt nach ${t} und nach −${s} Sekunden auf.`, `−${amount(s, 'Sekunde', 'Sekunden')} hieße: vor dem Abschuss. Da galt die Formel noch nicht.`, B.impossible], [`Sie schlägt nach ${amount(s, 'Sekunde', 'Sekunden')} auf.`, 'Das Minus darf man nicht einfach weglassen. Setz zur Probe ein.', B.impossible]],
         check: `Kontrolle: ${h} + ${v} · ${t} − 5 · ${t * t} = 0. Die andere Lösung liegt vor dem Abschuss.`,
         way: 'pure',
       };

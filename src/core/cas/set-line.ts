@@ -8,7 +8,8 @@ import { asLatex, type DomainSpec, type MathTerm } from '../math/types';
 import { DOMAIN_IGNORED, EXTRANEOUS_KEPT, SOLUTION_MISSING } from './bugs/library';
 import { allowedSet, unknownOf } from './equivalence/statement';
 import { contains, difference, intersect, subtract, type IntervalSet } from './solve/intervals';
-import { parseSet, setToLatex, SetNotationError } from './solve/notation';
+import { parseSet, setToLatex, SetNotationError, withExactPoints } from './solve/notation';
+import { onlyRounded, ROUNDED_NOTE } from './solve/rounded';
 import { definitionSet, solutionSet } from './solve/solve';
 import type { BugMatch, StepVerdict, TargetFormReport, TargetFormSpec } from './types';
 
@@ -92,7 +93,7 @@ export function evaluateSetLine(latex: string, origin: MathTerm, previous: MathT
     };
   }
 
-  const truth = intersect(solutionSet(origin.ast, x), allowed);
+  const truth = withExactPoints(intersect(solutionSet(origin.ast, x), allowed), previous.ast);
   const sets = { unknown: x, before: truth, after: parsed.set };
   const d = difference(truth, parsed.set);
   if (!d) {
@@ -105,6 +106,7 @@ export function evaluateSetLine(latex: string, origin: MathTerm, previous: MathT
       sets,
     };
   }
+  if (onlyRounded(truth, parsed.set)) return { verdict: 'not-equivalent', label, note: ROUNDED_NOTE, bugMatches: [], targetForm: empty, sets };
   const extra = subtract(parsed.set, truth);
   const missing = subtract(truth, parsed.set);
   const bugs: BugMatch[] = [];

@@ -268,7 +268,12 @@ function evaluateValueStepInner(req: StepEvaluationRequest, deps: ValueStepDeps,
   }
 
   const tol = roundingTolerance(head, 1);
-  if (tol !== undefined && near(vPrev, vHead, Math.max(tol, domain.approx?.abs ?? 0))) {
+  // Ein bekannter Denkfehler, der zufällig in der Nähe landet (0,4 statt 0,35), ist keine Rundung. Und wer 0,35 hat, muss nicht runden.
+  const rough = !domain.approx && tol !== undefined && tol > 0.005;
+  const exactPrev = Q.fromNumber(Number(valueToNumber(vPrev).toFixed(10)));
+  const finite = exactPrev !== undefined && (roundingTolerance(numR(exactPrev)) ?? 0) >= 0.0005;
+  const noRounding = rough && (finite || diagnose(prevHead, head).length > 0);
+  if (tol !== undefined && near(vPrev, vHead, Math.max(tol, domain.approx?.abs ?? 0)) && !noRounding) {
     return done({ verdict: 'rounded', targetForm: roundedTarget, progress, note: 'Hier wird gerundet – schreibe ≈ statt =.' });
   }
 

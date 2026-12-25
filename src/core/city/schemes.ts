@@ -530,7 +530,7 @@ const BASIC: readonly Scheme[] = [
     works: 'Ungleichungen mit zwei Faktoren, als Produkt oder Bruch',
     drawback: 'du brauchst zuerst die Nullstellen',
     faster: 'Bei x² mit positiver Zahl davor: Die Parabel ist nach oben offen, also außen plus und zwischen den Nullstellen minus.',
-    skills: ['eq.ineq-quadratic', 'fn.polynomials', 'fn.rational'],
+    skills: ['eq.ineq-quadratic', 'eq.ineq-rational', 'fn.polynomials', 'fn.rational'],
     form: '\\(a\\cdot(x-r)(x-s)\\) verglichen mit 0',
     inputs: [
       { key: 'a', label: '\\(a\\) (Zahl davor)', example: '1', empty: '1' },

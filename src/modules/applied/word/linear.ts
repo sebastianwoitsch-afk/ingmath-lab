@@ -1,5 +1,5 @@
 /** Sachaufgaben mit linearen Gleichungen. */
-import { dec, tx } from '@core/learning/generator/ask';
+import { amount, dec, tx } from '@core/learning/generator/ask';
 import { B, eqGen, WORD } from '../ids';
 import { type Situations, wordGenerators } from '../story';
 
@@ -115,7 +115,7 @@ const situations: Situations = {
         text: `Mia fährt mit dem Fahrrad los und schafft ${v1} km in der Stunde. ${h === 1 ? 'Eine Stunde' : `${h} Stunden`} später fährt Jonas mit dem Roller hinterher, mit ${v2} km in der Stunde. Nach wie vielen Kilometern holt er sie ein? Nimm x für die Fahrzeit von Jonas.`,
         find: ['die Fahrzeit von Jonas in Stunden', ['die Strecke bis zum Treffpunkt in km', 'Danach ist am Ende gefragt. In der Aufgabe steht aber: x für die Fahrzeit von Jonas.'], ['die Fahrzeit von Mia in Stunden', `Mia ist ${h === 1 ? 'eine Stunde' : `${h} Stunden`} länger unterwegs als Jonas.`, B.flipped]],
         equation: `${v1}\\cdot\\left(x+${h}\\right)=${v2}\\cdot x`,
-        mistakes: [[`${v1}\\cdot\\left(x-${h}\\right)=${v2}\\cdot x`, 'Mia ist früher losgefahren, also länger unterwegs, nicht kürzer.', B.flipped], [`${v1}\\cdot x=${v2}\\cdot\\left(x+${h}\\right)`, 'Den Vorsprung hat Mia, nicht Jonas.', B.flipped], [`${v1}\\cdot x+${h}=${v2}\\cdot x`, `Der Vorsprung sind ${h} Stunden, keine ${h} km. In dieser Zeit fährt Mia ${v1 * h} km.`]],
+        mistakes: [[`${v1}\\cdot\\left(x-${h}\\right)=${v2}\\cdot x`, 'Mia ist früher losgefahren, also länger unterwegs, nicht kürzer.', B.flipped], [`${v1}\\cdot x=${v2}\\cdot\\left(x+${h}\\right)`, 'Den Vorsprung hat Mia, nicht Jonas.', B.flipped], [`${v1}\\cdot x+${h}=${v2}\\cdot x`, `Der Vorsprung sind ${amount(h, 'Stunde', 'Stunden')}, keine ${h} km. In dieser Zeit fährt Mia ${v1 * h} km.`]],
         hints: ['Beim Einholen haben beide dieselbe Strecke hinter sich. Strecke ist Geschwindigkeit mal Zeit.', `Mia: ${tx(`${v1}\\cdot\\left(x+${h}\\right)`)}, Jonas: ${tx(`${v2}\\cdot x`)}. Die Strecken sind gleich.`],
         answer: `Er holt sie nach ${show(v2 * x)} km ein.`,
         noAnswer: [[`Er holt sie nach ${show(x)} km ein.`, 'x ist eine Zeit in Stunden. Rechne noch die Strecke aus.'], [`Er holt sie nach ${show(v1 * x)} km ein.`, 'So weit fährt Mia in der Zeit von Jonas. Ihr Vorsprung fehlt.']],

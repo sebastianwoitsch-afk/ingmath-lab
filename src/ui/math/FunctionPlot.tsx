@@ -109,7 +109,8 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
         )}
       </g>
       <PlotLines spec={spec} sx={sx} sy={sy} />
-      {spec.points?.map((p, i) => (
+      {/* Punkte außerhalb des Ausschnitts nicht als halbe Beschriftung am Rand zeigen */}
+      {spec.points?.filter((p) => p.x >= x0 - 1e-6 && p.x <= x1 + 1e-6 && p.y >= y0 - 1e-6 && p.y <= y1 + 1e-6).map((p, i) => (
         <g key={`p${i}`}>
           <circle cx={sx(p.x)} cy={sy(p.y)} r={3.4} fill={p.open ? 'var(--c-surface)' : 'var(--c-text)'} stroke="var(--c-text)" strokeWidth={1.3} />
           {p.label && (

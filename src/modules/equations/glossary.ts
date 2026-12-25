@@ -174,7 +174,7 @@ export const EQ_GLOSSARY = glossary(EQ, [
     example: '\\(|x - 3| = 2 \\iff x = 1 \\lor x = 5\\)',
     related: ['core.abs', 'case-distinction'],
     skills: ['eq.absolute', 'eq.ineq-absolute', 'eq.abs-multiple'],
-    cards: ['B1'],
+    cards: ['BT1'],
     labs: ['eq.number-line'],
   },
   {

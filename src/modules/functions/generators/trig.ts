@@ -4,6 +4,7 @@ import { again, askCore, tn, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { ChoiceOption, Rng, TableCell, TaskCore } from '@core/learning/types';
 import { sym } from '@core/math/ast';
+import { evalFloat } from '@core/math/evaluate';
 import * as Q from '@core/math/rational';
 import type { Rational } from '@core/math/types';
 import { fnBug, fnGen, fnLaw, fnSkill } from '../ids';
@@ -454,7 +455,7 @@ export const sineDescribeGen: Spec = {
 
 /* ───────────── F14 ───────────── */
 
-const ADDITION_CASES: readonly string[] = [
+const ADDITION_ALL: readonly string[] = [
   '\\sin\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)',
   '\\cos\\left(\\frac{\\pi}{3}+\\frac{\\pi}{6}\\right)',
   '\\sin\\left(\\frac{\\pi}{3}-\\frac{\\pi}{6}\\right)',
@@ -471,8 +472,17 @@ const ADDITION_CASES: readonly string[] = [
   '\\cos\\left(\\pi+\\frac{\\pi}{3}\\right)',
   '\\sin\\left(\\pi+\\frac{\\pi}{6}\\right)',
 ];
+/** Aufgaben, bei denen sin(a) + sin(b) zufällig stimmt, taugen nicht zum Üben. */
+const needsTheorem = (latex: string): boolean => {
+  const m = /^\\(sin|cos)\\left\((.+)([+-])(.+?)\\right\)$/.exec(latex)!;
+  const f = m[1] === 'sin' ? Math.sin : Math.cos;
+  const [a, b] = [evalFloat(parseLatex(m[2]!), {})!, evalFloat(parseLatex(m[4]!), {})!];
+  const s = m[3] === '+' ? 1 : -1;
+  return Math.abs(f(a + s * b) - (f(a) + s * f(b))) > 1e-9;
+};
+const ADDITION_CASES = ADDITION_ALL.filter(needsTheorem);
 /** Stufe 1: ein Winkel ist π/2 oder π, die Hälfte der Glieder fällt weg. */
-const ADDITION_EASY = ['\\frac{\\pi}{2}', '\\pi', '\\frac{3\\pi}{2}', '2\\pi'].flatMap((a) => ['\\frac{\\pi}{6}', '\\frac{\\pi}{3}'].flatMap((b) => ['+', '-'].flatMap((s) => ['\\sin', '\\cos'].map((f) => `${f}\\left(${a}${s}${b}\\right)`))));
+const ADDITION_EASY = ['\\frac{\\pi}{2}', '\\pi', '\\frac{3\\pi}{2}', '2\\pi'].flatMap((a) => ['\\frac{\\pi}{6}', '\\frac{\\pi}{3}'].flatMap((b) => ['+', '-'].flatMap((s) => ['\\sin', '\\cos'].map((f) => `${f}\\left(${a}${s}${b}\\right)`)))).filter(needsTheorem);
 
 /** Additionstheorem anwenden, Werte einsetzen, ausrechnen. */
 export const additionValueGen: Spec = {

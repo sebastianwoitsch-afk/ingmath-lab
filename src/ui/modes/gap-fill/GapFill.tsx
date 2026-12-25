@@ -59,6 +59,7 @@ export function GapFill({ exercise, onDone }: ExerciseProps<GapFillExercise>) {
       targetForms: active === last ? exercise.targetForms : [],
       bugPatterns,
       rules,
+      origin: exercise.lines[0]!,
     });
     const t = tracker.current;
     t.lines.push({ latex: asLatex(latex), verdict: ev.verdict, bugs: ev.bugMatches.map((b) => b.mutation.patternId), hintLevel: t.maxHintLevel, at: Date.now() as never });

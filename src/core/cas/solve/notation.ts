@@ -152,12 +152,32 @@ export function parseSet(latex: string): ParsedSet {
 
 /* ───────────── Ausgabe ───────────── */
 
+/** Exakte Schreibweise einzelner Lösungen (ln 3 / 2 statt 0,549) aus einer Zeile „x = … ∨ x = …“ übernehmen. */
+export function withExactPoints(set: IntervalSet, line: ExprNode): IntervalSet {
+  const found: { v: number; ast: ExprNode }[] = [];
+  const walk = (e: ExprNode): void => {
+    if (e.kind !== 'op') return;
+    if (e.op === 'Or' || e.op === 'And') return e.args.forEach(walk);
+    if (e.op !== 'Equal') return;
+    const [l, r] = e.args as [ExprNode, ExprNode];
+    const side = l.kind === 'sym' ? r : r.kind === 'sym' ? l : undefined;
+    const v = side && evalFloat(side, {});
+    if (side && v !== undefined) found.push({ v, ast: side });
+  };
+  walk(line);
+  const named = (b: Bound): Bound => {
+    const hit = b.exact || b.ast ? undefined : found.find((f) => Math.abs(f.v - b.value) < 1e-6 * Math.max(1, Math.abs(f.v)));
+    return hit ? { ...b, ast: hit.ast } : b;
+  };
+  return set.map((i) => ({ lo: named(i.lo), hi: named(i.hi) }));
+}
+
 function boundLatex(b: Bound): string {
   if (b.value === Infinity) return '\\infty';
   if (b.value === -Infinity) return '-\\infty';
   if (b.exact) return toLatex(numR(b.exact));
   if (b.ast) return toLatex(b.ast);
-  return niceIrrational(b.value) ?? String(Math.round(b.value * 1000) / 1000);
+  return niceIrrational(b.value) ?? String(Math.round(b.value * 1000) / 1000).replace('.', '{,}');
 }
 
 /** a ± b·√c mit kleinen Zahlen erkennen (z. B. 2 − √3), sonst undefined. */

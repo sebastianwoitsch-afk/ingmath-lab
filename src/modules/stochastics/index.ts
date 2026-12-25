@@ -53,6 +53,11 @@ export const stochasticsModule: ModulePlugin = {
   solvers: ST_SOLVERS,
   glossary: ST_GLOSSARY,
   calculator: ST_CALCULATOR,
+  bugLaws: {
+    'st/false-laplace': 'st/laplace',
+    'st/zero-factorial': 'st/permutation',
+    'st/variance-factor': 'st/linearity',
+  },
 };
 
 export { ST_SKILLS };

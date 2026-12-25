@@ -219,7 +219,7 @@ export const substitutionGen: Spec = {
           { name: 'a', value: mid, wrong: [[-mid, 'Vor a steht schon ein Minus.', eqBug('pq-sign')]] },
           { name: '\\text{Anzahl}', value: z2 > 0 ? 4 : 2, wrong: [[z2 > 0 ? 2 : 4, z2 > 0 ? 'Jedes positive z liefert zwei Werte für x.' : 'Ein negatives z liefert kein x, denn x² ist nie negativ.', eqBug('sqrt-one-root')], [1, 'Auch die Zahl mit dem anderen Vorzeichen ist eine Lösung.', eqBug('sqrt-one-root')]] },
         ],
-        hints: [`Setz ein: ${tx(`x^2=${z1}`)} und ${tx(`x^4=${z1 * z1}`)}.`, `${tx(`${z1 * z1}-${z1}a${signed(z1 * z2)}=0`)}. Suche danach mit z = x² das zweite z.`],
+        hints: [`Setz ein: ${tx(`x^2=${z1}`)} und ${tx(`x^4=${z1 * z1}`)}.`, `${tx(`${z1 * z1}-${coef(z1, 'a')}${signed(z1 * z2)}=0`)}. Suche danach mit z = x² das zweite z.`],
         solution: `${tx(`a=${mid}`)}. Mit z = x² sind die Werte ${tx(`z=${z1}`)} und ${tx(`z=${z2}`)}. Das ergibt ${z2 > 0 ? 4 : 2} Lösungen.`,
       });
     }),

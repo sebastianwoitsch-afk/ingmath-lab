@@ -44,7 +44,7 @@ export function rhsOf(ast: ExprNode): ExprNode {
   return isOp(ast, 'Equal') ? ast.args[1]! : ast;
 }
 
-const SAMPLES = [-2.5, -1.3, -0.4, 0.35, 1.1, 2.7, 3.6, 4.2];
+const SAMPLES = [-2.5, -1.3, -0.4, 0.35, 1.1, 2.7, 3.6, 4.2, 5.3, 6.1, 7.4];
 
 /** Stimmt ein Term numerisch mit g(x) überein (an den definierten Stützstellen)? */
 export function matches(term: ExprNode, g: (x: number) => number): boolean {

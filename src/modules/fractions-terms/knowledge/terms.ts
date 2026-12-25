@@ -219,7 +219,7 @@ export const TERM_LAWS: readonly Law[] = [
   law({
     id: L('cube-sum'),
     kind: 'consequence',
-    code: 'K1',
+    code: 'KU1',
     title: 'Binom hoch drei',
     statement: tex`\left(a+b\right)^3=a^3+3a^2b+3a\cdot b^2+b^3`,
     check: 'identity',
@@ -247,7 +247,7 @@ export const TERM_LAWS: readonly Law[] = [
   law({
     id: L('cube-difference'),
     kind: 'consequence',
-    code: 'K2',
+    code: 'KU2',
     title: 'Differenz dritter Potenzen',
     statement: tex`a^3-b^3=\left(a-b\right)\left(a^2+a\cdot b+b^2\right)`,
     check: 'identity',

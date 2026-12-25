@@ -1,0 +1,5 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { registry } from './app/registry';
+import { createRng } from '@core/learning/generator/rng';
+it('d', () => { const out: any[] = []; for (const [id, d] of [['fr.binomial', 1], ['fr.binomial', 2], ['pr.product-same-base', 1], ['eq.linear', 1], ['fr.distribute', 1]] as const) for (const s of [3, 8]) { const g: any = registry.generator(id as any), m: any = registry.module(g.moduleId); out.push(g.generate({ rng: createRng(700 + s), mode: 'scratchpad', difficulty: d, policy: m.numberPolicy(d) })); } writeFileSync('/tmp/levels.json', JSON.stringify(out, (_k, v) => typeof v === 'bigint' ? Number(v) : v)); });

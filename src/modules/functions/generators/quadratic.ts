@@ -4,7 +4,6 @@ import { again, askCore, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { ChoiceOption, TableCell, TaskCore } from '@core/learning/types';
 import { op, sym } from '@core/math/ast';
-import { toLatex } from '@core/math/latex';
 import * as Q from '@core/math/rational';
 import type { Rational } from '@core/math/types';
 import { EQ_STRATEGY } from '../../equations/rules';
@@ -408,7 +407,7 @@ export const endBehaviorGen: Spec = {
         colHeads: [L('x\\to-\\infty'), L('x\\to+\\infty')],
         rowHeads: [L('f(x)\\to')],
         cells: [[inf(left), inf(right)]],
-        hints: [d >= 3 ? 'Es zählt nur die höchste Potenz von x. Bei Klammern: Was entsteht, wenn du überall nur das x nimmst?' : 'Für große |x| entscheidet nur der Summand mit der höchsten Potenz.', `${toLatex(parseLatex(`${a}x^${n}`))}: gerader Grad → beide Seiten gleich, ungerader Grad → entgegengesetzt; Vorzeichen von a entscheidet rechts.`],
+        hints: [d >= 3 ? 'Es zählt nur die höchste Potenz von x. Bei Klammern: Was entsteht, wenn du überall nur das x nimmst?' : 'Für große |x| entscheidet nur der Summand mit der höchsten Potenz.', `${m(lead)}: gerader Grad → beide Seiten gleich, ungerader Grad → entgegengesetzt; Vorzeichen von a entscheidet rechts.`],
       },
     };
   },

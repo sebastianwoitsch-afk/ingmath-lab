@@ -5,7 +5,7 @@
 import { FunctionPlot } from '../math/FunctionPlot';
 import { LAB_TRY } from '@core/city';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { toLatex } from '@core/math/latex';
+import { toLatex, withDecimalDisplay } from '@core/math/latex';
 import type { LabModel, LabShape, TermRole } from '@core/plugin/lab';
 import { asLatex } from '@core/math/types';
 import type { KeypadSpec } from '@core/plugin/keypad';
@@ -14,6 +14,7 @@ import { adapter } from '../../app/registry';
 import { Keypad } from '../keypad/Keypad';
 import { MathField, type MathFieldHandle } from '../math/MathField';
 import { MathStatic } from '../math/MathStatic';
+import { fitLabel, labText } from './lab-text';
 import { Button } from '../primitives';
 
 const ROLE_COLOR: Record<TermRole, string> = {
@@ -26,7 +27,7 @@ const ROLE_COLOR: Record<TermRole, string> = {
   muted: 'var(--c-muted)',
 };
 
-function Shape({ s }: { s: LabShape }) {
+function Shape({ s, width }: { s: LabShape; width: number }) {
   const c = ROLE_COLOR[s.role];
   switch (s.type) {
     case 'rect':
@@ -35,7 +36,7 @@ function Shape({ s }: { s: LabShape }) {
           <rect x={s.x} y={s.y} width={s.w} height={s.h} rx={4} fill={c} fillOpacity={s.role === 'muted' ? 0.08 : 0.28} stroke={c} strokeWidth={1.5} />
           {s.label && s.w >= 24 && s.h >= 18 && (
             <text x={s.x + s.w / 2} y={s.y + s.h / 2 + 5} fill={s.role === 'muted' ? 'var(--c-text)' : c} fontSize={14} textAnchor="middle" fontFamily="ui-sans-serif, system-ui">
-              {s.label}
+              {labText(s.label)}
             </text>
           )}
         </g>
@@ -50,12 +51,18 @@ function Shape({ s }: { s: LabShape }) {
       );
     case 'segment':
       return <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={c} strokeWidth={2} strokeLinecap="round" />;
-    case 'label':
+    case 'label': {
+      const { lines, size } = fitLabel(labText(s.text), 2 * Math.min(s.x, width - s.x) - 6);
       return (
-        <text x={s.x} y={s.y} fill={c} fontSize={13} textAnchor="middle" fontFamily="ui-sans-serif, system-ui">
-          {s.text}
-        </text>
+        <>
+          {lines.map((line, i) => (
+            <text key={i} x={s.x} y={s.y + (i - (lines.length - 1) / 2) * 16} fill={c} fontSize={size} textAnchor="middle" fontFamily="ui-sans-serif, system-ui">
+              {line}
+            </text>
+          ))}
+        </>
       );
+    }
   }
 }
 
@@ -95,11 +102,17 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
   const lab = useLabTry(model.id, params);
   const field = useRef<MathFieldHandle>(null);
   const term = useMemo(() => model.toTerm(params), [model, params]);
+  const shown = withDecimalDisplay(!!model.decimals, () => toLatex(term));
   const scene = useMemo(() => model.scene(params), [model, params]);
 
   const applyFormula = () => {
     const parsed = adapter.parse(asLatex(field.current?.getValue() ?? ''));
     if (!parsed.ok) return setMsg('Formel nicht lesbar.');
+    // Unverändert abgeschickt: Die Regler passen schon
+    if (toLatex(parsed.term.ast) === toLatex(term)) {
+      setMsg(undefined);
+      return setEditing(false);
+    }
     const p = model.fromTerm(parsed.term.ast);
     if (!p) return setMsg('Diese Formel passt nicht zu diesem Lab (z. B. Zahlen außerhalb der Slider).');
     setMsg(undefined);
@@ -128,14 +141,14 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
         {scene.shapes.length > 0 && (
           <svg viewBox={`0 0 ${scene.width} ${scene.height}`} className="h-auto w-full" role="img" aria-label={`${model.title}: ${toLatex(term)}`}>
             {scene.shapes.map((s, i) => (
-              <Shape key={i} s={s} />
+              <Shape key={i} s={s} width={scene.width} />
             ))}
           </svg>
         )}
       </div>
 
       <div className="mt-3 rounded-2xl border border-line bg-surface p-3 text-center">
-        <MathStatic latex={toLatex(term)} className="!text-2xl" />
+        <MathStatic latex={shown} className="!text-2xl" />
       </div>
 
       <div className="mt-3 space-y-3">
@@ -143,7 +156,7 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
           <label key={p.key} className="block">
             <div className="mb-1 flex justify-between text-sm">
               <span className="text-muted">{p.key === 'op' ? 'Gesetz' : p.label}</span>
-              <span className="font-semibold tabular-nums">{p.key === 'op' ? ['Produkt', 'Quotient', 'Potenz'][params[p.key]!] : params[p.key]}</span>
+              <span className="font-semibold tabular-nums">{p.key === 'op' ? ['Produkt', 'Quotient', 'Potenz'][params[p.key]!] : labText(String(params[p.key]))}</span>
             </div>
             <input
               type="range"
@@ -158,11 +171,11 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
         ))}
       </div>
 
-      <div className="mt-4">
+      {!model.fixedFormula && <div className="mt-4">
         {editing ? (
           <>
             <div className="mb-1 text-xs text-muted">Formel ändern – die Grafik folgt:</div>
-            <MathField ref={field} initial={toLatex(term)} ariaLabel="Lab-Formel" onEnter={applyFormula} />
+            <MathField ref={field} initial={shown} ariaLabel="Lab-Formel" onEnter={applyFormula} />
           </>
         ) : (
           <Button tone="ghost" className="w-full" onClick={() => setEditing(true)}>
@@ -170,7 +183,7 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
           </Button>
         )}
         {msg && <p className="mt-1 text-sm text-warn">{msg}</p>}
-      </div>
+      </div>}
     </div>
       {editing && (
         <Keypad spec={keypad} variables={['a', 'x', 'b']} field={() => field.current} haptics={settings.haptics} onSubmit={applyFormula} submitLabel="Zeigen" />

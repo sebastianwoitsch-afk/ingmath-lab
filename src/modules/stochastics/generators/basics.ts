@@ -31,6 +31,9 @@ const props = (n: number): Property[] => [
   { text: `Zahl größer als ${Math.floor(n / 2)}`, test: (x) => x > Math.floor(n / 2) },
   { text: 'Zahl höchstens 2', test: (x) => x <= 2 },
   { text: `Zahl mindestens ${n - 2}`, test: (x) => x >= n - 2 },
+  { text: 'Zahl mindestens 3', test: (x) => x >= 3 },
+  { text: 'Zahl kleiner als 5', test: (x) => x < 5 },
+  { text: `Zahl kleiner als ${n}`, test: (x) => x < n },
 ];
 
 const outcomes = (e: Experiment, p: Property): number[] => Array.from({ length: e.n }, (_, i) => i + 1).filter(p.test);
@@ -57,13 +60,16 @@ export const eventsGen: Spec = {
   ...base,
   makeCore(rng, d, mode) {
     const e = d <= 2 ? DIE : WHEEL(rng.pick([8, 10, 12]));
-    const { a, b, A, B } = twoEvents(rng, e);
+    const kind = mode === 'bug-hunt' || d <= 1 ? 'complement' : d === 2 ? rng.pick(['and', 'or'] as const) : rng.pick(['complement', 'and', 'or'] as const);
+    // Hat A genau die Hälfte der Ergebnisse, wäre das vergessene „1 −“ nicht zu sehen
+    let ev = twoEvents(rng, e);
+    while (kind === 'complement' && 2 * ev.A.length === e.n) ev = twoEvents(rng, e);
+    const { a, b, A, B } = ev;
     const space = laplaceSpace(e.n, { A: A.map((x) => x - 1), B: B.map((x) => x - 1) });
     const bind = new Bindings().givenAll(valueBindings(space, standardProbabilities(['A', 'B'])));
     // Ab Stufe 4 musst du die Mengen selbst aufschreiben
     const showSets = d <= 3;
     const defs = `A: „${a.text}“${showSets ? ` ${m(`A=${setTex(A)}`)}` : ''}, B: „${b.text}“${showSets ? ` ${m(`B=${setTex(B)}`)}` : ''}.`;
-    const kind = mode === 'bug-hunt' || d <= 1 ? 'complement' : d === 2 ? rng.pick(['and', 'or'] as const) : rng.pick(['complement', 'and', 'or'] as const);
     if (kind === 'complement') {
       bind.model('P(A)', div(num(A.length), num(e.n)), 'laplace');
       bind.model('P(\\overline{A})', add(num(1), neg(sym('P(A)'))), 'complement');

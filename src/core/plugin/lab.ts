@@ -52,6 +52,10 @@ export interface LabModel<K extends string = string> {
   readonly skills: readonly SkillId[];
   readonly params: readonly LabParamSpec<K>[];
   toTerm(p: Readonly<Record<K, number>>): ExprNode;
+  /** Endliche Dezimalbrüche in der Formel als Dezimalzahl zeigen (k = 0,3 statt 3/10). */
+  readonly decimals?: true;
+  /** Aus der Formel allein lassen sich die Regler nicht zurückgewinnen: kein Feld zum Eintippen. */
+  readonly fixedFormula?: true;
   /** null, wenn die Formel nicht zur Lab-Struktur passt (UI zeigt dann Hinweis). */
   fromTerm(ast: ExprNode): Readonly<Record<K, number>> | null;
   scene(p: Readonly<Record<K, number>>): LabScene;

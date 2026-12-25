@@ -100,7 +100,7 @@ describe('Gleichungsäquivalenz', () => {
   it('Quadrieren ist nur eine Folgerung', () => {
     const r = check('\\sqrt{x+5}=x-1', 'x+5=(x-1)^2');
     expect(r.relation).toBe('implied');
-    expect(r.note).toContain('x = -1');
+    expect(r.note).toContain('x = −1');
   });
 
   it('Ungleichungen: Richtungswechsel vergessen ist falsch, richtig ist äquivalent', () => {

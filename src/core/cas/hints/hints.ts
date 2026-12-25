@@ -5,6 +5,7 @@
  *  2 Struktur: welcher Teilterm zuerst?
  *  3 Nächster Schritt (nur EINER, nicht die ganze Lösung)
  */
+import { isStatement } from '../../math/ast';
 import { toLatex } from '../../math/latex';
 import { asLatex, type ExprNode, type MathTerm } from '../../math/types';
 import { lineKindOf } from '../adapter/mathjson';
@@ -44,7 +45,7 @@ export function hintFor(req: HintRequest): Hint {
     case 3:
       return {
         level: 3,
-        text: `\\(${toLatex(app.before)} = ${toLatex(app.after)}\\)`,
+        text: `\\(${toLatex(app.before)} ${isStatement(app.before) ? '\\iff ' : '='} ${toLatex(app.after)}\\)`,
         nextStep: term(app.result),
       };
   }

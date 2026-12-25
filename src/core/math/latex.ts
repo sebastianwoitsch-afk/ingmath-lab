@@ -51,7 +51,7 @@ function negativeLead(n: ExprNode): ExprNode | undefined {
 
 /** Darf zwischen l und r der Malpunkt entfallen? (2x, ab, 3\sqrt{2}, x(y+1)) */
 function implicitOk(l: ExprNode, r: ExprNode): boolean {
-  const leftOk = isNum(l) ? l.value.den === 1 : isSym(l) || l.kind === 'const' || (isOp(l, 'Power') && !isNum(l.args[0]!));
+  const leftOk = isNum(l) ? l.value.den === 1 && Math.abs(l.value.num) !== 1 : isSym(l) || l.kind === 'const' || (isOp(l, 'Power') && !isNum(l.args[0]!));
   const rightStartsWithLetter =
     isSym(r) || r.kind === 'const' || isOp(r, 'Sqrt') || isOp(r, 'Root') || (isOp(r, 'Power') && (isSym(r.args[0]!) || r.args[0]!.kind === 'const'));
   if (isSym(l) && isSym(r) && (l.name.length > 1 || r.name.length > 1)) return false;
@@ -152,7 +152,8 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
     case 'Divide':
       return { s: `\\frac{${print(a).s}}{${print(b).s}}`, prec: P.frac };
     case 'Power': {
-      // sin²(x) statt sin(x)² – sonst läse man sin(x²)
+      // (ln x)² und (log x)² in Klammern; sin²(x) ist die übliche Schreibweise
+      if (a.kind === 'op' && (a.op === 'Ln' || a.op === 'Log' || a.op === 'Phi')) return { s: `${paren(print(a).s)}^{${print(b).s}}`, prec: P.pow };
       if (a.kind === 'op' && FN[a.op]) return { s: `${FN[a.op]}^{${print(b).s}}${paren(print(a.args[0]!).s)}`, prec: P.atom };
       const base = print(a);
       const baseStr = base.prec <= P.pow || (isNum(a) && (a.value.den !== 1 || a.value.num < 0)) ? paren(base.s) : base.s;

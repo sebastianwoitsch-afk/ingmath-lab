@@ -8,12 +8,30 @@
  */
 import { neg, add, variables } from '../../math/ast';
 import { samplePoints, specialPoints, specsFor } from '../../math/domain';
-import { evaluate, valuesEqual } from '../../math/evaluate';
+import { evaluate, valuesEqual, valueToNumber } from '../../math/evaluate';
 import { createRng } from '../../math/random';
 import type { Assignment, ExprNode } from '../../math/types';
 import type { EquivalenceOptions, EquivalenceOutcome } from './outcome';
 
 const MAX_LOST = 3;
+
+/** Grund, warum ein Zahlenterm keinen Wert hat, z. B. „: Hier wird durch 0 geteilt“. */
+function whyUndefined(e: ExprNode): string {
+  if (e.kind !== 'op') return '';
+  for (const x of e.args) {
+    const inner = whyUndefined(x);
+    if (inner) return inner;
+  }
+  const at = (n: ExprNode | undefined) => {
+    const v = n && variables(n).size === 0 ? evaluate(n, {}) : undefined;
+    return v ? valueToNumber(v) : undefined;
+  };
+  const [first, second] = [at(e.args[0]), at(e.args[1])];
+  if (e.op === 'Divide' && second === 0) return ': Hier wird durch 0 geteilt';
+  if ((e.op === 'Sqrt' || e.op === 'Root') && first !== undefined && first < 0) return ': Unter der Wurzel steht eine negative Zahl';
+  if ((e.op === 'Ln' || e.op === 'Log') && first !== undefined && first <= 0) return ': Einen Logarithmus gibt es nur von positiven Zahlen';
+  return '';
+}
 
 export function checkExpressionEquivalence(a: ExprNode, b: ExprNode, opts: EquivalenceOptions): EquivalenceOutcome {
   const vars = new Set([...variables(a), ...variables(b)]);
@@ -52,6 +70,12 @@ export function checkExpressionEquivalence(a: ExprNode, b: ExprNode, opts: Equiv
   }
   if (compared < 3 && vars.size > 0) {
     return { relation: 'undecided', evidence: { method: 'numeric', samples: compared, confidence: 0 }, lostPoints };
+  }
+
+  // Ohne Variablen gibt es keine „anderen Stellen“: Ein Term mit Nenner 0 oder Wurzel aus einer negativen Zahl ist keine Umformung
+  if (lostPoints.length > 0 && compared === 0) {
+    const broken = evaluate(a, points[0]!) ? b : a;
+    return { relation: 'not-equivalent', evidence: { method: 'numeric', samples: 0, confidence: 1 }, lostPoints: [], note: `${broken === b ? 'Die neue Zeile' : 'Die Zeile darüber'} ist nicht definiert${whyUndefined(broken)}.` };
   }
 
   const relation = lostPoints.length > 0 ? 'equivalent-restricted' : 'equivalent';

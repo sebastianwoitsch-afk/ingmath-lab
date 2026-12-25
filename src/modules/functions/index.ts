@@ -54,6 +54,10 @@ export const functionsModule: ModulePlugin = {
   solvers: FN_SOLVERS,
   glossary: FN_GLOSSARY,
   calculator: FN_CALCULATOR,
+  bugLaws: {
+    'fn/zero-vs-intercept': 'fn/slope',
+    'fn/second-angle-missing': 'fn/unit-circle',
+  },
 };
 
 export { FN_SKILLS };

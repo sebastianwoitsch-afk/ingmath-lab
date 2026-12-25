@@ -1,4 +1,4 @@
-/** Betrag B1–B3 und Ungleichungen U1–U6. */
+/** Betrag BT1–BT3 und Ungleichungen U1–U6. */
 import { ineqOneFraction, signQuotient } from '../rules/rational-ineq';
 import type { Law } from '@core/knowledge/types';
 import { eqBug, eqSkill } from '../ids';
@@ -11,7 +11,7 @@ export const INEQUALITY_LAWS: readonly Law[] = [
   law({
     id: L('abs-def'),
     kind: 'definition',
-    code: 'B1',
+    code: 'BT1',
     title: 'Betrag',
     statement: tex`\left|x\right|=x`,
     check: 'identity',
@@ -38,7 +38,7 @@ export const INEQUALITY_LAWS: readonly Law[] = [
   law({
     id: L('abs-equation'),
     kind: 'consequence',
-    code: 'B2',
+    code: 'BT2',
     title: 'Betragsgleichung',
     statement: tex`\left|x\right|=c\iff x=c\lor x=-c`,
     check: 'equivalence',
@@ -46,7 +46,7 @@ export const INEQUALITY_LAWS: readonly Law[] = [
     conditionsText: 'c ≥ 0; für c < 0 keine Lösung',
     derivedFrom: [L('abs-def')],
     derivation: {
-      idea: 'Fallunterscheidung nach B1: x ≥ 0 gibt x = c, x < 0 gibt −x = c.',
+      idea: 'Fallunterscheidung nach BT1: x ≥ 0 gibt x = c, x < 0 gibt −x = c.',
       kind: 'argument',
       steps: [
         { latex: tex`\left|x-3\right|=5`, because: 'Abstand 5 von der 3' },
@@ -64,7 +64,7 @@ export const INEQUALITY_LAWS: readonly Law[] = [
   law({
     id: L('abs-distance'),
     kind: 'consequence',
-    code: 'B3',
+    code: 'BT3',
     title: 'Betrag einer Differenz ist ein Abstand',
     statement: tex`\left|x-a\right|=\text{Abstand von }x\text{ und }a`,
     check: 'none',

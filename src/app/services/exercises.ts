@@ -16,13 +16,23 @@ export function exerciseFromPlan(item: PlannedItem, seed = freshSeed()): Exercis
   const gen = registry.generator(item.generatorId);
   if (!gen) throw new Error(`Generator ${item.generatorId} fehlt`);
   const plugin = registry.module(gen.moduleId)!;
-  return gen.generate({
-    rng: createRng(seed),
-    mode: item.mode,
-    difficulty: item.difficulty,
-    policy: plugin.numberPolicy(item.difficulty),
-    ...(item.focusBug ? { focusBug: item.focusBug } : {}),
-  });
+  const make = (mode: TrainingMode, from: number): Exercise =>
+    gen.generate({
+      rng: createRng(from),
+      mode,
+      difficulty: item.difficulty,
+      policy: plugin.numberPolicy(item.difficulty),
+      ...(item.focusBug ? { focusBug: item.focusBug } : {}),
+    });
+  // Sehr selten findet ein Startwert keine passende Aufgabe (z. B. keinen Fehler für den Bug-Hunt): dann neu würfeln
+  for (let i = 0; i < 6; i++) {
+    try {
+      return make(item.mode, (seed + i * 7919) >>> 0);
+    } catch {
+      /* nächster Startwert */
+    }
+  }
+  return make(gen.modes.includes('scratchpad') ? 'scratchpad' : item.mode, seed);
 }
 
 /** Freies Üben: Skill + Modus wählen; Schwierigkeit aus dem FSRS-Zustand. */

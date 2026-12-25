@@ -60,6 +60,8 @@ export interface ModulePlugin {
   readonly glossary?: readonly GlossaryEntry[];
   /** Rechnerweg je Generator-ID für „Mit dem fx-87DE X prüfen“. */
   readonly calculator?: Readonly<Record<string, CalculatorKind>>;
+  /** Wissenskarte zu einem Denkfehler, wenn sie nicht (oder nicht als erste) aus den `pitfalls` der Karten hervorgeht. */
+  readonly bugLaws?: Readonly<Record<string, string>>;
   /** „Wofür brauchst du das?“ je Skill-ID – Bezug zu Maschinenbau und Studium. */
   readonly uses?: Readonly<Record<string, string>>;
   /** „Warum dieser Schritt?“ je Regel-ID – ein Satz, wozu der Schritt dient. */

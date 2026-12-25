@@ -94,7 +94,7 @@ export const normalStandardizeGen: Spec = {
       bind.model('x', add(n(c.mu), mul(n(z), n(sigma))), 'quantile');
       return valueCore({
         target: 'x',
-        instruction: `${params(c, sigma)} Welcher Wert x liegt ${num$(Math.abs(z)).replace('{,}', ',')} Standardabweichungen ${z < 0 ? 'unter' : 'über'} dem Erwartungswert? Es gilt ${m(`z=${num$(z)}`)}.`,
+        instruction: `${params(c, sigma)} Welcher Wert x liegt ${num$(Math.abs(z)).replace('{,}', ',')} Standardabweichung${Math.abs(z) === 1 ? '' : 'en'} ${z < 0 ? 'unter' : 'über'} dem Erwartungswert? Es gilt ${m(`z=${num$(z)}`)}.`,
         bindings: bind,
         quantity: 'number',
         exact: true,

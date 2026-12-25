@@ -73,7 +73,7 @@ export const CREATURES: readonly Creature[] = [
   c('fr', 'fr/factor-missing-one', 'Einsverschlucker', 'x·x', 'x² + x = x · x', 'Wird ein Summand ganz ausgeklammert, bleibt eine 1 stehen.'),
   c('fr', 'fr/binomial-last-sign', 'Endminuskleber', '(−)²', '(x − 3)² = x² − 6x − 9', 'Am Ende steht ein Quadrat, und das ist nie negativ.'),
   c('fr', 'fr/pairwise-product', 'Paartänzer', ')(', '(x + 2)(x + 3) = x² + 6', 'Jeder mit jedem: Zwei mal zwei Summanden geben vier Produkte.'),
-  c('fr', 'fr/left-to-right', 'Linksrechner', '+·', '2 + 3 · 4 = 20', 'Punkt vor Strich, nicht einfach von links nach rechts.'),
+  c('fr', 'fr/left-to-right', 'Vordrängler', '+·', '2 + 3 · 4 = 20', 'Punkt vor Strich, nicht einfach von links nach rechts.'),
   c('fr', 'fr/pbz-special-ansatz', 'Ansatzsparer', 'x²+1', 'x : ((x − 1)(x² + 1)) = A : (x − 1) + B : (x² + 1)', 'Über x² + 1 gehört Bx + C. Ist der Zählergrad nicht kleiner, erst teilen.'),
   c('fr', 'fr/wrong-whole', 'Ganzverwechsler', '¾?', '3/4 voll sind 30 l, also passen 3/4 · 30 l hinein', 'Frag bei jedem Anteil: wovon?'),
   c('fr', 'fr/rest-or-part', 'Restevertauscher', '¼', '1/4 ist weg, 60 sind da, also 1/4 · x = 60', 'Ist die Zahl im Text der Teil oder der Rest?'),

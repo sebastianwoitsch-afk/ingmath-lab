@@ -55,7 +55,7 @@ export function compareStatements(a: ExprNode, b: ExprNode, x: VarName, params: 
   return { relation, unknown: x, params, before, after };
 }
 
-const fmt = (x: number, r?: Rational): string => (r ? (r.den === 1 ? String(r.num) : `${r.num}/${r.den}`) : x.toFixed(3));
+const fmt = (x: number, r?: Rational): string => (r ? (r.den === 1 ? String(r.num) : `${r.num}/${r.den}`) : x.toFixed(3).replace('.', ',')).replace('-', '−');
 
 export function checkStatementEquivalence(a: ExprNode, b: ExprNode, opts: EquivalenceOptions): EquivalenceOutcome {
   const vars = new Set([...variables(a), ...variables(b)]);

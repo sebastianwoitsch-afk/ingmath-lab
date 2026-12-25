@@ -615,14 +615,14 @@ export const exponentialGen: Spec = {
     }
     if (kind === 'le') {
       bind.termModel(Pr(le$), add(num(1), neg(tail)), 'exponential');
-      return valueCore({ target: Pr(le$), instruction: `${text} Wie wahrscheinlich fällt es in den ersten ${tT} Jahren aus? Berechne ${m(Pr(le$))}; ein Term mit e genügt.`, bindings: bind, quantity: 'probability', exact: false });
+      return valueCore({ target: Pr(le$), instruction: `${text} Wie wahrscheinlich fällt es ${tT === '1' ? 'im ersten Jahr' : `in den ersten ${tT} Jahren`} aus? Berechne ${m(Pr(le$))}; ein Term mit e genügt.`, bindings: bind, quantity: 'probability', exact: false });
     }
     const s = rng.pick([1, 2, 3]);
     bind.termModel(Pr(gt$), tail, kind === 'memoryless' ? 'memoryless' : 'exponential');
     const instruction =
       kind === 'memoryless'
-        ? `${text} Ein Lager läuft schon seit ${s} Jahr${s === 1 ? '' : 'en'} ohne Ausfall. Wie wahrscheinlich hält es noch mehr als ${tT} weitere Jahre? Die Exponentialverteilung „vergisst“ das Alter: Gesucht ist ${m(Pr(gt$))}; ein Term mit e genügt.`
-        : `${text} Wie wahrscheinlich hält es länger als ${tT} Jahre? Berechne ${m(Pr(gt$))}; ein Term mit e genügt.`;
+        ? `${text} Ein Lager läuft schon seit ${s} Jahr${s === 1 ? '' : 'en'} ohne Ausfall. Wie wahrscheinlich hält es noch mehr als ${tT === '1' ? '1 weiteres Jahr' : `${tT} weitere Jahre`}? Die Exponentialverteilung „vergisst“ das Alter: Gesucht ist ${m(Pr(gt$))}; ein Term mit e genügt.`
+        : `${text} Wie wahrscheinlich hält es länger als ${tT} ${tT === '1' ? 'Jahr' : 'Jahre'}? Berechne ${m(Pr(gt$))}; ein Term mit e genügt.`;
     return valueCore({ target: Pr(gt$), instruction, bindings: bind, quantity: 'probability', exact: false });
   },
   asks: {

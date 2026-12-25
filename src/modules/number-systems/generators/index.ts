@@ -3,7 +3,7 @@ import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
 import { defineGenerator, type GeneratorSpec } from '@core/learning/generator/factory';
-import { again, askCore, tx } from '@core/learning/generator/ask';
+import { again, amount, askCore, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { CellMistake, DifficultyLevel, ExerciseGenerator, NumberPolicy, Rng, TableCell, TaskCore } from '@core/learning/types';
 import { add, mul, neg, num, numR, pow, sym } from '@core/math/ast';
@@ -429,7 +429,7 @@ export const binaryFractionGen: Spec = {
       if (rng.chance(0.5)) {
         return askCore({
           instruction: `Wie viele Stellen hat ${tx(`\\frac{${n}}{${den}}`)} im Dualsystem hinter dem Komma?`,
-          find: [{ name: 'n', value: k, wrong: [[k + 1, 'Die letzte Stelle wäre dann eine 0.'], [k - 1, `Mit ${k - 1} Stellen kommst du nur bis zu Teilen von ${den / 2}.`]] }],
+          find: [{ name: 'n', value: k, wrong: [[k + 1, 'Die letzte Stelle wäre dann eine 0.'], [k - 1, `Mit ${amount(k - 1, 'Stelle', 'Stellen')} kommst du nur bis zu Teilen von ${den / 2}.`]] }],
           hints: ['Die Stellen hinter dem Komma sind Halbe, Viertel, Achtel und so weiter.', `Welche Zweierpotenz ist ${den}?`],
           solution: `${tx(`${den}=2^{${k}}`)}, und der Bruch ist gekürzt. Also sind es ${k} Stellen.`,
         });

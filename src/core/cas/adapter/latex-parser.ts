@@ -579,6 +579,36 @@ class Parser {
     return this.next().v;
   }
 
+  private isGroup(): boolean {
+    return this.is('ch', '(') || this.is('cmd', '\\left(');
+  }
+
+  /**
+   * Argument einer Funktion. Steht es in Klammern, gehört eine Hochzahl dahinter zum Funktionswert:
+   * sin(x)² = (sin x)², aber sin x² = sin(x²). Grad bleiben beim Winkel: sin(30)°.
+   */
+  private applied(make: (arg: ExprNode) => ExprNode): ExprNode {
+    if (!this.isGroup()) return make(this.power());
+    const start = this.i;
+    const value = make(this.primary());
+    if (!this.is('ch', '^')) return value;
+    const degree = this.is('cmd', '\\circ', 1) || (this.is('ch', '{', 1) && this.is('cmd', '\\circ', 2));
+    if (degree) {
+      this.i = start;
+      return make(this.power());
+    }
+    this.i++;
+    return pow(value, this.argument());
+  }
+
+  /** log x, log(x)² = (log x)² und log²(x). */
+  private logarithm(base: ExprNode): ExprNode {
+    if (!this.is('ch', '^')) return this.applied((a) => op('Log', a, base));
+    this.i++;
+    const e = this.argument();
+    return pow(op('Log', this.power(), base), e);
+  }
+
   private command(c: string): ExprNode {
     if (c === '\\left(') return this.closeGroup(c, '\\right)');
     if (c === '\\left[') return this.closeGroup(c, '\\right]');
@@ -607,16 +637,16 @@ class Parser {
       return op('Binomial', n, this.argument());
     }
     // Φ(z) ist die Normalverteilung, nur ohne Argument der griechische Buchstabe
-    if (c === '\\Phi' && (this.is('ch', '(') || this.is('cmd', '\\left('))) return op('Phi', this.power());
+    if (c === '\\Phi' && this.isGroup()) return this.applied((a) => op('Phi', a));
     // Logarithmen: \lg und \log ohne Basis = Basis 10, \log_b mit Basis
-    if (c === '\\lg') return op('Log', this.power(), num(10));
+    if (c === '\\lg') return this.logarithm(num(10));
     if (c === '\\log') {
       let base: ExprNode = num(10);
       if (this.is('ch', '_')) {
         this.i++;
         base = this.argument();
       }
-      return op('Log', this.power(), base);
+      return this.logarithm(base);
     }
     if (c === '\\pi') return { kind: 'const', name: 'Pi' };
     if (c === '\\exponentialE') return { kind: 'const', name: 'ExponentialE' };
@@ -629,7 +659,7 @@ class Parser {
       if (name === 'e') return { kind: 'const', name: 'ExponentialE' };
       if (name === 'lg' || name === 'log') return this.command(`\\${name}`);
       const fn = FUNCS[`\\${name}`];
-      if (fn) return op(fn, this.power());
+      if (fn) return this.applied((a) => op(fn, a));
       return sym(name);
     }
     const fn = FUNCS[c];
@@ -641,7 +671,7 @@ class Parser {
         if (isNum(e) && e.value.num < 0) throw new LatexParseError('sin⁻¹ ist mehrdeutig – schreibe arcsin');
         return pow(op(fn, this.power()), e);
       }
-      return op(fn, this.power());
+      return this.applied((a) => op(fn, a));
     }
     if (GREEK.has(c.slice(1))) return sym(c.slice(1));
     throw new LatexParseError(`Befehl „${c}“ wird nicht unterstützt`);

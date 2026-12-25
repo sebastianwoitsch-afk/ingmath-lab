@@ -6,5 +6,5 @@ import { DISTRIBUTION_LAWS } from './distributions';
 import { NORMAL_LAWS } from './normal';
 import { SHORTCUT_LAWS } from './shortcuts';
 
-/** Wissenskarten der Stochastik: W1–W8, K1–K6, B1–B5, Z1–Z14, T1–T3, Abkürzung A3. */
+/** Wissenskarten der Stochastik: W1–W8, K1–K6, BW1–BW5, Z1–Z14, TE1–TE3, Abkürzung A3. */
 export const ST_LAWS: readonly Law[] = [...BASIC_LAWS, ...COMBINATORICS_LAWS, ...CONDITIONAL_LAWS, ...DISTRIBUTION_LAWS, ...NORMAL_LAWS, ...SHORTCUT_LAWS];

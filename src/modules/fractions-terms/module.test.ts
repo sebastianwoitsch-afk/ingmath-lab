@@ -53,7 +53,7 @@ describe('Wissenskarten B/T/BI/K/V/N', () => {
 
   it('fast alle Folgerungen sind im Herleitungsmodus nachrechenbar', () => {
     const derivable = FR_LAWS.filter(isDerivable).map((l) => l.code);
-    expect(derivable).toEqual(expect.arrayContaining(['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'T2', 'T3', 'T4', 'BI1', 'BI2', 'BI3', 'K1', 'K2', 'V']));
+    expect(derivable).toEqual(expect.arrayContaining(['B1', 'B2', 'B3', 'B5', 'B6', 'B7', 'T2', 'T3', 'T4', 'BI1', 'BI2', 'BI3', 'KU1', 'KU2', 'V']));
   });
 
   it('B1 braucht k ≠ 0 – sonst ist Kürzen falsch', () => {

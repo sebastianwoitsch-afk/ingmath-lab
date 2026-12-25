@@ -1,3 +1,4 @@
+import { noOnes } from '@core/learning/generator/ask';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
 import type { PlotCurve, PlotSpec } from '@core/cas/plot';
@@ -20,7 +21,9 @@ export function fnNumberPolicy(d: DifficultyLevel): NumberPolicy {
 export const fnLookup = (id: TargetFormId): TargetFormChecker | undefined => coreTargetFormLookup(id) ?? [...FN_TARGET_FORMS, ...FR_TARGET_FORMS].find((t) => t.id === id);
 
 export const X: DomainSpec = { variables: [{ name: 'x', set: 'R', role: 'unknown' }] };
-export const m = (latex: string): string => `\\(${latex}\\)`;
+export const m = (latex: string): string => `\\(${noOnes(latex)}\\)`;
+/** „x − 3“ für Fließtext; bei 0 nur „x“. */
+export const xPlus = (n: number): string => (n === 0 ? 'x' : `x ${n < 0 ? '−' : '+'} ${Math.abs(n)}`);
 export const tex = (n: number | Rational): string => toLatex(typeof n === 'number' ? num(n) : numR(n));
 /** Punkt P(a | b) als LaTeX. */
 export const pt = (name: string, x: number | Rational, y: number | Rational): string => `${name}\\left(${tex(x)}\\mid ${tex(y)}\\right)`;

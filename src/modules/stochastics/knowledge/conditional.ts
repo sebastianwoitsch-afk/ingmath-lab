@@ -1,4 +1,4 @@
-/** B1–B5: bedingte Wahrscheinlichkeit, totale Wahrscheinlichkeit, Bayes, Unabhängigkeit. */
+/** BW1–BW5: bedingte Wahrscheinlichkeit, totale Wahrscheinlichkeit, Bayes, Unabhängigkeit. */
 import type { Law } from '@core/knowledge/types';
 import { stBug, stLab, stSkill } from '../ids';
 import { L, law, NONE, R, tex } from './helpers';
@@ -9,7 +9,7 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
   law({
     id: L('conditional'),
     kind: 'definition',
-    code: 'B1',
+    code: 'BW1',
     title: 'Bedingte Wahrscheinlichkeit',
     statement: tex`P(B\mid A)=\frac{P(A\cap B)}{P(A)}`,
     check: 'probability',
@@ -35,7 +35,7 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
   law({
     id: L('multiplication'),
     kind: 'consequence',
-    code: 'B2',
+    code: 'BW2',
     title: 'Multiplikationssatz (umgedrehter Baum)',
     statement: tex`P(A\cap B)=P(B)\cdot P(A\mid B)`,
     check: 'probability',
@@ -43,15 +43,15 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
     conditionsText: 'für P(B) > 0; derselbe Schnitt, nur von der anderen Seite aus gesehen',
     derivedFrom: [L('conditional'), L('path-product')],
     derivation: {
-      idea: 'B1 mit vertauschten Rollen und mit P(B) multipliziert. Damit lässt sich ein Baum „umdrehen“: Erst B, dann A.',
+      idea: 'BW1 mit vertauschten Rollen und mit P(B) multipliziert. Damit lässt sich ein Baum „umdrehen“: Erst B, dann A.',
       kind: 'algebraic',
       steps: [
         { latex: tex`P(A\cap B)`, because: 'Schnitt' },
         { latex: tex`P(B)\cdot\frac{P(A\cap B)}{P(B)}`, because: 'mit P(B) erweitern' },
-        { latex: tex`P(B)\cdot P(A\mid B)`, because: 'B1', lawId: L('conditional') },
+        { latex: tex`P(B)\cdot P(A\mid B)`, because: 'BW1', lawId: L('conditional') },
       ],
     },
-    howTo: ['Für den umgedrehten Baum zuerst P(B) über die totale Wahrscheinlichkeit (B3).', 'Dann jeden Pfad mit B2 aufteilen.'],
+    howTo: ['Für den umgedrehten Baum zuerst P(B) über die totale Wahrscheinlichkeit (BW3).', 'Dann jeden Pfad mit BW2 aufteilen.'],
     mnemonics: [{ text: 'Ein Schnitt, zwei Bäume: Beide Wege führen zur gleichen Zahl.', type: 'bild' }],
     pitfalls: [stBug('condition-swapped')],
     rules: [],
@@ -61,7 +61,7 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
   law({
     id: L('total-probability'),
     kind: 'law',
-    code: 'B3',
+    code: 'BW3',
     title: 'Totale Wahrscheinlichkeit',
     statement: tex`P(B)=P(A)\cdot P(B\mid A)+P(\overline{A})\cdot P(B\mid\overline{A})`,
     check: 'probability',
@@ -87,7 +87,7 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
   law({
     id: L('bayes'),
     kind: 'law',
-    code: 'B4',
+    code: 'BW4',
     title: 'Satz von Bayes',
     statement: tex`P(A\mid B)=\frac{P(A)\cdot P(B\mid A)}{P(A)\cdot P(B\mid A)+P(\overline{A})\cdot P(B\mid\overline{A})}`,
     check: 'probability',
@@ -95,12 +95,12 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
     conditionsText: 'für P(B) > 0; dreht die Bedingung um: von der Wirkung B auf die Ursache A',
     derivedFrom: [L('conditional'), L('total-probability')],
     derivation: {
-      idea: 'B1 für P(A | B), im Zähler den Schnitt nach W5, im Nenner P(B) nach B3. Mit 1000 Lagern denken: Zähler = richtige Meldungen, Nenner = alle Meldungen.',
+      idea: 'BW1 für P(A | B), im Zähler den Schnitt nach W5, im Nenner P(B) nach BW3. Mit 1000 Lagern denken: Zähler = richtige Meldungen, Nenner = alle Meldungen.',
       kind: 'algebraic',
       steps: [
         { latex: tex`P(A\mid B)`, because: 'gesucht' },
-        { latex: tex`\frac{P(A\cap B)}{P(B)}`, because: 'B1', lawId: L('conditional') },
-        { latex: tex`\frac{P(A)\cdot P(B\mid A)}{P(A)\cdot P(B\mid A)+P(\overline{A})\cdot P(B\mid\overline{A})}`, because: 'Zähler W5, Nenner B3', lawId: L('total-probability') },
+        { latex: tex`\frac{P(A\cap B)}{P(B)}`, because: 'BW1', lawId: L('conditional') },
+        { latex: tex`\frac{P(A)\cdot P(B\mid A)}{P(A)\cdot P(B\mid A)+P(\overline{A})\cdot P(B\mid\overline{A})}`, because: 'Zähler W5, Nenner BW3', lawId: L('total-probability') },
       ],
     },
     howTo: ['Natürliche Häufigkeiten: 1000 Fälle, die Prozentangaben in Anzahlen umrechnen.', 'Treffer unter allen Meldungen: richtige Meldungen durch alle Meldungen.', 'Probe: Bei seltener Ursache bleibt P(Ursache | Meldung) oft klein.'],
@@ -114,7 +114,7 @@ export const CONDITIONAL_LAWS: readonly Law[] = [
   law({
     id: L('independence'),
     kind: 'definition',
-    code: 'B5',
+    code: 'BW5',
     title: 'Stochastische Unabhängigkeit',
     statement: tex`P(A\cap B)=P(A)\cdot P(B)`,
     check: 'none',

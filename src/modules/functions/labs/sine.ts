@@ -86,7 +86,7 @@ export const sineLab: LabModel<K> = {
     const sinT = Math.sin(ang);
     const fmt = (v: number) => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(3).replace('.', ','));
     shapes.push({ type: 'label', x: 250, y: 22, text: `t = ${piOf(t, 6)}`, role: 'factor-a' });
-    shapes.push({ type: 'label', x: 250, y: 44, text: `sin t = ${fmt(sinT)} (Höhe des Punkts)`, role: 'result' });
+    shapes.push({ type: 'label', x: 250, y: 44, text: `sin t ${Math.abs(sinT * 2 - Math.round(sinT * 2)) < 1e-9 ? '=' : '≈'} ${fmt(sinT)} (Höhe des Punkts)`, role: 'result' });
     shapes.push({ type: 'label', x: 250, y: 66, text: `Periode 2π/${b} = ${piOf(2, b)}`, role: 'exponent' });
     shapes.push({ type: 'label', x: 250, y: 88, text: `|a| = ${Math.abs(aa)} · y = ${d} · c = ${c === 0 ? '0' : `${c > 0 ? '' : '−'}${piOf(Math.abs(c), 4)}`}`, role: 'muted' });
     return {

@@ -3,6 +3,7 @@
  * dieselbe Operation auf beiden Seiten lässt die Waage im Gleichgewicht (E1, E2).
  */
 import { add, isOp, mul, num, op, sym } from '@core/math/ast';
+import * as Q from '@core/math/rational';
 import type { ExprNode } from '@core/math/types';
 import type { LabModel, LabShape } from '@core/plugin/lab';
 import { EQ, eqLab, eqSkill } from '../ids';
@@ -61,8 +62,8 @@ export const balanceLab: LabModel<K> = {
     let text: string;
     if (a === c) text = b === d ? 'Für jedes x im Gleichgewicht' : 'Für kein x im Gleichgewicht';
     else {
-      const x = (d - b) / (a - c);
-      text = `Gleichgewicht für x = ${Number.isInteger(x) ? x : x.toFixed(2)}`;
+      const x = Q.rat(d - b, a - c);
+      text = `Gleichgewicht für x = ${x.den === 1 ? x.num : `${x.num}/${x.den}`}`;
     }
     shapes.push({ type: 'label', x: W / 2, y: y + 92, text, role: 'result' });
     shapes.push({ type: 'label', x: W / 2, y: 22, text: 'Gleiches auf beiden Seiten wegnehmen: die Waage bleibt im Gleichgewicht', role: 'muted' });

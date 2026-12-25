@@ -47,6 +47,19 @@ export const fractionsTermsModule: ModulePlugin = {
   solvers: FR_SOLVERS,
   glossary: FR_GLOSSARY,
   calculator: FR_CALCULATOR,
+  bugLaws: {
+    'core/fraction-add-across': 'fr/add-different',
+    'core/solution-missing': 'fr/zero-product',
+    'fr/square-sum-split': 'fr/binomial-1',
+    'fr/square-five-carry': 'fr/binomial-1',
+    'fr/near-100-wrong-sign': 'fr/bracket-bracket',
+    'fr/pairwise-product': 'fr/bracket-bracket',
+    'fr/minus-before-fraction': 'fr/minus-bracket',
+    'fr/integer-times-both': 'fr/multiply',
+    'fr/factor-missing-one': 'fr/factor-out',
+    'fr/binomial-last-sign': 'fr/binomial-2',
+    'fr/left-to-right': 'gr/order',
+  },
 };
 
 export { FR_SKILLS };

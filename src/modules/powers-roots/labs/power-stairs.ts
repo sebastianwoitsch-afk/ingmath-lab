@@ -5,6 +5,7 @@
  */
 import { labId } from '@core/ids';
 import { isNum, isOp, numR, pow } from '@core/math/ast';
+import { evalExact } from '@core/math/evaluate';
 import { rat } from '@core/math/rational';
 import type { LabModel, LabShape } from '@core/plugin/lab';
 import { PR, prSkill } from '../ids';
@@ -36,9 +37,11 @@ export const powerStairsLab: LabModel<K> = {
   ],
   toTerm: ({ a, k }) => pow(numR(rat(a)), numR(rat(Math.round(k * 2), 2))),
   fromTerm(ast) {
-    if (!isOp(ast, 'Power') || !isNum(ast.args[0]!) || !isNum(ast.args[1]!)) return null;
+    if (!isOp(ast, 'Power') || !isNum(ast.args[0]!)) return null;
     const a = ast.args[0].value;
-    const e = ast.args[1].value;
+    // 3/2 kommt als Bruch „3 : 2“ an
+    const e = evalExact(ast.args[1]!, {});
+    if (typeof e === 'string') return null;
     if (a.den !== 1 || a.num < 2 || a.num > 5) return null;
     if (e.den !== 1 && e.den !== 2) return null;
     const k = e.num / e.den;
@@ -66,7 +69,7 @@ export const powerStairsLab: LabModel<K> = {
       text:
         k === 0
           ? `${a}^0 = 1: null Schritte vom Startpunkt`
-          : `${a}^${k} = ${valueLabel(a, k)}: ${Math.abs(k)} Schritt(e) nach ${k > 0 ? 'rechts' : 'links'}`,
+          : `${a}^${k} ${valueLabel(a, k).startsWith('≈') ? '' : '= '}${valueLabel(a, k)}: ${Math.abs(k)} ${Math.abs(k) === 1 ? 'Schritt' : 'Schritte'} nach ${k > 0 ? 'rechts' : 'links'}`,
       role: 'result',
     });
     shapes.push({ type: 'label', x: W / 2, y: 18, text: 'Jeder Schritt nach rechts: mal a · nach links: durch a', role: 'muted' });

@@ -47,4 +47,7 @@ export const numberSystemsModule: ModulePlugin = {
   solvers: NS_SOLVERS,
   glossary: NS_GLOSSARY,
   calculator: NS_CALCULATOR,
+  bugLaws: {
+    'ns/sign-bit-ignored': 'ns/twos-complement',
+  },
 };

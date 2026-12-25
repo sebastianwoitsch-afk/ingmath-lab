@@ -53,6 +53,7 @@ export const testLab: LabModel<K> = {
     const k = criticalK(n, p0 / 10, alpha / 100);
     return add(num(1), neg(sym(rvName({ v: 'X', hi: { value: Q.rat(k - 1), strict: false } }))));
   },
+  fixedFormula: true,
   fromTerm() {
     return null;
   },

@@ -27,9 +27,12 @@ const phiTerm = (x: number, mu: number, s: number): ExprNode => op('Phi', div(ad
 function readPhi(e: ExprNode): { x: number; mu: number; s: number } | undefined {
   if (!isOp(e, 'Phi') || !isOp(e.args[0]!, 'Divide')) return undefined;
   const [top, s] = e.args[0].args as [ExprNode, ExprNode];
-  if (!isOp(top, 'Add') || top.args.length !== 2 || !isOp(top.args[1]!, 'Negate')) return undefined;
+  if (!isOp(top, 'Add') || top.args.length !== 2) return undefined;
   const x = intOf(top.args[0]);
-  const mu = intOf(top.args[1].args[0]);
+  // Getippt steht „60 − 50“ als 60 + (−50) da
+  const second = top.args[1]!;
+  const negative = intOf(second);
+  const mu = isOp(second, 'Negate') ? intOf(second.args[0]) : negative !== undefined && negative < 0 ? -negative : undefined;
   const sv = intOf(s);
   return x !== undefined && mu !== undefined && sv !== undefined ? { x, mu, s: sv } : undefined;
 }
@@ -82,7 +85,7 @@ export const bellLab: LabModel<K> = {
     const zb = (hi - mu) / sigma;
     const p = Q.toNumber(Q.sub(phiAt(zb), phiAt(za)));
     shapes.push({ type: 'label', x: W / 2, y: 16, text: `μ = ${mu}, σ = ${sigma}; Wendestellen bei ${mu - sigma} und ${mu + sigma}`, role: 'factor-a' });
-    shapes.push({ type: 'label', x: W / 2, y: BASE + 34, text: `z_a = ${fmt(za)}   z_b = ${fmt(zb)}`, role: 'muted' });
+    shapes.push({ type: 'label', x: W / 2, y: BASE + 34, text: `z bei a: ${fmt(za)}   z bei b: ${fmt(zb)}`, role: 'muted' });
     shapes.push({ type: 'label', x: W / 2, y: BASE + 54, text: `P(${lo} ≤ X ≤ ${hi}) ≈ Φ(${fmt(zb)}) − Φ(${fmt(za)}) ≈ ${fmt(p, 4)}`, role: 'result' });
     return { width: W, height: BASE + 66, shapes };
   },

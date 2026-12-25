@@ -82,10 +82,19 @@ export function StepFeedback({ evaluation, final, showProgress = true }: { evalu
         {showProgress && evaluation.progress.direction === 'further' && evaluation.verdict === 'equivalent' && rules.length === 0 && <Chip tone="muted">eher umständlicher</Chip>}
       </div>
 
-      {evaluation.verdict === 'parse-error' && <p className="text-warn">{evaluation.note ?? 'Die Eingabe ist unvollständig – prüfe Klammern und Platzhalter.'}</p>}
+      {evaluation.verdict === 'parse-error' && (
+        <p className="text-warn">
+          <RichText text={evaluation.note ?? 'Die Eingabe ist unvollständig – prüfe Klammern und Platzhalter.'} />
+        </p>
+      )}
       {evaluation.note && evaluation.verdict !== 'parse-error' && evaluation.verdict !== 'equivalent' && (
         <p className={evaluation.verdict === 'implied' ? 'text-warn' : 'text-muted'}>
           <RichText text={evaluation.note} terms />
+        </p>
+      )}
+      {evaluation.remark && (
+        <p className="text-ok">
+          <RichText text={evaluation.remark} terms />
         </p>
       )}
       {evaluation.sets && evaluation.verdict !== 'equivalent' && evaluation.verdict !== 'parse-error' && (

@@ -574,7 +574,7 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 
 ### Nachtrag 2.0.0-p23: Grundrechnen
 
-- **Modul `modules/basics-arithmetic` (Kürzel `gr`):** zehn Skills G1–G10, 21 Aufgabentypen, 12 Wissenskarten R1–R12, vier Themenkarten, 13 Fehlermuster. Steht in der Kursreihenfolge vorn. Kein Skill eines anderen Bereichs setzt einen davon voraus; bei bestehenden Nutzern landen alle über `reconcileContent` auf „Test“.
+- **Modul `modules/basics-arithmetic` (Kürzel `gr`):** zehn Skills, 21 Aufgabentypen, 12 Wissenskarten R1–R12, vier Themenkarten, 13 Fehlermuster. Steht in der Kursreihenfolge vorn. Kein Skill eines anderen Bereichs setzt einen davon voraus; bei bestehenden Nutzern landen alle über `reconcileContent` auf „Test“.
 - **Aufgaben:** Vorzeichen und Rechenreihenfolge laufen Zeile für Zeile über `GR_RULES` (Vorzeichen, Klammer, Hochzahl, Punkt, Strich). Alles andere fragt mit `askCore` nach Werten. Startterme mit „minus minus“ entstehen als Baum, weil der Parser sie sofort zusammenfasst.
 - **Kern:** `toLatex` schreibt Zahl mal negative Zahl mit Malpunkt und lässt bei (−3)·(−6) beide Klammern stehen. Im Bug-Hunt des Moduls steht der Fehler als Rechnung da (`tidyStructure`), nicht nur sein Ergebnis.
 - **Rechenstadt:** Viertel „Altstadt“ südlich der Karte (Höhe 546 statt 410), sechs Leitgebäude, drei Bewohner, 13 Nebelwesen, geschenktes Schema „Über ein Prozent“.
@@ -604,3 +604,18 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Dokumentation** (`ui/docs/content.ts`): neue Kapitel „Neu in den letzten Versionen“, „Sachaufgaben und Verfahrenswahl“ und „Themenkarten“, dazu ein Beispiel für die ersten fünf Tage. Zwischenüberschriften (`{ h }`) gliedern lange Kapitel, die Rechenstadt hat sechs Abschnitte.
 - **Einführung** (`ui/onboarding/tour.ts`): 18 Bildschirme in der Reihenfolge des Lernens. `kind: 'picture'` zeigt eine Zeichnung aus einer Themenkarte.
 - **Gegen Veralten:** `docs.test.ts` vergleicht die genannten Zahlen (Karten, Wesen, Figuren, Fundstücke, Schemata) und alle Labs mit den Daten der App. Bei einer neuen Version kommt eine Zeile in das Kapitel „Neu“.
+
+### Nachtrag 2.0.0-p27: Gesamtprüfung
+
+- **Tastatur** (`ui/keypad/tap-guard.ts`): Tasten reagieren schon beim Berühren. Erscheint danach etwas unter dem Finger (die Frage „Warum durftest du das?“), schluckt `guardTap` den Klick beim Loslassen und 350 ms danach. Nur echte Berührungen zählen, `qa/touch.py` prüft das mit CDP-Touches.
+- **Nicht definierte Terme** (`equivalence/expression.ts`): Ein Zahlenterm ohne Wert (Nenner 0, Wurzel aus Negativem) ist falsch, nicht „eingeschränkt richtig“. Die Meldung nennt den Grund.
+- **Hochzahlen hinter Funktionen** (`latex-parser.ts`): `\sin(x)^2` ist (sin x)², `\sin x^2` bleibt sin(x²), `^\circ` gehört zum Winkel. Gedruckt wird `(\ln(x))^2`.
+- **Tipps** (`rules/strategy.ts`): `readFractions` liest getippte gekürzte Brüche in Termen mit Variablen als eine Zahl, wie im Lösungsweg. Reine Zahlenterme bleiben, dort sind die Brüche die Aufgabe.
+- **Genaue Mengen** (`solve/notation.ts`): `withExactPoints` übernimmt ln, Wurzel und Bruch aus der letzten Zeile in L. `solve/rounded.ts` erkennt gerundete Lösungen.
+- **Scheinlösungen** (`engine.ts`): Mit `origin` darf wegfallen, was die Ausgangsgleichung nicht erfüllt. `StepEvaluation.remark` ist eine Anmerkung zu einer richtigen Zeile.
+- **Runden in Sachaufgaben** (`value-line.ts`): Auf eine Stelle gerundet zählt nicht als Rundung, wenn der Wert endlich ist oder ein bekannter Denkfehler dahintersteckt.
+- **Karten:** Jedes Kürzel gibt es nur noch einmal (Betrag BT1–BT3, bedingte Wahrscheinlichkeit BW1–BW5, Tests TE1–TE3, dritte Potenzen KU1/KU2), Skillnamen tragen keine Kürzel mehr. `ModulePlugin.bugLaws` ordnet einem Denkfehler seine Karte zu, wenn sie nicht aus den `pitfalls` folgt.
+- **Labs:** `ui/labs/lab-text.ts` schreibt Komma, langes Minus und Hochzahlen. `fixedFormula` blendet das Formelfeld aus, wenn die Regler nicht aus der Formel folgen; `decimals` zeigt Dezimalzahlen.
+- **Aufgaben:** `noOnes` und `amount` in `generator/ask.ts` (kein 1x, „1 Stunde“). Aufgaben, bei denen der typische Fehler zufällig stimmt, werden neu gewürfelt.
+- **Gegen Rückfälle:** `app/review-p27.test.ts` enthält jeden gefundenen Fall und sucht in allen Aufgabentypen nach Anzeigefehlern. `qa/monkey.py` klickt zufällig durch die App.
+

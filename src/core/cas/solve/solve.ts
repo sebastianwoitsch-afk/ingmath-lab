@@ -315,9 +315,9 @@ function dedupe(pts: Pt[]): Pt[] {
 /** Gleitkommawert zu einem exakten Rational „einrasten“, wenn er sehr nahe liegt. */
 function snap(p: Pt): Pt {
   if (p.r) return p;
-  for (const d of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) {
+  for (let d = 1; d <= 60; d++) {
     const n = Math.round(p.v * d);
-    if (Math.abs(n / d - p.v) < 1e-9) return { v: n / d, r: Q.rat(n, d) };
+    if (Math.abs(n / d - p.v) < (d <= 12 ? 1e-9 : 1e-10)) return { v: n / d, r: Q.rat(n, d) };
   }
   return p;
 }

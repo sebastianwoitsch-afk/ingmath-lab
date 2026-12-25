@@ -86,7 +86,7 @@ export const factorChainLab: LabModel<K> = {
         type: 'label',
         x: W / 2,
         y: 120,
-        text: rest === 0 ? 'alles kürzt sich: a^0 = 1' : rest > 0 ? `${rest} Faktor(en) bleiben oben: a^(${m}−${n})` : `${-rest} Faktor(en) bleiben unten: a^(${m}−${n}) = 1/a^${-rest}`,
+        text: rest === 0 ? 'alles kürzt sich: a^0 = 1' : rest > 0 ? `${rest === 1 ? '1 Faktor bleibt' : `${rest} Faktoren bleiben`} oben: a^(${m}−${n})` : `${rest === -1 ? '1 Faktor bleibt' : `${-rest} Faktoren bleiben`} unten: a^(${m}−${n}) = 1/a^${-rest}`,
         role: 'result',
       });
       return { width: W, height: 136, shapes };

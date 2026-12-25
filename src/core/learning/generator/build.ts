@@ -206,7 +206,8 @@ function buildBugHunt(core: TaskCore, ctx: BuildContext, lines: ExprNode[], base
 }
 
 function distractors(core: TaskCore, ctx: BuildContext, lines: ExprNode[], correct: ExprNode): { ast: ExprNode; bug: BugPatternId }[] {
-  const seen = new Set([key(normalize(correct))]);
+  // Auch gleich aussehende Zeilen zählen als dieselbe Antwort
+  const seen = new Set([key(normalize(correct)), toLatex(correct)]);
   const out: { ast: ExprNode; bug: BugPatternId }[] = [];
   for (const pattern of ctx.bugPatterns) {
     for (const line of lines.slice(0, -1)) {
@@ -214,14 +215,15 @@ function distractors(core: TaskCore, ctx: BuildContext, lines: ExprNode[], corre
         const path = solvePath(tidy(m.result), ctx.rules);
         const end = path.at(-1)?.ast ?? tidy(m.result);
         const k = key(normalize(end));
-        if (seen.has(k) || !isProvablyWrong(end, correct, core)) continue;
+        const shown = toLatex(end);
+        if (seen.has(k) || seen.has(shown) || !isProvablyWrong(end, correct, core)) continue;
         // Wahrscheinlichkeiten über 1 oder unter 0 wären geschenkte Distraktoren
         if (core.domain.quantity === 'probability') {
           const v = evaluate(bindValues(end, core.domain), {});
           if (!v || valueToNumber(v) < 0 || valueToNumber(v) > 1) continue;
         }
         if (checkPolicy([end], { ...ctx.policy, maxAbsCoefficient: ctx.policy.maxAbsIntermediate }).length) continue;
-        seen.add(k);
+        seen.add(k).add(shown);
         out.push({ ast: end, bug: pattern.id });
         break;
       }

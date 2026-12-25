@@ -248,6 +248,8 @@ export interface StepEvaluation {
   readonly elapsedMs: number;
   /** Kurze Erklärung, z. B. „Verloren: x = 0.“ oder „Neu hinzugekommen: x = −1 – Probe nötig.“ */
   readonly note?: string;
+  /** Anmerkung zu einer richtigen Zeile, z. B. „Scheinlösung aussortiert“. */
+  readonly remark?: string;
   /** Bei Aussagen: Lösungsmengen vorher/nachher (Zahlenstrahl). */
   readonly sets?: { readonly unknown: string; readonly before: IntervalSet; readonly after: IntervalSet };
   /** Die Zeile war eine Mengenangabe (L = … bzw. D = …). */

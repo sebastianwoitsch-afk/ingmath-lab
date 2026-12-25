@@ -31,6 +31,7 @@ export const fourfoldLab: LabModel<K> = {
     const c = counts(p);
     return div(num(c.tp), add(num(c.tp), num(c.fp)));
   },
+  fixedFormula: true,
   fromTerm() {
     return null; // aus P(K | T) allein lassen sich die drei Raten nicht eindeutig zurückgewinnen
   },

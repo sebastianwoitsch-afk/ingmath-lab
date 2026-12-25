@@ -106,7 +106,7 @@ export const distributionValueGen: Spec = {
     }
     return valueCore({
       target: Pr(target),
-      instruction: `Für die Anzahl X der Störungen pro Tag gilt: ${distText(dist)}. Wie wahrscheinlich sind es ${words} Störungen? Berechne ${m(Pr(target))}.`,
+      instruction: `Für die Anzahl X der Störungen pro Tag gilt: ${distText(dist)}. Wie wahrscheinlich sind es ${words} ${/(?:^| )1$/.test(words) ? 'Störung' : 'Störungen'}? Berechne ${m(Pr(target))}.`,
       bindings: bind,
       quantity: 'probability',
       exact: true,
@@ -265,7 +265,7 @@ export const bernoulliGen: Spec = {
         const [N, j] = [rng.int(4, 8), rng.int(1, 3)];
         const count = binomial(N, j)!;
         return askCore({
-          instruction: `Ein Test hat ${N} Fragen, X zählt die richtigen Antworten. Auf wie vielen Wegen im Baumdiagramm sind genau ${j} Antworten richtig, und wie viele Antworten sind auf jedem dieser Wege falsch?`,
+          instruction: `Ein Test hat ${N} Fragen, X zählt die richtigen Antworten. Auf wie vielen Wegen im Baumdiagramm ${j === 1 ? 'ist genau 1 Antwort' : `sind genau ${j} Antworten`} richtig, und wie viele Antworten sind auf jedem dieser Wege falsch?`,
           find: [
             { name: '\\text{Wege}', value: count, wrong: [[N * j, 'Die Reihenfolge der richtigen Antworten zählt: Nimm den Binomialkoeffizienten.', stBug('binom-coefficient-missing')], [1, 'Es kann an jeder Stelle klappen, nicht nur am Anfang.', stBug('binom-coefficient-missing')]] },
             { name: '\\text{falsch}', value: N - j, wrong: [[j, 'So viele sind richtig.']] },

@@ -1,5 +1,5 @@
 /** Strang B: Baumdiagramme, Ziehen mit/ohne Zurücklegen, „mindestens einmal“, Zuverlässigkeit. */
-import { again, askCore, dec as dn, tx } from '@core/learning/generator/ask';
+import { again, amount, askCore, dec as dn, tx } from '@core/learning/generator/ask';
 import { add, div, mul, neg, num, numR, pow, sym } from '@core/math/ast';
 import * as Q from '@core/math/rational';
 import type { Rng } from '@core/learning/types';
@@ -204,7 +204,7 @@ export const atLeastGen: Spec = {
       const all = q.den ** k;
       return askCore({
         instruction: `${text} Wie viele Versuche braucht man, damit die Wahrscheinlichkeit dafür mindestens ${tx(`\\frac{${all - 1}}{${all}}`)} ist?`,
-        find: [{ name: 'n', value: k, wrong: [[k - 1, `Bei ${k - 1} Versuchen ist die Wahrscheinlichkeit für „keinmal“ noch ${tx(`\\frac{1}{${q.den ** (k - 1)}}`)}.`], [k + 1, 'Es reicht schon ein Versuch weniger.']] }],
+        find: [{ name: 'n', value: k, wrong: [[k - 1, `Bei ${amount(k - 1, 'Versuch', 'Versuchen')} ist die Wahrscheinlichkeit für „keinmal“ noch ${tx(`\\frac{1}{${q.den ** (k - 1)}}`)}.`], [k + 1, 'Es reicht schon ein Versuch weniger.']] }],
         hints: ['Das Gegenteil ist: kein einziges Mal.', `${tx(`\\left(\\frac{1}{${q.den}}\\right)^n`)} darf höchstens ${tx(`\\frac{1}{${all}}`)} sein.`],
         solution: `${tx(`${q.den}^{${k}}=${all}`)}, also genügen ${k} Versuche.`,
       });

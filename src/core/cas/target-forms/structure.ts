@@ -103,7 +103,7 @@ function isolatedIn(ast: ExprNode, wanted: string | undefined): string | undefin
   const [l, r] = ast.args as [ExprNode, ExprNode];
   const lone = l.kind === 'sym' && (wanted === undefined || l.name === wanted) ? l : r.kind === 'sym' && (wanted === undefined || r.name === wanted) ? r : undefined;
   const other = lone === l ? r : l;
-  if (!lone) return `Die Variable ${wanted ?? ''} steht noch nicht allein auf einer Seite.`;
+  if (!lone) return `Die Variable ${wanted ? `${wanted} ` : ''}steht noch nicht allein auf einer Seite.`;
   return variables(other).has(lone.name) ? `${lone.name} kommt noch auf beiden Seiten vor.` : undefined;
 }
 

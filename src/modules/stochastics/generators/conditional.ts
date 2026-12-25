@@ -47,7 +47,8 @@ function randomFour(rng: Rng, n: number): Four {
     const b = step * rng.int(1, n / step / 3);
     const c = step * rng.int(1, n / step / 4);
     const d = n - a - b - c;
-    if (d >= step) return { a, b, c, d, n };
+    // Gleich große Gruppen (b = c): Dann fiele eine vertauschte Bedingung nicht auf
+    if (d >= step && b !== c) return { a, b, c, d, n };
   }
 }
 

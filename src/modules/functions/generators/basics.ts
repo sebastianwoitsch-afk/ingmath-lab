@@ -12,7 +12,7 @@ import { EQ_STRATEGY } from '../../equations/rules';
 import { eqBug } from '../../equations/ids';
 import { fnBug, fnGen, fnSkill } from '../ids';
 import { applyStatic, evaluateFn, makeApply } from '../rules';
-import { ALL, L, line, m, nonZero, par, plot, plus, pt, tex, X, type Spec } from './common';
+import { ALL, L, line, m, nonZero, par, plot, plus, pt, tex, X, xPlus, type Spec } from './common';
 
 const NUMBER = [{ id: 'numeric-value' as const }];
 const ISOLATED = [{ id: 'isolated-variable' as const }];
@@ -149,7 +149,7 @@ export const readRangeGen: Spec = {
           instruction: `Der Graph zeigt ${m(`f(x)=${body}`)}.`,
           question: 'Welche Definitionsmenge hat f?',
           options: shuffle(rng, [
-            { text: m(set(h)), correct: true, feedback: `Richtig: Der Radikand x ${plus(-h)} muss ≥ 0 sein, also x ≥ ${h}. Der Graph beginnt bei x = ${h}.` },
+            { text: m(set(h)), correct: true, feedback: `Richtig: Der Radikand ${xPlus(-h)} muss ≥ 0 sein, also x ≥ ${h}. Der Graph beginnt bei x = ${h}.` },
             { text: m(set(h, true)), correct: false, feedback: `x = ${h} gehört dazu: Dort ist der Radikand 0, und √0 = 0 ist definiert.` },
             ...(k !== h ? [{ text: m(set(k)), correct: false, feedback: 'Das ist der kleinste y-Wert – er gehört zur Wertemenge, nicht zur Definitionsmenge.' }] : []),
             { text: m('D=\\mathbb{R}'), correct: false, feedback: 'Links vom Startpunkt gibt es keinen Graphen – dort ist die Wurzel nicht definiert.', bug: fnBug('domain-forgotten') },
@@ -205,6 +205,8 @@ export const slopeTwoPointsGen: Spec = {
       const mq = Q.rat(y2 - y1, x2 - x1);
       if (d <= 2 !== (mq.den === 1)) continue;
       if (mq.den > 4) continue;
+      // Steigung 1 oder −1: Der umgedrehte Bruch hätte denselben Wert
+      if (mq.den === 1 && Math.abs(mq.num) === 1) continue;
       return {
         start: div(add(num(y2), num(-y1)), add(num(x2), num(-x1))),
         instruction: `Die Gerade geht durch ${m(pt('P', x1, y1))} und ${m(pt('Q', x2, y2))}. Berechne die Steigung ${m('m=\\frac{y_2-y_1}{x_2-x_1}')}.`,
@@ -476,7 +478,7 @@ export const maxDomainChoiceGen: Spec = {
       instruction: `Bestimme den maximalen Definitionsbereich von ${m(`f(x)=${body}`)}.`,
       question: 'Welche Menge ist D?',
       options: shuffle(rng, [
-        { text: m(`D=${right}`), correct: true, feedback: `Richtig: ${useLn ? `x ${plus(-a)} > 0` : `x ${plus(-a)} ≥ 0`} und x ≠ ${b} – beides zusammen.` },
+        { text: m(`D=${right}`), correct: true, feedback: `Richtig: ${useLn ? `${xPlus(-a)} > 0` : `${xPlus(-a)} ≥ 0`} und x ≠ ${b} – beides zusammen.` },
         { text: m(`D=${onlyRoot}`), correct: false, feedback: `Die Nennerbedingung fehlt: Bei x = ${b} wird durch 0 geteilt.`, bug: fnBug('domain-forgotten') },
         { text: m(`D=${onlyDen}`), correct: false, feedback: `Die Bedingung des ${useLn ? 'ln (Argument > 0)' : 'Radikanden (≥ 0)'} fehlt.`, bug: fnBug('domain-forgotten') },
         { text: m(`D=${wrongBracket}`), correct: false, feedback: useLn ? `Beim ln muss das Argument echt größer 0 sein – x = ${a} gehört nicht dazu.` : `√0 = 0 ist definiert – x = ${a} gehört dazu.` },

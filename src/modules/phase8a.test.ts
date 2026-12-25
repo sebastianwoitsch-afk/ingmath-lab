@@ -96,6 +96,6 @@ describe('Phase 8a', () => {
     expect(logScaleLab.fromTerm(logScaleLab.toTerm({ b: 2, k: 5 }))).toEqual({ b: 2, k: 5 });
     expect(newtonLab.fromTerm(newtonLab.toTerm({ fn: 2, mode: 0, steps: 2 }))).toEqual({ fn: 2, mode: 0, steps: 2 });
     const rows = newtonLab.scene({ fn: 0, mode: 0, steps: 3 }).shapes.filter((s) => s.type === 'label').map((s) => (s as { text: string }).text);
-    expect(rows.some((t) => t.startsWith('x3 = 1,4142'))).toBe(true);
+    expect(rows.some((t) => t.startsWith('x3 ≈ 1,4142'))).toBe(true);
   });
 });

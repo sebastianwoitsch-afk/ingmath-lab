@@ -36,8 +36,12 @@ export interface AskSpec {
   readonly panel?: TableTask['panel'];
 }
 
+/** Vorzahl 1 weglassen: 1x² wird zu x², −1x zu −x. */
+export const noOnes = (latex: string): string => latex.replace(/(?<![\d.,}^_])1(?=[a-z](?![a-z]))/g, '');
 /** Formel im Fließtext. */
-export const tx = (latex: string): string => `\\(${latex}\\)`;
+export const tx = (latex: string): string => `\\(${noOnes(latex)}\\)`;
+/** Anzahl mit passendem Hauptwort: 1 Stunde, 3 Stunden. */
+export const amount = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 /** Zahl als LaTeX (Bruch, wenn nötig). */
 export const tn = (n: N): string => {
   const r = rat(n);

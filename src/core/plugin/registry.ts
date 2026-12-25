@@ -139,7 +139,12 @@ export function createRegistry(core: CoreContent): ModuleRegistry & { graph(): S
     law: (id) => all((p) => p.laws).find((l) => l.id === id),
     allLaws: () => all((p) => p.laws),
     lawsForRule: (id) => all((p) => p.laws).filter((l) => l.rules.includes(id)),
-    lawsForBug: (id) => all((p) => p.laws).filter((l) => l.pitfalls.includes(id)),
+    lawsForBug: (id) => {
+      const laws = all((p) => p.laws);
+      const wanted = [...plugins.values()].map((p) => p.bugLaws?.[id]).filter((x) => x !== undefined);
+      const first = laws.filter((l) => wanted.includes(l.id));
+      return [...first, ...laws.filter((l) => l.pitfalls.includes(id) && !first.includes(l))];
+    },
     consequencesOf: (id) => all((p) => p.laws).filter((l) => l.derivedFrom.includes(id)),
   };
 }
