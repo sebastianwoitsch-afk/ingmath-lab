@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p29 · Denkfehler', '21 neue Denkfehler bekommen einen Namen, eine Erklärung und ein Nebelwesen, zum Beispiel \\(\\frac12+\\frac13=\\frac16+\\frac16\\) oder 1,5 h = 1 h 50 min. Dazu drei neue Tafeln: Einheiten, Quadratzahlen und Primzahlen.'],
           ['p28 · Tastatur', 'Die n-te Wurzel gibt es jetzt auch bei Gleichungen, dazu zweite Belegungen durch langes Drücken. Die Tipps helfen auch dann weiter, wenn x rechts steht, zum Beispiel bei \\(1000 = x^3\\).'],
           ['p27 · Gesamtprüfung', 'Beim Tippen auf „Prüfen“ wird keine Antwort mehr versehentlich mit angetippt. Dazu kommen genauere Rückmeldungen, zum Beispiel wenn ein Ergebnis nur gerundet ist, durch 0 geteilt wird oder eine Scheinlösung wegfällt.'],
           ['p26 · Doku', 'Überarbeitete Einführung und Dokumentation, mit einem Beispiel für deine ersten fünf Tage.'],
@@ -253,7 +254,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Fehlerheft', 'Im Dashboard steht je Aufgabentyp die letzte misslungene Aufgabe, bis du eine ähnliche geschafft hast.'],
           ['Mini-Lektion', 'Kommt derselbe Fehler in 14 Tagen dreimal vor, gibt es eine kurze Lektion mit drei Kontrastaufgaben.'],
           ['So geht\'s schneller', 'Nach Tabellen- und Auswahlaufgaben: der kurze Weg aus den Abkürzungskarten (z. B. Scheitel über \\(-\\tfrac{b}{2a}\\)).'],
-          ['Tafeln', 'In passenden Aufgaben lassen sich Binomial-, Φ- oder Einheitskreis-Tafel aufklappen; Antippen übernimmt den Wert.'],
+          ['Tafeln', 'In passenden Aufgaben lassen sich Tafeln aufklappen: Einheiten, Quadratzahlen, Primzahlen, Binomial, Φ oder Einheitskreis; Antippen übernimmt den Wert.'],
         ],
       },
       { p: 'Fachbegriffe, „Warum?“, Fehler-Check und kürzere Wege schaltest du unter Mehr einzeln ab.' },
@@ -299,7 +300,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 149 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 170 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },
@@ -407,7 +408,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         list: [
           'Filter: nach Bereich, nach Art (Gesetz, Definition, Folgerung, ⚡ Abkürzungen) und Suche.',
           'Gesetze-Training: kurze Abfrage der Karten, die gerade wackeln.',
-          'Tafeln: kumulierte Binomialverteilung (mit Balkendiagramm), Standardnormalverteilung Φ (mit Glockenkurve), Werte am Einheitskreis, Steckbriefe der Grundfunktionen, σ-Regeln und Quantile, Ablauf des Hypothesentests.',
+          'Tafeln: Vorsätze und Einheiten, Quadrat- und Kubikzahlen, Primzahlen mit Teilbarkeitsregeln, kumulierte Binomialverteilung (mit Balkendiagramm), Standardnormalverteilung Φ (mit Glockenkurve), Werte am Einheitskreis, Steckbriefe der Grundfunktionen, σ-Regeln und Quantile, Ablauf des Hypothesentests.',
           'Lexikon: alle Begriffe und Symbole mit Bedeutung, Beispiel, typischer Verwechslung und Verweisen; dazu eine Seite je Skill mit „Danach kannst du“, „Wofür brauchst du das?“, Voraussetzungen und Karten.',
         ],
       },

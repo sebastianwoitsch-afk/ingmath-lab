@@ -1,4 +1,5 @@
 /** Formelsammlung: alle Wissenskarten mit Suche und Filtern. */
+import { PrimesTable, SquaresTable, UnitsTable } from './BasicTables';
 import { BinomialTable } from './BinomialTable';
 import { PhiTable } from './PhiTable';
 import { UnitCircleTable } from './UnitCircleTable';
@@ -118,7 +119,15 @@ function Cards() {
 
       {filter !== 'sheets' && (
         <>
-      <details className="mt-3 rounded-2xl border border-line bg-surface p-3">
+      {([['Vorsätze und Einheiten', UnitsTable], ['Quadrat- und Kubikzahlen', SquaresTable], ['Primzahlen und Teilbarkeit', PrimesTable]] as const).map(([title, Table]) => (
+        <details key={title} className="mt-2 rounded-2xl border border-line bg-surface p-3">
+          <summary className="cursor-pointer text-[15px] font-medium">📋 Tafel: {title}</summary>
+          <div className="mt-2">
+            <Table />
+          </div>
+        </details>
+      ))}
+      <details className="mt-2 rounded-2xl border border-line bg-surface p-3">
         <summary className="cursor-pointer text-[15px] font-medium">📋 Tafel: kumulierte Binomialverteilung</summary>
         <div className="mt-2">
           <BinomialTable />

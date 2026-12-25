@@ -42,7 +42,7 @@ export const FR_SKILLS = [
     title: 'Brüche addieren',
     canDo: 'Hauptnenner finden, erweitern, Zähler addieren',
     prerequisites: [s('fraction-reduce')],
-    typicalBugs: [core('fraction-add-across')],
+    typicalBugs: [core('fraction-add-across'), frBug('numerator-forgotten')],
   },
   {
     id: s('nested-fraction'),
@@ -80,7 +80,7 @@ export const FR_SKILLS = [
     title: 'Ausklammern',
     canDo: 'den größten gemeinsamen Faktor vor die Klammer ziehen',
     prerequisites: [s('distribute')],
-    typicalBugs: [frBug('factor-missing-one')],
+    typicalBugs: [frBug('factor-missing-one'), frBug('minus-factor-partial')],
   },
   {
     id: s('factor-binomial'),
@@ -108,7 +108,7 @@ export const FR_SKILLS = [
     title: 'Bruchterme kürzen',
     canDo: 'erst faktorisieren, dann gleiche Faktoren kürzen',
     prerequisites: [s('fraction-reduce'), s('factor-binomial'), s('factor-vieta')],
-    typicalBugs: [core('cancel-across-sum')],
+    typicalBugs: [core('cancel-across-sum'), frBug('cancel-to-zero'), frBug('swapped-difference')],
   },
   {
     id: s('rational-add'),

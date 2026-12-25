@@ -149,6 +149,222 @@ const T: readonly TrapSpec[] = [
       };
     },
   },
+  {
+    id: generatorId(PR, 'trap-number-joins-power'),
+    bug: prBug('number-joins-power'),
+    skill: prSkill('power-definition'),
+    make: (r) => {
+      const [k, a] = [r.int(2, 4), r.int(3, 6)];
+      return {
+        ask: `${k} quadratische Platten haben je ${a} dm Kantenlänge. Wie groß ist die Fläche zusammen, also \\(${k}\\cdot ${a}^2\\)?`,
+        from: `${k}\\cdot ${a}^2`,
+        right: `${k}\\cdot ${a * a}=${k * a * a}`,
+        wrong: `${k * a}^2=${(k * a) ** 2}`,
+        also: [[`${k}\\cdot ${2 * a}=${2 * a * k}`, `${a}² heißt ${a} · ${a}, nicht ${a} · 2.`]],
+        slip: `Das wäre eine einzige Platte mit ${k * a} dm Kante. Die Hochzahl gehört nur zur ${a}.`,
+        why: `Erst hoch, dann mal: ${a}² = ${a * a}, und ${k} · ${a * a} = ${k * a * a}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-sqrt-sum-merge'),
+    bug: prBug('sqrt-sum-merge'),
+    skill: prSkill('root-laws'),
+    make: (r) => {
+      const [a, b] = r.pick([[2, 3], [4, 3], [2, 5], [3, 5], [1, 4]] as const);
+      const [p, q] = [a * a, b * b];
+      return {
+        ask: `Zwei quadratische Bleche mit \\(${p}\\) und \\(${q}\\) cm² liegen nebeneinander. Was ergibt \\(\\sqrt{${p}}+\\sqrt{${q}}\\)?`,
+        from: `\\sqrt{${p}}+\\sqrt{${q}}`,
+        right: `${a}+${b}=${a + b}`,
+        wrong: `\\sqrt{${p + q}}`,
+        also: [[`${p + q}`, 'Das ist die Fläche. Gefragt sind die Kanten.']],
+        slip: `√${p + q} ist die Kante eines einzigen Quadrats mit der ganzen Fläche. Die beiden Kanten zusammen sind länger.`,
+        why: `Jede Wurzel für sich: √${p} = ${a} und √${q} = ${b}, zusammen ${a + b}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-unlike-roots'),
+    bug: prBug('unlike-roots'),
+    skill: prSkill('root-laws'),
+    make: (r) => {
+      const [p, q] = r.shuffle([2, 3, 5, 7]).slice(0, 2) as [number, number];
+      const [c, d, e] = [r.int(4, 7), r.int(2, 3), r.int(2, 5)];
+      return {
+        ask: `Fass so weit wie möglich zusammen: \\(${c}\\sqrt{${p}}+${e}\\sqrt{${q}}-${d}\\sqrt{${p}}\\)`,
+        from: `${c}\\sqrt{${p}}+${e}\\sqrt{${q}}-${d}\\sqrt{${p}}`,
+        right: `${c - d}\\sqrt{${p}}+${e}\\sqrt{${q}}`,
+        wrong: `${c - d + e}\\sqrt{${p + q}}`,
+        also: [[`${c + d}\\sqrt{${p}}+${e}\\sqrt{${q}}`, `Vor der ${d} steht ein Minus.`]],
+        slip: `√${p} und √${q} sind verschiedene Sorten. Nur die beiden Wurzeln aus ${p} passen zusammen.`,
+        why: `${c}√${p} − ${d}√${p} = ${c - d}√${p}. Die ${e}√${q} bleiben für sich stehen.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-exponent-sum-split'),
+    bug: prBug('exponent-sum-split'),
+    skill: prSkill('product-same-base'),
+    make: (r) => {
+      const [b, n] = [r.pick([2, 3, 5]), r.int(2, 3)];
+      return {
+        ask: `Zerlege \\(${b}^{x+${n}}\\).`,
+        from: `${b}^{x+${n}}`,
+        right: `${b}^x\\cdot ${b}^${n}`,
+        wrong: `${b}^x+${b}^${n}`,
+        also: [[`${b}^{${n}x}`, 'Mal in der Hochzahl gehört zu einer Potenz von einer Potenz.']],
+        slip: `Setz x = 1 ein: ${b}^${1 + n} = ${b ** (1 + n)}, aber ${b} + ${b ** n} = ${b + b ** n}.`,
+        why: 'Beim Malnehmen gleicher Basen addieren sich die Hochzahlen. Rückwärts wird aus Plus also Mal.',
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-factor-into-base'),
+    bug: prBug('factor-into-base'),
+    skill: prSkill('same-exponent'),
+    make: (r) => {
+      const [k, b, n] = [r.int(3, 6), r.pick([2, 3]), r.int(2, 3)];
+      return {
+        ask: `${k} Bakterien ver${b === 2 ? 'doppeln' : 'dreifachen'} sich jede Stunde. Wie viele sind es nach ${n} Stunden, also \\(${k}\\cdot ${b}^${n}\\)?`,
+        from: `${k}\\cdot ${b}^${n}`,
+        right: `${k}\\cdot ${b ** n}=${k * b ** n}`,
+        wrong: `${k * b}^${n}=${(k * b) ** n}`,
+        also: [[`${k}+${b ** n}=${k + b ** n}`, 'Zwischen Startwert und Potenz steht Mal.']],
+        slip: `Dann würde sich die Zahl jede Stunde ver-${k * b}-fachen. Die ${k} ist nur der Startwert.`,
+        why: `Erst die Potenz: ${b}^${n} = ${b ** n}, dann mal Startwert: ${k} · ${b ** n} = ${k * b ** n}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-log-difference-split'),
+    bug: prBug('log-difference-split'),
+    skill: prSkill('log-laws'),
+    make: (r) => {
+      const a = r.int(2, 6);
+      return {
+        ask: `Welcher Term ist gleich \\(\\ln(x)-\\ln(${a})\\)?`,
+        from: `\\ln(x)-\\ln(${a})`,
+        right: `\\ln\\left(\\frac{x}{${a}}\\right)`,
+        wrong: `\\ln(x-${a})`,
+        also: [[`\\frac{\\ln(x)}{\\ln(${a})}`, 'Ein Bruch aus zwei Logarithmen ist etwas anderes als der Logarithmus eines Bruchs.']],
+        slip: `Setz x = ${a} ein: Links kommt 0 heraus. ln(${a} − ${a}) = ln 0 gibt es aber gar nicht.`,
+        why: 'Minus zwischen zwei Logarithmen gehört zu einem Bruch im Logarithmus.',
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-power-numerator-only'),
+    bug: prBug('power-numerator-only'),
+    skill: prSkill('same-exponent'),
+    make: (r) => {
+      const [k, n] = [r.int(2, 5), r.int(2, 3)];
+      return {
+        ask: `Lös die Klammer auf: \\(\\left(\\frac{x}{${k}}\\right)^${n}\\)`,
+        from: `\\left(\\frac{x}{${k}}\\right)^${n}`,
+        right: `\\frac{x^${n}}{${k ** n}}`,
+        wrong: `\\frac{x^${n}}{${k}}`,
+        also: k * n === k ** n ? [[`\\frac{x}{${k ** n}}`, 'Die Hochzahl gilt auch für das x.']] : [[`\\frac{x^${n}}{${k * n}}`, `${k} hoch ${n} heißt nicht ${k} mal ${n}.`]],
+        slip: `Setz x = ${k} ein: Der Bruch ist 1, und 1 hoch ${n} ist 1. Mit nur ${k} unten käme ${k ** (n - 1)} heraus.`,
+        why: `Der ganze Bruch steht ${n}-mal als Faktor da, also auch die ${k}: ${k}^${n} = ${k ** n}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-log-quotient-cancel'),
+    bug: prBug('log-quotient-cancel'),
+    skill: prSkill('log-laws'),
+    make: (r) => {
+      const [b, n] = r.pick([[2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [5, 2]] as const);
+      const N = b ** n;
+      return {
+        ask: `Wie oft musst du mit ${b} malnehmen, bis aus 1 die Zahl ${N} wird? Die Formel dafür ist \\(\\frac{\\ln(${N})}{\\ln(${b})}\\).`,
+        from: `\\frac{\\ln(${N})}{\\ln(${b})}`,
+        right: `${n}`,
+        wrong: `\\frac{${N}}{${b}}=${N / b}`,
+        also: [[`\\ln(${N / b})`, 'Der Bruch zweier Logarithmen ist nicht der Logarithmus des Bruchs.']],
+        slip: `ln ist kein Faktor, den man kürzen kann. ${b} hoch ${N / b} wäre ${N / b > 20 ? 'riesig' : b ** (N / b)}, nicht ${N}.`,
+        why: `Gefragt ist die Hochzahl: ${b}^${n} = ${N}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-inverse-cancel-early'),
+    bug: prBug('inverse-cancel-early'),
+    skill: prSkill('log-laws'),
+    make: (r) => {
+      const k = r.int(2, 6);
+      return r.chance(0.5)
+        ? {
+            ask: `Vereinfache \\(\\ln\\left(${k}e^x\\right)\\).`,
+            from: `\\ln\\left(${k}e^x\\right)`,
+            right: `\\ln(${k})+x`,
+            wrong: `${k}x`,
+            also: [[`\\ln(${k})\\cdot x`, 'Aus Mal im Logarithmus wird Plus, nicht Mal.']],
+            slip: `Setz x = 0 ein: Links steht ln ${k}, rechts 0. Die ${k} steht zwischen ln und e.`,
+            why: `Erst zerlegen: ln ${k} + ln eˣ. Jetzt berühren sich ln und e, übrig bleibt x.`,
+          }
+        : {
+            ask: `Vereinfache \\(e^{${k}\\ln(x)}\\) für positive x.`,
+            from: `e^{${k}\\ln(x)}`,
+            right: `x^${k}`,
+            wrong: `${k}x`,
+            also: [[`e^${k}\\cdot x`, 'Aus dem Faktor in der Hochzahl wird kein eigener Faktor e hoch.']],
+            slip: `Setz x = 1 ein: Links steht e⁰ = 1, rechts ${k}.`,
+            why: `Die ${k} wandert als Hochzahl in den Logarithmus: e^(ln x^${k}) = x^${k}.`,
+          };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-root-of-negative'),
+    bug: prBug('root-of-negative'),
+    skill: prSkill('root-definition'),
+    make: (r) => {
+      const a = r.int(2, 9);
+      return {
+        ask: `Was ist \\(\\sqrt{-${a * a}}\\) in den reellen Zahlen?`,
+        right: '\\text{nicht definiert}',
+        wrong: `-${a}`,
+        also: [[`${a}`, `${a} · ${a} ist +${a * a}, nicht −${a * a}.`, 'same']],
+        slip: `Mach die Probe: (−${a}) · (−${a}) = +${a * a}. Das Minus verschwindet.`,
+        why: 'Eine Zahl mal sich selbst ist nie negativ. Unter einer Quadratwurzel darf deshalb nichts Negatives stehen.',
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-root-number-only'),
+    bug: prBug('root-number-only'),
+    skill: prSkill('root-laws'),
+    make: (r) => {
+      const k = r.int(2, 9);
+      return {
+        ask: `Zieh die Wurzel so weit wie möglich: \\(\\sqrt{${k * k}x}\\)`,
+        from: `\\sqrt{${k * k}x}`,
+        right: `${k}\\sqrt{x}`,
+        wrong: `${k}x`,
+        also: [[`${k * k}\\sqrt{x}`, `Auch aus der ${k * k} wird die Wurzel gezogen.`]],
+        slip: `Probe: (${k}x)² = ${k * k}x². Unter der Wurzel steht aber nur ein einfaches x.`,
+        why: `Jeder Faktor bekommt seine Wurzel: √${k * k} = ${k}, und √x bleibt stehen.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-odd-power-sign'),
+    bug: prBug('odd-power-sign'),
+    skill: prSkill('power-definition'),
+    make: (r) => {
+      const [a, n] = r.pick([[2, 3], [3, 3], [4, 3], [5, 3], [2, 5]] as const);
+      return {
+        ask: `Was ergibt \\((-${a})^${n}\\)?`,
+        from: `(-${a})^${n}`,
+        right: `-${a ** n}`,
+        wrong: `${a ** n}`,
+        also: [[`-${a * n}`, `Hoch ${n} heißt ${n}-mal als Faktor, nicht mal ${n}.`]],
+        slip: `Das Minus kommt ${n}-mal vor. Je zwei heben sich auf, eins bleibt übrig.`,
+        why: `${n} ist ungerade, also bleibt das Minus: −${a ** n}.`,
+      };
+    },
+  },
 ];
 
 export const PR_TRAPS = T.map((t) => defineTrap(PR, t));

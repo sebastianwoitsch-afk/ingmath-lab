@@ -1,7 +1,7 @@
 /** Fehlermuster Grundrechnen. Muster ohne Umformung (`mutate` leer) erkennt die App an typischen Fehlwerten. */
 import { mutateEverywhere, type LocalMutation } from '@core/cas/bugs/helpers';
 import type { BugPattern } from '@core/cas/types';
-import { add, isNum, isOp, mul, numR } from '@core/math/ast';
+import { add, isNum, isOp, mul, num, numR } from '@core/math/ast';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type Rational } from '@core/math/types';
 import { grBug, grSkill } from '../ids';
@@ -49,4 +49,25 @@ export const GR_BUG_PATTERNS: readonly BugPattern[] = [
   pattern('inverse-proportion', 'Umgekehrten Zusammenhang wie einen gleichmäßigen gerechnet', 'counting', 'Frag zuerst: Wird es mehr oder weniger? Mehr Maschinen brauchen weniger Zeit, also wird geteilt statt malgenommen.', '3\\to 8,\\ 4\\to 10{,}67', '3\\to 8,\\ 4\\to 6', 'rule-of-three'),
   pattern('power-ten-sign', 'Hochzahl der Zehnerpotenz mit falschem Vorzeichen', 'power-laws', 'Eine kleine Zahl unter 1 hat eine negative Hochzahl, eine große eine positive.', '0{,}00025=2{,}5\\cdot 10^4', '0{,}00025=2{,}5\\cdot 10^{-4}', 'powers-of-ten'),
   pattern('unit-square', 'Fläche oder Volumen wie eine Länge umgerechnet', 'counting', 'Ein Quadratzentimeter ist 10 mm breit und 10 mm hoch, das sind 100 Quadratmillimeter. Bei Volumen kommt die Zehn dreimal vor.', '3\\,\\text{cm}^2=30\\,\\text{mm}^2', '3\\,\\text{cm}^2=300\\,\\text{mm}^2', 'units'),
+  pattern('right-to-left', 'Bei Minus oder Geteilt hinten angefangen', 'order-of-operations', 'Bei lauter Minus oder lauter Geteilt gehst du von links nach rechts. Du hast 10 €, gibst 3 € aus und danach noch 2 €: Es bleiben 5 €. Rechnest du 3 − 2 zuerst, hättest du insgesamt nur 1 € ausgegeben. Die Klammer, die das erlauben würde, steht nicht da.', '10-3-2=10-(3-2)', '10-3-2=7-2', 'order', (n) => {
+    if (isOp(n, 'Divide') && isOp(n.args[0]!, 'Divide')) {
+      const [a, b, c] = [...n.args[0].args, n.args[1]!] as [ExprNode, ExprNode, ExprNode];
+      if (![a, b, c].every((x) => isNum(x) && x.value.den === 1 && x.value.num !== 0)) return [];
+      const [p, q, r] = [a, b, c].map((x) => (x as { value: Rational }).value.num) as [number, number, number];
+      return p % q === 0 && Math.abs(r) !== 1 ? [{ buggy: num(p * r, q), correct: num(p, q * r) }] : [];
+    }
+    if (!isOp(n, 'Add') || n.args.length < 3) return [];
+    const v = (x: ExprNode): Rational | undefined => (isNum(x) ? x.value : isOp(x, 'Negate') && isNum(x.args[0]!) ? Q.neg(x.args[0].value) : undefined);
+    return n.args.slice(1, -1).flatMap((x, k) => {
+      const i = k + 1;
+      const [b, c] = [v(x), v(n.args[i + 1]!)];
+      if (!b || !c || b.num >= 0) return [];
+      // a − b − c als a − (b − c), a − b + c als a − (b + c)
+      return [{ buggy: add(...n.args.slice(0, i), numR(Q.add(b, Q.neg(c))), ...n.args.slice(i + 2)), correct: n }];
+    });
+  }),
+  pattern('minutes-decimal', 'Stunden mit Komma als Minuten gelesen', 'counting', 'Hinter dem Komma stehen Zehntel einer Stunde, keine Minuten. 1,5 Stunden sind eine und eine halbe Stunde. Ein Film mit 1,5 h läuft also 1 h 30 min. Eine Stunde hat 60 Minuten und nicht 100, deshalb rechnest du 0,5 · 60 = 30.', '1{,}5\\,\\text{h}=1\\,\\text{h}\\ 50\\,\\text{min}', '1{,}5\\,\\text{h}=1\\,\\text{h}\\ 30\\,\\text{min}', 'units'),
+  pattern('speed-direction', 'Bei km/h und m/s in die falsche Richtung gerechnet', 'counting', 'Mit 72 km/h fährt ein Auto über die Landstraße. In einer Sekunde kommt es 20 Meter weit, nicht 259 Meter. Eine Sekunde ist viel kürzer als eine Stunde, darum wird die Zahl von km/h nach m/s kleiner: durch 3,6. Zurück geht es mit mal 3,6.', '72\\,\\tfrac{\\text{km}}{\\text{h}}=259{,}2\\,\\tfrac{\\text{m}}{\\text{s}}', '72\\,\\tfrac{\\text{km}}{\\text{h}}=20\\,\\tfrac{\\text{m}}{\\text{s}}', 'units'),
+  pattern('unit-direction', 'Einheit in die falsche Richtung umgerechnet', 'counting', 'Ein Werkstück bleibt gleich lang, egal womit du misst. Misst du in großen Schritten, brauchst du wenige, misst du in kleinen, brauchst du viele. 500 mm sind also 0,5 m. 500 000 m wären 500 km, weiter als von München nach Leipzig.', '500\\,\\text{mm}=500000\\,\\text{m}', '500\\,\\text{mm}=0{,}5\\,\\text{m}', 'units'),
+  pattern('prefix-step', 'Falsche Stufe zwischen zwei Einheiten', 'counting', 'Von Millimeter zu Meter und von Mikrometer zu Millimeter sind es jeweils drei Stellen, also Faktor 1000. Die 100 gehört zu Zentimeter und Meter. Auf einem Meterstab siehst du es: 100 lange Zentimeterstriche, und jeder Zentimeter ist noch einmal in 10 Millimeter geteilt.', '1\\,\\text{m}=100\\,\\text{mm}', '1\\,\\text{m}=1000\\,\\text{mm}', 'units'),
 ];

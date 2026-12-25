@@ -110,6 +110,87 @@ const T: readonly TrapSpec[] = [
       };
     },
   },
+  {
+    id: frGen('trap-numerator-forgotten'),
+    bug: frBug('numerator-forgotten'),
+    skill: frSkill('fraction-add'),
+    make: (r) => {
+      const [a, b] = r.pick([[2, 3], [2, 5], [3, 4], [3, 5], [4, 5], [2, 7]] as const);
+      const L = a * b;
+      return {
+        ask: `Ein Tank ist zu \\(\\frac{1}{${a}}\\) mit Öl gefüllt, dazu kommt noch \\(\\frac{1}{${b}}\\). Wie sieht \\(\\frac{1}{${a}}+\\frac{1}{${b}}\\) mit gleichem Nenner aus?`,
+        from: `\\frac{1}{${a}}+\\frac{1}{${b}}`,
+        right: `\\frac{${b}}{${L}}+\\frac{${a}}{${L}}`,
+        wrong: `\\frac{1}{${L}}+\\frac{1}{${L}}`,
+        also: [[`\\frac{2}{${a + b}}`, 'Nenner werden nie addiert. Erst gleichnamig machen.']],
+        slip: `Aus 1/${a} wird nicht 1/${L}, das wäre viel weniger Öl. Der Zähler muss mitwachsen: 1/${a} = ${b}/${L}.`,
+        why: `Oben und unten mit derselben Zahl malnehmen: 1/${a} = ${b}/${L} und 1/${b} = ${a}/${L}.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-cancel-to-zero'),
+    bug: frBug('cancel-to-zero'),
+    skill: frSkill('rational-reduce'),
+    make: (r) => {
+      const a = r.int(2, 9);
+      const b = r.int(1, 9);
+      return r.chance(0.5)
+        ? {
+            ask: `Was ergibt \\(\\frac{x-${a}}{x-${a}}\\)? (x ist nicht ${a}.)`,
+            from: `\\frac{x+${a}}{x+${a}}`,
+            right: '1',
+            wrong: '0',
+            also: [['x', 'Oben und unten steht genau dasselbe. Eine Zahl geteilt durch sich selbst ist 1.']],
+            slip: 'Weggekürzt heißt nicht weg. Beim Teilen durch sich selbst bleibt 1.',
+            why: 'Jede Zahl außer 0, geteilt durch sich selbst, ergibt 1.',
+          }
+        : {
+            ask: `Kürze \\(\\frac{x}{x\\left(x+${b}\\right)}\\).`,
+            from: `\\frac{x}{x\\left(x+${b}\\right)}`,
+            right: `\\frac{1}{x+${b}}`,
+            wrong: `x+${b}`,
+            also: [['0', 'Das x kürzt sich zu 1, nicht zu 0.', 'same']],
+            slip: `Setz x = 1 ein: Der Bruch ist 1/${b + 1} und nicht ${b + 1}. Oben bleibt eine 1 stehen.`,
+            why: 'Oben bleibt x : x = 1 übrig, die Klammer steht weiter im Nenner.',
+          };
+    },
+  },
+  {
+    id: frGen('trap-swapped-difference'),
+    bug: frBug('swapped-difference'),
+    skill: frSkill('rational-reduce'),
+    make: (r) => {
+      const a = r.pick([2, 3, 4, 5, 6, 8, 9]);
+      const k = r.int(2, 5);
+      return {
+        ask: `Kürze \\(\\frac{${k}\\left(${a}-x\\right)}{x-${a}}\\).`,
+        from: `\\frac{${k}\\left(${a}-x\\right)}{x-${a}}`,
+        right: `-${k}`,
+        wrong: `${k}`,
+        also: [['0', 'Beim Kürzen bleibt nie 0 übrig, sondern 1 oder −1 als Faktor.']],
+        slip: `Setz x = ${a + 1} ein: Oben steht ${k} · (−1), unten 1. Das Ergebnis ist negativ.`,
+        why: `${a} − x = −(x − ${a}). Es kürzt sich also zu −1, und übrig bleibt −${k}.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-minus-factor-partial'),
+    bug: frBug('minus-factor-partial'),
+    skill: frSkill('factor-common'),
+    make: (r) => {
+      const [k, b] = [r.int(2, 6), r.int(2, 8)];
+      return {
+        ask: `Klammere \\(-${k}\\) aus: \\(-${k}x+${k * b}\\)`,
+        from: `-${k}x+${k * b}`,
+        right: `-${k}\\left(x-${b}\\right)`,
+        wrong: `-${k}\\left(x+${b}\\right)`,
+        also: [[`${k}\\left(x-${b}\\right)`, 'Das Minus vor der Klammer fehlt.']],
+        slip: `Mach die Probe: −${k} · (+${b}) = −${k * b}. Im Term steht aber +${k * b}.`,
+        why: `${k * b} : (−${k}) = −${b}. In der Klammer drehen sich alle Vorzeichen um.`,
+      };
+    },
+  },
 ];
 
 export const FR_TRAPS = T.map((t) => defineTrap(FR, t));

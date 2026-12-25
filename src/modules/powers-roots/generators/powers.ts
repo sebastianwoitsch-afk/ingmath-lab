@@ -31,6 +31,7 @@ function missing(x: string, m: number, n: number, c: number, a: number) {
 
 export const productSameBaseGen: Spec = {
   id: gid('product-same-base'),
+  title: 'Potenzen gleicher Basis malnehmen',
   skills: [prSkill('product-same-base')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
   difficulties: ALL_LEVELS,

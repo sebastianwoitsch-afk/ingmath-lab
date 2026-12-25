@@ -229,6 +229,7 @@ export const vietaGen: Spec = {
 
 export const rationalReduceGen: Spec = {
   id: frGen('rational-reduce'),
+  title: 'Bruchterme kürzen',
   skills: [frSkill('rational-reduce')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: ALL,

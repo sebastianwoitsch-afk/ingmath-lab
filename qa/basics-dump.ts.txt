@@ -1,0 +1,13 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { exerciseFromPlan } from './app/services/exercises';
+it('dump', () => {
+  const make = (skillId: string, generatorId: string, d: number, i = 5): any => exerciseFromPlan({ skillId, generatorId, mode: 'scratchpad', difficulty: d, reason: 'practice' } as never, i);
+  const find = (s: string, g: string, d: number, ok: (e: any) => boolean): any => { for (let i = 1; i < 3000; i++) { const e = make(s, g, d, i); if (ok(e)) return e; } throw new Error(g); };
+  writeFileSync('/tmp/basics.json', JSON.stringify({
+    add: find('fr.fraction-add', 'fr.add', 1, (e) => !!e.start && !e.table),
+    unit: find('gr.units', 'gr.unit-convert', 2, (e) => /1\{,\}5|2\{,\}5/.test(e.instruction) && / h in min/.test(e.instruction)),
+    primes: make('gr.divisors', 'gr.prime-factors', 1), squares: make('pr.root-definition', 'pr.root-value', 1),
+    choices: [make('pr.root-laws', 'pr.root-or-stay', 2), make('pr.root-laws', 'pr.root-or-stay', 4), make('pr.product-same-base', 'pr.split-exponent', 4), make('pr.log-laws', 'pr.log-or-stay', 2), make('pr.log-laws', 'pr.log-or-stay', 4), make('pr.root-definition', 'pr.root-exists', 1), make('fr.rational-reduce', 'fr.opposite-difference', 4)],
+  }));
+});

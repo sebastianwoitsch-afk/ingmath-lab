@@ -10,6 +10,7 @@ import { GR_LAWS } from './knowledge';
 import { GR_RULES } from './rules';
 import { GR_SHEETS } from './sheets';
 import { GR_SKILLS } from './skills';
+import { GR_TRAPS } from './traps';
 import { GR_USES } from './uses';
 import { GR_WHY } from './why';
 
@@ -40,4 +41,10 @@ export const basicsArithmeticModule: ModulePlugin = {
   numberPolicy: grNumberPolicy,
   glossary: GR_GLOSSARY,
   calculator: GR_CALCULATOR,
+  traps: GR_TRAPS,
+  bugLaws: {
+    'gr/right-to-left': 'gr/order',
+    'gr/unit-direction': 'gr/power-of-ten',
+    'gr/prefix-step': 'gr/power-of-ten',
+  },
 };

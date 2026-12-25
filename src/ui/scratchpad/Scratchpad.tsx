@@ -32,7 +32,7 @@ import { useApp } from '../../app/context';
 import { WhyLine } from '../knowledge/WhyLine';
 import { StepFeedback, VERDICT_UI } from '../feedback/StepFeedback';
 import { Keypad } from '../keypad/Keypad';
-import { panelFromParams, TablePanel } from '../knowledge/TablePanel';
+import { panelForSkills, panelFromParams, TablePanel } from '../knowledge/TablePanel';
 import { ChoiceTask } from './ChoiceTask';
 import { GuidedTask } from './GuidedTask';
 import { TableTask } from './TableTask';
@@ -99,7 +99,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
   const [why, setWhy] = useState<WhyQuestion>();
   const longText = exercise.instruction.length > 140;
   const [showAll, setShowAll] = useState(false);
-  const panel = panelFromParams(exercise.domain.params);
+  const panel = panelFromParams(exercise.domain.params) ?? panelForSkills(exercise.skills);
   // Gleichungen: erst D (falls verlangt), dann umformen, zum Schluss L
   const [phase, setPhase] = useState<'domain' | 'solve' | 'set'>(exercise.requireDomain ? 'domain' : 'solve');
   const whyAsked = useRef(false);

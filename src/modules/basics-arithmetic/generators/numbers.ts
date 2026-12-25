@@ -120,10 +120,12 @@ export const orderGen: Spec = {
   title: 'Klammer, Hochzahl, Punkt, Strich',
   skills: [grSkill('order')],
   difficulties: ALL,
-  provokes: [grBug('left-to-right')],
+  provokes: [grBug('left-to-right'), grBug('right-to-left')],
   ...LINES,
   makeCore(rng, d) {
     const [a, b, c, e] = [rng.int(10, 40), rng.int(2, 6), rng.int(2, 7), rng.int(1, 5)];
+    // Lauter Strichrechnung: von links nach rechts
+    if (d <= 2 && rng.chance(0.3)) return calcCore(d <= 1 ? `${a + 12}-${b + c}-${c}` : `${a + 12}-${b * c}+${c}-${e}`, CALC);
     if (d <= 1) return calcCore(`${a}${rng.chance(0.5) ? '+' : '-'}${b}\\cdot ${c}`, CALC);
     if (d === 2) return calcCore(`${a}-${b}\\cdot\\left(${c}+${e}\\right)`, CALC);
     if (d === 3) return calcCore(`${a}-${b}\\cdot\\left(${rng.int(1, 3)}+${rng.int(1, 2)}\\right)^2`, CALC);

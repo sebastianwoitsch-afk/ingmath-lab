@@ -194,6 +194,8 @@ export const scientificGen: Spec = {
   },
 };
 
+const DIR = grBug('unit-direction');
+const STEP = grBug('prefix-step');
 const PREFIX = { G: 9, M: 6, k: 3, '': 0, m: -3, '\\mu ': -6, n: -9 } as const;
 const PREFIX_NAME: Readonly<Record<string, string>> = { G: 'Giga', M: 'Mega', k: 'Kilo', '': 'die Einheit ohne Vorsatz', m: 'Milli', '\\mu ': 'Mikro', n: 'Nano' };
 export const prefixGen: Spec = {
@@ -201,7 +203,7 @@ export const prefixGen: Spec = {
   title: 'Vorsätze: Kilo, Milli, Mikro',
   skills: [grSkill('powers-of-ten')],
   difficulties: [1, 3, 5],
-  provokes: [SIGN],
+  provokes: [DIR, STEP, SIGN],
   ...VALUES,
   makeCore(rng, d) {
     const unit = (p: string, u: string) => m(`\\text{${p === '\\mu ' ? 'µ' : p}${u}}`);
@@ -219,11 +221,13 @@ export const prefixGen: Spec = {
     const x = k > 0 ? round(rng.int(2, 99) / rng.pick([10, 100])) : rng.int(2, 99) * 10;
     const r = k > 0 ? round(x * 1000) : round(x / 1000);
     const u = rng.pick(d <= 1 ? ['m', 'g', 'V', 'A'] : ['V', 'A', 'W']);
-    return ask({ instruction: `Rechne ${d$(x)} ${unit(from, u)} in ${unit(to, u)} um.`, find: [{ name: '\\text{Wert}', value: r, wrong: [[k > 0 ? round(x / 1000) : x * 1000, 'Falsche Richtung: In der kleineren Einheit wird die Zahl größer.', SIGN], [round(r / 10), 'Von Vorsatz zu Vorsatz sind es immer drei Stellen.'], [r * 10, 'Von Vorsatz zu Vorsatz sind es immer drei Stellen.']] }], hints: ['Wird die Einheit kleiner, wird die Zahl größer, und umgekehrt.', `Zwischen den Einheiten liegen drei Stellen: ${PREFIX_NAME[from]} und ${PREFIX_NAME[to]}.`], solution: `Komma drei Stellen nach ${k > 0 ? 'rechts' : 'links'}: ${m(dec(r))} ${unit(to, u)}.` });
+    return ask({ instruction: `Rechne ${d$(x)} ${unit(from, u)} in ${unit(to, u)} um.`, find: [{ name: '\\text{Wert}', value: r, wrong: [[k > 0 ? round(x / 1000) : x * 1000, 'Falsche Richtung: In der kleineren Einheit wird die Zahl größer.', DIR], [k > 0 ? round(x * 100) : round(x / 100), 'Von Vorsatz zu Vorsatz sind es drei Stellen, nicht zwei.', STEP], [k > 0 ? round(x * 10000) : round(x / 10000, 9), 'Von Vorsatz zu Vorsatz sind es immer drei Stellen.', STEP]] }], hints: ['Wird die Einheit kleiner, wird die Zahl größer, und umgekehrt.', `Zwischen den Einheiten liegen drei Stellen: ${PREFIX_NAME[from]} und ${PREFIX_NAME[to]}.`], solution: `Komma drei Stellen nach ${k > 0 ? 'rechts' : 'links'}: ${m(dec(r))} ${unit(to, u)}.` });
   },
 };
 
 const SQ = grBug('unit-square');
+const MIN = grBug('minutes-decimal');
+const TEMPO = grBug('speed-direction');
 interface Conv { readonly from: string; readonly to: string; readonly f: number; readonly why: string; readonly len?: number }
 const LENGTH: readonly Conv[] = [
   { from: 'm', to: 'cm', f: 100, why: '1 m sind 100 cm.' }, { from: 'cm', to: 'mm', f: 10, why: '1 cm sind 10 mm.' }, { from: 'km', to: 'm', f: 1000, why: '1 km sind 1000 m.' }, { from: 'm', to: 'mm', f: 1000, why: '1 m sind 1000 mm.' }, { from: 'kg', to: 'g', f: 1000, why: '1 kg sind 1000 g.' }, { from: 't', to: 'kg', f: 1000, why: '1 t sind 1000 kg.' },
@@ -236,7 +240,7 @@ export const unitGen: Spec = {
   title: 'Länge, Zeit, Fläche, Volumen',
   skills: [grSkill('units')],
   difficulties: ALL,
-  provokes: [SQ],
+  provokes: [SQ, DIR, STEP, MIN],
   ...VALUES,
   makeCore(rng, d) {
     if (d >= 5) {
@@ -258,7 +262,7 @@ export const unitGen: Spec = {
     const lin = c.len ? round(back ? x / c.len : x * c.len) : 0;
     return ask({
       instruction: `Rechne ${d$(x)} ${a} in ${b} um.`,
-      find: [{ name: '\\text{Wert}', value: r, wrong: [...(c.len ? [[lin, `${c.why} Mit ${c.len} rechnest du nur eine Länge um.`, SQ] as const] : []), ...(d === 2 ? [[round(v * 100), 'Bei Zeiten gilt nicht 100, sondern 60 oder 24.'] as const] : []), ...(flip >= 1e-5 ? [[flip, 'Falsche Richtung: In der kleineren Einheit wird die Zahl größer.'] as const] : [])] }],
+      find: [{ name: '\\text{Wert}', value: r, wrong: [...(c.len ? [[lin, `${c.why} Mit ${c.len} rechnest du nur eine Länge um.`, SQ] as const] : []), ...(d === 2 && v % 1 && v > 1 && c.f === 60 ? [[round(Math.floor(v) * 60 + (v % 1) * 100), `Hinter dem Komma stehen keine ${b === 's' ? 'Sekunden' : 'Minuten'}, sondern Teile von ${a === 'h' ? 'einer Stunde' : 'einer Minute'}: ${dec(round(v % 1)).replace('{,}', ',')} · 60.`, MIN] as const] : []), ...(d !== 2 ? [] : c.f === 60 ? [[round(v * 100), 'Eine Stunde hat 60 Minuten und eine Minute 60 Sekunden, nicht 100.', MIN] as const] : [[round(v * 100), 'Ein Tag hat 24 Stunden, nicht 100.'] as const]), ...(d <= 1 && c.f === 1000 ? [[back ? round(x / 100) : round(x * 100), `${c.why} Der Faktor 100 gehört zu Zentimeter und Meter.`, STEP] as const] : []), ...(flip >= 1e-5 ? [[flip, 'Falsche Richtung: In der kleineren Einheit wird die Zahl größer.', DIR] as const] : [])] }],
       hints: ['Überleg zuerst: Wird die Zahl größer oder kleiner?', c.why],
       solution: `${c.why} Also ${m(back ? `${dec(x)}:${c.f}=${dec(r)}` : `${dec(x)}\\cdot ${c.f}=${dec(r)}`)}.`,
     });
@@ -270,15 +274,15 @@ export const speedGen: Spec = {
   title: 'Geschwindigkeit umrechnen',
   skills: [grSkill('units')],
   difficulties: [2, 4, 5],
-  provokes: [],
+  provokes: [TEMPO],
   ...VALUES,
   makeCore(rng, d) {
     const s = rng.int(1, 20) * 2.5;
     const k = round(s * 3.6);
-    if (d === 2) return ask({ instruction: `Rechne ${d$(k)} km/h in m/s um.`, find: [{ name: '\\text{Wert}', value: s, wrong: [[round(k * 3.6), 'Falsche Richtung: In einer Sekunde kommst du weniger Meter weit, als du km in der Stunde fährst.'], [round((k * 1000) / 60), 'Eine Stunde hat 3600 Sekunden, nicht 60.']] }], hints: ['1 km/h heißt: 1000 Meter in 3600 Sekunden.', 'Deshalb teilst du durch 3,6.'], solution: `${m(`${dec(k)}:3{,}6=${dec(s)}`)} m/s.` });
+    if (d === 2) return ask({ instruction: `Rechne ${d$(k)} km/h in m/s um.`, find: [{ name: '\\text{Wert}', value: s, wrong: [[round(k * 3.6), 'Falsche Richtung: In einer Sekunde kommst du weniger Meter weit, als du km in der Stunde fährst.', TEMPO], [round((k * 1000) / 60), 'Eine Stunde hat 3600 Sekunden, nicht 60.']] }], hints: ['1 km/h heißt: 1000 Meter in 3600 Sekunden.', 'Deshalb teilst du durch 3,6.'], solution: `${m(`${dec(k)}:3{,}6=${dec(s)}`)} m/s.` });
     if (d === 4) {
       const t = rng.int(2, 9) * 10;
-      return ask({ instruction: `Ein Zug fährt gleichmäßig mit ${d$(s)} m/s. Wie viel ist das in km/h (${m('v')}), und wie weit (${m('w')} in m) kommt er in ${t} Sekunden?`, find: [{ name: 'v', value: k, wrong: [[round(s / 3.6, 4), 'Von m/s nach km/h wird die Zahl größer.'], [round(s * 60), 'Es fehlt noch der Schritt von Metern zu Kilometern und von Minuten zu Stunden.']] }, { name: 'w', value: round(s * t), wrong: [[round(k * t), 'Zu Sekunden gehört m/s, nicht km/h.']] }], hints: ['Von m/s nach km/h nimmst du mal 3,6.', 'Weg ist Geschwindigkeit mal Zeit, mit passenden Einheiten.'], solution: `${m(`v=3{,}6\\cdot ${dec(s)}=${dec(k)}`)} und ${m(`w=${dec(s)}\\cdot ${t}=${dec(round(s * t))}`)}.` });
+      return ask({ instruction: `Ein Zug fährt gleichmäßig mit ${d$(s)} m/s. Wie viel ist das in km/h (${m('v')}), und wie weit (${m('w')} in m) kommt er in ${t} Sekunden?`, find: [{ name: 'v', value: k, wrong: [[round(s / 3.6, 4), 'Von m/s nach km/h wird die Zahl größer.', TEMPO], [round(s * 60), 'Es fehlt noch der Schritt von Metern zu Kilometern und von Minuten zu Stunden.']] }, { name: 'w', value: round(s * t), wrong: [[round(k * t), 'Zu Sekunden gehört m/s, nicht km/h.']] }], hints: ['Von m/s nach km/h nimmst du mal 3,6.', 'Weg ist Geschwindigkeit mal Zeit, mit passenden Einheiten.'], solution: `${m(`v=3{,}6\\cdot ${dec(s)}=${dec(k)}`)} und ${m(`w=${dec(s)}\\cdot ${t}=${dec(round(s * t))}`)}.` });
     }
     const [v, min] = [rng.int(2, 13) * 10, rng.pick([6, 12, 15, 18, 24, 30, 36, 45, 48])];
     const w = round((v * min) / 60);

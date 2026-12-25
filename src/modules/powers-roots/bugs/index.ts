@@ -6,6 +6,7 @@ import { tidy } from '@core/math/normalize';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode } from '@core/math/types';
 import { PR_EXTRA_PATTERNS } from './extra';
+import { PR_NAMED_PATTERNS } from './named';
 import { prBug, prSkill } from '../ids';
 import { baseOf, expOf, factorsOf, fraction, productOf } from '../rules/util';
 
@@ -247,4 +248,5 @@ export const PR_BUG_PATTERNS: readonly BugPattern[] = [
   missingAbsolute,
   minusBinding,
   ...PR_EXTRA_PATTERNS,
+  ...PR_NAMED_PATTERNS,
 ];

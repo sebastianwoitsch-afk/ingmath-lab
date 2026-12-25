@@ -107,6 +107,7 @@ const SQUARE_FREE = [2, 3, 5, 6, 7, 10, 11] as const;
 
 export const partialRootGen: Spec = {
   id: gid('partial-root'),
+  title: 'Teilweise Wurzel ziehen',
   skills: [prSkill('root-laws')],
   modes: ['scratchpad', 'blitz', 'target-challenge'],
   difficulties: ALL_LEVELS,

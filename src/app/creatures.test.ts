@@ -112,7 +112,51 @@ describe('Nebelwesen', () => {
     ['eq', 'eq/ineq-rational-no-cases', '\\frac{x+1}{x-2}\\ge 3', 'x+1\\ge 3(x-2)'],
     ['ns', 'ns/carry-lost', '1011_2+110_2', '1101_2'],
     ['ns', 'ns/binary-point-decimal', '0{,}101_2', '0{,}101'],
+    ['gr', 'gr/right-to-left', '10-3-2', '9'],
+    ['gr', 'gr/right-to-left', '10-3-2', '10-1'],
+    ['gr', 'gr/right-to-left', '10-3+2', '5'],
+    ['gr', 'gr/right-to-left', '24:6:2', '24:3'],
+    ['fr', 'fr/numerator-forgotten', '\\frac{1}{2}+\\frac{1}{3}', '\\frac{1}{6}+\\frac{1}{6}'],
+    ['fr', 'fr/numerator-forgotten', '\\frac{1}{2}+\\frac{1}{3}', '\\frac{2}{6}'],
+    ['fr', 'fr/numerator-forgotten', '\\frac{3}{4}-\\frac{1}{6}', '\\frac{3}{12}-\\frac{1}{12}'],
+    ['fr', 'fr/numerator-forgotten', '\\frac{2}{x}+\\frac{3}{x+1}', '\\frac{2}{x(x+1)}+\\frac{3}{x(x+1)}'],
+    ['fr', 'fr/cancel-to-zero', '\\frac{x-3}{x-3}', '0'],
+    ['fr', 'fr/cancel-to-zero', '\\frac{x}{x(x+1)}', 'x+1'],
+    ['fr', 'fr/cancel-to-zero', '\\frac{x-3}{(x-3)(x+3)}', 'x+3'],
+    ['fr', 'fr/cancel-to-zero', '\\frac{4}{12}', '3'],
+    ['fr', 'fr/swapped-difference', '\\frac{3-x}{x-3}', '1'],
+    ['fr', 'fr/swapped-difference', '\\frac{2(3-x)}{x-3}', '2'],
+    ['fr', 'fr/minus-factor-partial', '-2x+6', '-2(x+3)'],
+    ['fr', 'fr/minus-factor-partial', '-3x^2+6x', '-3x(x+2)'],
+    ['pr', 'pr/number-joins-power', '2\\cdot 3^2', '6^2'],
+    ['pr', 'pr/number-joins-power', '2\\cdot 3^2', '36'],
+    ['pr', 'pr/number-joins-power', '2x^2', '4x^2'],
+    ['pr', 'pr/sqrt-sum-merge', '\\sqrt{2}+\\sqrt{3}', '\\sqrt{5}'],
+    ['pr', 'pr/unlike-roots', '3\\sqrt{2}+2\\sqrt{3}', '5\\sqrt{5}'],
+    ['pr', 'pr/exponent-sum-split', 'e^{x+2}', 'e^x+e^2'],
+    ['pr', 'pr/exponent-sum-split', '2^{x-1}', '2^x-2'],
+    ['pr', 'pr/factor-into-base', '3\\cdot 2^x', '6^x'],
+    ['pr', 'pr/log-difference-split', '\\ln(x-2)', '\\ln(x)-\\ln(2)'],
+    ['pr', 'pr/log-difference-split', '\\ln(20)-\\ln(5)', '\\ln(15)'],
+    ['pr', 'pr/log-sum-of-arguments', '\\ln(x+2)', '\\ln(x)+\\ln(2)'],
+    ['pr', 'pr/power-numerator-only', '\\left(\\frac{x}{3}\\right)^2', '\\frac{x^2}{3}'],
+    ['pr', 'pr/power-numerator-only', '\\left(\\frac{3}{5}\\right)^2', '\\frac{9}{5}'],
+    ['pr', 'pr/log-quotient-cancel', '\\frac{\\ln(8)}{\\ln(2)}', '4'],
+    ['pr', 'pr/inverse-cancel-early', '\\ln(2e^x)', '2x'],
+    ['pr', 'pr/inverse-cancel-early', 'e^{2\\ln(x)}', '2x'],
+    ['pr', 'pr/root-of-negative', '\\sqrt{-9}', '-3'],
+    ['pr', 'pr/root-number-only', '\\sqrt{4x}', '2x'],
+    ['pr', 'pr/odd-power-sign', '(-2)^3', '8'],
   ];
+  it('richtige Zeilen lösen keinen der neuen Denkfehler aus', () => {
+    const right: [string, string][] = [['10-3-2', '7-2'], ['24:6:2', '2'], ['\\frac{1}{2}+\\frac{1}{3}', '\\frac{3}{6}+\\frac{2}{6}'], ['\\frac{3-x}{x-3}', '-1'], ['-2x+6', '-2(x-3)'], ['2\\cdot 3^2', '18'], ['\\sqrt{4}+\\sqrt{9}', '5'], ['3\\sqrt{2}+2\\sqrt{2}', '5\\sqrt{2}'], ['e^{x+2}', 'e^x\\cdot e^2'], ['\\ln(20)-\\ln(5)', '\\ln(4)'], ['(-2)^4', '16'], ['\\sqrt{4x}', '2\\sqrt{x}']];
+    const all = registry.activeBugPatterns(registry.modules().map((m) => m.manifest.id as ModuleId));
+    for (const [a, b] of right) {
+      const cur = createLiteAdapter().parse(asLatex(b));
+      if (!cur.ok) throw new Error(b);
+      expect(detectBugs(P(a), cur.term.ast, cur.term.kind, all, { variables: [] }).map((x) => x.mutation.patternId), `${a} → ${b}`).toEqual([]);
+    }
+  });
   it('zu frühes Umdrehen beim Logarithmieren gilt nicht als vergessenes Umdrehen', () => {
     const cur = P('x\\cdot\\ln(0.9)\\ge\\ln(0.05)');
     const found = detectBugs(P('0.9^x\\le 0.05'), cur, 'inequality', registry.activeBugPatterns(['eq' as ModuleId]), { variables: [] });

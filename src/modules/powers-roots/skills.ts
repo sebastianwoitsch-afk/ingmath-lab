@@ -20,7 +20,7 @@ export const PR_SKILLS = [
     title: 'Potenz als wiederholte Multiplikation',
     canDo: '\\(a^n\\) für natürliche n sicher auswerten',
     prerequisites: [],
-    typicalBugs: [bug(PR, 'base-times-exponent'), bug(PR, 'minus-binding')],
+    typicalBugs: [bug(PR, 'base-times-exponent'), bug(PR, 'minus-binding'), bug(PR, 'number-joins-power'), bug(PR, 'odd-power-sign')],
     labs: [labId(PR, 'power-scaling')],
   },
   {
@@ -30,7 +30,7 @@ export const PR_SKILLS = [
     title: 'Gleiche Basis multiplizieren',
     canDo: '\\(a^m\\cdot a^n=a^{m+n}\\) anwenden',
     prerequisites: [s('power-definition')],
-    typicalBugs: [bug('core', 'product-multiplies-exponents'), bug(PR, 'add-exponents-on-sum')],
+    typicalBugs: [bug('core', 'product-multiplies-exponents'), bug(PR, 'add-exponents-on-sum'), bug(PR, 'exponent-sum-split')],
   },
   {
     id: s('quotient-same-base'),
@@ -57,7 +57,7 @@ export const PR_SKILLS = [
     title: 'Gleicher Exponent',
     canDo: '\\(a^n b^n=(ab)^n\\) – gilt nicht für Summen',
     prerequisites: [s('power-definition')],
-    typicalBugs: [bug('core', 'power-of-sum'), bug(PR, 'coefficient-not-powered'), bug('core', 'power-product-from-sum')],
+    typicalBugs: [bug('core', 'power-of-sum'), bug(PR, 'coefficient-not-powered'), bug('core', 'power-product-from-sum'), bug(PR, 'power-numerator-only'), bug(PR, 'factor-into-base')],
   },
   {
     id: s('zero-negative-exponent'),
@@ -75,7 +75,7 @@ export const PR_SKILLS = [
     title: 'n-te Wurzel',
     canDo: 'Wurzel als Umkehrung der Potenz, \\(\\sqrt{x^2}=|x|\\)',
     prerequisites: [s('power-definition')],
-    typicalBugs: [bug('core', 'root-of-sum'), bug(PR, 'missing-absolute')],
+    typicalBugs: [bug('core', 'root-of-sum'), bug(PR, 'missing-absolute'), bug(PR, 'root-of-negative')],
   },
   {
     id: s('rational-exponent'),
@@ -93,7 +93,7 @@ export const PR_SKILLS = [
     title: 'Wurzelgesetze & teilweises Wurzelziehen',
     canDo: '\\(\\sqrt{ab}=\\sqrt{a}\\sqrt{b}\\), z. B. \\(\\sqrt{72}=6\\sqrt{2}\\)',
     prerequisites: [s('rational-exponent'), s('same-exponent')],
-    typicalBugs: [bug('core', 'root-of-sum'), bug('core', 'power-product-from-sum')],
+    typicalBugs: [bug('core', 'root-of-sum'), bug('core', 'power-product-from-sum'), bug(PR, 'sqrt-sum-merge'), bug(PR, 'unlike-roots'), bug(PR, 'root-number-only')],
   },
   {
     id: s('rationalize-denominator'),
@@ -131,7 +131,7 @@ export const PR_SKILLS = [
     title: 'Logarithmengesetze',
     canDo: 'Produkt, Quotient, Potenz, Basiswechsel: Terme zusammenfassen und zerlegen',
     prerequisites: [s('log-definition'), s('product-same-base'), s('power-of-power')],
-    typicalBugs: [bug(PR, 'log-sum-of-arguments'), bug(PR, 'log-power-outside'), bug(PR, 'log-quotient-as-difference'), bug(PR, 'log-of-one')],
+    typicalBugs: [bug(PR, 'log-sum-of-arguments'), bug(PR, 'log-power-outside'), bug(PR, 'log-quotient-as-difference'), bug(PR, 'log-of-one'), bug(PR, 'log-difference-split'), bug(PR, 'log-quotient-cancel'), bug(PR, 'inverse-cancel-early')],
     labs: [labId(PR, 'log-scale')],
   },
 ] as const satisfies readonly SkillNode[];

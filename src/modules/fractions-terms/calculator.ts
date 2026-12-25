@@ -19,6 +19,7 @@ export const FR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'fr.partial-quadratic': 'term',
   'fr.partial-improper': 'term',
   'fr.partial-special-choice': 'none',
+  'fr.opposite-difference': 'none',
   'fr.mental-square-five': 'value',
   'fr.mental-near-square': 'value',
   'fr.mental-conjugate': 'value',

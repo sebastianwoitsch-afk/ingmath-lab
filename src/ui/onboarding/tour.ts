@@ -210,7 +210,7 @@ export const TOUR: readonly TourSlide[] = [
       '⚡ Abkürzungskarten zeigen den kurzen und den langen Weg.',
       'Hier stehen auch alle Themenkarten, geordnet nach Bereichen.',
       'Gesetze-Training fragt die Karten ab, die gerade wackeln.',
-      'Tafeln: Binomial, Φ, Einheitskreis, Steckbriefe der Funktionen.',
+      'Tafeln: Einheiten, Quadratzahlen, Primzahlen, Binomial, Φ, Einheitskreis, Steckbriefe der Funktionen.',
       'Lexikon: alle Begriffe, Symbole und eine Seite je Skill.',
     ],
     where: 'Reiter Wissen',

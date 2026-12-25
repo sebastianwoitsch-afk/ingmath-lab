@@ -627,3 +627,12 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Lexikon:** Das lange Drücken auf Formeln (`FormulaPressArea`) gilt nicht mehr auf der Tastatur. Dort erklärt „?“.
 - **Tipps mit x rechts** (`rules/strategy.ts`): Findet keine Regel etwas, sieht `nextVisible` dieselbe Aussage mit vertauschten Seiten an (`unknownLeft`). Vorher blieb der Tipp bei 1000 = x³ auf Stufe 1 stehen.
 - `qa/root.py` tippt die Aufgabe mit echten Berührungen durch.
+
+### Nachtrag 2.0.0-p29: Denkfehler der Grundlagen (Lieferung 1)
+
+- **21 neue Fehlermuster:** `basics-arithmetic/bugs` (Kette von Minus oder Geteilt, Einheiten), `fractions-terms/bugs/named.ts`, `powers-roots/bugs/named.ts`. Jedes hat eine Jagdaufgabe (`traps.ts`, neu auch im Modul `gr`), ein Wesen in `core/city/bestiary.ts` und eine Karte (`bugLaws`).
+- **24 : 6 : 2:** `nested-fraction-flip` überspringt Ketten ganzer Zahlen, dafür gibt es `gr/right-to-left`.
+- **Einheiten:** Fehlwerte in `unitGen`, `prefixGen` und `speedGen` tragen ihr eigenes Muster statt nur einen Text.
+- **Fünf Auswahltypen:** `pr.root-or-stay`, `pr.split-exponent`, `pr.log-or-stay`, `pr.root-exists` (`generators/stay.ts`) und `fr.opposite-difference`. Sie machen Fehler möglich, die in den Rechenaufgaben nicht vorkommen.
+- **Tafeln:** `ui/knowledge/BasicTables.tsx`. `panelForSkills` klappt sie in Aufgaben passender Skills auf.
+- `app/review-p29.test.ts` rechnet die Auswahlzeilen nach.

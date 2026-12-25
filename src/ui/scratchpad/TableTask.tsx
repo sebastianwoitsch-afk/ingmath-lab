@@ -20,7 +20,7 @@ import { MathStatic, RichText } from '../math/MathStatic';
 import { TipCard } from '../session/TipCard';
 import { Button } from '../primitives';
 import { OutcomeTracker, type ExerciseProps } from '../session/types';
-import { TablePanel } from '../knowledge/TablePanel';
+import { panelForSkills, TablePanel } from '../knowledge/TablePanel';
 
 type Pos = readonly [number, number];
 const keyOf = ([i, j]: Pos) => `${i}:${j}`;
@@ -59,6 +59,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
   // Geführte Aufgabe: Fehler aus dem Schritt davor zählen hier nicht noch einmal
   const before = useRef(tracker.current.wrongSteps);
   const field = useRef<MathFieldHandle>(null);
+  const panel = t.panel ?? panelForSkills(exercise.skills);
   const answerCells = useMemo(() => t.cells.flatMap((row, i) => row.map((c, j) => ('answer' in c ? ([i, j] as Pos) : null)).filter((p): p is Pos => !!p)), [t]);
   const [filled, setFilled] = useState<Map<string, Filled>>(new Map());
   const [active, setActive] = useState<Pos | undefined>(answerCells[0]);
@@ -180,7 +181,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
           )}
         </p>
         <AttemptBadge wrong={tracker.current.wrongSteps} />
-        {t.panel && <TablePanel spec={t.panel} />}
+        {panel && <TablePanel key={panel.kind} spec={panel} onPick={(v) => field.current?.insert(v)} />}
         <div className="mt-3 overflow-x-auto">
           <table className="w-full border-separate border-spacing-1 text-center" aria-label="Tabelle zum Ausfüllen">
             <thead>

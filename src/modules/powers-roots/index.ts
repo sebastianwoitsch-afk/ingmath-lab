@@ -56,6 +56,18 @@ export const powersRootsModule: ModulePlugin = {
     'pr/coefficient-not-powered': 'pr/same-exponent-product',
     'pr/zero-exponent-zero': 'pr/zero-exponent',
     'pr/log-of-one': 'pr/def-log',
+    'pr/number-joins-power': 'pr/def-power',
+    'pr/sqrt-sum-merge': 'pr/root-product',
+    'pr/unlike-roots': 'pr/partial-root',
+    'pr/exponent-sum-split': 'pr/product-same-base',
+    'pr/factor-into-base': 'pr/same-exponent-product',
+    'pr/log-difference-split': 'pr/log-product',
+    'pr/power-numerator-only': 'pr/same-exponent-quotient',
+    'pr/log-quotient-cancel': 'pr/log-base-change',
+    'pr/inverse-cancel-early': 'pr/log-product',
+    'pr/root-of-negative': 'pr/def-root',
+    'pr/root-number-only': 'pr/root-product',
+    'pr/odd-power-sign': 'pr/sign-rule',
   },
 };
 

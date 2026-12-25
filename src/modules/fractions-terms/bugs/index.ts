@@ -8,6 +8,7 @@ import { asLatex, type ExprNode } from '@core/math/types';
 import { frBug, frSkill } from '../ids';
 import { FR_EXTRA_PATTERNS } from './extra';
 import { MENTAL_BUG_PATTERNS } from './mental';
+import { FR_NAMED_PATTERNS } from './named';
 import { integerRoots } from '../rules/factor';
 import { productOf } from '../rules/util';
 
@@ -76,6 +77,14 @@ export const divideWithoutReciprocal: BugPattern = {
     }),
 };
 
+/** Ganze Zahlen, bei denen die erste Division aufgeht. */
+const isChain = (t: ExprNode, c: ExprNode): boolean => {
+  const xs = t.kind === 'op' ? [...t.args, c] : [];
+  if (!xs.every((x) => x.kind === 'num' && x.value.den === 1)) return false;
+  const [p, q] = xs.map((x) => (x as { value: { num: number } }).value.num) as [number, number];
+  return q !== 0 && p % q === 0;
+};
+
 export const nestedFractionFlip: BugPattern = {
   id: frBug('nested-fraction-flip'),
   title: 'Doppelbruch falsch aufgelöst',
@@ -89,6 +98,8 @@ export const nestedFractionFlip: BugPattern = {
     mutateEverywhere(ast, frBug('nested-fraction-flip'), (n) => {
       if (!isOp(n, 'Divide')) return [];
       const [t, b] = n.args as [ExprNode, ExprNode];
+      // 24 : 6 : 2 ist eine Kette von Divisionen, kein Doppelbruch: Dafür gibt es ein eigenes Muster (gr/right-to-left)
+      if (isOp(t, 'Divide') && isChain(t, b)) return [];
       if (isOp(t, 'Divide') && !isOp(b, 'Divide')) return [{ buggy: div(mul(t.args[0]!, b), t.args[1]!) }];
       if (!isOp(t, 'Divide') && isOp(b, 'Divide')) return [{ buggy: div(mul(t, b.args[0]!), b.args[1]!) }];
       return [];
@@ -144,4 +155,4 @@ export const pbzSpecialAnsatz: BugPattern = {
   mutate: () => [],
 };
 
-export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, pbzSpecialAnsatz, ...MENTAL_BUG_PATTERNS, ...FR_EXTRA_PATTERNS];
+export const FR_BUG_PATTERNS: readonly BugPattern[] = [distributePartial, vietaSign, divideWithoutReciprocal, nestedFractionFlip, reduceOneSide, pbzMissingSquare, pbzSpecialAnsatz, ...MENTAL_BUG_PATTERNS, ...FR_EXTRA_PATTERNS, ...FR_NAMED_PATTERNS];

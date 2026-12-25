@@ -59,6 +59,10 @@ export const fractionsTermsModule: ModulePlugin = {
     'fr/factor-missing-one': 'fr/factor-out',
     'fr/binomial-last-sign': 'fr/binomial-2',
     'fr/left-to-right': 'gr/order',
+    'fr/numerator-forgotten': 'fr/expand',
+    'fr/cancel-to-zero': 'fr/expand',
+    'fr/swapped-difference': 'fr/sign',
+    'fr/minus-factor-partial': 'fr/minus-bracket',
   },
 };
 
