@@ -66,6 +66,25 @@ async def solve(page):
     """Löst eine Schmierblatt-Aufgabe richtig mit der letzten Zeile des Referenzwegs."""
     ex = await page.evaluate("JSON.parse(localStorage.getItem('ingmath.session.v1')||'{}').exercise")
     if not ex or ex.get('mode') not in ('scratchpad', 'target-challenge'): return False
+    g = ex.get('guide')
+    if g:
+        b = page.get_by_role('button', name='Kenne ich schon – zur Aufgabe')
+        if await b.count(): await b.click(); await page.wait_for_timeout(250)
+        async def pick(task):
+            k = next(i for i, o in enumerate(task['options']) if o['correct'])
+            await page.locator('[data-testid=choice-step] [role=listitem]').nth(k).click(); await page.wait_for_timeout(420)
+            await page.locator('[data-testid=choice-step] [data-swipe=next]').click(); await page.wait_for_timeout(350)
+        await pick(g['before'])
+        for l in (ex['start']['latex'].split('\\land ') if g.get('setup') else []):
+            await set_field(page, l); await page.locator('button[aria-label="Prüfen"]').last.dispatch_event('pointerdown'); await page.wait_for_timeout(350)
+        rows = [c['answerLatex'] for r in (ex.get('table') or {}).get('cells', []) for c in r if 'answerLatex' in c] or [ex['reference'][-1]['term']['latex']]
+        for l in rows:
+            await set_field(page, l); await page.locator('button[aria-label="Prüfen"]').last.dispatch_event('pointerdown'); await page.wait_for_timeout(500)
+        if ex.get('askSolutionSet') and not await page.locator('[data-swipe=next]').count(): return False
+        await page.locator('[data-swipe=next]').last.click(); await page.wait_for_timeout(350)
+        if g.get('after'): await pick(g['after'])
+        await page.wait_for_timeout(300)
+        return True
     if ex.get('table') or ex.get('choice'):
         b = page.get_by_role('button', name='Kenne ich schon – zur Aufgabe')
         if await b.count(): await b.click(); await page.wait_for_timeout(250)

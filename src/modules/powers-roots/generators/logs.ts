@@ -217,7 +217,7 @@ export const baseChangeGen: Spec = {
       if (i % j === 0) continue;
       const task = L(c ** i, c ** j);
       // Stufe 4: der Logarithmus steht mit einer Zahl davor
-      return { start: d >= 4 ? mul(num(rng.int(2, 6)), task) : task, instruction: 'Berechne mit einem Basiswechsel (gemeinsame kleinere Basis).', targetForms: VALUE, domain: NUMERIC };
+      return { start: d >= 4 ? mul(num(rng.int(2, 6)), task) : task, instruction: 'Berechne mit einem Basiswechsel (gemeinsame kleinere Basis).', plain: 'Berechne ohne Taschenrechner.', targetForms: VALUE, domain: NUMERIC };
     }
   },
   policy: () => ({ maxAbsCoefficient: 700, maxAbsIntermediate: 700, maxDenominator: 25, maxExponent: 10, allowNegative: true }),

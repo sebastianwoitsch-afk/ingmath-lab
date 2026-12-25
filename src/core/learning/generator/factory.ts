@@ -71,7 +71,10 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
       const question = ctx.mode === 'scratchpad' && !ctx.focusBug ? spec.asks?.[ctx.difficulty] : undefined;
       const ask = question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-        const core = proseCore(ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode));
+        const made = proseCore(ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode));
+        // Ab Stufe 4 gehört die Wahl des Verfahrens zur Aufgabe
+        const { plain, ...told } = made;
+        const core = plain && ctx.difficulty >= 4 ? { ...told, instruction: plain } : made;
         const res = buildExercise(core, {
           generatorId: spec.id,
           moduleId: spec.moduleId,

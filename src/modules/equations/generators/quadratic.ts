@@ -55,7 +55,7 @@ export const pureGen: Spec = {
       latex = `${quad(1, -(r + s), r * s)}=0`;
       if (r + s === 0 || r * s === 0) return pureGen.makeCore(rng, d, mode);
     }
-    return { start: P(latex), instruction: 'Löse ohne Formel – alle Lösungen.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
+    return { start: P(latex), instruction: 'Löse ohne Formel – alle Lösungen.', plain: 'Löse die Gleichung und gib alle Lösungen an.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
   },
   asks: {
     5: again((rng) => {
@@ -138,7 +138,7 @@ export const pqGen: Spec = {
       const m = nonZero(rng, -5, 5);
       const D = rng.pick([2, 3, 5, 6, 7, 8, 12]);
       const k = mode === 'gap-fill' ? nonZero(rng, -9, 9) : 0;
-      return { start: P(`${quad(1, -2 * m, m * m - D + k)}=${k}`), instruction: 'Löse mit der pq-Formel (exakt, mit Wurzel).', targetForms: ISOLATED, domain: X, askSolutionSet: true };
+      return { start: P(`${quad(1, -2 * m, m * m - D + k)}=${k}`), instruction: 'Löse mit der pq-Formel (exakt, mit Wurzel).', plain: 'Löse die Gleichung exakt. Wurzeln dürfen stehen bleiben.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
     }
     const [r, s] = distinct(rng, -7, 7);
     // Stufe 1: p gerade, also keine Brüche in der Formel; Stufe 2: p ungerade
@@ -149,7 +149,7 @@ export const pqGen: Spec = {
       const k = nonZero(rng, -9, 9);
       latex = `${quad(a, -a * (r + s), a * r * s + k)}=${k}`;
     }
-    return { start: P(latex), instruction: 'Löse mit der pq-Formel.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
+    return { start: P(latex), instruction: 'Löse mit der pq-Formel.', plain: 'Löse die Gleichung und gib alle Lösungen an.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
   },
   asks: {
     5: again((rng) => {
@@ -199,7 +199,7 @@ export const substitutionGen: Spec = {
     if (z2 === z1 || z1 + z2 === 0 || z1 * z2 > 200) return substitutionGen.makeCore(rng, d, 'scratchpad');
     return {
       start: P(biquad(z1, z2)),
-      instruction: 'Löse mit der Substitution z = x².',
+      instruction: 'Löse mit der Substitution z = x².', plain: 'Löse die Gleichung und gib alle Lösungen an.',
       targetForms: ISOLATED,
       domain: X,
       askSolutionSet: true,
@@ -239,7 +239,7 @@ export const rationalGen: Spec = {
     if (d <= 1) {
       // a/(x − p) = k
       const [p, k, t] = [rng.int(-6, 6), nonZero(rng, -6, 6), nonZero(rng, -6, 6)];
-      return { ...full, start: P(`\\frac{${k * t}}{${den(p)}}=${k}`), instruction: 'Multipliziere mit dem Nenner und löse.', requireDomain: false };
+      return { ...full, start: P(`\\frac{${k * t}}{${den(p)}}=${k}`), instruction: 'Multipliziere mit dem Nenner und löse.', plain: 'Löse die Gleichung und gib die Lösungsmenge an.', requireDomain: false };
     }
     if (d === 3) {
       // Scheinlösung: x = p löst die umgeformte Gleichung, liegt aber nicht in D
@@ -309,7 +309,7 @@ export const radicalGen: Spec = {
         const [a, x, w] = [rng.int(1, 5), nonZero(rng, -8, 9), rng.int(1, 9)];
         const b = w * w - a * x;
         if (b === 0 || Math.abs(b) > 60) continue;
-        return { ...base, start: P(`\\sqrt{${coef(a)}${signed(b)}}=${w}`), instruction: 'Quadriere, löse und mach die Probe.' };
+        return { ...base, start: P(`\\sqrt{${coef(a)}${signed(b)}}=${w}`), instruction: 'Quadriere, löse und mach die Probe.', plain: 'Löse die Gleichung und gib die Lösungsmenge an.' };
       }
       const c = d === 2 ? 0 : nonZero(rng, -4, 3);
       const r1 = rng.int(Math.max(-c, -6), 8); // gültig: r1 + c ≥ 0
@@ -321,7 +321,7 @@ export const radicalGen: Spec = {
       // Stufe 4: die Wurzel steht nicht allein
       const k = d >= 4 ? nonZero(rng, -5, 5) : 0;
       const latex = k ? `\\sqrt{${rad}}${signed(k)}=x${plus(c + k)}` : `\\sqrt{${rad}}=x${plus(c)}`;
-      return { ...base, start: P(latex), instruction: 'Isolieren, quadrieren, Probe – gib die Lösungsmenge an.', requireDomain: true };
+      return { ...base, start: P(latex), instruction: 'Isolieren, quadrieren, Probe – gib die Lösungsmenge an.', plain: 'Löse die Gleichung und gib die Lösungsmenge an.', requireDomain: true };
     }
   },
   asks: {

@@ -56,7 +56,7 @@ describe('Tastatur: alles Geforderte lässt sich eintippen', () => {
           for (const difficulty of g.difficulties)
             for (let seed = 1; seed <= 4; seed++) {
               const ex = exerciseFromPlan({ skillId: s.id, generatorId: g.id, mode, difficulty, reason: 'practice' } as never, seed * 101);
-              const plugin = registry.module(ex.moduleId)!;
+              const plugin = registry.module((ex.mode === 'scratchpad' && ex.guide?.kit) || ex.moduleId)!;
               const table = ex.mode === 'scratchpad' ? ex.table : undefined;
               const lines = needed(ex);
               const can = typable(plugin.keypad, table ? [] : exerciseVariables(ex));

@@ -23,6 +23,13 @@ export function nextApplication(ast: ExprNode, rules: readonly RewriteRule[]): R
 
 const shown = (n: ExprNode): string => toLatex(n).replace(/-0(?![\d{.,])/g, '+0');
 
+/** Nächster Schritt, den man auch sieht: Reine Umbauten im Hintergrund (Bruch wird zur Zahl) werden übersprungen. */
+export function nextVisible(ast: ExprNode, rules: readonly RewriteRule[]): RuleApplication | undefined {
+  let app = nextApplication(ast, rules);
+  for (let i = 0; app && i < 4 && shown(app.result) === shown(ast); i++) app = nextApplication(app.result, rules);
+  return app;
+}
+
 export function solvePath(start: ExprNode, rules: readonly RewriteRule[], maxSteps = 16): PathStep[] {
   const steps: PathStep[] = [];
   let cur = start;

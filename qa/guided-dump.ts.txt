@@ -1,0 +1,4 @@
+import { it } from 'vitest'; import { writeFileSync } from 'node:fs'; import { registry } from './app/registry'; import { createRng } from '@core/learning/generator/rng';
+it('dump', () => { const out: unknown[] = []; for (const m of registry.modules()) for (const g of m.generators) if (/\.(word|choose)-/.test(g.id) && !/-pick$/.test(g.id)) for (const d of g.difficulties) { let n = 0;
+  for (let s = 1; s <= 30 && n < 3; s++) { const e: any = g.generate({ rng: createRng(s * 977 + d), mode: 'scratchpad', difficulty: d, policy: g.policy?.(d) ?? m.numberPolicy(d) }); if (e.guide) { out.push(e); n++; } } }
+ writeFileSync('/tmp/levels.json', JSON.stringify(out)); });

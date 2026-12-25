@@ -38,7 +38,7 @@ export const partialFractionsGen: Spec = {
       if (a === b || (d >= 4 && (c === a || c === b))) continue;
       const A = nz(rng, -4, 4);
       const B = nz(rng, -4, 4);
-      const base = { instruction: 'Zerlege in Partialbrüche: Nenner in Linearfaktoren, Ansatz A/(x − a) + B/(x − b), Koeffizienten durch Einsetzen der Nullstellen.', targetForms: [{ id: 'fr/partial-fractions' as const }] };
+      const base = { instruction: 'Zerlege in Partialbrüche: Nenner in Linearfaktoren, Ansatz A/(x − a) + B/(x − b), Koeffizienten durch Einsetzen der Nullstellen.', plain: 'Zerlege in Partialbrüche.', targetForms: [{ id: 'fr/partial-fractions' as const }] };
       if (d >= 4 && mode !== 'gap-fill') {
         // Stufe 4: drei verschiedene Nullstellen
         const C = nz(rng, -4, 4);

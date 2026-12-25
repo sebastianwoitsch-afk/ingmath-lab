@@ -36,7 +36,7 @@ async def main():
             c = await city(page); check(bool(c.get('creatures')) and c.get('party'), 'Wesen eingezogen, Fest vermerkt', list(c['creatures']))
             # Bestiarium
             await page.get_by_test_id('open-bestiary').click(); await page.wait_for_timeout(400); await shot(page, f'{theme}-03-bestiarium'); await width_ok(page, 'Bestiarium')
-            n = await page.locator('[data-creature]').count(); check(n == 141, 'alle 141 Seiten', n)
+            n = await page.locator('[data-creature]').count(); check(n == 149, 'alle 149 Seiten', n)
             here = list(c['creatures'])[0]
             await page.locator('[data-state="unknown"]').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-04-unbekannt'); await page.go_back(); await page.wait_for_timeout(300)
             await page.get_by_test_id('creature-here').first.click(); await page.wait_for_timeout(300); await shot(page, f'{theme}-05-wesen')

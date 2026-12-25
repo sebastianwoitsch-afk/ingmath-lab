@@ -71,7 +71,7 @@ export const binomialGen: Spec = {
       const third = mul(lin(a, b), lin(a, -b));
       start = rng.chance(0.5) ? add(third, minus(sq(1, nonZero(rng, -5, 5)))) : add(sq(rng.int(1, 2), nonZero(rng, -5, 5)), minus(third));
     }
-    return { start, instruction: 'Multipliziere mit den binomischen Formeln aus und fasse zusammen.', targetForms: EXPANDED, domain: realX, targetShape: asLatex('a\\,x^2+b\\,x+c') };
+    return { start, instruction: 'Multipliziere mit den binomischen Formeln aus und fasse zusammen.', plain: 'Multipliziere aus und fasse zusammen.', targetForms: EXPANDED, domain: realX, targetShape: asLatex('a\\,x^2+b\\,x+c') };
   },
   asks: {
     5: again((rng) => {
@@ -113,7 +113,7 @@ export const factorCommonGen: Spec = {
       const cs = Array.from({ length: k + 3 }, (_, i) => (i >= k ? g * (inner[i - k] ?? 0) : 0));
       return {
         start: poly(cs),
-        instruction: 'Klammere den größtmöglichen gemeinsamen Faktor aus.',
+        instruction: 'Klammere den größtmöglichen gemeinsamen Faktor aus.', plain: 'Faktorisiere so weit wie möglich.',
         targetForms: FACTORED,
         domain: realX,
         targetShape: asLatex(k ? 'k\\,x^{m}\\left(\\ldots\\right)' : 'k\\left(\\ldots\\right)'),

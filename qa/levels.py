@@ -10,7 +10,7 @@ LOOK = r'''() => { const w = document.documentElement.scrollWidth; const main = 
   const text = main.innerText; return { w, over, err: document.querySelectorAll('.katex-error, .ML__error').length, raw: (text.match(/\\[a-zA-Z]+|\{,\}/g) || []).slice(0, 3) }; }'''
 async def show(page, e):
     item = {'skillId': e['skills'][0], 'generatorId': e['generatorId'], 'mode': e['mode'], 'difficulty': e['difficulty'], 'reason': 'practice'}
-    await page.evaluate("""([e, item]) => { localStorage.setItem('ingmath.session.v1', JSON.stringify({ v: 1, savedAt: Date.now(), items: [item, item], index: 0, results: [], exercise: e })); localStorage.removeItem('ingmath.draft.v1'); }""", [e, item])
+    await page.evaluate("""([e, item]) => { localStorage.setItem('ingmath.session.v1', JSON.stringify({ v: 1, savedAt: Date.now(), items: [item, item], index: 0, results: [], exercise: e })); localStorage.removeItem('ingmath.draft.v1'); localStorage.removeItem('ingmath.guide.v1'); }""", [e, item])
     await page.reload(); await page.wait_for_timeout(650)
     await page.get_by_role('button', name='Fortsetzen').first.click(); await page.wait_for_timeout(450)
     b = page.get_by_role('button', name='Kenne ich schon – zur Aufgabe')

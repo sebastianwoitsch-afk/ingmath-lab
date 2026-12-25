@@ -7,9 +7,11 @@
 import type { CityJob, JobEntry } from '@core/city';
 import type { MissNote } from '@core/learning/miss';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
+import type { AttemptLine } from '@core/persistence/schema';
 
 const SESSION_KEY = 'ingmath.session.v1';
 const DRAFT_KEY = 'ingmath.draft.v1';
+const GUIDE_KEY = 'ingmath.guide.v1';
 const MAX_AGE_MS = 7 * 86_400_000;
 
 export interface SessionSnapshot {
@@ -74,7 +76,7 @@ export function loadSession(now = Date.now()): SessionSnapshot | undefined {
 
 export function clearSession(): void {
   remove(SESSION_KEY);
-  remove(DRAFT_KEY);
+  clearDraft();
 }
 
 export function saveDraft(d: Omit<Draft, 'savedAt'>, now = Date.now()): void {
@@ -87,6 +89,25 @@ export function loadDraft(exerciseId: string): Draft | undefined {
   return d && d.exerciseId === exerciseId && Array.isArray(d.lines) ? d : undefined;
 }
 
+/** Geführte Aufgabe: erreichter Schritt, eigener Ansatz und bisherige Messwerte. */
+export interface GuideDraft {
+  readonly exerciseId: string;
+  readonly step: 'before' | 'setup' | 'pad' | 'after';
+  readonly setup: readonly string[];
+  readonly wrongSteps: number;
+  readonly hintLevel: 0 | 1 | 2 | 3;
+  readonly bugs: readonly string[];
+  readonly lines: readonly AttemptLine[];
+  /** Das Rechnen ist geschafft (sonst wurde die Lösung angesehen). */
+  readonly solved: boolean;
+}
+export const saveGuide = (g: GuideDraft): void => write(GUIDE_KEY, g);
+export function loadGuide(exerciseId: string): GuideDraft | undefined {
+  const g = read<GuideDraft>(GUIDE_KEY);
+  return g && g.exerciseId === exerciseId && Array.isArray(g.setup) && Array.isArray(g.lines) ? g : undefined;
+}
+
 export function clearDraft(): void {
   remove(DRAFT_KEY);
+  remove(GUIDE_KEY);
 }

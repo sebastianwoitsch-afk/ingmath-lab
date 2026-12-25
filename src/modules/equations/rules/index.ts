@@ -14,6 +14,7 @@ import {
   pqFormula,
   splitPlusMinus,
   QUADRATIC_RULES,
+  rootOdd,
   signRule,
   sqrtBoth,
   substitute,
@@ -49,6 +50,7 @@ export const EQ_STRATEGY = {
   exponential: [expFactor, zeroProduct, expIsolate, expSameBase, expTakeLog, expLogBoth, simplifySides, sortLinear, divideCoefficient, solveLinearSymbolic, swapSides],
   gauss: [gaussStep, substituteKnown, simplifySides, sortLinear, divideCoefficient, swapSides],
   polynomial: [splitPlusMinus, factorOutX, factorByRoot, zeroProduct, factorVieta, normalizeLead, pqFormula, dropEmpty, toZero, sortLinear, divideCoefficient, swapSides],
+  cubic: [rootOdd, invertFor('x'), sortLinear, divideCoefficient, swapSides],
   absMultiple: [absRegions, solveRegions],
   formula: (target: string, positive = false): readonly RewriteRule[] => [invertFor(target, positive), splitPlusMinus, evaluateNumbers, sortLinear, divideCoefficient],
 } as const;

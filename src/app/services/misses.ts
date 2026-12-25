@@ -1,5 +1,5 @@
 /** Aus einem misslungenen Versuch wird eine Nacharbeit: falsche Zeile, richtige Zeile, Gesetz. */
-import { nextApplication } from '@core/cas/rules/strategy';
+import { nextVisible } from '@core/cas/rules/strategy';
 import { normalizeDecimalComma, valueHead } from '@core/cas/value-line';
 import { isAcceptedVerdict, isWrongVerdict } from '@core/cas/verdict';
 import type { BugPatternId, LawId, RuleId } from '@core/ids';
@@ -10,6 +10,7 @@ import { toLatex, withDecimalDisplay } from '@core/math/latex';
 import { asLatex, type Latex, type MathTerm } from '@core/math/types';
 import type { Settings } from '@core/persistence/schema';
 import { adapter, registry } from '../registry';
+import { guideStep } from './guide-lines';
 import { blitzPrompt } from './blitz-text';
 import type { ExerciseOutcome } from './progress';
 import { referenceSets } from './reference-sets';
@@ -45,7 +46,7 @@ function fromLines(e: ScratchpadExercise | TargetChallengeExercise, o: ExerciseO
   const at = bad?.from ?? valid;
   const sets = referenceSets(e, style);
   const generator = registry.generator(e.generatorId);
-  const app = nextApplication(e.domain.bindings ? valueHead(at.ast) : at.ast, generator?.strategyFor?.(e.domain) ?? generator?.strategy ?? []);
+  const app = nextVisible(e.domain.bindings ? valueHead(at.ast) : at.ast, generator?.strategyFor?.(e.domain) ?? generator?.strategy ?? []);
   const setLine = bad ? isSetLine(bad.latex) : undefined;
   // Mengenzeile falsch oder schon fertig umgeformt: Dann fehlt nur noch D bzw. L
   const right = sets && (setLine === 'D' || setLine === 'L' || !app) ? asLatex(setLine === 'D' ? `D=${sets.domain}` : `L=${sets.solution}`) : app && asLatex(toLatex(app.result));
@@ -81,6 +82,23 @@ function fromChoice(e: ScratchpadExercise, o: ExerciseOutcome): Body {
     ...withBug(picked?.bug),
     ...lawOf(undefined, picked?.bug),
   };
+}
+
+/** Geführte Aufgabe: Die erste falsche Stelle entscheidet, ob Wahl, Ansatz, Rechnung oder Antwort gezeigt wird. */
+function fromGuide(e: ScratchpadExercise, o: ExerciseOutcome, style: Settings['intervalStyle']): Body {
+  const g = e.guide!;
+  const first = o.lines.find((l) => isWrongVerdict(l.verdict));
+  const step = first && guideStep(first.latex);
+  if (step && step.at !== 'setup') {
+    const task = step.at === 'before' ? g.before : g.after!;
+    return fromChoice({ ...e, choice: task }, { ...o, lines: [{ ...first, latex: asLatex(`\\text{Wahl ${step.pick + 1}}`) }] });
+  }
+  if (step?.at === 'setup' && g.setup) {
+    const known = g.setup.mistakes.find((m) => m.bug && first!.bugs.includes(m.bug));
+    return { kind: 'pick', question: g.setup.prompt, yours: { latex: step.latex }, right: { latex: e.start.latex }, why: known?.text ?? g.setup.hints[1], ...withBug(first!.bugs[0]), ...lawOf(undefined, first!.bugs[0]), way: [e.start.latex, ...e.reference.map((s) => s.term.latex)] };
+  }
+  const rest = { ...o, lines: o.lines.filter((l) => !guideStep(l.latex)) };
+  return e.table ? fromTable(e) : withDecimalDisplay(!!e.domain.params?.decimals, () => fromLines(e, rest, style));
 }
 
 function fromTable(e: ScratchpadExercise): Body {
@@ -132,6 +150,7 @@ function bodyOf(e: Exercise, o: ExerciseOutcome, style: Settings['intervalStyle'
       };
     }
     default:
+      if (e.mode === 'scratchpad' && e.guide) return fromGuide(e, o, style);
       if (e.mode === 'scratchpad' && e.choice) return fromChoice(e, o);
       if (e.mode === 'scratchpad' && e.table) return fromTable(e);
       return withDecimalDisplay(!!e.domain.params?.decimals, () => fromLines(e, o, style));

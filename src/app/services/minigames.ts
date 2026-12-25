@@ -118,7 +118,7 @@ function same(a: ExprNode, b: ExprNode, domain: DomainSpec | undefined): boolean
 function taskPair(skillId: SkillId, rng: Rng, content: Content): PairTerm | undefined {
   for (let i = 0; i < 4; i++) {
     const e = easyTask(skillId, 'scratchpad', rng, content);
-    if (e?.mode !== 'scratchpad' || e.table || e.choice || e.plot || e.domain.bindings) continue;
+    if (e?.mode !== 'scratchpad' || e.table || e.choice || e.guide || e.plot || e.domain.bindings) continue;
     const end = e.reference.at(-1)?.term;
     if (!end || end.latex === e.start.latex || !fits(end.latex) || !fits(e.start.latex)) continue;
     // Nur Paare, bei denen die linke Seite die rechte ganz bestimmt, also keine Textaufgaben

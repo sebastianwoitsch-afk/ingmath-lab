@@ -175,13 +175,14 @@ export const atLeastGen: Spec = {
     const bind = new Bindings().model('P(\\overline{E})', power, 'path-product').model('P(E)', add(num(1), neg(sym('P(\\overline{E})'))), 'complement');
     const qn = Q.powInt(s.q, n)!;
     const exact = qn.den <= LIMITS.power && qn.num <= LIMITS.power;
-    return valueCore({
+    const term = exact ? '' : ' Ein Zahlenterm genügt.';
+    return { ...valueCore({
       target: 'P(E)',
-      instruction: `${s.act(n)}. E: „${s.hit}“. Berechne P(E) über das Gegenereignis „${s.miss}“.${exact ? '' : ' Ein Zahlenterm genügt.'}`,
+      instruction: `${s.act(n)}. E: „${s.hit}“. Berechne P(E) über das Gegenereignis „${s.miss}“.${term}`,
       bindings: bind,
       quantity: 'probability',
       exact,
-    });
+    }), plain: `${s.act(n)}. E: „${s.hit}“. Berechne P(E).${term}` };
   },
   asks: {
     5: again((rng) => {

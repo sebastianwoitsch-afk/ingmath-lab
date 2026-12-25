@@ -2,7 +2,7 @@
  * Zahlen im Fließtext der Aufgaben. Generatoren setzen Zahlen direkt in Sätze ein; hier werden daraus
  * echte Minuszeichen, Klammern nach Rechenzeichen und einfache Kommas. Formeln bleiben unberührt.
  */
-import type { ChoiceTask, TableCell, TableTask, TaskCore } from '../types';
+import type { ChoiceTask, GuideTask, TableCell, TableTask, TaskCore } from '../types';
 
 export const prose = (text: string): string =>
   text
@@ -34,10 +34,18 @@ const choice = (c: ChoiceTask): ChoiceTask => ({
   explanation: prose(c.explanation),
 });
 
+const guide = (g: GuideTask): GuideTask => ({
+  ...g,
+  before: choice(g.before),
+  ...(g.setup ? { setup: { prompt: prose(g.setup.prompt), hints: [prose(g.setup.hints[0]), prose(g.setup.hints[1])], mistakes: g.setup.mistakes.map((x) => ({ ...x, text: prose(x.text) })) } } : {}),
+  ...(g.after ? { after: choice(g.after) } : {}),
+});
+
 /** Alle Texte einer Aufgabe säubern. */
 export const proseCore = (core: TaskCore): TaskCore => ({
   ...core,
   instruction: prose(core.instruction),
   ...(core.table ? { table: table(core.table) } : {}),
   ...(core.choice ? { choice: choice(core.choice) } : {}),
+  ...(core.guide ? { guide: guide(core.guide) } : {}),
 });

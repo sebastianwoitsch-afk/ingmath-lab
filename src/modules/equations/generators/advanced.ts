@@ -62,6 +62,7 @@ export const expEquationGen: Spec = {
     return {
       start: P(latex),
       instruction: kind === 'subst' ? 'Löse die Gleichung mit der Substitution u = eˣ. Gib L exakt an (ln-Terme sind erlaubt).' : 'Löse die Exponentialgleichung. Gib L exakt an (ln-Terme sind erlaubt).',
+      plain: 'Löse die Gleichung. Gib L exakt an (ln-Terme sind erlaubt).',
       targetForms: ISOLATED,
       domain: X,
       askSolutionSet: true,
@@ -137,6 +138,7 @@ export const gaussGen: Spec = {
       return {
         start: P(A.map((row, i) => rowLatex(row, c[i]!)).join('\\land ')),
         instruction: d <= 1 ? 'Das System steht schon in Stufenform. Setz von unten nach oben ein (jede Zeile ist das ganze System).' : 'Löse das Gleichungssystem mit dem Gauß-Verfahren: erst Stufenform, dann rückwärts einsetzen (jede Zeile ist das ganze System).',
+        plain: 'Löse das Gleichungssystem (jede Zeile ist das ganze System).',
         targetForms: ISOLATED,
         domain: XYZ,
       };
@@ -266,6 +268,7 @@ export const polynomialGen: Spec = {
       return {
         start: P(`${polyLatex(cs)}=0`),
         instruction: d <= 1 ? 'Löse die Gleichung: Eine Nullstelle siehst du sofort, dann bleibt eine quadratische Gleichung.' : 'Löse die Gleichung: Nullstelle raten (Teiler des Absolutglieds), mit Horner abspalten, Rest lösen.',
+        plain: 'Löse die Gleichung und gib alle Lösungen an.',
         targetForms: ISOLATED,
         domain: X,
         askSolutionSet: true,

@@ -10,7 +10,7 @@ import { asLatex, type ExprNode, type MathTerm } from '../../math/types';
 import { lineKindOf } from '../adapter/mathjson';
 import { checkTargetForms } from '../target-forms';
 import type { Hint, HintLevel, RewriteRule, TargetFormChecker, TargetFormId, TargetFormSpec } from '../types';
-import { nextApplication } from '../rules/strategy';
+import { nextVisible } from '../rules/strategy';
 
 export interface HintRequest {
   readonly current: ExprNode;
@@ -23,7 +23,7 @@ export interface HintRequest {
 const term = (ast: ExprNode): MathTerm => ({ latex: asLatex(toLatex(ast)), ast, kind: lineKindOf(ast) });
 
 export function hintFor(req: HintRequest): Hint {
-  const found = nextApplication(req.current, req.rules);
+  const found = nextVisible(req.current, req.rules);
   // Ein Hinweis „a = a“ hilft niemandem
   const app = found && toLatex(found.before) !== toLatex(found.after) ? found : undefined;
   const report = checkTargetForms(req.current, req.targetForms, req.lookup);

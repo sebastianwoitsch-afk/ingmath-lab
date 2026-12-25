@@ -20,6 +20,9 @@ import { Scratchpad } from '../scratchpad/Scratchpad';
 
 type Phase = 'setup' | 'run' | 'result';
 
+/** In der Klausur steht das Verfahren nicht dabei, außer es ist selbst der Prüfstoff. */
+const neutral = <E extends Exercise>(e: E): E => (e.plain ? { ...e, instruction: e.plain } : e);
+
 const fmtTime = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -296,7 +299,7 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
       </div>
       <div className="min-h-0 flex-1">
         {exercise ? (
-          <Scratchpad key={`${exercise.id}-${index}`} exercise={exercise as Extract<Exercise, { mode: 'scratchpad' }>} onDone={onDone} hideHints />
+          <Scratchpad key={`${exercise.id}-${index}`} exercise={neutral(exercise as Extract<Exercise, { mode: 'scratchpad' }>)} onDone={onDone} hideHints />
         ) : (
           <div className="p-6 text-center text-muted">
             Aufgabe ließ sich nicht erzeugen.

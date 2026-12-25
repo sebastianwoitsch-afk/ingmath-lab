@@ -53,6 +53,7 @@ export function couldSlip(e: Exercise, bug: string): boolean {
   if (e.mode === 'bug-hunt') return e.bug === bug;
   if (e.mode === 'blitz') return e.question.kind === 'which-equivalent' && e.question.options.some((o) => o.fromBug === bug);
   if (e.mode === 'gap-fill') return false;
+  if (e.mode === 'scratchpad' && e.guide && ([e.guide.before, e.guide.after].some((c) => c?.options.some((o) => o.bug === bug)) || e.guide.setup?.mistakes.some((m) => m.bug === bug))) return true;
   if (e.mode === 'scratchpad' && e.choice) return e.choice.options.some((o) => o.bug === bug);
   if (e.mode === 'scratchpad' && e.table) return e.table.cells.flat().some((c) => 'answer' in c && (c.wrongSign === bug || !!c.mistakes?.some((m) => m.bug === bug)));
   if (registry.generator(e.generatorId)?.provokes.includes(bug as BugPatternId)) return true;

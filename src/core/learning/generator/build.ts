@@ -90,11 +90,12 @@ function buildInner(core: TaskCore, ctx: BuildContext): BuildResult {
     ...(core.requireDomain ? { requireDomain: true } : {}),
     ...(core.askSolutionSet ? { askSolutionSet: true } : {}),
     ...(core.plot ? { plot: core.plot } : {}),
+    ...(core.plain ? { plain: core.plain } : {}),
   };
 
   switch (ctx.mode) {
     case 'scratchpad':
-      return { ok: true, exercise: { ...base, mode: 'scratchpad', start: toTerm(core.start), targetForms: core.targetForms, reference } };
+      return { ok: true, exercise: { ...base, mode: 'scratchpad', start: toTerm(core.start), targetForms: core.targetForms, reference, ...(core.guide ? { guide: core.guide } : {}) } };
     case 'target-challenge':
       if (!core.targetShape) return { ok: false, reason: 'Keine Zielstruktur' };
       return {
@@ -132,6 +133,7 @@ function buildTable(core: TaskCore, ctx: BuildContext): BuildResult {
       targetForms: [],
       reference: [],
       table: core.table!,
+      ...(core.guide ? { guide: core.guide } : {}),
     },
   };
 }

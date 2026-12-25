@@ -67,6 +67,8 @@ interface ExerciseBase {
   readonly askSolutionSet?: boolean;
   /** Graph zur Aufgabe (Graph-Aufgabe: ablesen, deuten). */
   readonly plot?: PlotSpec;
+  /** Aufgabentext ohne Hinweis auf das Verfahren (Klausur-Simulation; ab Stufe 4 steht er schon in `instruction`). */
+  readonly plain?: string;
 }
 
 export interface ScratchpadExercise extends ExerciseBase {
@@ -78,6 +80,8 @@ export interface ScratchpadExercise extends ExerciseBase {
   readonly table?: TableTask;
   /** Auswahlaufgabe (Hypothesen, Fehlerarten, Deutungen): eine Antwort antippen. */
   readonly choice?: ChoiceTask;
+  /** Geführte Aufgabe: Fragen vor und nach dem Rechnen (Sachaufgaben, Verfahrenswahl). */
+  readonly guide?: GuideTask;
 }
 
 /** Typischer falscher Wert einer Zelle mit gezielter Rückmeldung (z. B. falsch gerundet). */
@@ -112,6 +116,8 @@ export interface ChoiceOption {
   readonly bug?: BugPatternId;
   /** Graph als Antwortmöglichkeit (Graph zuordnen). */
   readonly plot?: PlotSpec;
+  /** Führt auch zum Ziel, dauert aber länger: gilt als richtig, `feedback` nennt den kürzeren Weg. */
+  readonly longer?: boolean;
 }
 
 /** Auswahlaufgabe: genau eine Option ist richtig; Reihenfolge legt der Generator fest. */
@@ -120,6 +126,28 @@ export interface ChoiceTask {
   readonly options: readonly ChoiceOption[];
   /** Erklärung nach der richtigen Wahl (Regel, Merksatz). */
   readonly explanation: string;
+}
+
+/** Ansatz: Die Lernenden schreiben die Startgleichung selbst. Es gilt jede gleichwertige Gleichung. */
+export interface SetupTask {
+  readonly prompt: string;
+  readonly hints: readonly [string, string];
+  /** Typische falsche Ansätze mit gezielter Rückmeldung. */
+  readonly mistakes: readonly { readonly equation: MathTerm; readonly text: string; readonly bug?: BugPatternId }[];
+}
+
+/**
+ * Schritte rund ums Rechnen. Sachaufgabe: Gesucht (`before`), Ansatz (`setup`), Rechnen, Antwort (`after`).
+ * Verfahrenswahl: Verfahren (`before`), Rechnen.
+ */
+export interface GuideTask {
+  readonly before: ChoiceTask;
+  readonly setup?: SetupTask;
+  readonly after?: ChoiceTask;
+  /** Namen der Schritte in der Kopfzeile. */
+  readonly labels: readonly string[];
+  /** Bereich, dessen Tastatur, Regeln und Fehlermuster beim Rechnen gelten (sonst der eigene). */
+  readonly kit?: ModuleId;
 }
 
 /**
@@ -242,6 +270,10 @@ export interface TaskCore {
   readonly choice?: ChoiceTask;
   /** Graph zur Aufgabe, z. B. „lies a, b, c ab“. */
   readonly plot?: PlotSpec;
+  /** Aufgabentext, der das Verfahren nicht verrät: ersetzt `instruction` ab Stufe 4. */
+  readonly plain?: string;
+  /** Fragen vor und nach dem Rechnen (nur Modus Schmierblatt). */
+  readonly guide?: GuideTask;
 }
 
 /** Kopfrechen-Garantie: harte Grenzen, die jede erzeugte Aufgabe erfüllen muss. */

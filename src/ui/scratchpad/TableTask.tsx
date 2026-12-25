@@ -51,11 +51,13 @@ function hintFor(t: Table, [i, j]: Pos, known: (i: number, j: number) => boolean
   return j === 0 ? 'F(x) beim kleinsten Wert ist einfach P(X = x).' : 'F(x) = F(vorheriger Wert) + P(X = x): die Wahrscheinlichkeiten aufsummieren.';
 }
 
-export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps<ScratchpadExercise> & { hideHints?: boolean }) {
+export function TableTask({ exercise, onDone, hideHints = false, shared }: ExerciseProps<ScratchpadExercise> & { hideHints?: boolean; shared?: OutcomeTracker }) {
   const t = exercise.table!;
   const { settings } = useApp();
   const plugin = registry.module(exercise.moduleId)!;
-  const tracker = useRef(new OutcomeTracker());
+  const tracker = useRef(shared ?? new OutcomeTracker());
+  // Geführte Aufgabe: Fehler aus dem Schritt davor zählen hier nicht noch einmal
+  const before = useRef(tracker.current.wrongSteps);
   const field = useRef<MathFieldHandle>(null);
   const answerCells = useMemo(() => t.cells.flatMap((row, i) => row.map((c, j) => ('answer' in c ? ([i, j] as Pos) : null)).filter((p): p is Pos => !!p)), [t]);
   const [filled, setFilled] = useState<Map<string, Filled>>(new Map());
@@ -69,7 +71,7 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
   const known = (i: number, j: number) => !('answer' in cellAt(i, j)) || filled.has(keyOf([i, j]));
   const done = answerCells.every((p) => filled.has(keyOf(p)));
   const revealedAny = [...filled.values()].some((f) => f.revealed);
-  const solved = done && !revealedAny && tracker.current.wrongSteps < 2;
+  const solved = done && !revealedAny && tracker.current.wrongSteps - before.current < 2;
 
   const nextOpen = (after: Map<string, Filled>): Pos | undefined => answerCells.find((p) => !after.has(keyOf(p)));
 

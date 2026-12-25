@@ -102,6 +102,9 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         ],
       },
       { p: 'Manche Aufgaben sind Tabellen (z. B. Scheitel und Nullstellen ablesen, Grenzwerte mit \\(\\pm\\infty\\)) oder Auswahlaufgaben (z. B. „Welcher Graph passt?“). Sie erscheinen im Schmierblatt-Modus.' },
+      { p: 'Sachaufgaben: Vom Text zur Gleichung sind es vier Schritte, oben siehst du, wo du bist: Gesucht (wofür steht x?), Ansatz (du schreibst die Gleichung selbst), Rechnen (wie gewohnt Zeile für Zeile, mit deinem Ansatz als Start) und Antwort (welcher Satz passt zur Frage?). Beim Ansatz gilt jede gleichwertige Gleichung. Bei zwei Unbekannten gibst du die Gleichungen einzeln ein.' },
+      { tip: 'Eine Lösung der Gleichung muss nicht zur Geschichte passen. Eine negative Länge streichst du im letzten Schritt.' },
+      { p: 'Welches Verfahren passt? In diesen Skills entscheidest du zuerst und rechnest dann. Jeder Weg, der zum Ziel führt, gilt als richtig. Gibt es einen kürzeren, sagt die App das dazu. Auch bei den übrigen Aufgaben steht das Verfahren ab Stufe 4 nicht mehr dabei.' },
     ],
   },
   {
@@ -210,7 +213,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Archiv: 33 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Wer eins benutzt, bekommt keinen Meisterbonus.',
-          'Nebelwesen: Jedes der 141 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 149 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
           'Ich habe 2, 5 oder 15 Minuten: öffnet sofort die passenden Etappen.',
           'Zeitalter: Stehen genug Häuser, tippst du aufs Rathaus und legst eine Prüfung in drei Etappen ab. Durchfallen kostet nichts, bestandene Etappen bleiben.',
           'Wahrzeichen: Jedes Zeitalter hat eines aus 8 Teilen, jedes Teil kostet eine Blaupause und Münzen. Steht es ganz, bringt es einen dauerhaften Vorteil, etwa ein größeres Lager oder 10 % mehr Lohn bei Aufträgen.',
@@ -244,6 +247,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       {
         list: [
           'Aufgaben kommen gemischt aus den gewählten Bereichen, bevorzugt aus Skills, die du schon gelernt hast.',
+          'Das Verfahren steht nicht dabei, außer es ist selbst der Prüfstoff, etwa die quadratische Ergänzung.',
           'Keine Tipps und keine Musterlösung; der Taschenrechner fx-87DE X ist erlaubt. Eine Aufgabe zählt, wenn du sie ohne Hilfe vollständig löst.',
           'Oben läuft die Restzeit. Du kannst überspringen oder jederzeit abgeben; ist die Zeit um, wird automatisch abgegeben.',
           'Auswertung: Punkte, Prozent, Orientierungsnote (50 % = bestanden), Ergebnis je Bereich und eine Liste „Das solltest du als Nächstes üben“ mit direktem Übungs-Knopf.',

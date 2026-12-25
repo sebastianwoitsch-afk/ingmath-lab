@@ -232,7 +232,19 @@ describe('Grundrechnen bei bestehenden Nutzern', () => {
     expect(fresh).toHaveLength(10);
     expect(fresh.every((id) => next.skillStatus?.[id] === 'test')).toBe(true);
     expect(next.accepted).toEqual([old[0]]);
-    // Kein bestehender Skill hängt am Grundrechnen
-    expect(all.filter((s) => s.moduleId !== 'gr').some((s) => s.prerequisites.some((p) => fresh.includes(p)))).toBe(false);
+    // Nur die Sachaufgaben mit Prozent bauen darauf auf, kein älterer Skill
+    expect(all.filter((s) => s.moduleId !== 'gr' && s.id !== 'fr.word-fractions').some((s) => s.prerequisites.some((p) => fresh.includes(p)))).toBe(false);
+  });
+});
+
+describe('Sachaufgaben und Verfahrenswahl bei bestehenden Nutzern', () => {
+  it('alle zehn Skills kommen auf „Test“ und keiner der älteren setzt sie voraus', () => {
+    const all = registry.allSkills();
+    const fresh = all.filter((s) => /\.(word|choose)-/.test(s.id)).map((s) => s.id);
+    expect(fresh).toHaveLength(10);
+    const next = reconcileContent({ ...DEFAULT_SETTINGS, knownSkills: all.map((s) => s.id).filter((id) => !fresh.includes(id)) }, all)!;
+    expect(fresh.every((id) => next.skillStatus?.[id] === 'test')).toBe(true);
+    expect(next.accepted ?? []).toEqual([]);
+    expect(all.filter((s) => !fresh.includes(s.id)).some((s) => s.prerequisites.some((p) => fresh.includes(p)))).toBe(false);
   });
 });

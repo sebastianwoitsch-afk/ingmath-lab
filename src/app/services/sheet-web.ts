@@ -26,6 +26,8 @@ export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
   'eq/linear': [serlo('Aufgaben zu linearen Gleichungen und Ungleichungen', '40789/aufgaben-zu-linearen-gleichungen-und-ungleichungen')],
   'eq/systems': [serlo('Einführung in lineare Gleichungssysteme, Teil 2', '72174/einfuehrung-in-lineare-gleichungssysteme-teil-2'), wiki('Gauß-Verfahren', 'Gau%C3%9Fsches_Eliminationsverfahren')],
   'eq/quadratic': [serlo('Lösung von quadratischen Gleichungen', '221122/loesung-von-quadratischen-gleichungen'), serlo('Die pq-Formel', '26529/die-pq-formel-zur-loesung-quadratischer-gleichungen')],
+  'eq/word': [wiki('Textaufgabe', 'Textaufgabe'), book('Textaufgaben mit quadratischen Gleichungen', 'Mathematrix:_Kompass/_Funktionen/_Quadratische_Gleichung_Textaufgaben')],
+  'eq/choose': [serlo('Lösung von quadratischen Gleichungen', '221122/loesung-von-quadratischen-gleichungen'), serlo('Überblick zu den binomischen Formeln', '18631/ueberblick-zu-den-binomischen-formeln')],
   'eq/rational-radical': [serlo('Bruchgleichungen lösen', '1851/bruchgleichungen-loesen'), serlo('Wurzelgleichungen', '261339/wurzelgleichungen')],
   'eq/absolute': [serlo('Aufgaben mit Betragsgleichungen', '40789/aufgaben-zu-linearen-gleichungen-und-ungleichungen')],
   'eq/inequalities': [serlo('Ungleichungen lösen', '1995/ungleichungen-loesen'), serlo('Gemischte Aufgaben zu Ungleichungen', '26254/gemischte-aufgaben-zu-ungleichungen')],

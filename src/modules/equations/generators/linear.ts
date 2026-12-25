@@ -85,10 +85,10 @@ export const fractionEqGen: Spec = {
     if (d === 2) return { ...base, start: P(`\\frac{x}{${a}}${p < 0 ? '-' : '+'}\\frac{${Math.abs(p)}}{${q}}=${right(x * q + a * p)}`) };
     const m = nonZero(rng, -6, 6);
     // Stufe 3: (x + m)/a − x/q = R
-    if (d === 3) return { ...base, start: P(`\\frac{x${signed(m)}}{${a}}-\\frac{x}{${q}}=${right((x + m) * q - x * a)}`), instruction: lcd };
+    if (d === 3) return { ...base, start: P(`\\frac{x${signed(m)}}{${a}}-\\frac{x}{${q}}=${right((x + m) * q - x * a)}`), instruction: lcd, plain: 'Löse nach x auf.' };
     // Stufe 4: auch der zweite Zähler ist eine Summe, das Minus gilt für beide Teile
     const n = nonZero(rng, -6, 6);
-    return { ...base, start: P(`\\frac{x${signed(m)}}{${a}}-\\frac{x${signed(n)}}{${q}}=${right((x + m) * q - (x + n) * a)}`), instruction: lcd };
+    return { ...base, start: P(`\\frac{x${signed(m)}}{${a}}-\\frac{x${signed(n)}}{${q}}=${right((x + m) * q - (x + n) * a)}`), instruction: lcd, plain: 'Löse nach x auf.' };
   },
   asks: {
     5: again((rng) => {

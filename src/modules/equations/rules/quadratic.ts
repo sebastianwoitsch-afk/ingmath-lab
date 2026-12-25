@@ -138,6 +138,19 @@ export const sqrtBoth = rule(eqRule('sqrt-both'), 'Wurzel ziehen – plus und mi
   }),
 );
 
+/** x³ = c → x = ∛c: Bei ungerader Hochzahl gibt es genau eine Lösung (nur glatte Wurzeln). */
+export const rootOdd = rule(eqRule('root-odd'), 'Dritte Wurzel ziehen – nur eine Lösung', asLatex('x^3=27\\iff x=\\sqrt[3]{27}'), [PURE], (ast) =>
+  atAtoms(ast, eqRule('root-odd'), (r) => {
+    if (r.op !== 'Equal') return undefined;
+    const [l, c] = r.args as [ExprNode, ExprNode];
+    if (!isOp(l, 'Power') || !isNum(l.args[1]!) || !isNum(c)) return undefined;
+    const n = l.args[1].value;
+    if (n.den !== 1 || n.num < 3 || n.num % 2 === 0) return undefined;
+    const w = Q.nthRoot(c.value, n.num);
+    return w.kind === 'exact' ? rel('Equal', l.args[0]!, numR(w.value)) : undefined;
+  }),
+);
+
 /** x² = negative Zahl hat keine reelle Lösung: Zweig streichen. */
 export const dropEmpty = rule(eqRule('drop-empty'), 'Zweig ohne reelle Lösung streichen', asLatex('x^2=-4\\implies\\text{keine Lösung}'), [eqSkill('substitution')], (ast) =>
   atRoot(ast, eqRule('drop-empty'), (n) => {
@@ -255,4 +268,4 @@ export const splitPlusMinus = rule(eqRule('split-pm'), '± aufteilen: einmal min
   }),
 );
 
-export const QUADRATIC_RULES = [toZero, factorOutX, factorVieta, factorSquares, zeroProduct, isolateSquare, sqrtBoth, splitPlusMinus, dropEmpty, normalizeLead, completeSquare, pqFormula, substitute, signRule];
+export const QUADRATIC_RULES = [rootOdd, toZero, factorOutX, factorVieta, factorSquares, zeroProduct, isolateSquare, sqrtBoth, splitPlusMinus, dropEmpty, normalizeLead, completeSquare, pqFormula, substitute, signRule];

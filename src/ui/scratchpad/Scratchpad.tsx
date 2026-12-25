@@ -34,6 +34,7 @@ import { StepFeedback, VERDICT_UI } from '../feedback/StepFeedback';
 import { Keypad } from '../keypad/Keypad';
 import { panelFromParams, TablePanel } from '../knowledge/TablePanel';
 import { ChoiceTask } from './ChoiceTask';
+import { GuidedTask } from './GuidedTask';
 import { TableTask } from './TableTask';
 import { MathField, type MathFieldHandle } from '../math/MathField';
 import { MathStatic, RichText } from '../math/MathStatic';
@@ -59,25 +60,38 @@ interface Line {
 /** Schmierblatt oder – bei Tabellenaufgaben – die Tabelleneingabe. */
 export function Scratchpad(props: ExerciseProps<ScratchpadExercise | TargetChallengeExercise> & { hideHints?: boolean }) {
   const e = props.exercise;
+  if (e.mode === 'scratchpad' && e.guide) return <GuidedTask {...props} exercise={e} />;
   if (e.mode === 'scratchpad' && e.choice) return <ChoiceTask {...props} exercise={e} />;
   return e.mode === 'scratchpad' && e.table ? <TableTask {...props} exercise={e} /> : <LinePad {...props} />;
 }
 
 /** hideHints: Einstufungstest – keine Hinweise, keine Lösung, keine Warum-Fragen. */
-function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<ScratchpadExercise | TargetChallengeExercise> & { hideHints?: boolean }) {
+interface LinePadProps extends ExerciseProps<ScratchpadExercise | TargetChallengeExercise> {
+  readonly hideHints?: boolean;
+  /** Geführte Aufgabe: Messwerte der ganzen Aufgabe. */
+  readonly shared?: OutcomeTracker;
+  /** Geführte Aufgabe: eigener Ansatz statt der Startzeile. */
+  readonly from?: MathTerm;
+  readonly solvedText?: string;
+  readonly nextLabel?: string;
+}
+
+export function LinePad({ exercise, onDone, hideHints = false, shared, from, solvedText = 'Geschafft – Zielform erreicht.', nextLabel = 'Weiter' }: LinePadProps) {
+  const first = from ?? exercise.start;
+  const kit = (exercise.mode === 'scratchpad' && exercise.guide?.kit) || exercise.moduleId;
   const { settings } = useApp();
   const limit = useHintLimit();
   const gate = useHintGate();
-  const plugin = registry.module(exercise.moduleId)!;
+  const plugin = registry.module(kit)!;
   const generator = registry.generator(exercise.generatorId)!;
-  const bugPatterns = useMemo(() => registry.activeBugPatterns([exercise.moduleId]), [exercise.moduleId]);
-  const rules = useMemo(() => registry.rulesFor([exercise.moduleId]), [exercise.moduleId]);
+  const bugPatterns = useMemo(() => registry.activeBugPatterns([...new Set([exercise.moduleId, kit])]), [exercise.moduleId, kit]);
+  const rules = useMemo(() => registry.rulesFor([...new Set([exercise.moduleId, kit])]), [exercise.moduleId, kit]);
 
   const field = useRef<MathFieldHandle>(null);
-  const tracker = useRef(new OutcomeTracker());
+  const tracker = useRef(shared ?? new OutcomeTracker());
   const listEnd = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<Line[]>([]);
-  const [lastValid, setLastValid] = useState<MathTerm>(exercise.start);
+  const [lastValid, setLastValid] = useState<MathTerm>(first);
   const [hint, setHint] = useState<Hint>();
   const [busy, setBusy] = useState(false);
   const [solved, setSolved] = useState(false);
@@ -112,7 +126,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
     restoredOnce.current = true;
     const d = loadDraft(exercise.id);
     if (!d) return;
-    let st: PadState = { lastValid: exercise.start, phase: exercise.requireDomain ? 'domain' : 'solve', solved: false };
+    let st: PadState = { lastValid: first, phase: exercise.requireDomain ? 'domain' : 'solve', solved: false };
     const restored: Line[] = [];
     d.lines.forEach((latex, i) => {
       const r = step(st, latex, i + 1);
@@ -282,8 +296,8 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
 
         <ol className="mt-4 space-y-2">
           <li className="rounded-xl border border-line bg-surface px-3 py-2">
-            <div className="text-xs text-muted">Start</div>
-            <MathStatic latex={exercise.start.latex} className="text-xl" />
+            <div className="text-xs text-muted">{from ? 'Dein Ansatz' : 'Start'}</div>
+            <MathStatic latex={first.latex} className="text-xl" />
           </li>
           {lines.map((l, i) => {
             const ui = VERDICT_UI[l.evaluation.verdict];
@@ -425,7 +439,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
 
         {solved || revealed ? (
           <div className="anim-pop mt-4 rounded-2xl border border-ok/40 bg-ok/10 p-4">
-            <div className="font-semibold text-ok">{solved ? 'Geschafft – Zielform erreicht.' : 'Lösung angesehen.'}</div>
+            <div className="font-semibold text-ok">{solved ? solvedText : 'Lösung angesehen.'}</div>
             {solved &&
               !hideHints &&
               settings.showShortcuts !== false &&
@@ -439,7 +453,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
             {!hideHints &&
               settings.calculator !== 'off' &&
               (() => {
-                const recipe = calculatorRecipe(exercise, plugin.calculator?.[exercise.generatorId]);
+                const recipe = calculatorRecipe(exercise, registry.module(exercise.moduleId)?.calculator?.[exercise.generatorId]);
                 return recipe && <CalculatorSheet recipe={recipe} />;
               })()}
             {solved && probeRequired && !tracker.current.probeAt && !hideHints && (
@@ -451,7 +465,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
               </p>
             )}
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>
-              Weiter
+              {nextLabel}
             </Button>
           </div>
         ) : (

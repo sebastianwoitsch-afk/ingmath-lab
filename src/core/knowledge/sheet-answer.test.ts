@@ -12,7 +12,7 @@ const run = (src: string, input: string, q = '') => checkAnswer(ask(src), ask(sr
 
 describe('Alle Mini-Übungen', () => {
   it('jede Frage hat eine geprüfte Eingabe', () => {
-    expect(items).toHaveLength(219);
+    expect(items).toHaveLength(231);
     for (const { id, q } of items) {
       const a = parseAsk(q.ask!);
       if (a.kind === 'pick') {

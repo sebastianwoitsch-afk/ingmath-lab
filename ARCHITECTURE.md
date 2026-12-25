@@ -579,3 +579,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Kern:** `toLatex` schreibt Zahl mal negative Zahl mit Malpunkt und lässt bei (−3)·(−6) beide Klammern stehen. Im Bug-Hunt des Moduls steht der Fehler als Rechnung da (`tidyStructure`), nicht nur sein Ergebnis.
 - **Rechenstadt:** Viertel „Altstadt“ südlich der Karte (Höhe 546 statt 410), sechs Leitgebäude, drei Bewohner, 13 Nebelwesen, geschenktes Schema „Über ein Prozent“.
 
+### Nachtrag 2.0.0-p24: Sachaufgaben und Verfahrenswahl
+
+- **Kein eigenes Modul:** `modules/applied` liefert zehn Skills, 19 Aufgabentypen, acht Wissenskarten V1–V8, zwei Themenkarten (`eq/word`, `eq/choose`) und acht Fehlermuster. `withApplied(plugin)` hängt sie in `app/registry.ts` an die Module `fr`, `eq`, `pr` und `st`. Die Häuser stehen deshalb in deren Vierteln, eine Themenkarte gilt über Bereichsgrenzen hinweg.
+- **Geführte Aufgabe** (`GuideTask` in `core/learning/types.ts`): Fragen vor (`before`) und nach (`after`) dem Rechnen, dazu der eigene Ansatz (`setup`). `kit` nennt den Bereich, dessen Tastatur, Regeln und Fehlermuster beim Rechnen gelten. `ChoiceOption.longer` steht für einen Weg, der auch zum Ziel führt.
+- **Ansatz prüfen** (`core/learning/guide/setup.ts`): Eine Unbekannte über `checkEquivalence`, zwei Unbekannte über Einsetzen der Lösung, einzeln und in beliebiger Reihenfolge. Falsche Ansätze werden mit den hinterlegten Denkfehlern verglichen. Ein fertiges Ergebnis ist kein Fehler, sondern ein Hinweis.
+- **Situationen** (`applied/word/*`): je Skill zehn, zwei je Stufe. `clear` würfelt neu, wenn ein falscher Ansatz mit den Zahlen zufällig stimmt.
+- **Verfahren** (`applied/choose/*`): `chooserGenerators` baut aus Familien (Aufgabe, richtiger Weg, längere und falsche Wege) die Wahl samt Rechenweg. `domain.params.way` merkt sich die Regelstrategie.
+- **Aufgabentext ohne Verfahren:** `TaskCore.plain` ersetzt `instruction` ab Stufe 4 und in der Klausur-Simulation.
+- **Oberfläche:** `GuidedTask`, `ChoiceStep`, `SetupStep`; gerechnet wird in `LinePad` oder `TableTask` mit gemeinsamem `OutcomeTracker`. Der Zwischenstand liegt neben dem Entwurf (`saveGuide`).
+- **Kern:** neue Regel `eq/root-odd` (x³ = c); `nextVisible` überspringt Schritte, die man der Zeile nicht ansieht.
+

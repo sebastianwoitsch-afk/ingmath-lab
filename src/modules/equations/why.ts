@@ -11,6 +11,7 @@ export const EQ_WHY: Readonly<Record<string, string>> = {
   'eq/factor-vieta': 'Als Produkt geschrieben kann man die Lösungen direkt ablesen.',
   'eq/zero-product': 'Ein Produkt ist genau dann 0, wenn ein Faktor 0 ist – das zerlegt die Aufgabe in einfache Gleichungen.',
   'eq/isolate-square': 'Ohne linearen Term: x² allein stellen und danach die Wurzel ziehen.',
+  'eq/root-odd': 'Bei ungerader Hochzahl gibt es genau eine Lösung – das Vorzeichen bleibt erhalten, ein ± braucht es nicht.',
   'eq/sqrt-both': 'x² = c hat zwei Lösungen – beim Wurzelziehen das ± nicht vergessen.',
   'eq/split-pm': 'Das ± steht für zwei Lösungen – getrennt aufschreiben.',
   'eq/drop-empty': 'Ein Quadrat ist nie negativ – dieser Zweig liefert keine reelle Lösung.',
