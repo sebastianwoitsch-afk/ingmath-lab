@@ -8,6 +8,7 @@ import { planFree } from '../../app/services/exercises';
 import { dashboardSnapshot } from '../../app/services/progress';
 import { lawMastery } from '../../app/services/laws';
 import { MathStatic } from '../math/MathStatic';
+import { MistakeBook } from './MistakeBook';
 import { SkillMapView } from './SkillMapView';
 import { useEffect, useState } from 'react';
 import { probeQuota } from '../../app/services/probe';
@@ -91,7 +92,7 @@ export function Dashboard({ onStart }: { onStart: (items: PlannedItem[]) => void
             <Card key={d.skillId} className="!p-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm">{registry.skill(d.skillId)?.title}</span>
-                <Chip tone={rTone(d.retrievability)}>{Math.round(d.retrievability * 100)} %</Chip>
+                {states.get(d.skillId)?.entry ? <Chip tone="accent">Einstieg {states.get(d.skillId)!.entry!.step + 1}/3</Chip> : <Chip tone={rTone(d.retrievability)}>{Math.round(d.retrievability * 100)} %</Chip>}
               </div>
             </Card>
           ))}
@@ -119,6 +120,8 @@ export function Dashboard({ onStart }: { onStart: (items: PlannedItem[]) => void
           ))}
         </div>
       )}
+
+      <MistakeBook onStart={onStart} />
 
       <SectionTitle>Häufigste eigene Fehlermuster</SectionTitle>
       {topBugs.length === 0 ? (

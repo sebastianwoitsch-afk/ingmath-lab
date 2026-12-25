@@ -6,8 +6,9 @@ import { daysToExam, suggestSkills, withDaily, withSuggestLater } from '../../ap
 import { RichText } from '../math/MathStatic';
 import { examInWords } from '../exam/ExamDate';
 import { Button, Card } from '../primitives';
+import { CheckButton } from '../session/AcceptCard';
 
-export function SuggestCard({ first, onTry }: { first: boolean; onTry: (id: SkillId) => void }) {
+export function SuggestCard({ first, onTry, onCheck }: { first: boolean; onTry: (id: SkillId) => void; onCheck: (id: SkillId) => void }) {
   const { settings, states, scheduler, saveSettings } = useApp();
   const now = nowMs();
   const ids = suggestSkills(settings, states, (s) => scheduler.retrievability(s, now), now, settings.newSkillsPerDay);
@@ -37,6 +38,7 @@ export function SuggestCard({ first, onTry }: { first: boolean; onTry: (id: Skil
                   Später
                 </Button>
               </div>
+              <CheckButton onClick={() => onCheck(id)} />
             </div>
           ))}
         </div>

@@ -316,6 +316,25 @@ export interface FSRSState {
   readonly reps: number;
   readonly lapses: number;
   readonly learningStep: number;
+  /** Aufgabenstufe der nächsten Wiederholung; steigt und fällt einzeln (siehe level.ts). */
+  readonly level?: DifficultyLevel;
+  /** Solange gesetzt, läuft der Einstieg in drei Terminen (siehe entry/entry.ts). */
+  readonly entry?: EntryState;
+}
+
+/** Fortschritt im Einstieg eines neuen Skills. */
+export interface EntryState {
+  /** Termin 0, 1 oder 2 (Tag 1, 2 und 5), zugleich Aufgabenstufe minus 1. */
+  readonly step: 0 | 1 | 2;
+  /** Beginn des Lerntags, zu dem die Zähler gehören. */
+  readonly day: EpochMs;
+  readonly done: number;
+  /** Zuletzt in Folge geschaffte Aufgaben dieses Termins. */
+  readonly streak: number;
+  /** Aufgaben dieses Termins mit Fehler oder Hinweis. */
+  readonly slips: number;
+  /** Lernstand vor dem Termin: Ein Termin zählt als eine Wiederholung, nicht jede Aufgabe einzeln. */
+  readonly before: Omit<FSRSState, 'entry'>;
 }
 
 export interface FSRSParameters {
@@ -359,7 +378,8 @@ export type RatingPolicy = (signal: PerformanceSignal) => Rating;
 
 /* ───────────────────────── Adaptive Planung & Dashboard ───────────────────────── */
 
-export type PlanReason = 'due' | 'shaky-foundation' | 'bug-focus' | 'new-skill' | 'practice';
+/** entry = laufender Einstieg · retry = zweiter Versuch nach einem Fehler · check = „Kann ich schon“ */
+export type PlanReason = 'due' | 'shaky-foundation' | 'bug-focus' | 'new-skill' | 'practice' | 'entry' | 'retry' | 'check';
 
 export interface PlannedItem {
   readonly skillId: SkillId;

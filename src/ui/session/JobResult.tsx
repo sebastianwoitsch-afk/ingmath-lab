@@ -10,6 +10,7 @@ import { Coins } from '../city/coins';
 import { Button } from '../primitives';
 import { ChestCard } from '../city/ChestCard';
 import { AcceptCard } from './AcceptCard';
+import { ReviewList, type SessionMiss } from './ReviewList';
 
 function heading(s: JobSummary, strict: boolean): { icon: string; title: string; text: string } {
   const got = `${s.correct} von ${s.total} Aufgaben richtig`;
@@ -54,7 +55,7 @@ export function AppealCard() {
   );
 }
 
-export function JobResult({ summary: s, strict, reached, events = [], next, onExit, onTry }: { summary: JobSummary; strict: boolean; reached: readonly Milestone[]; events?: readonly CreatureEvent[]; next?: { readonly left: number; readonly run: () => void }; onExit: () => void; onTry?: (id: SkillId) => void }) {
+export function JobResult({ summary: s, strict, reached, events = [], misses = [], next, onExit, onTry }: { summary: JobSummary; strict: boolean; reached: readonly Milestone[]; events?: readonly CreatureEvent[]; misses?: readonly SessionMiss[]; next?: { readonly left: number; readonly run: () => void }; onExit: () => void; onTry?: (id: SkillId) => void }) {
   const { settings, states, city } = useApp();
   const fallen = s.lost && city?.fall ? city.fall.skillId : undefined;
   const bug = fallen && city?.sites?.[fallen]?.bug;
@@ -99,6 +100,7 @@ export function JobResult({ summary: s, strict, reached, events = [], next, onEx
             {bug && creatureById(bug) && ` Es lag am ${creatureById(bug)!.name}.`}
           </p>
         )}
+        <ReviewList misses={misses} />
         <CreatureNews events={events} />
         <ReachedList reached={reached} />
         {!!s.lost && <AppealCard />}

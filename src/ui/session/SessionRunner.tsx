@@ -1,22 +1,30 @@
 /** Führt eine Sitzung (Liste geplanter Aufgaben) durch und speichert jeden Versuch. */
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
 import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteLawCard, bestPass, dropPass, passesOf, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, wrongAllowed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
-import { isDaily, isLawOutOfPlan, isSkillLearning } from '../../app/services/tracks';
+import { isDaily, isLawOutOfPlan, isSkillLearning, withDaily } from '../../app/services/tracks';
 import { couldSlip, exerciseForItem, jobTitle } from '../../app/services/city';
 import { bumpStreak } from '../city/streak';
-import { CreatureNews, creatureLine } from '../city/CreatureNews';
+import { creatureLine } from '../city/CreatureNews';
 import { SchemeSheet } from '../city/SchemeSheet';
 import { Sparkle } from '../city/Sparkle';
-import { Coins } from '../city/coins';
-import { AcceptCard } from './AcceptCard';
-import { JobResult, ReachedList } from './JobResult';
+import { JobResult } from './JobResult';
 import { TaskRulesProvider, type TaskRules } from './limits';
+import { MODE_LABEL, RATING_LABEL, reasonLabel } from './labels';
+import type { SessionMiss } from './ReviewList';
+import { SessionEnd, type CheckResult } from './SessionEnd';
+import { SessionHeader } from './SessionHeader';
+import { ExerciseView } from './ExerciseView';
+import { SheetIntro, SheetLayer } from './SheetIntro';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BugPatternId, SkillId } from '@core/ids';
+import { isNewSkill as isFresh } from '@core/learning/entry/entry';
+import type { MissNote } from '@core/learning/miss';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
-import { contrastItems } from '../../app/services/exercises';
+import { checkItems, contrastItems } from '../../app/services/exercises';
+import { isPassed, missNote, similarTask } from '../../app/services/misses';
+import { applyPlacement } from '../../app/services/placement';
 import { MiniLesson } from '../knowledge/MiniLesson';
 import { LawReview } from '../laws/LawReview';
 import { bringLawsForward, dueLaws, recordLawReview, type LawDue } from '../../app/services/laws';
@@ -26,65 +34,12 @@ import { clearDraft, clearSession, saveSession, type SessionSnapshot } from '../
 import { useBackLayer } from '../nav/backstack';
 import { ConfirmDialog } from '../primitives/ConfirmDialog';
 import { SwipeArea } from '../nav/swipe';
-import { Blitz } from '../modes/blitz/Blitz';
-import { BugHunt } from '../modes/bug-hunt/BugHunt';
 import { practiceUse } from '../../app/services/why';
-import { GapFill } from '../modes/gap-fill/GapFill';
 import { Button } from '../primitives';
-import { ThreeDotMenu, type MenuItem } from '../nav/ThreeDotMenu';
+import type { MenuItem } from '../nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../knowledge/nav';
-import { SheetScreen } from '../sheets/SheetScreen';
-import { SheetText } from '../sheets/SheetText';
-import type { TopicSheet } from '@core/knowledge/sheet';
 import { isSheetSeen, sectionForSkill, sheetForSkill, sheetsAround, withSheetSeen } from '../../app/services/sheets';
 
-/** Themenkarte vor der ersten Aufgabe: eigene Ebene, Zurück-Geste führt zur Aufgabe. */
-function SheetLayer({ sheet, onDone }: { sheet: TopicSheet; onDone: () => void }) {
-  useBackLayer(true, onDone);
-  return (
-    <div className="fixed inset-0 z-30 mx-auto max-w-xl bg-bg">
-      <SheetScreen sheet={sheet} onClose={onDone} continueLabel="Zur ersten Aufgabe" />
-    </div>
-  );
-}
-import { Scratchpad } from '../scratchpad/Scratchpad';
-
-export const MODE_LABEL = {
-  scratchpad: 'Schmierblatt',
-  'bug-hunt': 'Bug-Hunt',
-  blitz: 'Blitz-Diagnose',
-  'target-challenge': 'Zielform-Challenge',
-  'gap-fill': 'Lückentext',
-} as const;
-
-const REASON_LABEL = {
-  due: 'fällig',
-  'shaky-foundation': 'Fundament festigen',
-  'bug-focus': 'dein Fehlermuster',
-  'new-skill': 'neu',
-  practice: 'Übung',
-} as const;
-
-const RATING_LABEL: Record<Rating, string> = {
-  1: 'Nochmal üben',
-  2: 'Schwer',
-  3: 'Gut',
-  4: 'Leicht',
-};
-
-function ExerciseView({ exercise, onDone }: { exercise: Exercise; onDone: (o: ExerciseOutcome) => void }) {
-  switch (exercise.mode) {
-    case 'scratchpad':
-    case 'target-challenge':
-      return <Scratchpad key={exercise.id} exercise={exercise} onDone={onDone} />;
-    case 'bug-hunt':
-      return <BugHunt key={exercise.id} exercise={exercise} onDone={onDone} />;
-    case 'blitz':
-      return <Blitz key={exercise.id} exercise={exercise} onDone={onDone} />;
-    case 'gap-fill':
-      return <GapFill key={exercise.id} exercise={exercise} onDone={onDone} />;
-  }
-}
 
 function safeGenerate(item: PlannedItem): Exercise | undefined {
   for (let attempt = 1; ; attempt++) {
@@ -100,6 +55,8 @@ function safeGenerate(item: PlannedItem): Exercise | undefined {
 
 const LESSON_THRESHOLD = 3;
 const LESSON_WINDOW_MS = 14 * 86_400_000;
+/** Zweite Versuche am Ende einer Sitzung. */
+const MAX_RETRIES = 3;
 
 export function SessionRunner({
   items: initial,
@@ -156,10 +113,15 @@ export function SessionRunner({
   const [lastRating, setLastRating] = useState<Rating>();
   const [lastTest, setLastTest] = useState(false);
   const [tested, setTested] = useState(0);
+  const [misses, setMisses] = useState<readonly SessionMiss[]>(resume?.misses ?? []);
+  const [checked, setChecked] = useState<CheckResult>();
+  const checkOk = useRef(true);
+  // Zweiter Versuch zur letzten Aufgabe; wer gleich nacharbeitet, braucht ihn nicht mehr
+  const retry = useRef<PlannedItem>(undefined);
   const item = items[index];
   // Themenkarte vor dem ersten Skill eines neuen Themas
   // neu = im Tagesplan als neuer Skill eingeplant oder noch nie geübt (auch beim freien Üben)
-  const isNewSkill = !!item && (item.reason === 'new-skill' || !states.get(item.skillId) || states.get(item.skillId)!.phase === 'new');
+  const isNewSkill = !!item && isFresh(states.get(item.skillId));
   const introSheet = item && isNewSkill && !strict && !settings.focusMode ? sheetForSkill(item.skillId) : undefined;
   const needsIntro = !!introSheet && !isSheetSeen(settings, introSheet.id);
   const markSeen = () => {
@@ -187,9 +149,9 @@ export function SessionRunner({
 
   // Fortschritt laufend sichern; fertige Sitzung löschen
   useEffect(() => {
-    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}), ...(job ? { job } : {}), ...(log.length ? { log } : {}), ...(paid.size ? { paid: [...paid] } : {}) });
+    if (item) saveSession({ items, index, results, ...(exercise ? { exercise } : {}), ...(job ? { job } : {}), ...(log.length ? { log } : {}), ...(paid.size ? { paid: [...paid] } : {}), ...(misses.length ? { misses } : {}) });
     else clearSession();
-  }, [items, index, results, exercise, item, job, log, paid]);
+  }, [items, index, results, exercise, item, job, log, paid, misses]);
 
   // Zurück-Geste: Sitzung nicht einfach schließen, sondern nachfragen
   const finished = !item;
@@ -264,8 +226,60 @@ export function SessionRunner({
     }
   };
 
+  /** Rückblick führen und am Ende der Sitzung eine ähnliche Aufgabe anhängen. */
+  const review = (o: ExerciseOutcome): MissNote | undefined => {
+    retry.current = undefined;
+    if (!exercise || !item) return undefined;
+    if (isPassed(o)) {
+      setMisses((x) => x.map((m) => (m.note.generatorId === exercise.generatorId ? { ...m, fixed: true } : m)));
+      return undefined;
+    }
+    const note = missNote(exercise, item, o, settings.intervalStyle);
+    // Ein misslungener zweiter Versuch ersetzt den Eintrag des ersten nicht
+    if (note) setMisses((x) => [...x, { note }]);
+    // Etappen der Stadt bleiben kurz, und die Probe „Kann ich schon“ hat genau zwei Aufgaben
+    if (!job && item.reason !== 'retry' && item.reason !== 'check' && items.filter((i) => i.reason === 'retry').length < MAX_RETRIES) {
+      const again = similarTask(item, 'retry');
+      if (again) {
+        retry.current = again;
+        setItems((xs) => [...xs, again]);
+      }
+    }
+    return note;
+  };
+  const dropRetry = () => {
+    const again = retry.current;
+    if (again) setItems((xs) => xs.filter((x) => x !== again));
+    retry.current = undefined;
+  };
+
+  /** „Kann ich schon“: zwei Aufgaben auf Stufe 3, beide geschafft ⇒ aufgenommen ohne Einstieg. */
+  const finishCheck = async (o: ExerciseOutcome) => {
+    checkOk.current &&= isPassed(o);
+    const skill = item!.skillId;
+    if (items[index + 1]?.reason !== 'check') {
+      const ok = checkOk.current;
+      checkOk.current = true;
+      if (ok && store) {
+        await applyPlacement(store, scheduler, [skill], o.finishedAt);
+        await saveSettings(withDaily(settings, [skill]));
+        await reload();
+        const news = await updateCity((c) => c);
+        if (news.length) setReached((x) => [...x, ...news]);
+      }
+      setChecked({ skill, ok });
+      setTried((x) => (ok ? x.filter((id) => id !== skill) : isDaily(skill, settings, states) || x.includes(skill) ? x : [...x, skill]));
+    }
+    setLastRating(undefined);
+    setLastTest(true);
+    clearDraft();
+    setIndex((i) => i + 1);
+  };
+
   const finishTask = async (o: ExerciseOutcome) => {
     await payCity(o);
+    const note = review(o);
+    if (item?.reason === 'check') return finishCheck(o);
     // Abnahme mit Risiko: Nur die Stadt kann fallen, der Lernstand bleibt unberührt
     if (mode.risk) {
       setLastRating(undefined);
@@ -287,7 +301,7 @@ export function SessionRunner({
     setLastTest(false);
     if (store && exercise) {
       const learned = exercise.skills.filter(counts);
-      const r = await recordAttempt(store, scheduler, learned.length === exercise.skills.length ? exercise : { ...exercise, skills: learned }, o);
+      const r = await recordAttempt(store, scheduler, learned.length === exercise.skills.length ? exercise : { ...exercise, skills: learned }, o, note);
       setResults((x) => [...x, r.rating]);
       setLastRating(r.rating);
       // Mini-Lektion, wenn ein Fehlermuster zum dritten Mal in 14 Tagen auftritt
@@ -342,6 +356,7 @@ export function SessionRunner({
   const finishLesson = (practice: boolean) => {
     const anchor = items[index - 1] ?? item;
     if (practice && lesson && anchor) {
+      dropRetry();
       const extra = contrastItems(lesson.patternId, anchor.skillId, (s) => states.get(s), settings);
       setItems((xs) => [...xs.slice(0, index), ...extra, ...xs.slice(index)]);
     }
@@ -351,6 +366,7 @@ export function SessionRunner({
   const finishQuick = (practice: boolean) => {
     const anchor = items[index - 1];
     if (practice && quick && anchor) {
+      dropRetry();
       const gen = registry.generator(anchor.generatorId);
       const mode = gen?.modes.includes('scratchpad') ? 'scratchpad' : anchor.mode;
       const similar: PlannedItem = { skillId: anchor.skillId, generatorId: anchor.generatorId, mode, difficulty: anchor.difficulty, reason: 'bug-focus', focusBug: quick };
@@ -391,32 +407,30 @@ export function SessionRunner({
       : {}),
   };
 
-  const header = (title?: string, subtitle?: string) => (
-    <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2">
-      <button type="button" onClick={askExit} aria-label="Sitzung beenden" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
-        ✕
-      </button>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{title ?? (heading ? heading.title : item ? MODE_LABEL[item.mode] : 'Fertig')}</div>
-        <div className={`truncate text-xs text-muted ${settings.focusMode ? 'hidden' : ''}`}>
-          {subtitle ??
-            (item
-              ? heading
-                ? `${heading.sub} · ${registry.skill(item.skillId)?.title ?? ''} · Stufe ${item.difficulty}`
-                : counts(item.skillId)
-                  ? `${registry.skill(item.skillId)?.title ?? ''} · ${REASON_LABEL[item.reason]} · Stufe ${item.difficulty}`
-                  : `${isSkillLearning(item.skillId, settings) ? 'Ausprobieren' : 'Test'} – nicht gewertet · ${registry.skill(item.skillId)?.title ?? ''}`
-              : 'Sitzung abgeschlossen')}
-        </div>
-      </div>
-      <div className="flex gap-1">
-        {items.map((_, i) => (
-          <span key={i} className={`h-2 w-2 rounded-full ${i < index ? 'bg-ok' : i === index ? 'bg-accent' : 'bg-line'}`} />
-        ))}
-      </div>
-      <ThreeDotMenu items={menuItems} title="Zu dieser Aufgabe" />
-    </header>
-  );
+  const header = (title?: string, subtitle?: string) => {
+    const skill = item ? (registry.skill(item.skillId)?.title ?? '') : '';
+    // Im Einstieg und beim zweiten Versuch zuerst der Anlass: Auf dem Handy wird hinten abgeschnitten
+    const reason = item ? reasonLabel(item, states.get(item.skillId)) : '';
+    const sub = !item
+      ? 'Sitzung abgeschlossen'
+      : heading
+        ? `${heading.sub} · ${skill} · Stufe ${item.difficulty}`
+        : item.reason === 'check'
+          ? `Kann ich schon? · ${skill} · Stufe ${item.difficulty}`
+          : counts(item.skillId)
+            ? [item.reason === 'entry' || item.reason === 'new-skill' || item.reason === 'retry' ? [reason, skill] : [skill, reason], `Stufe ${item.difficulty}`].flat().join(' · ')
+            : `${isSkillLearning(item.skillId, settings) ? 'Ausprobieren' : 'Test'} – nicht gewertet · ${skill}`;
+    return (
+      <SessionHeader
+        title={title ?? heading?.title ?? (item ? MODE_LABEL[item.mode] : 'Fertig')}
+        sub={settings.focusMode ? undefined : (subtitle ?? sub)}
+        index={index}
+        count={items.length}
+        menu={menuItems}
+        onExit={askExit}
+      />
+    );
+  };
 
   const dialog = confirmExit && (
     <ConfirmDialog
@@ -471,41 +485,35 @@ export function SessionRunner({
   }
 
   if (!item) {
-    const good = results.filter((r) => r >= 3).length;
-    const earned = log.reduce((s, e) => s + e.pay, 0);
     if (summary)
       return (
         <div className="flex h-full flex-col">
           {header('Etappe beendet', heading?.title)}
-          <JobResult summary={summary} strict={strict} reached={reached} events={events} {...(next ? { next } : {})} onExit={onExit} {...(onTry ? { onTry } : {})} />
+          <JobResult summary={summary} strict={strict} reached={reached} events={events} misses={misses} {...(next ? { next } : {})} onExit={onExit} {...(onTry ? { onTry } : {})} />
         </div>
       );
+    /** Weiterüben: Die Sitzung geht mit den neuen Aufgaben weiter. */
+    const goOn = (more: readonly PlannedItem[]) => setItems((xs) => [...xs, ...more]);
     return (
       <div className="flex h-full flex-col">
         {dialog}
         {header()}
-        <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto px-6 py-6 text-center [justify-content:safe_center]">
-          <div className="text-5xl">🎯</div>
-          <div className="text-xl font-semibold">Sitzung geschafft</div>
-          <p className="text-muted">
-            {results.length > 0 && `${good} von ${results.length} Aufgaben sicher gelöst. Die Wiederholungen sind neu geplant.`}
-            {results.length > 0 && tested > 0 && ' '}
-            {tested > 0 && `${tested} Aufgabe${tested === 1 ? '' : 'n'} nur ausprobiert – nicht gewertet, nichts wird fällig.`}
-          </p>
-          {city && earned > 0 && (
-            <p className="text-sm" data-testid="session-coins">
-              {city.name}: <Coins n={earned} plus className="font-semibold" />
-            </p>
-          )}
-          <CreatureNews events={events} />
-          <ReachedList reached={reached} />
-          {tried.map((id) => (
-            <AcceptCard key={id} skill={id} />
-          ))}
-          <Button className="mt-2 w-full max-w-xs" onClick={onExit}>
-            Zurück
-          </Button>
-        </div>
+        <SessionEnd
+          results={results}
+          tested={tested}
+          earned={log.reduce((sum, e) => sum + e.pay, 0)}
+          events={events}
+          reached={reached}
+          tried={tried}
+          misses={misses}
+          check={checked}
+          onPractice={(n) => {
+            const again = similarTask(n, 'practice');
+            if (again) goOn([again]);
+          }}
+          onCheck={(id) => goOn(checkItems(id, settings))}
+          onExit={onExit}
+        />
       </div>
     );
   }
@@ -539,7 +547,7 @@ export function SessionRunner({
         </div>
       )}
       {scheme && <SchemeSheet key={scheme} id={scheme} onUse={() => usedSchemes.current.add(scheme)} onClose={() => setScheme(undefined)} />}
-      {item?.reason === 'new-skill' && !settings.focusMode && practiceUse(item.skillId) && (
+      {item?.reason === 'new-skill' && isNewSkill && !settings.focusMode && practiceUse(item.skillId) && (
         <div className="shrink-0 border-b border-line bg-violet/5 px-4 py-1.5 text-xs" data-testid="skill-use">
           <span className="font-medium text-violet">Wofür?</span> {practiceUse(item.skillId)}
         </div>
@@ -553,25 +561,7 @@ export function SessionRunner({
         {sheetOpen && introSheet ? (
           <SheetLayer sheet={introSheet} onDone={markSeen} />
         ) : needsIntro && introSheet ? (
-          (
-            <div className="flex h-full flex-col justify-center p-6" data-testid="sheet-intro">
-              <div className="text-4xl" aria-hidden>
-                {introSheet.icon}
-              </div>
-              <div className="mt-2 text-xs font-medium uppercase tracking-wide text-accent">Neues Thema</div>
-              <h2 className="text-2xl font-semibold">{introSheet.title}</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">
-                <SheetText text={introSheet.lead} terms={false} />
-              </p>
-              <p className="mt-3 text-sm">Lies dir zuerst die Themenkarte durch (ca. {introSheet.minutes} Min.). Du findest sie später jederzeit über ⋮ oben rechts und unter Wissen.</p>
-              <Button className="mt-5 w-full" onClick={() => setSheetOpen(true)}>
-                📄 Themenkarte öffnen
-              </Button>
-              <Button tone="ghost" className="mt-2 w-full" onClick={markSeen}>
-                Kenne ich schon – zur Aufgabe
-              </Button>
-            </div>
-          )
+          <SheetIntro sheet={introSheet} onOpen={() => setSheetOpen(true)} onSkip={markSeen} />
         ) : exercise ? (
           <SwipeArea className="h-full">
             <FormulaPressArea className="h-full">

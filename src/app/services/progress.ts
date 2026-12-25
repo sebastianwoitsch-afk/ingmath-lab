@@ -5,9 +5,11 @@
 import type { AttemptId, BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { expectedDurationMs } from '@core/learning/generator/build';
 import type { Scheduler } from '@core/learning/fsrs/scheduler';
+import { reviewSkill } from '@core/learning/entry/entry';
 import { bugProfile } from '@core/learning/planner/bug-profile';
 import { defaultRatingPolicy } from '@core/learning/rating/policy';
 import { shakyFoundations, type SkillGraph } from '@core/learning/skill-graph/graph';
+import type { MissNote } from '@core/learning/miss';
 import type { DashboardSnapshot, Exercise, FSRSState, PerformanceSignal, Rating } from '@core/learning/types';
 import type { AttemptLine, AttemptOutcome } from '@core/persistence/schema';
 import type { ProgressStore } from '@core/persistence/store';
@@ -31,7 +33,7 @@ export interface RecordResult {
 
 const newId = (): AttemptId => (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`) as AttemptId;
 
-export async function recordAttempt(store: ProgressStore, scheduler: Scheduler, exercise: Exercise, o: ExerciseOutcome): Promise<RecordResult> {
+export async function recordAttempt(store: ProgressStore, scheduler: Scheduler, exercise: Exercise, o: ExerciseOutcome, miss?: MissNote): Promise<RecordResult> {
   const attemptId = newId();
   const outcome: AttemptOutcome = !o.solved ? 'failed' : o.maxHintLevel > 0 ? 'solved-with-hints' : 'solved';
   await store.putAttempt({
@@ -47,6 +49,7 @@ export async function recordAttempt(store: ProgressStore, scheduler: Scheduler, 
     lines: o.lines,
     ...(o.probeEligible ? { probeEligible: true } : {}),
     ...(o.probeAt ? { probeAt: o.probeAt } : {}),
+    ...(miss ? { miss } : {}),
   });
 
   const signal: PerformanceSignal = {
@@ -65,8 +68,7 @@ export async function recordAttempt(store: ProgressStore, scheduler: Scheduler, 
 
   for (const skillId of exercise.skills) {
     const row = existing.get(skillId);
-    const before = row?.fsrs ?? scheduler.newCard(o.finishedAt);
-    const { state, log } = scheduler.review(skillId, before, rating, o.finishedAt, signal);
+    const { state, log } = reviewSkill(scheduler, skillId, row?.fsrs, rating, o.finishedAt, signal);
     await store.putSkillState({ skillId, fsrs: state, unlockedAt: row?.unlockedAt ?? o.finishedAt, updatedAt: o.finishedAt });
     await store.addReviewLog(log);
     updated.set(skillId, state);
@@ -89,6 +91,8 @@ export function dashboardSnapshot(
     const s = states.get(id);
     return s && s.phase !== 'new' ? scheduler.retrievability(s, now) : undefined;
   };
+  // Skills im Einstieg sind noch kein Fundament, das wackeln könnte
+  const settled = (id: SkillId): number | undefined => (states.get(id)?.entry ? undefined : R(id));
   const endOfDay = (now + 86_400_000 - (now % 86_400_000)) as EpochMs;
   return {
     generatedAt: now,
@@ -96,7 +100,7 @@ export function dashboardSnapshot(
       .filter(([, s]) => s.phase !== 'new' && s.due <= endOfDay)
       .map(([skillId]) => ({ skillId, retrievability: R(skillId) ?? 0 }))
       .sort((a, b) => a.retrievability - b.retrievability),
-    shakyFoundations: shakyFoundations(graph, R),
+    shakyFoundations: shakyFoundations(graph, settled),
     topBugs: bugProfile(events, now, halfLifeDays).slice(0, 5),
   };
 }

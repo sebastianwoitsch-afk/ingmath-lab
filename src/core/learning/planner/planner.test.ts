@@ -9,7 +9,8 @@ import { createScheduler, DAY_MS } from '../fsrs/scheduler';
 import { createRng } from '../generator/rng';
 import type { FSRSState } from '../types';
 import { bugProfile } from './bug-profile';
-import { difficultyFor, planSession } from './planner';
+import { learnDay } from '../entry/entry';
+import { planSession } from './planner';
 
 const reg = createRegistry({ bugPatterns: CORE_BUG_PATTERNS, targetForms: CORE_TARGET_FORMS });
 reg.register(powersRootsModule);
@@ -31,10 +32,11 @@ const reviewed = (daysAgo: number, stability: number, dueInDays: number): FSRSSt
 });
 
 describe('Sitzungsplaner', () => {
-  it('Neuling: startet mit dem Wurzel-Skill und füllt die Sitzung', () => {
-    const items = planSession({ ...base, states: new Map(), bugProfile: [], rng: createRng(1) });
-    expect(items).toHaveLength(6);
-    expect(items[0]).toMatchObject({ skillId: 'pr.power-definition', reason: 'new-skill', difficulty: 1 });
+  it('Neuling: startet mit dem ersten Termin des Wurzel-Skills, zuerst als Lückentext', () => {
+    const items = planSession({ ...base, modes: [...base.modes, 'gap-fill'], states: new Map(), bugProfile: [], rng: createRng(1) });
+    expect(items).toHaveLength(3);
+    for (const i of items) expect(i).toMatchObject({ skillId: 'pr.power-definition', reason: 'new-skill', difficulty: 1 });
+    expect(items.map((i) => i.mode)).toEqual(['gap-fill', 'scratchpad', 'scratchpad']);
   });
 
   it('fällige Skills zuerst, dann wackelige Fundamente, dann Bug-Fokus', () => {
@@ -45,15 +47,48 @@ describe('Sitzungsplaner', () => {
     ]);
     const profile = bugProfile([{ patternId: prBug('power-of-power-adds'), at: (now - DAY_MS) as EpochMs }, { patternId: prBug('power-of-power-adds'), at: now }], now);
     const items = planSession({ ...base, states, bugProfile: profile, rng: createRng(2) });
-    expect(items.map((i) => i.reason).slice(0, 3)).toEqual(['due', 'shaky-foundation', 'bug-focus']);
-    expect(items[2]).toMatchObject({ skillId: 'pr.power-of-power', focusBug: 'pr/power-of-power-adds' });
-    expect(['bug-hunt', 'blitz']).toContain(items[2]!.mode);
+    const known = items.filter((i) => i.reason !== 'new-skill');
+    expect(known.map((i) => i.reason).slice(0, 3)).toEqual(['due', 'shaky-foundation', 'bug-focus']);
+    expect(known[2]).toMatchObject({ skillId: 'pr.power-of-power', focusBug: 'pr/power-of-power-adds' });
+    expect(['bug-hunt', 'blitz']).toContain(known[2]!.mode);
   });
 
-  it('Schwierigkeit steigt mit der Stabilität', () => {
-    expect(difficultyFor(undefined)).toBe(1);
-    expect(difficultyFor(reviewed(1, 1, 1))).toBe(2);
-    expect(difficultyFor(reviewed(1, 50, 1))).toBe(5);
+  const entry = (step: 0 | 1 | 2, due: EpochMs, done = 0): FSRSState => {
+    const before = reviewed(1, 3, 0);
+    return { ...before, phase: 'learning', due, entry: { step, day: learnDay(now), done, streak: done, slips: 0, before } };
+  };
+  const ids = graph.order;
+
+  it('Einstiegsaufgaben kommen obendrauf, zusammen höchstens zwölf, und nur als ganzer Termin', () => {
+    const states = new Map<SkillId, FSRSState>(ids.slice(0, 6).map((id) => [id, reviewed(10, 8, -1)]));
+    const plan = (fresh: number, limit = 6) => planSession({ ...base, states, bugProfile: [], newSkills: ids.slice(6, 6 + fresh), newSkillsLimit: limit, rng: createRng(3) });
+    expect(plan(0)).toHaveLength(6);
+    expect(plan(1)).toHaveLength(9);
+    expect(plan(2)).toHaveLength(12);
+    const many = plan(5);
+    expect(many).toHaveLength(12);
+    expect(new Set(many.filter((i) => i.reason === 'new-skill').map((i) => i.skillId)).size).toBe(2);
+    expect(plan(2, 1)).toHaveLength(9);
+  });
+
+  it('Aufgaben zu einem neuen Skill folgen nicht direkt aufeinander, solange genug andere da sind', () => {
+    const states = new Map<SkillId, FSRSState>(ids.slice(0, 3).map((id) => [id, reviewed(10, 8, -1)]));
+    for (let seed = 1; seed <= 20; seed++) {
+      const items = planSession({ ...base, states, bugProfile: [], newSkills: ids.slice(6, 8), rng: createRng(seed) });
+      expect(items).toHaveLength(9);
+      for (let i = 1; i < items.length; i++) expect(items[i]!.skillId).not.toBe(items[i - 1]!.skillId);
+    }
+  });
+
+  it('laufender Einstieg: nur am Termin, auf der Stufe des Termins und mit dem, was heute noch fehlt', () => {
+    const plan = (s: FSRSState, id = ids[6]!) => planSession({ ...base, states: new Map([[id, s]]), bugProfile: [], newSkills: [], rng: createRng(4) });
+    const second = plan(entry(1, now));
+    expect(second).toHaveLength(2);
+    for (const i of second) expect(i).toMatchObject({ skillId: ids[6], reason: 'entry', difficulty: 2, mode: 'scratchpad' });
+    expect(plan(entry(2, now)).map((i) => i.difficulty)).toEqual([3, 3]);
+    expect(plan(entry(0, learnDay(now), 2))).toHaveLength(1);
+    // Pause bis zum nächsten Termin: auch nicht als Füllaufgabe
+    expect(plan(entry(1, (now + DAY_MS) as EpochMs))).toEqual([]);
   });
 });
 

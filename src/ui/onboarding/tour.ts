@@ -42,7 +42,7 @@ export const TOUR: readonly TourSlide[] = [
     text: 'Ein Tipp auf „Sitzung starten“ genügt: Die App stellt aus fälligen Wiederholungen und deinen neu aufgenommenen Skills den Tagesplan zusammen.',
     points: [
       'Was du sicher kannst, kommt seltener wieder, Wackeliges öfter (Wiederholungsplanung FSRS).',
-      'Täglich geübt wird nur, was du selbst aufnimmst. Die App schlägt neue Skills vor, wenn ihre Voraussetzungen sitzen.',
+      'Täglich geübt wird nur, was du selbst aufnimmst. Die App schlägt neue Skills vor, wenn ihre Voraussetzungen sitzen. Ein neuer Skill kommt an Tag 1, 2 und 5 dran, danach immer seltener.',
       'Zwischendurch Gesetzeskarten, damit die Formelsammlung im Kopf bleibt.',
       'Eine angefangene Sitzung kannst du später fortsetzen.',
     ],

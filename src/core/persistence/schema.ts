@@ -14,6 +14,7 @@ import type {
 } from '../ids';
 import type { Latex } from '../math/types';
 import type { StepVerdict } from '../cas/types';
+import type { MissNote } from '../learning/miss';
 import type { FSRSState, ReviewLog, TrainingMode } from '../learning/types';
 import type { CityState } from '../city/types';
 
@@ -66,6 +67,8 @@ export interface AttemptRow {
   readonly probeEligible?: boolean;
   /** Zeitpunkt der ersten Probe (Probe-Knopf), falls benutzt. */
   readonly probeAt?: EpochMs;
+  /** Misslungen: was schiefging (Rückblick, Fehlerheft). */
+  readonly miss?: MissNote;
 }
 
 export interface BugEventRow {

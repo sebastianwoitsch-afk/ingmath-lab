@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
 import { sheetForSkill } from '../../app/services/sheets';
+import { entryText } from '../../app/services/entry-text';
 import { openPrerequisites, withDaily, withoutDaily } from '../../app/services/tracks';
 import { useKnowledgeNav } from '../knowledge/nav';
 import { RichText } from '../math/MathStatic';
@@ -84,10 +85,11 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
   const half = weather === 'clear' && isHalfWage(city, id, now);
   const wage = Math.max(1, Math.round(orderWage(city, world, Math.max(1, level), now, 'small') * (half ? PRICES.halfWageFactor : 1)));
 
+  const entry = kind === 'resting' ? undefined : entryText(states.get(id), now);
   const status =
     kind === 'house'
       ? weather === 'fog'
-        ? 'Im Nebel: nur halbes Einkommen, bis du eine Aufgabe löst.'
+        ? `Im Nebel: nur halbes Einkommen, bis du ${entry ? 'den Einstiegstermin geschafft' : 'eine Aufgabe gelöst'} hast.`
         : weather === 'haze'
           ? 'Dunst: heute fällig, noch ohne Nachteil.'
           : `Nebelfrei${state ? ` bis ${new Date(fogStart(state.due) - 1).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}` : ''}.`
@@ -117,6 +119,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
           )}
           <p className="mt-1 text-xs opacity-90" data-testid="house-status">
             {status}
+            {entry && ` Im Einstieg, ${entry}.`}
           </p>
         </div>
       </div>

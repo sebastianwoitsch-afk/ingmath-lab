@@ -209,7 +209,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
             onChange={(e) => set({ newSkillsPerDay: Number(e.target.value) })}
             className="h-11 w-full accent-[var(--c-accent)]"
           />
-          <p className="text-xs text-muted">So viele Vorschläge zeigt die Startseite. In die tägliche Übung kommt nur, was du dort aufnimmst.</p>
+          <p className="text-xs text-muted">So viele Vorschläge zeigt die Startseite. In die tägliche Übung kommt nur, was du dort aufnimmst. Jeder neue Skill bringt am ersten Tag drei Aufgaben mit.</p>
         </label>
       </Card>
 

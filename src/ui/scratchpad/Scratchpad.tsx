@@ -8,6 +8,7 @@ import { divisibilityHintIn } from '../../app/services/divisibility';
 import { probe, type ProbeResult } from '../../app/services/probe';
 import { ProbePanel } from './ProbePanel';
 import { FunctionPlot } from '../math/FunctionPlot';
+import { referenceSets } from '../../app/services/reference-sets';
 import { shortcutOffer } from '../../app/services/shortcut';
 import { ShortcutCard } from '../session/ShortcutCard';
 import { VisualPanel } from './VisualPanel';
@@ -18,9 +19,6 @@ import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { isStatement } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import { signal, signalFor } from '../feedback/signal';
-import { unknownOf } from '@core/cas/equivalence/statement';
-import { setToLatex } from '@core/cas/solve/notation';
-import { definitionSet, solutionSet } from '@core/cas/solve/solve';
 import { variables } from '@core/math/ast';
 import { isAcceptedVerdict, isWrongVerdict } from '@core/cas/verdict';
 import { hintFor } from '@core/cas/hints/hints';
@@ -229,9 +227,9 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
 
   const showHint = (level: HintLevel) => {
     tracker.current.hint(level);
-    if ((phase === 'domain' || phase === 'set') && referenceSets) {
+    if ((phase === 'domain' || phase === 'set') && sets) {
       const isD = phase === 'domain';
-      const latex = asLatex(isD ? `D=${referenceSets.domain}` : `L=${referenceSets.solution}`);
+      const latex = asLatex(isD ? `D=${sets.domain}` : `L=${sets.solution}`);
       const text = isD
         ? ['Wo wird ein Nenner null, wo ein Radikand negativ? Diese Zahlen gehören nicht zu D (S1).', 'Setze jeden Nenner gleich null bzw. jeden Radikanden ≥ 0.', 'So lautet die Definitionsmenge:'][level - 1]!
         : ['Lies die Lösungen aus der letzten Zeile ab – nach Quadrieren oder Multiplizieren mit einem Term erst die Probe (S2). Der Knopf „Probe“ setzt die Kandidaten für dich ein.', 'Prüfe jeden Kandidaten in der Ausgangsgleichung und gegen D.', 'So lautet die Lösungsmenge:'][level - 1]!;
@@ -241,12 +239,7 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
     setHint(withDecimalDisplay(!!exercise.domain.params?.decimals, () => hintFor({ current: exercise.domain.bindings ? valueHead(lastValid.ast) : lastValid.ast, level, rules: generator.strategyFor?.(exercise.domain) ?? generator.strategy, targetForms: exercise.targetForms, lookup: lookupTargetForm })));
   };
 
-  const referenceSets = useMemo(() => {
-    if (!exercise.askSolutionSet && !exercise.requireDomain) return undefined;
-    const x = unknownOf(variables(exercise.start.ast), exercise.domain) ?? 'x';
-    const style = settings.intervalStyle ?? 'paren';
-    return { domain: setToLatex(definitionSet(exercise.start.ast, x), style), solution: setToLatex(solutionSet(exercise.start.ast, x), style) };
-  }, [exercise, settings.intervalStyle]);
+  const sets = useMemo(() => referenceSets(exercise, settings.intervalStyle), [exercise, settings.intervalStyle]);
 
   const clone = () => field.current?.setValue(lines.at(-1)?.latex ?? lastValid.latex);
   const targetLabels = exercise.targetForms.map((t) => lookupTargetForm(t.id)?.label ?? t.id);
@@ -388,10 +381,10 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
           <div className="anim-pop mt-3 rounded-xl border border-line bg-surface p-3">
             <div className="mb-2 text-xs font-semibold text-muted">Ein möglicher Lösungsweg</div>
             <ol className="space-y-2">
-              {exercise.requireDomain && referenceSets && (
+              {exercise.requireDomain && sets && (
                 <li className="rounded-lg bg-surface2 px-3 py-2">
                   <div className="text-[11px] text-muted">Definitionsmenge</div>
-                  <MathStatic latex={`D=${referenceSets.domain}`} className="text-lg" />
+                  <MathStatic latex={`D=${sets.domain}`} className="text-lg" />
                 </li>
               )}
               <li className="px-3">
@@ -418,10 +411,10 @@ function LinePad({ exercise, onDone, hideHints = false }: ExerciseProps<Scratchp
                   </li>
                 );
               })}
-              {exercise.askSolutionSet && referenceSets && (
+              {exercise.askSolutionSet && sets && (
                 <li className="rounded-lg bg-ok/10 px-3 py-2">
                   <div className="text-[11px] text-muted">Lösungsmenge</div>
-                  <MathStatic latex={`L=${referenceSets.solution}`} className="text-lg text-ok" />
+                  <MathStatic latex={`L=${sets.solution}`} className="text-lg text-ok" />
                 </li>
               )}
             </ol>

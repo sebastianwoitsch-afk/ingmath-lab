@@ -1,7 +1,7 @@
 /** Aufgaben aus Planeinträgen bzw. freier Auswahl erzeugen. */
 import type { BugPatternId, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
-import { difficultyFor } from '@core/learning/planner/planner';
+import { taskLevel } from '@core/learning/level';
 import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
 import type { Settings } from '@core/persistence/schema';
 import { registry } from '../registry';
@@ -33,7 +33,7 @@ export function planFree(skillId: SkillId, mode: TrainingMode, state: FSRSState 
 }
 
 function planned(gen: ExerciseGenerator, skillId: SkillId, mode: TrainingMode, state: FSRSState | undefined, focusBug?: BugPatternId): PlannedItem {
-  const want = difficultyFor(state);
+  const want = taskLevel(state);
   const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
   return { skillId, generatorId: gen.id, mode, difficulty, reason: 'practice', ...(focusBug ? { focusBug } : {}) };
 }
@@ -52,6 +52,20 @@ export function practiceItems(skillId: SkillId, state: FSRSState | undefined, co
   const isNew = !state || state.phase === 'new';
   const modes = [...(isNew ? (['gap-fill'] as const) : []), ...ALL_MODES].filter((m) => generatorsFor(skillId, content, m).length > 0);
   return Array.from({ length: count }, (_, i) => planFree(skillId, modes[i % modes.length]!, state, undefined, content)).filter((x): x is PlannedItem => !!x);
+}
+
+/** Stufe, auf der „Kann ich schon“ geprüft wird: der Normalfall einer Klausur. */
+const CHECK_LEVEL = 3;
+
+/** „Kann ich schon“: zwei selbst gerechnete Aufgaben, möglichst aus verschiedenen Aufgabentypen. */
+export function checkItems(skillId: SkillId, content: Content = NO_FILTER): PlannedItem[] {
+  const all = [...generatorsFor(skillId, content, 'scratchpad')].sort(() => Math.random() - 0.5);
+  if (!all.length) return [];
+  return [0, 1].map((i) => {
+    const gen = all[i % all.length]!;
+    const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - CHECK_LEVEL) < Math.abs(a - CHECK_LEVEL) ? b : a), gen.difficulties[0]!);
+    return { skillId, generatorId: gen.id, mode: 'scratchpad', difficulty, reason: 'check' };
+  });
 }
 
 /** Schmierblatt-Aufgabe, in der dieser Fehler möglich ist: passender Aufgabentyp, sonst die Jagdaufgabe dazu, sonst irgendeine zum Skill. */

@@ -5,6 +5,8 @@ import { useApp } from '../../../app/context';
 import { signal } from '../../feedback/signal';
 import type { BlitzExercise, BlitzOption } from '@core/learning/types';
 import { registry } from '../../../app/registry';
+import { blitzPrompt } from '../../../app/services/blitz-text';
+import { asLatex } from '@core/math/types';
 import { MathStatic, RichText } from '../../math/MathStatic';
 import { Button } from '../../primitives';
 import { OutcomeTracker, type ExerciseProps } from '../../session/types';
@@ -47,6 +49,9 @@ export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
     if (!correct) {
       tracker.current.wrongSteps++;
       if (option?.fromBug) tracker.current.bugs.add(option.fromBug);
+      // Für den Rückblick: welche Antwort es war
+      const n = option && q.kind !== 'true-false' ? q.options.indexOf(option) + 1 : 0;
+      if (n) tracker.current.lines.push({ latex: asLatex(`\\text{Wahl ${n}}`), verdict: 'not-equivalent', bugs: option!.fromBug ? [option!.fromBug] : [], hintLevel: 0, at: Date.now() as never });
     }
     signal(correct ? 'ok' : 'bad', settings);
     setAnswer({ correct, ...(option ? { option } : {}) });
@@ -54,22 +59,7 @@ export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
 
   // Sachaufgaben (Stochastik): Werte statt Terme
   const valued = !!exercise.domain.bindings;
-  const prompt =
-    valued && q.kind === 'which-equivalent'
-      ? 'Welcher Wert ist richtig?'
-      : valued && q.kind === 'true-false'
-        ? 'Stimmt dieser Wert?'
-        : valued && q.kind === 'which-law'
-          ? 'Welcher Ansatz bzw. welche Regel wurde benutzt?'
-          : q.kind === 'which-equivalent'
-            ? q.stem.kind === 'expression'
-              ? 'Welcher Term ist äquivalent?'
-              : 'Welche Aussage hat dieselbe Lösungsmenge?'
-            : q.kind === 'which-law'
-              ? 'Welches Gesetz wurde angewandt?'
-              : q.equivalence
-                ? 'Haben beide Aussagen dieselbe Lösungsmenge?'
-                : 'Stimmt diese Gleichung?';
+  const prompt = blitzPrompt(exercise);
   const trap = answer?.option?.fromBug ?? (answer && q.kind === 'true-false' ? q.fromBug : undefined);
   const bug = trap ? registry.bugPattern(trap) : undefined;
 

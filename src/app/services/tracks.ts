@@ -212,7 +212,8 @@ export function suggestSkills(settings: Settings, states: ReadonlyMap<SkillId, F
   const graph = learnGraph(settings);
   const R = (id: SkillId): number => {
     const s = states.get(id);
-    return s && s.phase !== 'new' ? retrievability(s) : 0;
+    // Erst nach bestandenem Einstieg trägt ein Skill die nächsten
+    return s && s.phase !== 'new' && !s.entry ? retrievability(s) : 0;
   };
   const open = graph.order.filter((id) => !isDaily(id, settings, states) && !((settings.suggestLater?.[id] ?? 0) > now) && generatorsFor(id, settings).length > 0 && isUnlocked(graph, id, R));
   if (!focus.size) return open.slice(0, count);

@@ -6,7 +6,17 @@ import { registry } from '../../app/registry';
 import { openPrerequisites, withDaily } from '../../app/services/tracks';
 import { Button, Chip } from '../primitives';
 
-export function AcceptCard({ skill, hard = false, onTry }: { skill: SkillId; hard?: boolean; onTry?: (id: SkillId) => void }) {
+/** Abkürzung am Einstieg vorbei: zwei Aufgaben auf Stufe 3. */
+export function CheckButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="mt-1 min-h-11 w-full rounded-xl px-2 text-left text-sm text-accent" onClick={onClick} data-testid="check-skill">
+      Kann ich schon ›
+      <span className="block text-xs text-muted">Zwei Aufgaben auf Stufe 3. Klappen beide, wird der Skill ohne Einstieg aufgenommen.</span>
+    </button>
+  );
+}
+
+export function AcceptCard({ skill, hard = false, onTry, onCheck }: { skill: SkillId; hard?: boolean; onTry?: (id: SkillId) => void; onCheck?: (id: SkillId) => void }) {
   const { settings, saveSettings, states } = useApp();
   const [choice, setChoice] = useState<'open' | 'no' | 'yes'>('open');
   const title = registry.skill(skill)?.title ?? skill;
@@ -18,7 +28,7 @@ export function AcceptCard({ skill, hard = false, onTry }: { skill: SkillId; har
         {choice === 'yes' && <Chip tone="ok">aufgenommen</Chip>}
       </div>
       {choice === 'yes' ? (
-        <p className="mt-1 text-sm text-muted">Kommt in deinen nächsten Tagesplan und beginnt dort als neu.</p>
+        <p className="mt-1 text-sm text-muted">Kommt in deinen nächsten Tagesplan und beginnt dort mit dem Einstieg: an Tag 1, 2 und 5.</p>
       ) : choice === 'no' ? (
         <p className="mt-1 text-sm text-muted">Bleibt draußen. Du kannst jederzeit wieder schnuppern.</p>
       ) : (
@@ -52,6 +62,7 @@ export function AcceptCard({ skill, hard = false, onTry }: { skill: SkillId; har
             </Button>
             <Button onClick={() => setChoice('no')}>Noch nicht</Button>
           </div>
+          {onCheck && <CheckButton onClick={() => onCheck(skill)} />}
         </>
       )}
     </div>

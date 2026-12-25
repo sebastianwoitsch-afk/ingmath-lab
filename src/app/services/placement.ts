@@ -1,7 +1,8 @@
 /**
  * Einstufungstest → Startzustände. Als „sitzt“ eingestufte Skills bekommen
  * eine Wiederholung mit „Gut“, damit FSRS sie einplant statt sie neu
- * einzuführen. Offene Skills bleiben neu und starten im Lückentext.
+ * einzuführen: Der Einstieg in drei Terminen entfällt. Offene Skills bleiben neu.
+ * Dasselbe gilt für „Kann ich schon“ zu einem einzelnen Skill.
  */
 import type { AttemptId, EpochMs, SkillId } from '@core/ids';
 import type { Scheduler } from '@core/learning/fsrs/scheduler';
@@ -13,7 +14,7 @@ export async function applyPlacement(store: ProgressStore, scheduler: Scheduler,
   let changed = 0;
   for (const skillId of known) {
     const row = existing.get(skillId);
-    if (row && row.fsrs.phase !== 'new') continue; // echte Lerngeschichte nie überschreiben
+    if (row && row.fsrs.phase !== 'new' && !row.fsrs.entry) continue; // echte Lerngeschichte nie überschreiben
     const signal: PerformanceSignal = {
       attemptId: `placement-${now}-${skillId}` as AttemptId,
       mode: 'scratchpad',

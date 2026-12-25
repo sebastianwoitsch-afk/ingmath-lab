@@ -27,6 +27,7 @@ export function SkillMapView() {
     if (!isSkillLearning(id as never, settings)) return { stroke: 'var(--c-line)', dash: '4 3', fill: 'var(--c-surface)', label: 'aus/Test' };
     const st = states.get(id as never);
     if (!st || st.phase === 'new') return { stroke: 'var(--c-line)', dash: '', fill: 'var(--c-surface)', label: 'neu' };
+    if (st.entry) return { stroke: 'var(--c-accent)', dash: '', fill: 'color-mix(in srgb, var(--c-accent) 12%, var(--c-surface))', label: 'im Einstieg' };
     const r = scheduler.retrievability(st, now);
     return r >= 0.85 ? { stroke: 'var(--c-ok)', dash: '', fill: 'color-mix(in srgb, var(--c-ok) 12%, var(--c-surface))', label: 'sicher' } : { stroke: 'var(--c-warn)', dash: '', fill: 'color-mix(in srgb, var(--c-warn) 12%, var(--c-surface))', label: 'wird gelernt' };
   };
@@ -86,6 +87,10 @@ export function SkillMapView() {
         <span>
           <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-warn bg-warn/20" />
           wird gelernt
+        </span>
+        <span>
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-accent bg-accent/20" />
+          im Einstieg
         </span>
         <span>
           <span className="mr-1 inline-block h-2.5 w-2.5 rounded-sm border border-line" />

@@ -1,6 +1,6 @@
 /** Ausbau, Startstadt und Zeitalter. */
 import type { SkillId } from '../ids';
-import { difficultyFor } from '../learning/planner/planner';
+import { stabilityLevel, taskLevel } from '../learning/level';
 import type { FSRSState } from '../learning/types';
 import { buildCut } from './bonus';
 import { accrue } from './income';
@@ -8,8 +8,8 @@ import { AGE_MIN_HOUSES, AGE_PERCENT, PRICES, type Age, type HouseLevel } from '
 import { dayKey, ms, weekKey } from './time';
 import type { CityHouse, CityState, CityWorld } from './types';
 
-/** Höchste Hausstufe, die der Lernstand erlaubt (0 = noch nie geübt). */
-export const learnLevel = (s: FSRSState | undefined): number => (!s || s.phase === 'new' ? 0 : difficultyFor(s));
+/** Höchste Hausstufe, die der Lernstand erlaubt (0 = noch nie geübt); im Einstieg wächst sie mit den Terminen. */
+export const learnLevel = (s: FSRSState | undefined): number => (!s || s.phase === 'new' ? 0 : s.entry ? taskLevel(s) : stabilityLevel(s));
 
 /** Voraussetzungen, deren Haus für diese Stufe noch zu klein ist. Nicht gelernte und ruhende gelten als erfüllt. */
 export function weakFoundation(houses: CityState['houses'], world: CityWorld, id: string, level: number): readonly SkillId[] {

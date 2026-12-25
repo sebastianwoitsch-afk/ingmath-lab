@@ -5,6 +5,7 @@
  * gibt es eben kein Fortsetzen, aber keinen Fehler.
  */
 import type { CityJob, JobEntry } from '@core/city';
+import type { MissNote } from '@core/learning/miss';
 import type { Exercise, PlannedItem, Rating } from '@core/learning/types';
 
 const SESSION_KEY = 'ingmath.session.v1';
@@ -25,6 +26,8 @@ export interface SessionSnapshot {
   readonly log?: readonly JobEntry[];
   /** Für die laufende Aufgabe schon bezahlte Hinweise. */
   readonly paid?: readonly number[];
+  /** Misslungene Aufgaben für den Rückblick. */
+  readonly misses?: readonly { readonly note: MissNote; readonly fixed?: boolean }[];
 }
 
 export interface Draft {

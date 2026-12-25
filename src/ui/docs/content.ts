@@ -38,7 +38,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         table: [
           ['Training', 'Tagesplan, Trainingsmodi, Skill-Liste, Klausur-Simulation, eigene Aufgabe lösen'],
           ['Stadt', 'Die Rechenstadt: ein freiwilliges Aufbauspiel, das von deinem Üben lebt'],
-          ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, häufige Fehler'],
+          ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, Fehlerheft, häufige Fehler'],
           ['Wissen', 'Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
           ['Labs', 'Interaktive Experimente mit Reglern'],
           ['Mehr', 'Einstellungen, Lerninhalte, Einstufung, Datensicherung, diese Dokumentation'],
@@ -56,7 +56,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Einführung durchblättern: ein Rundgang mit je einem Bildschirm pro Bereich (beim ersten Start; später unter Mehr → „Einführung ansehen“). Über ☰ springst du direkt zu einem Thema.',
           'Optional: Einstufungstest machen (Mehr → „Einstufungstest starten“). Er prüft ohne Hinweise, was du schon kannst, und zeigt dir am Ende eine Liste. Du hakst ab, was davon in die tägliche Übung kommt. Etwa 10–15 Minuten.',
           'Lerninhalte festlegen (Mehr → Lerninhalte): Je Skill „Lernen“, „Test“ oder „Aus“. Ingenieur-Ergänzungen kannst du hier abschalten.',
-          'Skills aufnehmen: Der Reiter Training schlägt neue Skills vor. Mit „Aufnehmen“ kommen sie in deine tägliche Übung, mit „Später“ verschwindet der Vorschlag für eine Woche.',
+          'Skills aufnehmen: Der Reiter Training schlägt neue Skills vor. Mit „Aufnehmen“ kommen sie in deine tägliche Übung, mit „Später“ verschwindet der Vorschlag für eine Woche. „Kann ich schon“ prüft dich mit zwei Aufgaben auf Stufe 3 und nimmt den Skill ohne Einstieg auf, wenn beide klappen.',
           'Im Reiter Training „Sitzung starten“ tippen – die App stellt aus fälligen Wiederholungen und neu aufgenommenen Skills einen Tagesplan zusammen.',
         ],
       },
@@ -71,7 +71,11 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       { p: 'Eine Sitzung besteht aus mehreren Aufgaben. Oben siehst du, welcher Skill dran ist, in welchem Modus und auf welcher Stufe. Eine angefangene Sitzung kannst du später fortsetzen.' },
       {
         list: [
-          'Fällige Wiederholungen kommen zuerst, dann neu aufgenommene Skills.',
+          'Eine Sitzung hat 6 Aufgaben. Aufgaben zu neuen Skills kommen obendrauf, zusammen höchstens 12. Was nicht hineinpasst, bleibt für die nächste Sitzung stehen.',
+          'Einstieg: Ein neuer Skill kommt an Tag 1 mit drei Aufgaben auf Stufe 1, an Tag 2 mit zwei auf Stufe 2 und an Tag 5 mit zwei auf Stufe 3. Ein Termin ist geschafft, wenn die letzten zwei Aufgaben klappen, ohne dass du dir die nächste Zeile verraten lässt. Sonst kommt er am nächsten Tag noch einmal. Danach plant die App die Wiederholungen. Ein Lerntag beginnt um 4 Uhr früh.',
+          'Stufen: Nach einer guten Wiederholung steigt die Aufgabenstufe um höchstens eins, nach einer misslungenen sinkt sie um eins.',
+          'Zweiter Versuch: Misslingt eine Aufgabe, kommt am Ende der Sitzung eine ähnliche, ab Stufe 3 eine Stufe leichter. Mehr als drei sind es nie.',
+          'Rückblick: Am Ende siehst du zu jeder misslungenen Aufgabe deine Zeile, die richtige und das Gesetz dazu. Von dort startest du gleich eine ähnliche Aufgabe.',
           'Täglich geübt wird nur, was du selbst aufnimmst. Probierst du etwas anderes aus, wird nichts gewertet und nichts fällig; am Ende fragt die App, ob du es aufnehmen willst. Herausnehmen geht jederzeit unter Mehr → Lerninhalte oder am Haus in der Stadt, der Lernstand bleibt gespeichert.',
           'Nach jeder Aufgabe bewertet die App, wie sicher du warst (z. B. „Nochmal üben“, „Gut“), und plant danach die nächste Wiederholung.',
           'Zwischendurch erscheinen Gesetzeskarten: Du ordnest ein Gesetz zu oder vervollständigst es – so bleibt die Formelsammlung im Kopf.',
@@ -194,7 +198,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       },
       {
         list: [
-          'Dunst und Nebel: Am Tag der Fälligkeit zieht nur Dunst auf. Ab dem nächsten Tag ist es Nebel, und das Haus verdient die Hälfte. Eine Aufgabe zu diesem Skill vertreibt beides, egal ob im Training oder in der Stadt.',
+          'Dunst und Nebel: Am Tag der Fälligkeit zieht nur Dunst auf. Ab dem nächsten Tag ist es Nebel, und das Haus verdient die Hälfte. Eine Aufgabe zu diesem Skill vertreibt beides, egal ob im Training oder in der Stadt. Ist der Skill noch im Einstieg, braucht es den ganzen Termin.',
           'Lieferkette: Sind ein Haus und seine Voraussetzungen frei von dichtem Nebel, gibt es 15 % mehr. Das gelbe Zeichen am Haus heißt: Ein Zulieferer liegt im Nebel.',
           'Einsammeln: Das Lager fasst 48 Stunden, mit Tontafelhaus und Forschung mehr. Danach kommt nichts mehr dazu, bis du einsammelst.',
           'Lohn: Jede richtig gelöste Aufgabe zahlt in Stadtstunden, also so viel, wie deine Stadt in dieser Zeit verdient: ¾, 1, 1½, 2 oder 3, je nach Stufe. Im normalen Training und beim Schnuppern gibt es nach „Nächste Zeile“ die Hälfte, ebenso ab der vierten Aufgabe zum selben Skill am selben Tag. Fällige Aufgaben sind davon ausgenommen.',
@@ -255,8 +259,9 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         list: [
           'Kennzahlen: heute fällig, gelernte Skills, eigene Fehler der letzten 14 Tage, sichere Gesetze der Formelsammlung.',
           'Probe-Quote: wie oft du bei Gleichungen vor der letzten Zeile die Probe machst.',
-          '🗺 Lernlandkarte: je Bereich, was worauf aufbaut. Von links nach rechts bauen die Skills aufeinander auf; Farbe = dein Stand (sicher, wird gelernt, neu). „+1 extern“ heißt: eine Voraussetzung liegt in einem anderen Bereich. Antippen öffnet die Skill-Seite.',
+          '🗺 Lernlandkarte: je Bereich, was worauf aufbaut. Von links nach rechts bauen die Skills aufeinander auf; Farbe = dein Stand (sicher, wird gelernt, im Einstieg, neu). „+1 extern“ heißt: eine Voraussetzung liegt in einem anderen Bereich. Antippen öffnet die Skill-Seite.',
           'Heute fällig und wackelige Fundamente: Skills, die du bald wiederholen solltest – mit Start-Knopf.',
+          '📕 Fehlerheft: je Aufgabentyp die letzte misslungene Aufgabe, höchstens 20. Aufklappen zeigt deine Zeile, die richtige und das Gesetz. Der Eintrag verschwindet, sobald du eine ähnliche Aufgabe geschafft hast.',
           'Häufigste eigene Fehlermuster: welche Fehler dir am meisten passieren, mit Erklärung.',
         ],
       },
