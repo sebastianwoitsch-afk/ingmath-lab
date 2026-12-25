@@ -21,7 +21,7 @@ const times = k('mul', '\\times', ins('\\cdot'), 'operator', 'mal');
 const colon = k('div', ':', ins(':'), 'operator', 'geteilt', false);
 const minus = k('minus', '-', ins('-'), 'operator', 'minus');
 const plus = k('plus', '+', ins('+'), 'operator', 'plus');
-const sq = k('sq', '\\square^{2}', ins('#@^{2}'), 'structure', 'Quadrat', true, { longPress: ins('#@^{3}') });
+const sq = k('sq', '\\square^{2}', ins('#@^{2}'), 'structure', 'Quadrat', true, { longPress: { action: ins('#@^{3}'), label: 'x³' } });
 const power = k('pow', '\\square^{\\square}', ins('#@^{#?}'), 'structure', 'Potenz');
 
 export const FR_KEYPAD: KeypadSpec = {
@@ -34,7 +34,7 @@ export const FR_KEYPAD: KeypadSpec = {
         [d('7'), d('8'), d('9'), frac, lp, rp],
         [d('4'), d('5'), d('6'), times, colon, sq],
         [d('1'), d('2'), d('3'), minus, plus, power],
-        [k('d0', '0', ins('0'), 'digit', '0, lang drücken: Dezimalkomma', false, { longPress: ins('{,}') }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('xsq', 'x^2', ins('x^{2}'), 'variable', 'x Quadrat'), k('bin', '\\left(\\square\\right)^2', ins('\\left(#0\\right)^{2}'), 'structure', 'Klammer hoch zwei')],
+        [k('d0', '0', ins('0'), 'digit', '0', false, { longPress: { action: ins('{,}'), label: '0,' } }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('xsq', 'x^2', ins('x^{2}'), 'variable', 'x Quadrat'), k('bin', '\\left(\\square\\right)^2', ins('\\left(#0\\right)^{2}'), 'structure', 'Klammer hoch zwei')],
       ],
     },
     {

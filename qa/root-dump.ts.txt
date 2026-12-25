@@ -1,0 +1,9 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { exerciseFromPlan } from './app/services/exercises';
+it('dump', () => {
+  const pick = (skillId: string, generatorId: string, d: number, ok: (l: string) => boolean): any => { for (let i = 1; i < 3000; i++) { const e: any = exerciseFromPlan({ skillId, generatorId, mode: 'scratchpad', difficulty: d, reason: 'practice' } as never, i); if (ok(e.start?.latex ?? '')) return e; } throw new Error(generatorId); };
+  const root = pick('pr.word-growth', 'pr.word-growth', 1, (l) => l === 'x^{3}=1000');
+  const plain = pick('eq.linear', 'eq.linear', 1, () => true);
+  writeFileSync('/tmp/root.json', JSON.stringify([root, plain]));
+});

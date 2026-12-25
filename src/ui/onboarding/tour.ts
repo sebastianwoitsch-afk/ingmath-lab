@@ -81,7 +81,7 @@ export const TOUR: readonly TourSlide[] = [
     id: 'input',
     icon: '⌨️',
     title: 'Eingabe und Tastatur',
-    text: 'Die Mathe-Tastatur passt sich dem Bereich an: Brüche, Potenzen, Wurzeln, \\(\\pm\\), \\(\\ln\\), \\(\\infty\\) und mehr.',
+    text: 'Die Mathe-Tastatur passt sich dem Bereich an: Brüche, Potenzen, Wurzeln, \\(\\pm\\), \\(\\ln\\), \\(\\infty\\) und mehr. Steht etwas klein in der Ecke einer Taste, bekommst du es durch langes Drücken.',
     points: [
       'Platzhalter in Bruch und Potenz füllst du der Reihe nach, Pfeiltasten bewegen den Cursor.',
       'Dezimalzahlen mit Komma; mehrere Lösungen mit „oder“ oder als Lösungsmenge.',

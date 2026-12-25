@@ -15,8 +15,8 @@ const d = (n: string): KeySpec => k(`d${n}`, n, ins(n), 'digit', n, false);
 const v = (index: number): KeySlot => ({ slot: 'exercise-variable', index });
 
 const frac = k('frac', '\\frac{\\square}{\\square}', ins('\\frac{#@}{#?}'), 'structure', 'Bruch');
-const power = k('pow', '\\square^{\\square}', ins('#@^{#?}'), 'structure', 'Potenz', true, { longPress: ins('#@^{2}') });
-const sq = k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Quadratwurzel');
+const power = k('pow', '\\square^{\\square}', ins('#@^{#?}'), 'structure', 'Potenz', true, { longPress: { action: ins('#@^{2}'), label: 'x²' } });
+const sq = k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Quadratwurzel', true, { longPress: { action: ins('\\sqrt[#?]{#0}'), label: 'ⁿ√' } });
 const nroot = k('nroot', '\\sqrt[\\square]{\\square}', ins('\\sqrt[#?]{#0}'), 'structure', 'n-te Wurzel');
 const lp = k('lp', '(', ins('\\left(#0\\right)'), 'operator', 'Klammer', false);
 const rp = k('rp', ')', { type: 'command', command: 'moveToNextChar' }, 'operator', 'Klammer schließen', false);
@@ -38,7 +38,7 @@ export const PR_KEYPAD: KeypadSpec = {
         [d('7'), d('8'), d('9'), frac, lp, rp],
         [d('4'), d('5'), d('6'), times, power, sq],
         [d('1'), d('2'), d('3'), minus, plus, nroot],
-        [k('d0', '0', ins('0'), 'digit', '0, lang drücken: Dezimalkomma', false, { longPress: ins('{,}') }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('inv', '\\square^{-1}', ins('#@^{-1}'), 'structure', 'hoch minus eins'), k('ratexp', '\\square^{\\frac{\\square}{\\square}}', ins('#@^{\\frac{#?}{#?}}'), 'structure', 'Bruch-Exponent')],
+        [k('d0', '0', ins('0'), 'digit', '0', false, { longPress: { action: ins('{,}'), label: '0,' } }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('inv', '\\square^{-1}', ins('#@^{-1}'), 'structure', 'hoch minus eins'), k('ratexp', '\\square^{\\frac{\\square}{\\square}}', ins('#@^{\\frac{#?}{#?}}'), 'structure', 'Bruch-Exponent')],
       ],
     },
     {

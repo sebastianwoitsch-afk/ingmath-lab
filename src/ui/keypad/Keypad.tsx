@@ -8,6 +8,7 @@ import { isKeySpec, KEYPAD_COLUMNS, type KeyAction, type KeySlot, type KeySpec, 
 import { MathStatic } from '../math/MathStatic';
 import type { MathFieldHandle } from '../math/MathField';
 import { useKnowledgeNav } from '../knowledge/nav';
+import { holdKey, settleHeldKey } from './long-press';
 import { guardTap } from './tap-guard';
 
 export interface KeypadActions {
@@ -35,24 +36,33 @@ const VARIANT: Record<KeySpec['variant'], string> = {
 };
 
 const press =
-  (fn: () => void, haptics: boolean) =>
+  (fn: () => void, haptics: boolean, onHold?: () => void) =>
   (e: PointerEvent): void => {
     e.preventDefault();
     guardTap(e.nativeEvent);
     if (haptics) navigator.vibrate?.(8);
+    if (onHold) return holdKey(e.nativeEvent, fn, onHold, () => haptics && navigator.vibrate?.(20));
+    settleHeldKey();
     fn();
   };
 
-function Btn({ children, onPress, className = '', label, haptics }: { children: ReactNode; onPress: () => void; className?: string; label: string; haptics: boolean }) {
+function Btn({ children, onPress, onHold, corner, className = '', label, haptics }: { children: ReactNode; onPress: () => void; onHold?: () => void; corner?: string; className?: string; label: string; haptics: boolean }) {
   return (
     <button
       type="button"
       aria-label={label}
-      onPointerDown={press(onPress, haptics)}
+      onPointerDown={press(onPress, haptics, onHold)}
       onClick={(e) => e.preventDefault()}
-      className={`flex h-12 min-w-11 select-none items-center justify-center rounded-xl text-lg font-medium active:scale-95 active:brightness-125 transition-transform ${className}`}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`relative flex h-12 min-w-11 touch-none select-none items-center justify-center rounded-xl text-lg font-medium active:scale-95 active:brightness-125 transition-transform ${className}`}
     >
       {children}
+      {/* zweite Belegung: lange drücken */}
+      {corner && (
+        <span aria-hidden className="pointer-events-none absolute right-1 top-0.5 text-[10px] font-semibold leading-none text-accent">
+          {corner}
+        </span>
+      )}
     </button>
   );
 }
@@ -175,6 +185,7 @@ export function Keypad({ spec: baseSpec, variables, field, haptics, onClone, onS
                 key={slot.id}
                 label={slot.ariaLabel}
                 haptics={haptics}
+                {...(slot.longPress && !info ? { onHold: () => run(slot.longPress!.action), corner: slot.longPress.label } : {})}
                 className={`${VARIANT[slot.variant]} ${slot.span === 2 ? 'col-span-2' : ''}`}
                 onPress={() => (info ? explain(slot.action.type === 'insert' ? slot.action.latex : '', slot.ariaLabel) : run(slot.action))}
               >

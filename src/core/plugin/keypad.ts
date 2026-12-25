@@ -38,8 +38,8 @@ export interface KeySpec {
   readonly ariaLabel: string;
   readonly action: KeyAction;
   readonly variant: KeyVariant;
-  /** Alternativbelegung per Long-Press (z. B. x → x²). */
-  readonly longPress?: KeyAction;
+  /** Zweite Belegung beim langen Drücken (z. B. √ → n-te Wurzel); `label` steht klein in der Ecke der Taste. */
+  readonly longPress?: { readonly action: KeyAction; readonly label: string };
   /** Spaltenbreite im Raster (Standard 1). */
   readonly span?: 1 | 2;
 }

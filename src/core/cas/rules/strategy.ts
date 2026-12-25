@@ -3,10 +3,10 @@
  * Regel (nach Priorität) an der ersten Stelle (Pre-Order) an. Liefert den
  * Referenz-Lösungsweg und den „nächsten Schritt“ für Hinweise.
  */
-import { equals, isNum, isOp, numR, variables } from '../../math/ast';
+import { equals, isNum, isOp, isRelation, numR, variables } from '../../math/ast';
 import { toLatex } from '../../math/latex';
 import * as Q from '../../math/rational';
-import type { ExprNode } from '../../math/types';
+import type { ExprNode, Operator } from '../../math/types';
 import type { RewriteRule, RuleApplication } from '../types';
 
 export interface PathStep {
@@ -44,9 +44,42 @@ export function readFractions(n: ExprNode): ExprNode {
 export function nextVisible(typed: ExprNode, rules: readonly RewriteRule[]): RuleApplication | undefined {
   // Reine Zahlenterme bleiben: Dort sind die Brüche selbst die Aufgabe (Doppelbruch, Brüche malnehmen)
   const ast = variables(typed).size ? readFractions(typed) : typed;
+  const direct = visible(ast, rules);
+  if (direct) return direct;
+  // 1000 = x³: Die Regeln suchen x links. Passt keine, dieselbe Aussage mit vertauschten Seiten ansehen
+  const turned = unknownLeft(ast);
+  const app = turned === ast ? undefined : visible(turned, rules);
+  if (!app) return undefined;
+  return app.at.length === 0 ? { ...app, before: typed } : { ...app, at: turnedBack(ast, app.at) };
+}
+
+function visible(ast: ExprNode, rules: readonly RewriteRule[]): RuleApplication | undefined {
   let app = nextApplication(ast, rules);
   for (let i = 0; app && i < 4 && shown(app.result) === shown(ast); i++) app = nextApplication(app.result, rules);
   return app;
+}
+
+const TURN: Partial<Record<Operator, Operator>> = { Less: 'Greater', LessEqual: 'GreaterEqual', Greater: 'Less', GreaterEqual: 'LessEqual' };
+/** Steht die Unbekannte nur rechts? Dann gehören die Seiten für die Regeln getauscht. */
+const needsTurn = (n: ExprNode): boolean => isRelation(n) && variables(n.args[0]!).size === 0 && variables(n.args[1]!).size > 0;
+
+/** Jede (Un)gleichung, bei der die Unbekannte nur rechts steht, mit vertauschten Seiten: 5 > x wird x < 5. */
+export function unknownLeft(n: ExprNode): ExprNode {
+  if (n.kind !== 'op') return n;
+  if (needsTurn(n)) return { ...n, op: TURN[n.op] ?? n.op, args: [n.args[1]!, n.args[0]!] };
+  if (n.op !== 'Or' && n.op !== 'And') return n;
+  const args = n.args.map(unknownLeft);
+  return args.some((a, i) => a !== n.args[i]) ? { ...n, args } : n;
+}
+
+/** Stelle im getauschten Term zurück auf den getippten beziehen. */
+function turnedBack(typed: ExprNode, at: RuleApplication['at']): RuleApplication['at'] {
+  let node: ExprNode | undefined = typed;
+  return at.map((i) => {
+    const k: number = node && needsTurn(node) ? 1 - i : i;
+    node = node?.kind === 'op' ? node.args[k] : undefined;
+    return k;
+  });
 }
 
 export function solvePath(start: ExprNode, rules: readonly RewriteRule[], maxSteps = 16): PathStep[] {

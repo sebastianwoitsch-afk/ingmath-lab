@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p28 · Tastatur', 'Die n-te Wurzel gibt es jetzt auch bei Gleichungen, dazu zweite Belegungen durch langes Drücken. Die Tipps helfen auch dann weiter, wenn x rechts steht, zum Beispiel bei \\(1000 = x^3\\).'],
           ['p27 · Gesamtprüfung', 'Beim Tippen auf „Prüfen“ wird keine Antwort mehr versehentlich mit angetippt. Dazu kommen genauere Rückmeldungen, zum Beispiel wenn ein Ergebnis nur gerundet ist, durch 0 geteilt wird oder eine Scheinlösung wegfällt.'],
           ['p26 · Doku', 'Überarbeitete Einführung und Dokumentation, mit einem Beispiel für deine ersten fünf Tage.'],
           ['p25 · Bilder', 'Auf jeder Themenkarte sind ein bis drei Zeichnungen, zum Beispiel Bruchstreifen, eine Waage oder ein Graph mit Markierungen.'],
@@ -213,12 +214,20 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         table: [
           ['123', 'Ziffern, Bruch, Klammern, Potenz, Wurzel, ±'],
           ['a b', 'Variablen und Parameter'],
-          ['log · e · ln', 'Logarithmen und e-Funktion'],
+          ['ⁿ√ ln · log', 'n-te Wurzel, Logarithmen und e-Funktion'],
           ['f(x)', 'f, g, \\(f^{-1}\\), Betrag, D =, W =, ℝ, ∞, Intervalle, Mengen'],
           ['sin', 'sin, cos, tan, Arkus- und Hyperbelfunktionen, π, Grad'],
           ['P(A) · X · Φ', 'Stochastik: Ereignisse, Zufallsgrößen, Verteilungen'],
           ['L · =', 'Lösungsmengen, Relationen und Ungleichheitszeichen'],
-          ['?', 'Erklärt jede Taste – lange drücken zeigt Varianten (z. B. \\(x^3\\) statt \\(x^2\\))'],
+          ['?', 'Danach eine Taste antippen: Sie wird erklärt statt eingesetzt']
+        ],
+      },
+      { p: 'Manche Tasten können zwei Dinge. Das zweite steht klein in der Ecke, du bekommst es durch langes Drücken:' },
+      {
+        table: [
+          ['√', 'lange drücken: n-te Wurzel, z. B. \\(\\sqrt[3]{1000}\\). Erst die 3 tippen, dann ▶, dann die 1000'],
+          ['x²', 'lange drücken: \\(x^n\\) oder \\(x^3\\), je nach Bereich'],
+          ['0', 'lange drücken: Komma'],
         ],
       },
       {

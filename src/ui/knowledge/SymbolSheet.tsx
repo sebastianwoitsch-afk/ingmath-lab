@@ -85,7 +85,8 @@ export function FormulaPressArea({ children, className = '' }: { children: React
   const down = (e: PointerEvent) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('.math-static[data-latex]');
     cancel();
-    if (!el) return;
+    // Auf der Tastatur gibt langes Drücken die zweite Belegung, erklärt wird dort mit „?“
+    if (!el || el.closest('[data-keypad]')) return;
     const latex = el.dataset.latex ?? '';
     const state = { x: e.clientX, y: e.clientY, fired: false, timer: 0 };
     state.timer = window.setTimeout(() => {

@@ -21,8 +21,8 @@ const times = k('mul', '\\times', ins('\\cdot'), 'operator', 'mal');
 const minus = k('minus', '-', ins('-'), 'operator', 'minus');
 const plus = k('plus', '+', ins('+'), 'operator', 'plus');
 const eq = k('eq', '=', ins('='), 'operator', 'gleich');
-const sq = k('sq', '\\square^{2}', ins('#@^{2}'), 'structure', 'Quadrat', true, { longPress: ins('#@^{3}') });
-const root = k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel');
+const sq = k('sq', '\\square^{2}', ins('#@^{2}'), 'structure', 'Quadrat', true, { longPress: { action: ins('#@^{3}'), label: 'x³' } });
+const root = k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel', true, { longPress: { action: ins('\\sqrt[#?]{#0}'), label: 'ⁿ√' } });
 const pm = k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus');
 
 export const FN_KEYPAD: KeypadSpec = {
@@ -54,7 +54,7 @@ export const FN_KEYPAD: KeypadSpec = {
       label: 'f(x)',
       rows: [
         [k('f', 'f(\\square)', ins('f\\left(#0\\right)'), 'structure', 'f von'), k('g', 'g(\\square)', ins('g\\left(#0\\right)'), 'structure', 'g von'), k('finv', 'f^{-1}(\\square)', ins('f^{-1}\\left(#0\\right)'), 'structure', 'f hoch minus eins von, Umkehrfunktion'), k('y', 'y', ins('y'), 'variable', 'y'), k('x', 'x', ins('x'), 'variable', 'x'), eq],
-        [k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), k('exp', 'e^{\\square}', ins('e^{#?}'), 'structure', 'e hoch'), k('ln', '\\ln\\square', ins('\\ln\\left(#0\\right)'), 'structure', 'natürlicher Logarithmus'), k('cbrt', '\\sqrt[3]{\\square}', ins('\\sqrt[3]{#0}'), 'structure', 'dritte Wurzel'), lp, rp],
+        [k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), k('exp', 'e^{\\square}', ins('e^{#?}'), 'structure', 'e hoch'), k('ln', '\\ln\\square', ins('\\ln\\left(#0\\right)'), 'structure', 'natürlicher Logarithmus', true, { longPress: { action: ins('\\log_{#?}\\left(#0\\right)'), label: 'log' } }), k('cbrt', '\\sqrt[3]{\\square}', ins('\\sqrt[3]{#0}'), 'structure', 'dritte Wurzel'), lp, rp],
         [k('D', 'D=', ins('D='), 'variable', 'Definitionsmenge'), k('W', 'W=', ins('W='), 'variable', 'Wertemenge'), k('R', '\\mathbb{R}', ins('\\mathbb{R}'), 'variable', 'reelle Zahlen'), k('inf', '\\infty', ins('\\infty'), 'variable', 'unendlich'), k('ivo', ']\\square;\\square[', ins(']#0;#?['), 'structure', 'offenes Intervall'), k('ivc', '[\\square;\\square]', ins('[#0;#?]'), 'structure', 'geschlossenes Intervall')],
         [k('le', '\\le', ins('\\le '), 'operator', 'kleiner gleich'), k('ge', '\\ge', ins('\\ge '), 'operator', 'größer gleich'), k('ne', '\\neq', ins('\\neq '), 'operator', 'ungleich'), k('setminus', '\\setminus', ins('\\setminus '), 'operator', 'ohne'), k('set', '\\{\\square\\}', ins('\\left\\{#0\\right\\}'), 'structure', 'Menge'), k('semi', ';', ins(';'), 'operator', 'Semikolon', false)],
       ],

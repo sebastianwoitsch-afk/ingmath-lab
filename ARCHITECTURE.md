@@ -619,3 +619,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Aufgaben:** `noOnes` und `amount` in `generator/ask.ts` (kein 1x, „1 Stunde“). Aufgaben, bei denen der typische Fehler zufällig stimmt, werden neu gewürfelt.
 - **Gegen Rückfälle:** `app/review-p27.test.ts` enthält jeden gefundenen Fall und sucht in allen Aufgabentypen nach Anzeigefehlern. `qa/monkey.py` klickt zufällig durch die App.
 
+
+### Nachtrag 2.0.0-p28: n-te Wurzel und langes Drücken
+
+- **Langes Drücken** (`ui/keypad/long-press.ts`): `KeySpec.longPress` (Aktion und kleine Beschriftung in der Ecke) wirkt jetzt wirklich. Solche Tasten entscheiden beim Loslassen oder nach 380 ms. Kommt vorher eine andere Taste, zählt die erste sofort, damit die Reihenfolge stimmt. Alle anderen Tasten wirken weiter beim Aufsetzen.
+- **Belegung:** Jede √-Taste gibt lang gedrückt die n-te Wurzel, bei Gleichungen liegt sie zusätzlich auf der Seite „ⁿ√ ln“ (∩ liegt dafür auf „L =“). `app/review-p28.test.ts` prüft für jede Gleichung, dass das Werkzeug zum Umkehren (n-te Wurzel, ln, log, Arkusfunktion, Betrag) auf der Tastatur liegt.
+- **Lexikon:** Das lange Drücken auf Formeln (`FormulaPressArea`) gilt nicht mehr auf der Tastatur. Dort erklärt „?“.
+- **Tipps mit x rechts** (`rules/strategy.ts`): Findet keine Regel etwas, sieht `nextVisible` dieselbe Aussage mit vertauschten Seiten an (`unknownLeft`). Vorher blieb der Tipp bei 1000 = x³ auf Stufe 1 stehen.
+- `qa/root.py` tippt die Aufgabe mit echten Berührungen durch.

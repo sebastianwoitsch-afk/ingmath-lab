@@ -65,7 +65,7 @@ export const ST_KEYPAD: KeypadSpec = {
           k('VX', 'V(X)', ins('V\\left(X\\right)'), 'variable', 'Varianz'),
           k('sigma', '\\sigma', ins('\\sigma'), 'variable', 'sigma'),
           k('mu', '\\mu', ins('\\mu'), 'variable', 'mü'),
-          k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel'),
+          k('sqrt', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel', true, { longPress: { action: ins('\\sqrt[#?]{#0}'), label: 'ⁿ√' } }),
           k('exp', 'e^{\\square}', ins('e^{#?}'), 'structure', 'e hoch'),
         ],
         [
@@ -89,7 +89,7 @@ export const ST_KEYPAD: KeypadSpec = {
           k('sigma4', '\\sigma', ins('\\sigma'), 'variable', 'sigma'),
           k('z', 'z', ins('z'), 'variable', 'z'),
           frac,
-          k('sqrt4', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel'),
+          k('sqrt4', '\\sqrt{\\square}', ins('\\sqrt{#0}'), 'structure', 'Wurzel', true, { longPress: { action: ins('\\sqrt[#?]{#0}'), label: 'ⁿ√' } }),
         ],
         [
           k('H0', 'H_0', ins('H_0'), 'variable', 'H null'),
