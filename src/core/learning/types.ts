@@ -136,6 +136,10 @@ export interface TableTask {
   readonly sumToOneRows?: readonly number[];
   /** Eigene Hinweise (Stufe 1 und 2) statt der Summen-Hinweise. */
   readonly hints?: readonly [string, string];
+  /** Lösungsweg in Worten: nach dem Lösen und im Rückblick. */
+  readonly solution?: string;
+  /** Gleichung, die mit den gesuchten Werten gelten muss (nur für die Tests, siehe generator/ask.ts). */
+  readonly check?: Latex;
   /** Tafel zum Aufklappen (Binomial-, Φ- oder Einheitskreis-Tafel). */
   readonly panel?: { readonly kind: 'binomial'; readonly n: number; readonly p: number } | { readonly kind: 'phi' } | { readonly kind: 'unit-circle' };
 }

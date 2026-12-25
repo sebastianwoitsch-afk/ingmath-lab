@@ -6,6 +6,7 @@ import { generatorsFor, learnGraph } from '../../app/services/tracks';
 import type { Settings } from '@core/persistence/schema';
 import { useMemo, useRef, useState } from 'react';
 import type { SkillId } from '@core/ids';
+import { closestLevel, pickForLevel } from '@core/learning/level';
 import { createPlacement } from '@core/learning/placement/placement';
 import type { DifficultyLevel, Exercise, PlannedItem } from '@core/learning/types';
 import { nowMs, useApp } from '../../app/context';
@@ -21,11 +22,9 @@ const maxQuestions = (skills: number): number => Math.min(20, Math.max(12, Math.
 const PLACEMENT_DIFFICULTY: DifficultyLevel = 3;
 
 function placementItem(skillId: SkillId, settings: Settings): PlannedItem | undefined {
-  const gens = generatorsFor(skillId, settings, 'scratchpad');
-  const gen = gens[Math.floor(Math.random() * gens.length)];
+  const gen = pickForLevel(generatorsFor(skillId, settings, 'scratchpad'), PLACEMENT_DIFFICULTY, Math.random);
   if (!gen) return undefined;
-  const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - PLACEMENT_DIFFICULTY) < Math.abs(a - PLACEMENT_DIFFICULTY) ? b : a), gen.difficulties[0]!);
-  return { skillId, generatorId: gen.id, mode: 'scratchpad', difficulty, reason: 'practice' };
+  return { skillId, generatorId: gen.id, mode: 'scratchpad', difficulty: closestLevel(gen, PLACEMENT_DIFFICULTY), reason: 'practice' };
 }
 
 type Phase = 'intro' | 'test' | 'result';

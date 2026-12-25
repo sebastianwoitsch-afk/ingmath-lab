@@ -28,6 +28,7 @@ describe('Nebelwesen', () => {
     const gen = registry.modules().flatMap((m) => m.generators).find((g) => g.id === 'eq.newton')!;
     for (let seed = 1; seed <= 60; seed++) {
       const e = gen.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: gen.difficulties[seed % gen.difficulties.length]!, policy: registry.module('eq' as ModuleId)!.numberPolicy(3) }) as ScratchpadExercise;
+      if (e.table!.solution) continue; // Rückwärtsaufgabe ohne Newton-Tabelle
       const c = e.table!.cells[0]![0]!;
       if (!('answer' in c)) throw new Error('Zelle ohne Antwort');
       const vals = c.mistakes!.map((x) => x.value.num / x.value.den);

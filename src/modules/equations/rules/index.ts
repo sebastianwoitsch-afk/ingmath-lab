@@ -7,6 +7,7 @@ import {
   completeSquare,
   dropEmpty,
   factorOutX,
+  factorSquares,
   factorVieta,
   isolateSquare,
   normalizeLead,
@@ -19,7 +20,7 @@ import {
   toZero,
   zeroProduct,
 } from './quadratic';
-import { absCases, chainSolve, flipNegated, isolateRoot, multiplyDenominators, SPECIAL_RULES, squareBoth } from './special';
+import { absCases, chainSolve, flipNegated, isolateAbs, isolateRoot, multiplyDenominators, SPECIAL_RULES, squareBoth } from './special';
 import { ineqOneFraction, RATIONAL_INEQ_RULES, signQuotient } from './rational-ineq';
 import { eliminate, invertFor, substituteKnown, SYSTEM_RULES } from './system-formula';
 import { absRegions, ADVANCED_RULES, expFactor, expIsolate, expLogBoth, expSameBase, expTakeLog, factorByRoot, gaussStep, solveLinearSymbolic, solveRegions } from './advanced';
@@ -41,13 +42,13 @@ export const EQ_STRATEGY = {
   substitution: [splitPlusMinus, substitute, zeroProduct, dropEmpty, isolateSquare, sqrtBoth, sortLinear, swapSides],
   radical: [splitPlusMinus, isolateRoot, squareBoth, toZero, factorVieta, zeroProduct, normalizeLead, pqFormula, sortLinear, divideCoefficient, swapSides],
   rational: [splitPlusMinus, multiplyDenominators, toZero, factorOutX, factorVieta, zeroProduct, normalizeLead, pqFormula, simplifySides, sortLinear, divideCoefficient, swapSides],
-  absolute: [absCases, sortLinear, divideCoefficient, flipNegated, swapSides],
-  absIneq: [absCases, chainSolve, sortLinear, divideCoefficient, flipNegated],
-  quadIneq: [signRule, factorVieta, toZero],
+  absolute: [isolateAbs, absCases, sortLinear, divideCoefficient, flipNegated, swapSides],
+  absIneq: [isolateAbs, absCases, chainSolve, sortLinear, divideCoefficient, flipNegated],
+  quadIneq: [signRule, factorVieta, factorSquares, toZero],
   rationalIneq: [ineqOneFraction, signQuotient],
   exponential: [expFactor, zeroProduct, expIsolate, expSameBase, expTakeLog, expLogBoth, simplifySides, sortLinear, divideCoefficient, solveLinearSymbolic, swapSides],
   gauss: [gaussStep, substituteKnown, simplifySides, sortLinear, divideCoefficient, swapSides],
-  polynomial: [splitPlusMinus, factorByRoot, zeroProduct, factorVieta, normalizeLead, pqFormula, dropEmpty, toZero, sortLinear, divideCoefficient, swapSides],
+  polynomial: [splitPlusMinus, factorOutX, factorByRoot, zeroProduct, factorVieta, normalizeLead, pqFormula, dropEmpty, toZero, sortLinear, divideCoefficient, swapSides],
   absMultiple: [absRegions, solveRegions],
   formula: (target: string, positive = false): readonly RewriteRule[] => [invertFor(target, positive), splitPlusMinus, evaluateNumbers, sortLinear, divideCoefficient],
 } as const;

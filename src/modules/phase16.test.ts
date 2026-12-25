@@ -83,10 +83,13 @@ describe('p16', () => {
   it('Verkettung: Eingabe wird erkannt, vertauschte Reihenfolge erklärt', () => {
     const g = registry.generator('fn.compose-term' as never)!;
     let seen = 0;
-    for (let seed = 1; seed <= 40; seed++) {
+    let total = 0;
+    for (let seed = 1; seed <= 48; seed++) {
       const d = ((seed % 5) + 1) as 1 | 2 | 3 | 4 | 5;
       const e = g.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: d, policy: registry.module('fn' as never)!.numberPolicy(d) }) as ScratchpadExercise;
-      const f = e.domain.functions!;
+      if (!('domain' in e) || !e.domain?.functions) continue; // Rückwärtsaufgabe ohne Rechenweg
+      total++;
+      const f = e.domain.functions;
       const swapped = g.strategyFor!(e.domain).slice(0, 1).flatMap((r) => r.apply(ast('g(f(x))')));
       expect(swapped.length).toBeGreaterThan(0);
       let t = ast('g(f(x))');
@@ -100,6 +103,7 @@ describe('p16', () => {
       expect(r.verdict, `${e.instruction} → ${toLatex(t)}`).toBe('not-equivalent');
       if (r.bugMatches.some((b) => b.mutation.patternId === 'fn/composition-order')) seen++;
     }
-    expect(seen).toBeGreaterThanOrEqual(38);
+    expect(total).toBeGreaterThanOrEqual(38);
+    expect(seen).toBeGreaterThanOrEqual(total - 2);
   });
 });

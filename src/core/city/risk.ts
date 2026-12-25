@@ -31,12 +31,18 @@ const MATRIX: Readonly<Record<number, Partial<Record<1 | 2, Pick<RiskOption, 'le
   5: { 1: { level: 5, need: 3, mixed: false }, 2: { level: 5, need: 3, mixed: true } },
 };
 
+/** Kleinste angebotene Stufe ab der gewünschten; gibt es keine höhere, die höchste. */
+function reachable(world: CityWorld, skillId: string, want: number): number {
+  const levels = world.offers?.(skillId) ?? [];
+  return levels.find((l) => l >= want) ?? levels.at(-1) ?? want;
+}
+
 export function riskOption(city: CityState, world: CityWorld, skillId: string, risk: Risk, now: number): RiskOption | undefined {
   const level = city.houses[skillId]?.level ?? 1;
   const wage = orderWage(city, world, level, now, 'build');
   if (risk === 0) return { risk, level, need: STAGE.pass, mixed: false, pay: wage, loss: 0 };
   const m = MATRIX[level]?.[risk];
-  return m && { risk, ...m, pay: wage * PRICES.riskFactor[risk]!, loss: risk };
+  return m && { risk, ...m, level: reachable(world, skillId, m.level), pay: wage * PRICES.riskFactor[risk]!, loss: risk };
 }
 
 export interface RiskOffer {

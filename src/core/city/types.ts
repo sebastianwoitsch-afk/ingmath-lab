@@ -274,6 +274,8 @@ export interface CityWorld {
   state(id: string): FSRSState | undefined;
   /** Skills der täglichen Übung, bei denen dieser Fehler vorkommt. */
   lairs?(bug: string): readonly string[];
+  /** Aufgabenstufen, die es zu diesem Skill gibt (aufsteigend; fehlt = alle fünf). */
+  offers?(id: string): readonly number[];
   /** Ausprobierte Labs. */
   readonly labs?: number;
   /** Viertel der nächsten Klausur: Aufträge kommen von dort. */

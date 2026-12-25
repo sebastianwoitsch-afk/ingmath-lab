@@ -8,7 +8,7 @@ async def city(page): return (await page.evaluate(READ))['city']
 async def back(page): await page.go_back(); await page.wait_for_timeout(350)
 async def tap(page, id): await page.get_by_test_id(id).first.click(); await page.wait_for_timeout(400)
 async def step(page):
-    if await page.locator('math-field').count():
+    if await page.locator('math-field').count() or await page.locator('[aria-label="Antwortmöglichkeiten"]').count():
         try:
             if await solve(page): return
         except Exception as e: print('   solve', str(e)[:80])

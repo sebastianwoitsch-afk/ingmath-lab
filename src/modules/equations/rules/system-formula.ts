@@ -104,7 +104,10 @@ export function invertFor(target: string, positive = false): RewriteRule {
         const keep = S.args.filter(has);
         if (keep.length !== 1) return undefined;
         const others = S.args.filter((t) => !has(t));
-        return rel('Equal', keep[0]!, div(O, others.length === 1 ? others[0]! : mul(...others)));
+        const only = others.length === 1 ? others[0]! : undefined;
+        // Durch einen Bruch teilen heißt mal den Kehrwert, sonst entstünde ein Doppelbruch
+        if (only && isNum(only) && only.value.den !== 1) return rel('Equal', keep[0]!, mul(numR(Q.div(Q.ONE, only.value)!), O));
+        return rel('Equal', keep[0]!, div(O, only ?? mul(...others)));
       }
       if (isOp(S, 'Divide')) {
         const [N, D] = S.args as [ExprNode, ExprNode];

@@ -10,12 +10,11 @@
 import type { BugPatternId, EpochMs, SkillId } from '../../ids';
 import { ENTRY_TASKS, entryTasksLeft, isNewSkill } from '../entry/entry';
 import type { Scheduler } from '../fsrs/scheduler';
-import { taskLevel } from '../level';
+import { closestLevel, pickForLevel, taskLevel } from '../level';
 import { spread } from './spread';
 import { isUnlocked, shakyFoundations, type SkillGraph } from '../skill-graph/graph';
 import type {
   BugProfileEntry,
-  DifficultyLevel,
   ExerciseGenerator,
   FSRSState,
   PlannedItem,
@@ -45,9 +44,6 @@ export interface PlannerInput {
 
 const MAX_SIZE = 12;
 
-const nearest = (gen: ExerciseGenerator, want: DifficultyLevel): DifficultyLevel =>
-  gen.difficulties.includes(want) ? want : gen.difficulties.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
-
 export function planSession(input: PlannerInput): PlannedItem[] {
   const { now, graph, states, scheduler, rng } = input;
   const items: PlannedItem[] = [];
@@ -61,11 +57,12 @@ export function planSession(input: PlannerInput): PlannedItem[] {
   const push = (skillId: SkillId, reason: PlanReason, focusBug?: BugPatternId): boolean => {
     if (items.length >= input.size) return false;
     const gens = input.generatorsFor(skillId).filter((g) => !focusBug || g.provokes.includes(focusBug));
-    const gen = gens.length ? rng.pick(gens) : input.generatorsFor(skillId)[0];
+    const level = taskLevel(states.get(skillId));
+    const gen = pickForLevel(gens, level, () => rng.next()) ?? input.generatorsFor(skillId)[0];
     if (!gen) return false;
     const modes = input.modes.filter((m) => gen.modes.includes(m));
     if (modes.length === 0) return false;
-    const difficulty = nearest(gen, taskLevel(states.get(skillId)));
+    const difficulty = closestLevel(gen, level);
     // Bug-Fokus: Bug-Hunt/Blitz sind diagnostisch am stärksten
     const diag = modes.filter((m) => m === 'bug-hunt' || m === 'blitz');
     const mode = focusBug && diag.length ? rng.pick(diag) : modes[items.length % modes.length]!;
@@ -128,7 +125,7 @@ function entryItems(input: PlannerInput, skillId: SkillId, reason: PlanReason): 
   const left = entryTasksLeft(state, input.now);
   const step = state?.entry?.step ?? 0;
   const level = taskLevel(state);
-  const all = input.rng.shuffle(input.generatorsFor(skillId)).sort((a, b) => Math.abs(nearest(a, level) - level) - Math.abs(nearest(b, level) - level));
+  const all = input.rng.shuffle(input.generatorsFor(skillId)).sort((a, b) => Math.abs(closestLevel(a, level) - level) - Math.abs(closestLevel(b, level) - level));
   const offers = (mode: TrainingMode): ExerciseGenerator[] => (input.modes.includes(mode) ? all.filter((g) => g.modes.includes(mode)) : []);
   const own = (['scratchpad', 'target-challenge', 'gap-fill', 'blitz', 'bug-hunt'] as const).find((m) => offers(m).length);
   if (!own) return [];
@@ -136,6 +133,6 @@ function entryItems(input: PlannerInput, skillId: SkillId, reason: PlanReason): 
   return Array.from({ length: left }, (_, i) => {
     const pool = offers(own);
     const gen = i === 0 && guided ? guided : pool[i % pool.length]!;
-    return { skillId, generatorId: gen.id, mode: gen === guided && i === 0 ? 'gap-fill' : own, difficulty: nearest(gen, level), reason };
+    return { skillId, generatorId: gen.id, mode: gen === guided && i === 0 ? 'gap-fill' : own, difficulty: closestLevel(gen, level), reason };
   });
 }

@@ -2,7 +2,7 @@
  * Aufgabenstufe eines Skills. Die Stabilität gibt vor, wie hoch es höchstens gehen darf;
  * hinauf geht es trotzdem nur eine Stufe je Wiederholung, nach einem Misserfolg eine hinunter.
  */
-import type { DifficultyLevel, FSRSState, Rating } from './types';
+import type { DifficultyLevel, ExerciseGenerator, FSRSState, Rating } from './types';
 
 /** Stufe, die allein aus der Stabilität folgt (auch: höchste Hausstufe in der Rechenstadt). */
 export function stabilityLevel(state: FSRSState | undefined): DifficultyLevel {
@@ -29,4 +29,21 @@ export function nextLevel(before: FSRSState, after: FSRSState, rating: Rating, d
   // Noch einmal am selben Tag ist Übung, kein Beweis, dass es hängen geblieben ist
   if (rating === 2 || days < 1) return cur;
   return Math.max(cur, Math.min(cur + 1, stabilityLevel(after))) as DifficultyLevel;
+}
+
+type Offers = Pick<ExerciseGenerator, 'difficulties'>;
+
+/** Angebotene Stufe, die der gewünschten am nächsten liegt; bei Gleichstand die leichtere. */
+export const closestLevel = (gen: Offers, want: number): DifficultyLevel =>
+  gen.difficulties.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
+
+/** Anteil der Aufgaben aus den Typen, die die Stufe am besten treffen. Der Rest hält alle Typen wach. */
+const FIT_SHARE = 0.75;
+
+/** Aufgabentyp zu einer Stufe: meist einer, der sie anbietet, manchmal irgendeiner des Skills. */
+export function pickForLevel<T extends Offers>(gens: readonly T[], want: number, rand: () => number): T | undefined {
+  const gap = (g: T) => Math.abs(closestLevel(g, want) - want);
+  const best = Math.min(...gens.map(gap));
+  const pool = rand() < FIT_SHARE ? gens.filter((g) => gap(g) === best) : gens;
+  return pool[Math.floor(rand() * pool.length)];
 }

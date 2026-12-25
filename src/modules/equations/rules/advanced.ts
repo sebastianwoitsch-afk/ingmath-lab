@@ -74,9 +74,11 @@ export const solveLinearSymbolic = rule(eqRule('solve-linear-symbolic'), 'Nach x
     const pl = linearIn(l, v);
     const pr = linearIn(rr, v);
     if (!pl || !pr) return undefined;
-    const a = tidy(sAdd(pl.a, sNeg(pr.a)));
+    let a = tidy(sAdd(pl.a, sNeg(pr.a)));
     if (isNum(a) && Q.isZero(a.value)) return undefined;
-    const c = tidy(sAdd(pr.b, sNeg(pl.b)));
+    let c = tidy(sAdd(pr.b, sNeg(pl.b)));
+    // Negative Vorzahl: beide Seiten mal −1, sonst stünde ein Minus im Nenner
+    if (isNum(a) && a.value.num < 0) [a, c] = [numR(Q.neg(a.value)), tidy(sAdd(pl.b, sNeg(pr.b)))];
     return rel('Equal', sym(v), isNum(a) && Q.eq(a.value, Q.ONE) ? c : div(c, a));
   }),
 );

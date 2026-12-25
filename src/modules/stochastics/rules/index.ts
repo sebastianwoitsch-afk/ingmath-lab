@@ -299,7 +299,28 @@ export const evalPhi = ruleAll('eval-phi', 'Wert aus der Φ-Tafel', '\\Phi(1{,}5
   return v ? numR(v) : undefined;
 });
 
-export const ARITHMETIC: readonly RewriteRule[] = [cancelFactorials, evalFactorial, evalSqrt, evalBinomial, evalPower, multiplyNumbers, divideNumbers, addNumbers, reduceFraction, phiSymmetry, evalPhi];
+/** Terme mit e: \\frac{1\\cdot e^{-3}}{1} → e^{-3}. */
+export const dropOnes = ruleAll('drop-ones', 'Kürzen und Einsen weglassen', '\\frac{1\\cdot a}{1}=a', ['poisson'], (n) => {
+  const one = (x: ExprNode) => isIntNode(x) && x.value.num === 1;
+  const strip = (x: ExprNode): ExprNode => {
+    if (isOp(x, 'Divide') && one(x.args[1]!) && !isIntNode(x.args[0]!)) return strip(x.args[0]!);
+    if (isOp(x, 'Divide') && isIntNode(x.args[1]!) && x.args[1].value.num !== 0 && isOp(x.args[0]!, 'Multiply') && isIntNode(x.args[0].args[0]!) && x.args[0].args.length > 1) {
+      // \\frac{216 e^{-6}}{6} → 36 e^{-6}
+      const [head, ...tail] = x.args[0].args;
+      const q = Q.rat((head as Extract<ExprNode, { kind: 'num' }>).value.num, x.args[1].value.num);
+      if (q.den === x.args[1].value.num) return x;
+      const top = strip({ ...x.args[0], args: [num(q.num), ...tail] });
+      return q.den === 1 ? top : { ...x, args: [top, num(q.den)] };
+    }
+    if (!isOp(x, 'Multiply')) return x;
+    const rest = x.args.filter((a) => !one(a));
+    return rest.length === x.args.length || rest.length === 0 ? x : rest.length === 1 ? rest[0]! : { ...x, args: rest };
+  };
+  const out = strip(n);
+  return out === n ? undefined : out;
+});
+
+export const ARITHMETIC: readonly RewriteRule[] = [cancelFactorials, evalFactorial, evalSqrt, evalBinomial, evalPower, dropOnes, multiplyNumbers, divideNumbers, addNumbers, reduceFraction, phiSymmetry, evalPhi];
 
 /** Alle Regeln des Moduls (Registry, „Welches Gesetz?“). */
 export const ST_RULES: readonly RewriteRule[] = [...MODEL_RULE_LIST, GIVEN_RULE, ...ARITHMETIC];

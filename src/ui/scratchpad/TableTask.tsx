@@ -244,7 +244,12 @@ export function TableTask({ exercise, onDone, hideHints = false }: ExerciseProps
         )}
         {done && (
           <div className="anim-pop mt-4 rounded-2xl border border-ok/40 bg-ok/5 p-4">
-            <div className="font-semibold text-ok">{solved ? 'Geschafft – alle Felder stimmen.' : 'Tabelle vollständig.'}</div>
+            <div className="font-semibold text-ok">{solved ? t.solution ? 'Geschafft.' : 'Geschafft – alle Felder stimmen.' : t.solution ? 'So geht es:' : 'Tabelle vollständig.'}</div>
+            {t.solution && (
+              <p className="mt-2 text-sm" data-testid="ask-solution">
+                <RichText text={t.solution} terms />
+              </p>
+            )}
             <TipCard lawId={registry.generator(exercise.generatorId)?.tip} />
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>
               Weiter

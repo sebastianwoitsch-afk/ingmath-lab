@@ -44,3 +44,8 @@ export const ineqOp = (rng: Rng): string => rng.pick(['<', '\\le ', '>', '\\ge '
 export const signed = (n: number): string => (n < 0 ? `-${-n}` : `+${n}`);
 /** a·x als LaTeX mit 1/−1 ohne Ziffer. */
 export const coef = (a: number, v = 'x'): string => (a === 1 ? v : a === -1 ? `-${v}` : `${a}${v}`);
+
+/** Summand, der auch 0 sein darf (dann leer). */
+export const plus = (n: number): string => (n === 0 ? '' : signed(n));
+/** Zahl nach einem Malpunkt: negative in Klammern. */
+export const par = (n: number): string => (n < 0 ? `\\left(${n}\\right)` : `${n}`);

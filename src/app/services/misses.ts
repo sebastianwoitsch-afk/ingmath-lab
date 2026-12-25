@@ -3,8 +3,9 @@ import { nextApplication } from '@core/cas/rules/strategy';
 import { normalizeDecimalComma, valueHead } from '@core/cas/value-line';
 import { isAcceptedVerdict, isWrongVerdict } from '@core/cas/verdict';
 import type { BugPatternId, LawId, RuleId } from '@core/ids';
+import { closestLevel } from '@core/learning/level';
 import type { MissNote } from '@core/learning/miss';
-import type { BlitzExercise, DifficultyLevel, Exercise, PlannedItem, PlanReason, ScratchpadExercise, TargetChallengeExercise } from '@core/learning/types';
+import type { BlitzExercise, Exercise, PlannedItem, PlanReason, ScratchpadExercise, TargetChallengeExercise } from '@core/learning/types';
 import { toLatex, withDecimalDisplay } from '@core/math/latex';
 import { asLatex, type Latex, type MathTerm } from '@core/math/types';
 import type { Settings } from '@core/persistence/schema';
@@ -23,12 +24,17 @@ const lawOf = (rule: RuleId | undefined, bug?: BugPatternId): { lawId?: LawId } 
   return law ? { lawId: law.id } : {};
 };
 const withBug = (bug: BugPatternId | undefined): { bug?: BugPatternId } => (bug && registry.bugPattern(bug) ? { bug } : {});
-const isSetLine = (latex: string): 'D' | 'L' | undefined => /^\s*([DL])\s*=/.exec(latex)?.[1] as 'D' | 'L' | undefined;
 
 function fromLines(e: ScratchpadExercise | TargetChallengeExercise, o: ExerciseOutcome, style: Settings['intervalStyle']): Body {
   const read = (latex: string): MathTerm | undefined => {
     const r = adapter.parse(asLatex(e.domain.bindings ? normalizeDecimalComma(latex) : latex));
     return r.ok ? r.term : undefined;
+  };
+  // Kommt D oder L in der Aufgabe selbst vor (Federkonstante D), ist „D = …“ eine gewöhnliche Zeile
+  const names = e.domain.variables.map((v) => v.name);
+  const isSetLine = (latex: string): 'D' | 'L' | undefined => {
+    const label = /^\s*([DL])\s*=/.exec(latex)?.[1];
+    return label && !names.includes(label) ? (label as 'D' | 'L') : undefined;
   };
   let valid: MathTerm = e.start;
   let bad: { readonly from: MathTerm; readonly latex: Latex; readonly bug?: BugPatternId } | undefined;
@@ -84,7 +90,7 @@ function fromTable(e: ScratchpadExercise): Body {
   const cells = t.cells.flatMap((row, r) =>
     row.flatMap((c, k) => ('answer' in c ? [{ at: head(r, k), value: c.answerLatex }] : [])),
   );
-  return { kind: 'cells', cells };
+  return { kind: 'cells', cells, ...(t.solution ? { why: t.solution } : {}) };
 }
 
 function fromBlitz(e: BlitzExercise, o: ExerciseOutcome): Body {
@@ -155,6 +161,5 @@ export function similarTask(from: Pick<PlannedItem, 'skillId' | 'generatorId' | 
   const gen = registry.generator(from.generatorId);
   if (!gen || !gen.modes.includes(from.mode)) return undefined;
   const want = from.difficulty >= 3 ? from.difficulty - 1 : from.difficulty;
-  const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
-  return { skillId: from.skillId, generatorId: gen.id, mode: from.mode, difficulty, reason, ...(from.focusBug ? { focusBug: from.focusBug } : {}) };
+  return { skillId: from.skillId, generatorId: gen.id, mode: from.mode, difficulty: closestLevel(gen, want), reason, ...(from.focusBug ? { focusBug: from.focusBug } : {}) };
 }

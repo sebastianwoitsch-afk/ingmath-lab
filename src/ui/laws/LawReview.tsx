@@ -7,6 +7,7 @@ import { checkCompletion, lawRating, type LawQuestion } from '@core/knowledge/qu
 import { counterexampleForPattern } from '@core/knowledge/verify';
 import type { Law } from '@core/knowledge/types';
 import { createRng } from '@core/learning/generator/rng';
+import { closestLevel } from '@core/learning/level';
 import type { Rating, ScratchpadExercise } from '@core/learning/types';
 import { variables } from '@core/math/ast';
 import { asLatex, type MathTerm } from '@core/math/types';
@@ -34,11 +35,13 @@ const RATING_TEXT: Record<Rating, string> = { 1: 'Nochmal üben', 2: 'Schwer', 3
 function applyTask(law: Law, seed: number): { from: MathTerm; to: MathTerm; ex: ScratchpadExercise } | undefined {
   const gens = law.skills.flatMap((s) => registry.generatorsFor(s, 'scratchpad'));
   const rng = createRng(seed);
-  for (let i = 0; i < 6 && gens.length; i++) {
+  for (let i = 0; i < 12 && gens.length; i++) {
     const gen = rng.pick(gens);
     const plugin = registry.module(gen.moduleId)!;
+    // Manche Gesetze kommen erst auf höheren Stufen vor: erst leicht versuchen, dann irgendeine Stufe
+    const difficulty = i < 6 ? closestLevel(gen, 2) : rng.pick(gen.difficulties);
     try {
-      const ex = gen.generate({ rng: createRng(seed + i * 101), mode: 'scratchpad', difficulty: 2, policy: plugin.numberPolicy(2) });
+      const ex = gen.generate({ rng: createRng(seed + i * 101), mode: 'scratchpad', difficulty, policy: plugin.numberPolicy(difficulty) });
       if (ex.mode !== 'scratchpad') continue;
       const k = ex.reference.findIndex((s) => s.ruleId && law.rules.includes(s.ruleId));
       if (k < 0) continue;

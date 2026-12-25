@@ -4,7 +4,8 @@ import { isNum, isOp } from '@core/math/ast';
 import type { ExprNode } from '@core/math/types';
 
 /** In beliebiger Reihenfolge: x − 3 wie −3 + x, a(x − d)² + e wie e + a(x − d)². */
-const pair = (n: ExprNode, op: 'Add' | 'Multiply', p: (e: ExprNode) => boolean): boolean => isOp(n, op) && n.args.length === 2 && ((p(n.args[0]!) && isNum(n.args[1]!)) || (p(n.args[1]!) && isNum(n.args[0]!)));
+const isNumber = (n: ExprNode): boolean => isNum(n) || (isOp(n, 'Negate') && isNumber(n.args[0]!)) || (isOp(n, 'Divide') && n.args.every(isNum)); // −9 steht oft als −(9) im Baum, 5/2 als Quotient
+const pair = (n: ExprNode, op: 'Add' | 'Multiply', p: (e: ExprNode) => boolean): boolean => isOp(n, op) && n.args.length === 2 && ((p(n.args[0]!) && isNumber(n.args[1]!)) || (p(n.args[1]!) && isNumber(n.args[0]!)));
 const isShift = (b: ExprNode): boolean => b.kind === 'sym' || pair(b, 'Add', (e) => e.kind === 'sym');
 const isSquare = (n: ExprNode): boolean => isOp(n, 'Power') && isNum(n.args[1]!) && n.args[1].value.num === 2 && n.args[1].value.den === 1 && isShift(n.args[0]!);
 const scaledSquare = (n: ExprNode): boolean => isSquare(n) || pair(n, 'Multiply', isSquare) || (isOp(n, 'Negate') && scaledSquare(n.args[0]!));

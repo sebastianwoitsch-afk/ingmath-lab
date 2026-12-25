@@ -72,7 +72,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
       if (req.current.includes('\\approx')) {
         return { ...base, verdict: 'parse-error', targetForm: EMPTY_REPORT, progress: neutral, note: '≈ ist nur bei Näherungsrechnungen erlaubt – hier wird exakt umgeformt.', elapsedMs: now() - t0 };
       }
-      if (looksLikeSet(req.current)) {
+      if (looksLikeSet(req.current, req.domain.variables.map((v) => v.name))) {
         const r = evaluateSetLine(req.current, req.origin ?? req.previous, req.previous, req.domain, req.targetForms);
         return {
           ...base,

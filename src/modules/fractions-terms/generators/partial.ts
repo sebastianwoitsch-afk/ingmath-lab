@@ -1,4 +1,5 @@
 /** Partialbruchzerlegung: rückwärts aus ganzzahligen Koeffizienten A, B gebaut. */
+import { again, askCore, signed } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { Rng, TableCell, TaskCore } from '@core/learning/types';
 import type { BugPatternId } from '@core/ids';
@@ -17,6 +18,9 @@ const nz = (rng: { int(a: number, b: number): number }, lo: number, hi: number) 
   }
 };
 
+const tx = (s: string) => `\\(${s}\\)`;
+const linTex = (r: number) => (r === 0 ? 'x' : r < 0 ? `x+${-r}` : `x-${r}`);
+
 export const partialFractionsGen: Spec = {
   id: frGen('partial-fractions'),
   skills: [frSkill('partial-fractions')],
@@ -27,23 +31,47 @@ export const partialFractionsGen: Spec = {
   strategy: FR_STRATEGY.partialFractions,
   makeCore(rng, d, mode): TaskCore {
     for (;;) {
-      const a = rng.int(-3, 3);
-      const b = rng.int(-3, 3);
-      if (a === b) continue;
+      // Stufe 2: eine Nullstelle ist 0, der Nenner lässt sich also einfach ausklammern
+      const a = d === 2 ? 0 : nz(rng, -4, 4);
+      const b = rng.int(-4, 4);
+      const c = nz(rng, -4, 4);
+      if (a === b || (d >= 4 && (c === a || c === b))) continue;
       const A = nz(rng, -4, 4);
       const B = nz(rng, -4, 4);
+      const base = { instruction: 'Zerlege in Partialbrüche: Nenner in Linearfaktoren, Ansatz A/(x − a) + B/(x − b), Koeffizienten durch Einsetzen der Nullstellen.', targetForms: [{ id: 'fr/partial-fractions' as const }] };
+      if (d >= 4 && mode !== 'gap-fill') {
+        // Stufe 4: drei verschiedene Nullstellen
+        const C = nz(rng, -4, 4);
+        const p = [A * b * c + B * a * c + C * a * b, -A * (b + c) - B * (a + c) - C * (a + b), A + B + C];
+        if (p.some((v) => Math.abs(v) > 30)) continue;
+        return { ...base, start: div(poly(p), mul(root(a), root(b), root(c))), instruction: 'Zerlege in Partialbrüche. Der Nenner hat drei verschiedene Nullstellen, also gehören drei Brüche in den Ansatz.', domain: realXWithout(a, b, c) };
+      }
       // P(x) = A(x − b) + B(x − a)
-      const p1 = A + B;
-      const p0 = -A * b - B * a;
-      const numerator = poly([p0, p1]);
+      const numerator = poly([-A * b - B * a, A + B]);
       const den = d <= 1 && mode !== 'gap-fill' ? mul(root(a), root(b)) : poly([a * b, -(a + b), 1]);
-      return {
-        start: div(numerator, den),
-        instruction: 'Zerlege in Partialbrüche: Nenner in Linearfaktoren, Ansatz A/(x − a) + B/(x − b), Koeffizienten durch Einsetzen der Nullstellen.',
-        targetForms: [{ id: 'fr/partial-fractions' as const }],
-        domain: realXWithout(a, b),
-      };
+      return { ...base, start: div(numerator, den), domain: realXWithout(a, b) };
     }
+  },
+  asks: {
+    5: again((rng) => {
+      const [a, b] = [nz(rng, -4, 4), rng.int(-4, 4)];
+      const [A, B] = [nz(rng, -5, 5), nz(rng, -5, 5)];
+      if (a === b || A + B === 0) return null;
+      const f = (r: number) => (r === 0 ? 'x' : `x${signed(-r)}`);
+      const den = `${b === 0 ? 'x' : `\\left(${f(b)}\\right)`}\\left(${f(a)}\\right)`;
+      const eq = `\\frac{p\\cdot x+q}{${den}}=\\frac{${A}}{${f(a)}}${B < 0 ? '-' : '+'}\\frac{${Math.abs(B)}}{${f(b)}}`;
+      const q = -A * b - B * a;
+      return askCore({
+        instruction: `Rückwärts gedacht: Welche Zahlen ${tx('p')} und ${tx('q')} standen im Zähler? ${tx(eq)}`,
+        find: [
+          { name: 'p', value: A + B },
+          { name: 'q', value: q, wrong: [[-q, 'Prüfe die Vorzeichen: Jeder Zähler wird mit der ganzen anderen Klammer malgenommen.'], [A + B, 'Das ist die Zahl vor x. q ist die Zahl ohne x.']] },
+        ],
+        check: eq,
+        hints: ['Bring rechts beide Brüche auf den gemeinsamen Nenner.', `Der Zähler ist ${tx(`${A}\\cdot ${b === 0 ? 'x' : `\\left(${f(b)}\\right)`}${signed(B)}\\cdot \\left(${f(a)}\\right)`)}.`],
+        solution: `Vor x steht ${tx(`p=${A}${signed(B)}=${A + B}`)}. Ohne x bleibt ${tx(`q=${q}`)}, denn ${tx(`${A}\\cdot ${b > 0 ? `\\left(-${b}\\right)` : -b}${signed(B)}\\cdot ${a > 0 ? `\\left(-${a}\\right)` : -a}=${q}`)}.`,
+      });
+    }),
   },
 };
 
@@ -52,20 +80,40 @@ export const partialDoubleGen: Spec = {
   title: 'Doppelte Nullstelle zerlegen',
   skills: [frSkill('partial-fractions-double')],
   modes: ['scratchpad', 'blitz'],
-  difficulties: [2, 3, 4, 5],
+  difficulties: [2, 3, 5],
   provokes: [frBug('pbz-missing-square')],
   strategy: FR_STRATEGY.partialFractions,
-  makeCore(rng): TaskCore {
-    const a = rng.int(-3, 3);
+  makeCore(rng, d): TaskCore {
+    const a = d >= 3 ? nz(rng, -5, 5) : rng.int(-3, 3);
     const A = nz(rng, -3, 3);
     const B = nz(rng, -5, 5);
     // P(x) = A(x − a) + B
     return {
-      start: div(poly([B - A * a, A]), pow(root(a), num(2))),
-      instruction: 'Zerlege in Partialbrüche. Bei der doppelten Nullstelle lautet der Ansatz A/(x − a) + B/(x − a)².',
+      // Ab Stufe 3 ist der Nenner ausmultipliziert: Das Binom musst du selbst sehen
+      start: div(poly([B - A * a, A]), d >= 3 ? poly([a * a, -2 * a, 1]) : pow(root(a), num(2))),
+      instruction: d >= 3 ? 'Zerlege in Partialbrüche. Achte auf die Nullstellen des Nenners.' : 'Zerlege in Partialbrüche. Bei der doppelten Nullstelle lautet der Ansatz A/(x − a) + B/(x − a)².',
       targetForms: [{ id: 'fr/partial-fractions' as const }],
       domain: realXWithout(a),
     };
+  },
+  asks: {
+    5: again((rng) => {
+      const a = nz(rng, -4, 4);
+      const [A, B] = [nz(rng, -4, 4), nz(rng, -6, 6)];
+      const q = B - A * a;
+      if (q === 0) return null;
+      const eq = `\\frac{${A === 1 ? '' : A === -1 ? '-' : A}x${signed(q)}}{\\left(x${signed(-a)}\\right)^2}=\\frac{A}{x${signed(-a)}}+\\frac{B}{\\left(x${signed(-a)}\\right)^2}`;
+      return askCore({
+        instruction: `Bestimme ${tx('A')} und ${tx('B')}: ${tx(eq)}`,
+        find: [
+          { name: 'A', value: A },
+          { name: 'B', value: B, wrong: [[q, 'Das ist die Zahl aus dem Zähler. Von A · (x − a) kommt noch etwas dazu.', frBug('pbz-missing-square')], [q - A * a, 'Beim Einsetzen der Nullstelle ist ein Vorzeichen verrutscht.']] },
+        ],
+        check: eq,
+        hints: [`Mal ${tx(`\\left(x${signed(-a)}\\right)^2`)}: Dann steht links nur noch der Zähler.`, `B bekommst du, wenn du x = ${a} einsetzt. A ist die Zahl vor x.`],
+        solution: `Vor x steht ${tx(`A=${A}`)}. Einsetzen von ${a} liefert ${tx(`B=${B}`)}.`,
+      });
+    }),
   },
 };
 
@@ -75,23 +123,40 @@ export const partialAnsatzGen: Spec = {
   title: 'Richtigen Ansatz wählen (Auswahl)',
   skills: [frSkill('partial-fractions-double')],
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4],
+  difficulties: [2, 4],
   provokes: [frBug('pbz-missing-square')],
   strategy: FR_STRATEGY.partialFractions,
-  makeCore(rng): TaskCore {
-    const a = nz(rng, -3, 3);
-    let b = nz(rng, -3, 3);
+  makeCore(rng, d): TaskCore {
+    const a = nz(rng, -4, 4);
+    let b = nz(rng, -4, 4);
     if (b === a) b = -a;
-    const lin = (r: number) => (r < 0 ? `x+${-r}` : `x-${r}`);
-    const m = (s: string) => `\\(${s}\\)`;
+    const [la, lb] = [linTex(a), linTex(b)];
+    const m = tx;
+    const bug = frBug('pbz-missing-square');
+    if (d >= 4) {
+      // Stufe 4: dreifache Nullstelle oder zwei doppelte
+      const triple = rng.chance(0.5);
+      const frac = (name: string, l: string, k: number) => `\\frac{${name}}{${k === 1 ? l : `(${l})^${k}`}}`;
+      return choiceCore({
+        instruction: `Gesucht ist die Partialbruchzerlegung von ${m(`\\frac{x${signed(rng.int(1, 9))}}{(${la})^${triple ? 3 : 2}\\,(${lb})${triple ? '' : '^2'}}`)}.`,
+        question: 'Welcher Ansatz ist richtig?',
+        options: shuffle(rng, [
+          { text: m(triple ? `${frac('A', la, 1)}+${frac('B', la, 2)}+${frac('C', la, 3)}+${frac('D', lb, 1)}` : `${frac('A', la, 1)}+${frac('B', la, 2)}+${frac('C', lb, 1)}+${frac('D', lb, 2)}`), correct: true, feedback: 'Richtig: Der Nenner hat Grad 4, also braucht es vier Konstanten.' },
+          { text: m(triple ? `${frac('A', la, 1)}+${frac('B', la, 3)}+${frac('C', lb, 1)}` : `${frac('A', la, 2)}+${frac('B', lb, 2)}`), correct: false, feedback: 'Es fehlt mindestens eine Potenz. Jede Potenz von 1 bis zur Vielfachheit gehört in den Ansatz.', bug },
+          { text: m(`${frac('A', la, 1)}+${frac('B', lb, 1)}`), correct: false, feedback: 'So sieht der Ansatz bei einfachen Nullstellen aus. Hier sind sie mehrfach.', bug },
+          { text: m(triple ? `${frac('A', la, 1)}+${frac('B', la, 2)}+${frac('C', la, 3)}` : `${frac('A', la, 1)}+${frac('B', la, 2)}+${frac('C', lb, 1)}`), correct: false, feedback: triple ? `Die Nullstelle von ${m(lb)} fehlt ganz.` : `Bei ${m(lb)} fehlt die zweite Potenz.`, bug },
+        ]),
+        explanation: 'Zähle zur Probe die Konstanten: Es sind immer genau so viele wie der Grad des Nenners.',
+      });
+    }
     return choiceCore({
-      instruction: `Gesucht ist die Partialbruchzerlegung von ${m(`\\frac{x+5}{(${lin(a)})^2\\,(${lin(b)})}`)}.`,
+      instruction: `Gesucht ist die Partialbruchzerlegung von ${m(`\\frac{x${signed(rng.int(1, 9))}}{(${la})^2\\,(${lb})}`)}.`,
       question: 'Welcher Ansatz ist richtig?',
       options: shuffle(rng, [
-        { text: m(`\\frac{A}{${lin(a)}}+\\frac{B}{(${lin(a)})^2}+\\frac{C}{${lin(b)}}`), correct: true, feedback: 'Richtig: Für die doppelte Nullstelle braucht es beide Potenzen, für die einfache einen Bruch.' },
-        { text: m(`\\frac{A}{${lin(a)}}+\\frac{C}{${lin(b)}}`), correct: false, feedback: 'Bei der doppelten Nullstelle fehlt der Term B/(x − a)². Mit nur zwei Konstanten lässt sich der Zähler nicht immer darstellen.', bug: frBug('pbz-missing-square') },
-        { text: m(`\\frac{A}{(${lin(a)})^2}+\\frac{C}{${lin(b)}}`), correct: false, feedback: 'Auch A/(x − a) gehört dazu: jede Potenz von 1 bis zur Vielfachheit.', bug: frBug('pbz-missing-square') },
-        { text: m(`\\frac{Ax+B}{(${lin(a)})^2}+\\frac{C}{${lin(b)}}`), correct: false, feedback: 'Das ist gleichwertig möglich, aber nicht die übliche Form – und die Zerlegung ist damit noch nicht fertig.' },
+        { text: m(`\\frac{A}{${la}}+\\frac{B}{(${la})^2}+\\frac{C}{${lb}}`), correct: true, feedback: 'Richtig: Für die doppelte Nullstelle braucht es beide Potenzen, für die einfache einen Bruch.' },
+        { text: m(`\\frac{A}{${la}}+\\frac{C}{${lb}}`), correct: false, feedback: 'Bei der doppelten Nullstelle fehlt der Term B/(x − a)². Mit nur zwei Konstanten lässt sich der Zähler nicht immer darstellen.', bug },
+        { text: m(`\\frac{A}{(${la})^2}+\\frac{C}{${lb}}`), correct: false, feedback: 'Auch A/(x − a) gehört dazu: jede Potenz von 1 bis zur Vielfachheit.', bug },
+        { text: m(`\\frac{Ax+B}{(${la})^2}+\\frac{C}{${lb}}`), correct: false, feedback: 'Das ist gleichwertig möglich, aber nicht die übliche Form – und die Zerlegung ist damit noch nicht fertig.' },
       ]),
       explanation: 'Jede Nullstelle der Vielfachheit k bekommt k Brüche: A₁/(x − a) + … + A_k/(x − a)^k.',
     });
@@ -100,14 +165,12 @@ export const partialAnsatzGen: Spec = {
 /* ───────────── Sonderfälle ───────────── */
 
 const SPECIAL = [frSkill('partial-fractions-special')];
-const tx = (s: string) => `\\(${s}\\)`;
-const linTex = (r: number) => (r === 0 ? 'x' : r < 0 ? `x+${-r}` : `x-${r}`);
 
 /** P(x) = A(x² + e) + (Bx + C)(x − a), ganzzahlig von hinten gebaut. */
 function quadraticCase(rng: Rng, d: number) {
   for (;;) {
-    const a = rng.int(-2, 2);
-    const e = rng.pick(d <= 2 ? [1, 4] : [1, 2, 3, 4, 5]);
+    const a = d <= 2 ? 0 : nz(rng, -2, 2);
+    const e = rng.pick(d <= 2 ? [1, 2, 3, 4] : [1, 2, 3, 4, 5]);
     const A = nz(rng, -4, 4);
     const B = nz(rng, -4, 4);
     const C = rng.int(-4, 4);
@@ -123,7 +186,7 @@ export const partialQuadraticGen: Spec = {
   title: 'Mit x² + e im Nenner zerlegen',
   skills: SPECIAL,
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4, 5],
+  difficulties: [2, 4],
   provokes: [frBug('pbz-special-ansatz')],
   strategy: FR_STRATEGY.partialFractions,
   makeCore(rng, d): TaskCore {
@@ -157,12 +220,12 @@ export const partialImproperGen: Spec = {
   title: 'Erst teilen, dann zerlegen',
   skills: SPECIAL,
   modes: ['scratchpad', 'gap-fill'],
-  difficulties: [2, 3, 4, 5],
+  difficulties: [2, 3, 5],
   provokes: [],
   strategy: FR_STRATEGY.partialFractions,
   makeCore(rng, d): TaskCore {
     for (;;) {
-      const a = rng.int(-3, 3);
+      const a = d <= 2 ? 0 : nz(rng, -3, 3);
       const b = rng.int(-3, 3);
       if (a === b) continue;
       const [A, B] = [nz(rng, -4, 4), nz(rng, -4, 4)];
@@ -192,7 +255,7 @@ export const partialSpecialChoiceGen: Spec = {
   title: 'Sonderfall erkennen (Auswahl)',
   skills: SPECIAL,
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4, 5],
+  difficulties: [3],
   provokes: [frBug('pbz-special-ansatz')],
   strategy: FR_STRATEGY.partialFractions,
   makeCore(rng): TaskCore {

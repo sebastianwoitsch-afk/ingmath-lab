@@ -6,7 +6,7 @@ import { PR_BUG_PATTERNS } from '../bugs';
 import { PR } from '../ids';
 import { PR_RULES } from '../rules';
 import { mixedGen, negativeExponentGen, powerOfPowerGen, productSameBaseGen, quotientSameBaseGen } from './powers';
-import { powerValueGen, rationalPowerValueGen, rootOfSumGen, sameExponentGen } from './numeric';
+import { powerValueGen, rationalPowerValueGen, rootOfSumGen, rootValueGen, sameExponentGen } from './numeric';
 import { partialRootGen, powerToRootGen, rationalizeGen, rootToPowerGen } from './roots';
 import { baseChangeGen, logCombineGen, logMeaningGen, logSplitGen, logValueGen } from './logs';
 import { PR_TARGET_FORMS } from '../target-forms';
@@ -28,6 +28,7 @@ export const PR_GENERATORS: readonly ExerciseGenerator[] = [
   powerOfPowerGen,
   sameExponentGen,
   negativeExponentGen,
+  rootValueGen,
   rootOfSumGen,
   rationalPowerValueGen,
   rootToPowerGen,

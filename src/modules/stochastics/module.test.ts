@@ -30,12 +30,14 @@ const P = parseLatex;
 const engine = createStepEngine({ adapter: createLiteAdapter(), extraTargetForms: stochasticsModule.targetForms });
 const patterns = [...ST_BUG_PATTERNS, ...CORE_BUG_PATTERNS, ...CORE_VALUE_PATTERNS];
 
-/** Erste Schmierblatt-Aufgabe eines Generators, deren Instruktion `pred` erfüllt. */
+/** Erste Schmierblatt-Aufgabe eines Generators, deren Instruktion `pred` erfüllt – zuerst auf der gewünschten Stufe. */
 function exercise(slug: string, pred: (e: ScratchpadExercise) => boolean, difficulty: 1 | 2 | 3 | 4 | 5 = 3): ScratchpadExercise {
   const gen = ST_GENERATORS.find((g) => g.id === `st.${slug}`)!;
-  for (let seed = 1; seed < 400; seed++) {
-    const e = gen.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty, policy: stNumberPolicy(difficulty) }) as ScratchpadExercise;
-    if (pred(e)) return e;
+  for (const d of [difficulty, ...gen.difficulties.filter((x) => x !== difficulty)]) {
+    for (let seed = 1; seed < 400; seed++) {
+      const e = gen.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: d, policy: stNumberPolicy(d) }) as ScratchpadExercise;
+      if (!e.table?.solution && pred(e)) return e;
+    }
   }
   throw new Error(`keine passende Aufgabe für ${slug}`);
 }
@@ -326,7 +328,7 @@ describe('Phase 7c: Normalverteilung und Tests', () => {
   };
 
   it('Standardisieren: richtige Kette, Vorzeichenfehler und σ² werden erkannt', () => {
-    const e = exercise('normal-standardize', (x) => x.start.latex === 'z' && x.instruction.includes('x=') && !x.instruction.includes('{,}'), 2);
+    const e = exercise('normal-standardize', (x) => x.start.latex === 'z' && x.instruction.includes('x=') && !x.instruction.includes('{,}') && Q.toNumber(x.domain.bindings!['sigma']!.value) <= 40, 2);
     const { mu, sigma } = muSigma(e);
     const x = Number(/x=(-?\d+)/.exec(e.instruction)![1]);
     expect(step(e, `z=\\frac{${x}-${mu}}{${sigma}}`).verdict).toBe('equivalent');

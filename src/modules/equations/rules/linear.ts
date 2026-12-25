@@ -29,6 +29,8 @@ export const clearFractions = rule(eqRule('clear-fractions'), 'Mit dem Hauptnenn
   atAtoms(ast, eqRule('clear-fractions'), (r) => {
     const v = soleVar(r);
     if (!v) return undefined;
+    // x = ½ ist schon die Lösung, daraus wird nicht wieder 2x = 1
+    if (r.args.some((s) => s.kind === 'sym') && r.args.some((s) => soleVar(s) === undefined)) return undefined;
     const ps = r.args.map((s) => toPoly(s, v));
     if (ps.some((p) => !p)) return undefined;
     const dens = ps.flatMap((p) => p!.map((c) => c.den));

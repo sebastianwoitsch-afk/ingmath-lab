@@ -4,6 +4,7 @@
  * bereits gelernte Skills. Die Auswertung zählt Punkte je Bereich und empfiehlt die Skills zum Üben.
  * Klausurergebnisse ändern die Wiederholungsplanung nicht.
  */
+import { closestLevel, pickForLevel } from '@core/learning/level';
 import type { ModuleId, SkillId } from '@core/ids';
 import type { DifficultyLevel, FSRSState, PlannedItem } from '@core/learning/types';
 import type { Settings } from '@core/persistence/schema';
@@ -37,10 +38,8 @@ export function planExam(config: ExamConfig, states: ReadonlyMap<SkillId, FSRSSt
       if (items.length >= n) break;
       const skillId = pool[round];
       if (!skillId) continue;
-      const gens = generatorsFor(skillId, settings, 'scratchpad');
-      const gen = gens[Math.floor(rand() * gens.length)]!;
-      const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - EXAM_DIFFICULTY) < Math.abs(a - EXAM_DIFFICULTY) ? b : a), gen.difficulties[0]!);
-      items.push({ skillId, generatorId: gen.id, mode: 'scratchpad', difficulty, reason: 'practice' });
+      const gen = pickForLevel(generatorsFor(skillId, settings, 'scratchpad'), EXAM_DIFFICULTY, rand)!;
+      items.push({ skillId, generatorId: gen.id, mode: 'scratchpad', difficulty: closestLevel(gen, EXAM_DIFFICULTY), reason: 'practice' });
     }
   }
   return items;

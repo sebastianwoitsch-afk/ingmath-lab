@@ -4,6 +4,7 @@ import type { CalculatorKind } from '@core/plugin/types';
 const T: CalculatorKind = 'term';
 export const PR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'pr.power-value': T,
+  'pr.root-value': T,
   'pr.root-of-sum': T,
   'pr.rational-power-value': T,
   'pr.same-exponent': T,

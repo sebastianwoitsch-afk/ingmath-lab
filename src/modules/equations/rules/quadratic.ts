@@ -57,8 +57,8 @@ export const factorOutX = rule(eqRule('factor-out-x'), 'x ausklammern (nicht dur
     const v = soleVar(r);
     if (!v || r.op !== 'Equal' || !isZeroNode(r.args[1]!)) return undefined;
     const p = toPoly(r.args[0]!, v);
-    if (!p || degree(p) !== 2 || !Q.isZero(p[0]!) || Q.isZero(p[1]!)) return undefined;
-    const inner = fromPoly([p[1]!, p[2]!], v);
+    if (!p || degree(p) < 2 || !Q.isZero(p[0]!) || Q.isZero(p[1]!)) return undefined;
+    const inner = fromPoly(p.slice(1), v);
     return rel('Equal', mul(sym(v), inner), num(0));
   }),
 );
@@ -77,6 +77,19 @@ export const factorVieta = rule(eqRule('factor-vieta'), 'Mit Vieta faktorisieren
     const factors = r1 === r2 ? [pow(lin1(v, Q.rat(r1)), num(2))] : [lin1(v, Q.rat(r1)), lin1(v, Q.rat(r2))];
     const prod = Q.eq(a, Q.ONE) ? mul(...factors) : mul(numR(a), ...factors);
     return rel(r.op, factors.length === 1 && Q.eq(a, Q.ONE) ? factors[0]! : prod, num(0));
+  }),
+);
+
+/** x² − k² mit der dritten binomischen Formel zerlegen. */
+export const factorSquares = rule(eqRule('factor-squares'), 'Dritte binomische Formel', asLatex('x^2-a^2=(x-a)(x+a)'), [eqSkill('ineq-quadratic'), frSkill('factor-binomial')], (ast) =>
+  atAtoms(ast, eqRule('factor-squares'), (r) => {
+    const v = soleVar(r);
+    if (!v || !isZeroNode(r.args[1]!) || isOp(r.args[0]!, 'Multiply')) return undefined;
+    const p = toPoly(r.args[0]!, v);
+    if (!p || degree(p) !== 2 || !Q.isZero(p[1]!) || !Q.eq(p[2]!, Q.ONE)) return undefined;
+    const roots = intRoots(p);
+    if (!roots || roots[0] === roots[1]) return undefined;
+    return rel(r.op, mul(lin1(v, Q.rat(Math.max(...roots))), lin1(v, Q.rat(Math.min(...roots)))), num(0));
   }),
 );
 
@@ -242,4 +255,4 @@ export const splitPlusMinus = rule(eqRule('split-pm'), '± aufteilen: einmal min
   }),
 );
 
-export const QUADRATIC_RULES = [toZero, factorOutX, factorVieta, zeroProduct, isolateSquare, sqrtBoth, splitPlusMinus, dropEmpty, normalizeLead, completeSquare, pqFormula, substitute, signRule];
+export const QUADRATIC_RULES = [toZero, factorOutX, factorVieta, factorSquares, zeroProduct, isolateSquare, sqrtBoth, splitPlusMinus, dropEmpty, normalizeLead, completeSquare, pqFormula, substitute, signRule];

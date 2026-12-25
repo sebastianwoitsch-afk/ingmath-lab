@@ -25,10 +25,14 @@ export interface ParsedSet {
 
 export class SetNotationError extends Error {}
 
-/** Grobe Vorprüfung: sieht die Eingabe wie eine Mengenangabe aus? */
-export function looksLikeSet(latex: string): boolean {
+/**
+ * Grobe Vorprüfung: sieht die Eingabe wie eine Mengenangabe aus?
+ * Kommt L, D oder W in der Aufgabe selbst vor (Arbeit W, Federkonstante D), ist „W = …“ eine Gleichung.
+ */
+export function looksLikeSet(latex: string, names: readonly string[] = []): boolean {
   const s = clean(latex);
-  return /^(\\mathbb\{[LDW]\}|[LDW])(_\{?\w+\}?)?=/.test(s) || /^(\\\{|\\emptyset|\\varnothing|\\mathbb\{R\}|\]|\[)/.test(s) || /\\cup|\\infty/.test(s);
+  const label = /^(?:\\mathbb\{[LDW]\}|([LDW]))(?:_\{?\w+\}?)?=/.exec(s);
+  return (!!label && !(label[1] && names.includes(label[1]))) || /^(\\\{|\\emptyset|\\varnothing|\\mathbb\{R\}|\]|\[)/.test(s) || /\\cup|\\infty/.test(s);
 }
 
 function clean(latex: string): string {

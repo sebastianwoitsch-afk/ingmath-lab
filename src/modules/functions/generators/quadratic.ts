@@ -1,5 +1,6 @@
 /** Generatoren F3 Quadratische Funktionen, F4 Transformationen, F5 Polynome, F6 Umkehrfunktion. */
 import { parseLatex } from '@core/cas/adapter/latex-parser';
+import { again, askCore, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { ChoiceOption, TableCell, TaskCore } from '@core/learning/types';
 import { op, sym } from '@core/math/ast';
@@ -10,7 +11,7 @@ import { EQ_STRATEGY } from '../../equations/rules';
 import { eqBug } from '../../equations/ids';
 import { fnBug, fnGen, fnLaw, fnSkill } from '../ids';
 import { combineConstants, evaluateFn, vertexForm } from '../rules';
-import { ALL, coef, L, m, nonZero, plot, plus, pt, shifted, tex, type Spec } from './common';
+import { ALL, coef, L, line, m, nonZero, par, plot, plus, pt, shifted, tex, type Spec } from './common';
 
 type Mistakes = NonNullable<Extract<TableCell, { answer: Rational }>['mistakes']>;
 const cell = (v: number | Rational, mistakes: Mistakes = []): TableCell => {
@@ -30,19 +31,37 @@ export const vertexFormGen: Spec = {
   provokes: [fnBug('square-no-balance'), fnBug('vertex-sign')],
   strategy: [vertexForm, combineConstants, evaluateFn],
   makeCore(rng, d) {
-    const a = d <= 2 ? 1 : rng.pick([1, 1, 2, -1]);
-    const h = nonZero(rng, -4, 4);
-    const k = rng.int(-6, 6);
-    const b = -2 * a * h;
-    const c = a * h * h + k;
+    // Stufe 1 ohne Zahl am Ende, 2 mit Zahl, 3 mit Vorzahl, 4 mit ungerader Zahl vor x
+    const a = d === 3 ? rng.pick([2, 3, -1, -2]) : 1;
+    const h = nonZero(rng, -6, 6);
+    const k = d <= 1 ? -h * h : rng.int(-6, 6);
+    const b = d >= 4 ? 2 * nonZero(rng, -4, 4) + 1 : -2 * a * h;
+    const c = d >= 4 ? nonZero(rng, -6, 6) : a * h * h + k;
     if (Math.abs(c) > 30) return vertexFormGen.makeCore(rng, d, 'scratchpad');
-    const body = `${coef(Q.rat(a), 'x^2')}${plus(b)}x${plus(c)}`;
+    const body = `${coef(Q.rat(a), 'x^2')}${b === 1 ? '+' : b === -1 ? '-' : plus(b)}x${plus(c)}`;
     return {
       start: parseLatex(body),
       instruction: 'Bringe den Term durch quadratische Ergänzung in die Scheitelpunktform.',
       targetForms: [{ id: 'fn/vertex-form' }],
       domain: { variables: [{ name: 'x', set: 'R', role: 'unknown' }] },
     };
+  },
+  asks: {
+    5(rng) {
+      const [h, k, a] = [nonZero(rng, -5, 5), rng.int(-7, 7), rng.pick([1, 1, 2, -1])];
+      const [b, c] = [-2 * a * h, a * h * h + k];
+      const head = a === 1 ? 'x^2' : a === -1 ? '-x^2' : `${a}x^2`;
+      return askCore({
+        instruction: `Die Parabel ${tx(`f(x)=${head}+b\\cdot x+c`)} hat den Scheitel ${tx(pt('S', h, k))}. Wie groß sind ${tx('b')} und ${tx('c')}?`,
+        find: [
+          { name: 'b', value: b, wrong: [[-b, 'In der Klammer steht x minus die x-Koordinate des Scheitels.', fnBug('vertex-sign')], [-a * h, 'In der Mitte steht das doppelte Produkt, der Faktor 2 fehlt.']] },
+          { name: 'c', value: c, wrong: [[k, 'Das ist die y-Koordinate des Scheitels. Beim Ausmultiplizieren kommt noch etwas dazu.', fnBug('square-no-balance')]] },
+        ],
+        check: `${head}+b\\cdot x+c=${a}\\cdot \\left(x${plus(-h)}\\right)^2${plus(k)}`,
+        hints: ['Schreib die Parabel zuerst in der Scheitelpunktform auf.', `${tx(`${coef(Q.rat(a), `${shifted(h)}^2`)}${plus(k)}`)}. Multipliziere aus.`],
+        solution: `Ausmultipliziert: ${tx(`b=${b}`)} und ${tx(`c=${a * h * h}${plus(k)}=${c}`)}.`,
+      });
+    },
   },
 };
 
@@ -52,14 +71,14 @@ export const vertexZerosGen: Spec = {
   title: 'Scheitel und Nullstellen',
   skills: [fnSkill('quadratic')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 5],
   provokes: [fnBug('vertex-sign')],
   tip: fnLaw('vertex-direct'),
   strategy: [],
   makeCore(rng, d): TaskCore {
     const r = rng.int(-5, 3);
     const s = r + 2 * rng.int(1, 3);
-    const a = d <= 2 ? 1 : rng.pick([1, -1, 2]);
+    const a = d <= 2 ? 1 : rng.pick([3, -1, 2, -2]);
     const h = (r + s) / 2;
     const e = -a * ((s - r) / 2) ** 2;
     const body = `${coef(Q.rat(a), `${shifted(h)}^2`)}${plus(e)}`;
@@ -73,10 +92,28 @@ export const vertexZerosGen: Spec = {
         colHeads: [L('x_S'), L('y_S'), L('x_1'), L('x_2')],
         rowHeads: [L('\\text{Wert}')],
         cells: [[cell(h, [{ value: Q.rat(-h), text: `Die Klammer ${shifted(h)} wird 0 für x = ${h} – das Vorzeichen dreht sich.`, bug: fnBug('vertex-sign') }]), cell(e), cell(r), cell(s)]],
-        hints: ['Scheitelpunktform a(x − d)² + e: Scheitel S(d | e).', `Nullstellen: f(x) = 0 ⇔ ${shifted(h)}² = ${tex(Q.rat(-e, a))} → Wurzel ziehen, ± nicht vergessen.`],
+        hints: ['Scheitelpunktform a(x − d)² + e: Scheitel S(d | e).', `Nullstellen: ${m('f(x)=0')} heißt ${m(`${shifted(h)}^2=${tex(Q.rat(-e, a))}`)}. Wurzel ziehen, ± nicht vergessen.`],
       },
       ...(d <= 2 ? { plot: plot([body], [-7, 7], [-10, 8]) } : {}),
     };
+  },
+  asks: {
+    5(rng) {
+      const r = rng.int(-6, 4);
+      const w = rng.int(1, 4);
+      const s = r + 2 * w;
+      const a = rng.pick([1, -1, 2, -2, 3]);
+      const [h, e] = [r + w, -a * w * w];
+      return askCore({
+        instruction: `Eine Parabel ${tx(`f(x)=${coef(Q.rat(a), `${shifted(r)}${shifted(s)}`)}`)} hat die Nullstellen ${r} und ${s}. Wo liegt ihr Scheitel ${tx('S\\left(x_S\\mid y_S\\right)')}?`,
+        find: [
+          { name: 'x_S', value: h, wrong: [[r + s, 'Teile die Summe noch durch 2.'], [-h, 'Der Scheitel liegt genau zwischen den Nullstellen.', fnBug('vertex-sign')]] },
+          { name: 'y_S', value: e, wrong: [[-e, 'Setz die Mitte in f ein und achte auf die Vorzeichen.'], ...(a === 1 ? [] : [[-w * w, 'Der Faktor vor den Klammern fehlt.'] as const])] },
+        ],
+        hints: ['Eine Parabel ist symmetrisch: Der Scheitel liegt genau in der Mitte der Nullstellen.', `Mitte: ${tx(`x_S=${h}`)}. Setz das in f ein.`],
+        solution: `${tx(`x_S=\\frac{${r}${plus(s) || '+0'}}{2}=${h}`)}. Einsetzen: ${tx(`y_S=${a === 1 ? '' : `${a}\\cdot `}${par(w)}\\cdot \\left(${-w}\\right)=${e}`)}.`,
+      });
+    },
   },
 };
 
@@ -86,24 +123,41 @@ export const parabolaFromVertexGen: Spec = {
   title: 'Parabel aus Scheitel und Punkt',
   skills: [fnSkill('quadratic')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
-  difficulties: ALL,
+  difficulties: [1, 2, 3, 5],
   provokes: [eqBug('move-without-sign')],
   strategy: EQ_STRATEGY.linear,
-  makeCore(rng) {
-    const h = rng.int(-3, 3);
-    const k = rng.int(-4, 4);
-    const a = rng.pick([1, 2, 3, -1, -2, Q.rat(1, 2)] as const);
-    const dx = rng.pick([1, 2, -1, -2]);
+  makeCore(rng, d) {
+    // Stufe 1: Scheitel auf der y-Achse, Stufe 3: a ist ein Bruch
+    const h = d <= 1 ? 0 : nonZero(rng, -4, 4);
+    const k = rng.int(-5, 5);
+    const a: number | Rational = d <= 2 ? rng.pick([1, 2, 3, -1, -2, 4]) : rng.pick([Q.rat(1, 2), Q.rat(-1, 2), Q.rat(3, 2), Q.rat(1, 4), Q.rat(3, 4)]);
+    const dx = rng.pick(d <= 1 ? [1, 2, 3] : [1, 2, 3, -1, -2, -3, 4, -4]);
     const xp = h + dx;
     const aq = typeof a === 'number' ? Q.rat(a) : a;
     const yp = Q.add(Q.mul(aq, Q.rat(dx * dx)), Q.rat(k));
-    if (yp.den !== 1) return parabolaFromVertexGen.makeCore(rng, 3, 'scratchpad');
+    if (yp.den !== 1 || Math.abs(yp.num) > 40 || Math.abs(xp) > 6) return parabolaFromVertexGen.makeCore(rng, d, 'scratchpad');
     return {
-      start: parseLatex(`${tex(yp)}=a\\cdot\\left(${xp}${plus(-h)}\\right)^2${plus(k)}`),
+      start: parseLatex(`${tex(yp)}=a\\cdot${h === 0 ? ` ${xp}^2` : `\\left(${xp}${plus(-h)}\\right)^2`}${plus(k)}`),
       instruction: `Eine Parabel hat den Scheitel ${m(pt('S', h, k))} und geht durch ${m(pt('P', xp, yp))}. Setze P in ${m(`f(x)=a${shifted(h)}^2${plus(k)}`)} ein und bestimme a.`,
       targetForms: [{ id: 'isolated-variable', params: { variable: 'a' } }],
       domain: { variables: [{ name: 'a', set: 'R', role: 'unknown' }] },
     };
+  },
+  asks: {
+    5: again((rng) => {
+      const [h, a, dx, k] = [rng.int(-4, 4), rng.pick([1, 2, 3, -1, -2]), rng.pick([1, 2, 3, -1, -2, -3]), rng.int(-8, 8)];
+      const [x, y] = [h + dx, a * dx * dx + k];
+      if (Math.abs(y) > 25) return null;
+      return askCore({
+        instruction: `Eine Parabel mit ${tx(`a=${a}`)} hat ihren Scheitel bei ${tx(`x=${h}`)} und geht durch ${tx(pt('P', x, y))}. Wie hoch liegt der Scheitel (${tx('y_S')}), und an welcher anderen Stelle ${tx('x_2')} hat die Parabel denselben y-Wert wie bei P?`,
+        find: [
+          { name: 'y_S', value: k, wrong: [[y + a * dx * dx, 'Beim Umstellen ist ein Vorzeichen verrutscht.', eqBug('move-without-sign')], [y - a * dx, 'Der Abstand zum Scheitel muss noch quadriert werden.']] },
+          { name: 'x_2', value: h - dx, wrong: [[-x, 'Gespiegelt wird an der Achse durch den Scheitel, nicht an der y-Achse.', fnBug('vertex-sign')], [x, 'Gesucht ist die andere Stelle.']] },
+        ],
+        hints: [`P liegt ${Math.abs(dx)} neben dem Scheitel. Setz in ${tx(`${coef(Q.rat(a), `${shifted(h)}^2`)}+y_S`)} ein.`, `${tx(`${y}=${a}\\cdot ${par(dx)}^2+y_S`)}. Die zweite Stelle liegt genauso weit auf der anderen Seite.`],
+        solution: `${tx(`y_S=${y}-${par(a * dx * dx)}=${k}`)}. Gespiegelt am Scheitel: ${tx(`x_2=${h}${plus(-dx)}=${h - dx}`)}.`,
+      });
+    }),
   },
 };
 
@@ -132,14 +186,14 @@ export const describeTransformGen: Spec = {
   title: 'Transformation beschreiben',
   skills: [fnSkill('transformations')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3],
   provokes: [fnBug('shift-direction')],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const b = d <= 2 ? BASES[0]! : rng.pick(BASES);
     const c = nonZero(rng, -4, 4);
     const dd = nonZero(rng, -4, 4);
-    const mirror = d >= 3 && rng.chance(0.5);
+    const mirror = d >= 3 && rng.chance(0.6);
     const g = transformed(b, mirror ? -1 : 1, c, dd);
     const lr = (n: number) => `${Math.abs(n)} nach ${n > 0 ? 'rechts' : 'links'}`;
     const ud = (n: number) => `${Math.abs(n)} nach ${n > 0 ? 'oben' : 'unten'}`;
@@ -167,12 +221,12 @@ export const transformParamsGen: Spec = {
   title: 'Parameter am Graphen',
   skills: [fnSkill('transformations')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3],
   provokes: [fnBug('shift-direction')],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const b = d <= 2 ? BASES[0]! : rng.pick(BASES.slice(0, 3));
-    const a = d <= 2 ? 1 : rng.pick([1, -1, 2]);
+    const a = d <= 2 ? 1 : rng.pick([-1, 2, -2]);
     const c = rng.int(-3, 3);
     const dd = rng.int(-3, 3);
     const g = transformed(b, a, c, dd);
@@ -199,7 +253,7 @@ export const termFromDescriptionGen: Spec = {
   title: 'Term aus Beschreibung',
   skills: [fnSkill('transformations')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 5],
   provokes: [fnBug('shift-direction')],
   strategy: [],
   makeCore(rng, d): TaskCore {
@@ -225,6 +279,24 @@ export const termFromDescriptionGen: Spec = {
         hints: ['Nach rechts um c: f(x − c). Nach oben um d: + d.', 'Spiegeln an der x-Achse: Minus vor den Term; Strecken in y-Richtung: Faktor vor den Term.'],
       },
     };
+  },
+  asks: {
+    5(rng) {
+      const [c, dd] = [nonZero(rng, -5, 5), rng.int(-7, 7)];
+      const mirror = rng.chance(0.4);
+      const s = mirror ? -1 : 1;
+      const [b, e] = [-2 * c * s, s * c * c + dd];
+      const body = `${mirror ? '-' : ''}x^2${plus(b)}x${plus(e)}`;
+      return askCore({
+        instruction: `Der Graph von ${tx(`g(x)=${body}`)} entsteht aus ${tx('f(x)=x^2')}${mirror ? ', erst an der x-Achse gespiegelt, dann verschoben' : ' durch Verschieben'}. Um wie viel wird nach rechts (${tx('c')}) und um wie viel nach oben (${tx('d')}) verschoben? Nach links und unten ist negativ.`,
+        find: [
+          { name: 'c', value: c, wrong: [[-c, 'In der Klammer steht x minus c. Das Vorzeichen dreht sich also um.', fnBug('shift-direction')], [b, 'Das ist die Zahl vor x. Ergänze zuerst zum Quadrat.']] },
+          { name: 'd', value: dd, wrong: [[e, 'Ein Teil dieser Zahl steckt schon im Quadrat.', fnBug('square-no-balance')]] },
+        ],
+        hints: ['Bring g zuerst in die Scheitelpunktform.', `${tx(`g(x)=${mirror ? '-' : ''}${shifted(c)}^2+d`)}. Wie groß ist d, damit am Ende ${e} herauskommt?`],
+        solution: `${tx(`g(x)=${mirror ? '-' : ''}${shifted(c)}^2${plus(dd)}`)}, also ${tx(`c=${c}`)} und ${tx(`d=${dd}`)}.`,
+      });
+    },
   },
 };
 
@@ -253,7 +325,7 @@ export const multiplicityGen: Spec = {
   title: 'Nullstellen mit Vielfachheit',
   skills: [fnSkill('polynomials')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 5],
   provokes: [fnBug('multiplicity-ignored')],
   strategy: [],
   makeCore(rng, d): TaskCore {
@@ -277,6 +349,26 @@ export const multiplicityGen: Spec = {
       },
     };
   },
+  asks: {
+    5: again((rng) => {
+      const [r, s] = [nonZero(rng, -3, 3), nonZero(rng, -3, 3)];
+      if (r === s) return null;
+      const [k, l] = rng.pick([[1, 2], [2, 1], [2, 2], [1, 3], [1, 1]] as const);
+      const a = nonZero(rng, -3, 3);
+      const at0 = (-r) ** k * (-s) ** l;
+      const y0 = a * at0;
+      if (Math.abs(y0) > 60) return null;
+      const word = (n: number) => ['', 'einfache', 'doppelte', 'dreifache'][n];
+      const f = `a\\cdot ${shifted(r)}${k > 1 ? `^${k}` : ''}${shifted(s)}${l > 1 ? `^${l}` : ''}`;
+      return askCore({
+        instruction: `Ein Polynom vom Grad ${k + l} hat bei ${r} eine ${word(k)} und bei ${s} eine ${word(l)} Nullstelle. Der Graph schneidet die y-Achse bei ${y0}. Wie groß ist die Vorzahl ${tx('a')} in ${tx(`f(x)=${f}`)}?`,
+        find: [{ name: 'a', value: a, wrong: [[y0, `Das ist f(0). Die Klammern ergeben dort zusammen ${at0}.`], [Q.rat(y0, -r * -s), 'Die Exponenten der Klammern gehören dazu.', fnBug('multiplicity-ignored')]] }],
+        check: `a\\cdot ${par(-r)}^${k}\\cdot ${par(-s)}^${l}=${y0}`,
+        hints: ['Auf der y-Achse ist x = 0. Setz das ein.', `${tx(`a\\cdot ${par(-r)}${k > 1 ? `^${k}` : ''}\\cdot ${par(-s)}${l > 1 ? `^${l}` : ''}=${y0}`)}.`],
+        solution: `${tx(`a\\cdot ${par(at0)}=${y0}`)}, also ${tx(`a=${a}`)}.`,
+      });
+    }),
+  },
 };
 
 /** Verhalten für x → ±∞ (Grenzwert-Zellen mit ±∞). */
@@ -285,13 +377,24 @@ export const endBehaviorGen: Spec = {
   title: 'Verhalten für x → ±∞',
   skills: [fnSkill('polynomials')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3],
   provokes: [],
   strategy: [],
-  makeCore(rng): TaskCore {
+  makeCore(rng, d): TaskCore {
     const n = rng.int(2, 5);
     const a = nonZero(rng, -3, 3);
-    const body = `${a === 1 ? '' : a === -1 ? '-' : a}x^${n}${plus(nonZero(rng, -5, 5))}x^${n - 1}${plus(rng.int(-9, 9))}`;
+    const lead = `${a === 1 ? '' : a === -1 ? '-' : a}x^${n}`;
+    const [p, q] = [nonZero(rng, -5, 5), rng.int(-9, 9)];
+    let body = `${lead}${p === 1 ? '+' : p === -1 ? '-' : plus(p)}x${n === 2 ? '' : `^${n - 1}`}${plus(q)}`;
+    if (d >= 3) {
+      // Stufe 3: die höchste Potenz steht nicht vorn, oder der Term ist faktorisiert
+      const low = `${rng.int(1, 9)}${plus(p * 2)}x`;
+      if (rng.chance(0.5)) body = `${low}${a > 0 ? '+' : ''}${lead}`;
+      else {
+        const k = rng.int(1, n - 1);
+        body = `${a === 1 ? '' : a === -1 ? '-' : a}${shifted(p)}${k > 1 ? `^${k}` : ''}${shifted(-p)}${n - k > 1 ? `^${n - k}` : ''}`;
+      }
+    }
     const right: 1 | -1 = a > 0 ? 1 : -1;
     const left: 1 | -1 = (n % 2 === 0 ? right : -right) as 1 | -1;
     const inf = (s: 1 | -1): TableCell => ({ answer: Q.ZERO, answerLatex: L(s > 0 ? '+\\infty' : '-\\infty'), infinite: s });
@@ -305,7 +408,7 @@ export const endBehaviorGen: Spec = {
         colHeads: [L('x\\to-\\infty'), L('x\\to+\\infty')],
         rowHeads: [L('f(x)\\to')],
         cells: [[inf(left), inf(right)]],
-        hints: ['Für große |x| entscheidet nur der Summand mit der höchsten Potenz.', `${toLatex(parseLatex(`${a}x^${n}`))}: gerader Grad → beide Seiten gleich, ungerader Grad → entgegengesetzt; Vorzeichen von a entscheidet rechts.`],
+        hints: [d >= 3 ? 'Es zählt nur die höchste Potenz von x. Bei Klammern: Was entsteht, wenn du überall nur das x nimmst?' : 'Für große |x| entscheidet nur der Summand mit der höchsten Potenz.', `${toLatex(parseLatex(`${a}x^${n}`))}: gerader Grad → beide Seiten gleich, ungerader Grad → entgegengesetzt; Vorzeichen von a entscheidet rechts.`],
       },
     };
   },
@@ -317,7 +420,7 @@ export const matchGraphGen: Spec = {
   title: 'Graph zuordnen',
   skills: [fnSkill('polynomials')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [3],
   provokes: [fnBug('multiplicity-ignored')],
   strategy: [],
   makeCore(rng): TaskCore {
@@ -350,11 +453,28 @@ export const inverseTermGen: Spec = {
   title: 'Umkehrfunktion bestimmen',
   skills: [fnSkill('inverse')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
-  difficulties: ALL,
+  difficulties: [1, 3, 4, 5],
   provokes: [eqBug('move-without-sign')],
   strategy: EQ_STRATEGY.formula('x'),
   makeCore(rng, d) {
-    const a = d <= 2 ? nonZero(rng, -4, 4) : rng.pick([2, 3, -2, Q.rat(1, 2), Q.rat(2, 3)] as const);
+    const vars = {
+      variables: [
+        { name: 'x', set: 'R' as const, role: 'unknown' as const },
+        { name: 'y', set: 'R' as const, role: 'parameter' as const },
+      ],
+    };
+    if (d >= 4) {
+      // Stufe 4: ein Bruch oder eine Klammer
+      const [p, q, r] = [nonZero(rng, -6, 6), rng.int(2, 5), nonZero(rng, -6, 6)];
+      const body = rng.chance(0.5) ? `\\frac{x${plus(p)}}{${q}}${plus(r)}` : `${q}\\cdot\\left(x${plus(p)}\\right)${plus(r)}`;
+      return {
+        start: op('Equal', sym('y'), parseLatex(body)),
+        instruction: `Bestimme die Umkehrfunktion von ${m(`f(x)=${body}`)}: Löse ${m(`y=${body}`)} nach x auf. (Danach x und y tauschen.)`,
+        targetForms: [{ id: 'isolated-variable', params: { variable: 'x' } }],
+        domain: vars,
+      };
+    }
+    const a = d <= 2 ? nonZero(rng, -5, 5) : rng.pick([Q.rat(1, 2), Q.rat(2, 3), Q.rat(-1, 2), Q.rat(3, 4), Q.rat(1, 3)]);
     const aq = typeof a === 'number' ? Q.rat(a) : a;
     if (Q.eq(aq, Q.ONE)) return inverseTermGen.makeCore(rng, d, 'scratchpad');
     const b = nonZero(rng, -8, 8);
@@ -363,13 +483,34 @@ export const inverseTermGen: Spec = {
       start: op('Equal', sym('y'), parseLatex(body)),
       instruction: `Bestimme die Umkehrfunktion von ${m(`f(x)=${body}`)}: Löse ${m(`y=${body}`)} nach x auf. (Danach x und y tauschen.)`,
       targetForms: [{ id: 'isolated-variable', params: { variable: 'x' } }],
-      domain: {
-        variables: [
-          { name: 'x', set: 'R', role: 'unknown' },
-          { name: 'y', set: 'R', role: 'parameter' },
-        ],
-      },
+      domain: vars,
     };
+  },
+  asks: {
+    5: again((rng) => {
+      const [k, b, x] = [rng.pick([2, 3, 4, 5, -2, -3]), nonZero(rng, -8, 8), rng.int(-5, 6)];
+      const y = k * x + b;
+      if (Math.abs(y) > 25 || x === y) return null;
+      const kind = rng.int(0, 2);
+      if (kind === 0) {
+        return askCore({
+          instruction: `Gegeben ist ${tx(`f(x)=${line(k, b)}`)}. Berechne ${tx(`f^{-1}(${y})`)}, ohne die Umkehrfunktion ganz aufzustellen.`,
+          find: [{ name: `f^{-1}(${y})`, value: x, wrong: [[k * y + b, 'Das ist f an dieser Stelle. Die Umkehrfunktion fragt: Welches x ergibt diesen Wert?', fnBug('inverse-not-swapped')], [Q.rat(1, y === 0 ? 1 : y), 'Die Umkehrfunktion ist kein Kehrwert.', fnBug('inverse-reciprocal')]] }],
+          hints: [`Gesucht ist das x, für das f(x) = ${y} ist.`, `${tx(`${line(k, b)}=${y}`)}.`],
+          solution: `${tx(`${line(k, b)}=${y}`)} ergibt ${tx(`x=${x}`)}.`,
+        });
+      }
+      // Fixpunkt oder Punkt auf dem Graphen der Umkehrfunktion
+      return askCore({
+        instruction: `Der Punkt ${tx(pt('P', x, y))} liegt auf dem Graphen von f. Welcher Punkt ${tx('Q\\left(a\\mid b\\right)')} liegt dann sicher auf dem Graphen der Umkehrfunktion?`,
+        find: [
+          { name: 'a', value: y, wrong: [[x, 'Bei der Umkehrfunktion tauschen x und y die Rollen.', fnBug('inverse-not-swapped')], [-x, 'Gespiegelt wird an der Geraden y = x, nicht an der y-Achse.']] },
+          { name: 'b', value: x, wrong: [[y, 'Bei der Umkehrfunktion tauschen x und y die Rollen.', fnBug('inverse-not-swapped')], [-y, 'Gespiegelt wird an der Geraden y = x, nicht an der x-Achse.']] },
+        ],
+        hints: ['Die Umkehrfunktion macht aus dem Ergebnis wieder die Eingabe.', `f macht aus ${x} die Zahl ${y}. Die Umkehrfunktion macht es rückgängig.`],
+        solution: `Aus ${tx(`f(${x})=${y}`)} folgt ${tx(`f^{-1}(${y})=${x}`)}, also ${tx(pt('Q', y, x))}.`,
+      });
+    }),
   },
 };
 
@@ -379,13 +520,13 @@ export const inverseChoiceGen: Spec = {
   title: 'Umkehrfunktion erkennen',
   skills: [fnSkill('inverse')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3],
   provokes: [fnBug('inverse-reciprocal'), fnBug('inverse-not-swapped')],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const a = rng.pick([2, 3, 4, -2]);
     const b = nonZero(rng, -6, 6);
-    const kind = d >= 3 ? rng.pick(['linear', 'sqrt', 'exp']) : 'linear';
+    const kind = d >= 3 ? rng.pick(['sqrt', 'exp']) : 'linear';
     const sets: Record<string, { f: string; right: string; notSwapped: string; recip: string; sign: string }> = {
       linear: { f: `${a}x${plus(b)}`, right: `\\frac{x${plus(-b)}}{${a}}`, notSwapped: `x=\\frac{y${plus(-b)}}{${a}}`, recip: `\\frac{1}{${a}x${plus(b)}}`, sign: `\\frac{x${plus(b)}}{${a}}` },
       sqrt: { f: `\\sqrt{x${plus(b)}}`, right: `x^2${plus(-b)}\\ (x\\ge 0)`, notSwapped: `x=y^2${plus(-b)}`, recip: `\\frac{1}{\\sqrt{x${plus(b)}}}`, sign: `x^2${plus(b)}\\ (x\\ge 0)` },
@@ -412,14 +553,31 @@ export const restrictDomainGen: Spec = {
   title: 'Definitionsbereich einschränken',
   skills: [fnSkill('inverse')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [2, 4],
   provokes: [fnBug('vertex-sign')],
   tip: fnLaw('vertex-direct'),
   strategy: [],
-  makeCore(rng): TaskCore {
+  makeCore(rng, d): TaskCore {
     const h = nonZero(rng, -3, 3);
     const k = rng.int(-3, 3);
     const body = `${shifted(h)}^2${plus(k)}`;
+    if (d >= 4) {
+      // Stufe 4: Die Umkehrfunktion auf dem linken oder rechten Ast angeben
+      const left = rng.chance(0.5);
+      const inner = `x${plus(-k)}`;
+      const term = (sign: '+' | '-', shift: number, inside: string) => m(`f^{-1}(x)=${shift === 0 ? (sign === '-' ? '-' : '') : `${shift}${sign}`}\\sqrt{${inside}}`);
+      return { ...choiceCore({
+        instruction: `${m(`f(x)=${body}`)} wird auf ${m(left ? `]-\\infty;${h}]` : `[${h};\\infty[`)} eingeschränkt.`,
+        question: 'Wie heißt die Umkehrfunktion?',
+        options: shuffle(rng, [
+          { text: term(left ? '-' : '+', h, inner), correct: true, feedback: `Richtig: Auf diesem Ast ist x ${left ? 'höchstens' : 'mindestens'} ${h}, deshalb ${left ? 'minus' : 'plus'} vor der Wurzel.` },
+          { text: term(left ? '+' : '-', h, inner), correct: false, feedback: `Das gehört zum ${left ? 'rechten' : 'linken'} Ast: Dort ist x ${left ? 'mindestens' : 'höchstens'} ${h}.` },
+          { text: term(left ? '-' : '+', -h, inner), correct: false, feedback: `Beim Auflösen wandert ${plus(-h)} auf die andere Seite und dreht das Vorzeichen.`, bug: fnBug('vertex-sign') },
+          ...(k !== 0 ? [{ text: term(left ? '-' : '+', h, `x${plus(k)}`), correct: false, feedback: `Unter der Wurzel steht y ${plus(-k)}, denn die Verschiebung nach oben wird zuerst rückgängig gemacht.` }] : []),
+        ]),
+        explanation: 'Löse y = f(x) nach x auf. Beim Wurzelziehen entstehen zwei Vorzeichen, die Einschränkung entscheidet, welches gilt.',
+      }), plot: plot([{ latex: L(body), tone: 'ghost' as const }, { latex: L(body), ...(left ? { to: h } : { from: h }) }], [-6, 6], [-4, 8]) };
+    }
     return {
       ...choiceCore({
         instruction: `${m(`f(x)=${body}`)} ist auf ℝ nicht umkehrbar.`,
@@ -443,7 +601,7 @@ export const mirrorGraphGen: Spec = {
   title: 'Graph der Umkehrfunktion',
   skills: [fnSkill('inverse')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [2],
   provokes: [],
   strategy: [],
   makeCore(rng): TaskCore {

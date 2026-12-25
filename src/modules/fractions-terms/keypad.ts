@@ -34,7 +34,7 @@ export const FR_KEYPAD: KeypadSpec = {
         [d('7'), d('8'), d('9'), frac, lp, rp],
         [d('4'), d('5'), d('6'), times, colon, sq],
         [d('1'), d('2'), d('3'), minus, plus, power],
-        [d('0'), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('xsq', 'x^2', ins('x^{2}'), 'variable', 'x Quadrat'), k('bin', '\\left(\\square\\right)^2', ins('\\left(#0\\right)^{2}'), 'structure', 'Klammer hoch zwei')],
+        [k('d0', '0', ins('0'), 'digit', '0, lang drücken: Dezimalkomma', false, { longPress: ins('{,}') }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('xsq', 'x^2', ins('x^{2}'), 'variable', 'x Quadrat'), k('bin', '\\left(\\square\\right)^2', ins('\\left(#0\\right)^{2}'), 'structure', 'Klammer hoch zwei')],
       ],
     },
     {
@@ -43,7 +43,7 @@ export const FR_KEYPAD: KeypadSpec = {
       rows: [
         [k('va', 'a', ins('a'), 'variable', 'a'), k('vb', 'b', ins('b'), 'variable', 'b'), k('vx', 'x', ins('x'), 'variable', 'x'), k('vy', 'y', ins('y'), 'variable', 'y'), frac, sq],
         [k('dfrac', '\\frac{\\frac{\\square}{\\square}}{\\square}', ins('\\frac{\\frac{#0}{#?}}{#?}'), 'structure', 'Doppelbruch'), k('cube', '\\square^{3}', ins('#@^{3}'), 'structure', 'hoch drei'), k('inv', '\\square^{-1}', ins('#@^{-1}'), 'structure', 'Kehrwert'), k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), lp, rp],
-        [k('dot', '.', ins('.'), 'digit', 'Komma', false), k('eq', '=', ins('='), 'operator', 'gleich'), k('neq', '\\ne', ins('\\ne'), 'operator', 'ungleich'), k('lt', '<', ins('<'), 'operator', 'kleiner'), k('gt', '>', ins('>'), 'operator', 'größer'), colon],
+        [k('dot', ',', ins('{,}'), 'digit', 'Dezimalkomma', false), k('eq', '=', ins('='), 'operator', 'gleich'), k('neq', '\\ne', ins('\\ne'), 'operator', 'ungleich'), k('lt', '<', ins('<'), 'operator', 'kleiner'), k('gt', '>', ins('>'), 'operator', 'größer'), colon],
         [d('0'), d('1'), d('2'), times, minus, plus],
       ],
     },

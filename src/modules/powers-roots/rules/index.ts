@@ -27,6 +27,8 @@ export const PR_RULES: readonly RewriteRule[] = [
 export const STRATEGY = {
   /** Potenzterme mit Variablen → eine Potenz je Basis, ohne negative Exponenten */
   powers: [trivialExponent, evaluateNumeric, powerOfProduct, powerOfPower, productSameBase, quotientSameBase, negativeExponent],
+  /** Quotienten: am Ende auch die Zahlen davor kürzen */
+  quotient: [trivialExponent, evaluateNumeric, powerOfProduct, powerOfPower, productSameBase, quotientSameBase, reduceFraction, negativeExponent],
   /** Reine Zahlen */
   numeric: [productSameExponent, rationalExponentNumeric, evaluateNumeric, negativeExponent],
   /** Wurzel → Potenzschreibweise */

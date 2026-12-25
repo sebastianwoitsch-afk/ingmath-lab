@@ -65,8 +65,20 @@ exec(''.join(open('/home/claude/ingmath-lab/qa/phase7b.py').read().partition('as
 async def solve(page):
     """Löst eine Schmierblatt-Aufgabe richtig mit der letzten Zeile des Referenzwegs."""
     ex = await page.evaluate("JSON.parse(localStorage.getItem('ingmath.session.v1')||'{}').exercise")
-    if not ex or ex.get('mode') not in ('scratchpad', 'target-challenge') or ex.get('table') or ex.get('choice') or not ex.get('reference'):
-        return False
+    if not ex or ex.get('mode') not in ('scratchpad', 'target-challenge'): return False
+    if ex.get('table') or ex.get('choice'):
+        b = page.get_by_role('button', name='Kenne ich schon – zur Aufgabe')
+        if await b.count(): await b.click(); await page.wait_for_timeout(250)
+        for c in [c for r in (ex.get('table') or {}).get('cells', []) for c in r if 'answerLatex' in c]:
+            await page.locator('math-field').first.evaluate('(f, v) => { f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); }', c['answerLatex'])
+            await page.locator('button[aria-label="Prüfen"]').last.dispatch_event('pointerdown'); await page.wait_for_timeout(200)
+        if ex.get('choice'):
+            k = next(i for i, o in enumerate(ex['choice']['options']) if o['correct'])
+            await page.locator('[aria-label="Antwortmöglichkeiten"] button').nth(k).click(); await page.wait_for_timeout(300)
+        if not await weiter(page): return False
+        await page.get_by_role('button', name='Weiter', exact=True).last.click(); await page.wait_for_timeout(600)
+        return True
+    if not ex.get('reference'): return False
     for s in ex['reference'][-1:]:
         await set_field(page, s['term']['latex'])
         await page.locator('button[aria-label="Prüfen"]').last.dispatch_event('pointerdown'); await page.wait_for_timeout(700)

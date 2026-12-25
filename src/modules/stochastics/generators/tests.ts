@@ -6,7 +6,8 @@
  */
 import { rvName, type RvExpr } from '@core/cas/prob/event-expr';
 import { tableValue } from '@core/cas/prob/tables';
-import type { CellMistake, TableCell, TaskCore } from '@core/learning/types';
+import { again, askCore, dec as dn, tx } from '@core/learning/generator/ask';
+import type { CellMistake, Rng, TableCell, TaskCore } from '@core/learning/types';
 import { add, div, neg, num, numR, pow, sym } from '@core/math/ast';
 import * as Q from '@core/math/rational';
 import { asLatex, type Rational } from '@core/math/types';
@@ -57,11 +58,40 @@ const hyp = (side: Side, p: string): { h0: string; h1: string } =>
   side === 'right' ? { h0: `p\\le ${p}`, h1: `p>${p}` } : side === 'left' ? { h0: `p\\ge ${p}`, h1: `p<${p}` } : { h0: `p=${p}`, h1: `p\\ne ${p}` };
 const pair = (h: { h0: string; h1: string }) => `${m(`H_0\\colon ${h.h0}`)} und ${m(`H_1\\colon ${h.h1}`)}`;
 
+/** Stufe 5: Das Ergebnis liegt vor. Was darf man daraus schließen, und was nicht? */
+function verdictTask(rng: Rng): TaskCore {
+  const [n, p] = [rng.pick([20, 50, 100] as const), rng.pick([0.2, 0.25, 0.3, 0.4, 0.5] as const)];
+  const side = rng.pick(['right', 'left'] as const);
+  const k = criticalValue(n, p, Q.rat(1, 20), side);
+  if (k === undefined || k < 2) return verdictTask(rng);
+  const reject = rng.chance(0.5);
+  const seen = side === 'right' ? (reject ? k + rng.int(0, 2) : k - rng.int(1, 2)) : reject ? k - rng.int(0, 1) : k + rng.int(1, 2);
+  const h = hyp(side, pTex(Q.rat(Math.round(p * 100), 100)));
+  const region = side === 'right' ? `X\\ge ${k}` : `X\\le ${k}`;
+  const good = reject
+    ? { text: `H₀ wird abgelehnt. Das Ergebnis spricht deutlich für ${m(`H_1\\colon ${h.h1}`)}.`, feedback: `Richtig: ${seen} liegt im Ablehnungsbereich. Ein Irrtum bleibt möglich, er ist aber höchstens in 5 % der Fälle zu erwarten, wenn H₀ stimmt.` }
+    : { text: 'H₀ wird nicht abgelehnt. Bewiesen ist H₀ damit aber nicht.', feedback: `Richtig: ${seen} liegt nicht im Ablehnungsbereich. Das Ergebnis passt zu H₀, aber es passt auch zu Werten in der Nähe.` };
+  return choiceCore({
+    instruction: `Getestet wird ${m(`H_0\\colon ${h.h0}`)} gegen ${m(`H_1\\colon ${h.h1}`)} mit ${m(`n=${n}`)} auf dem Niveau 5 %. H₀ wird abgelehnt, wenn ${m(region)}. In der Stichprobe gibt es ${seen} Treffer.`,
+    question: 'Welche Aussage stimmt?',
+    options: shuffle(rng, [
+      { ...good, correct: true },
+      reject
+        ? { text: 'H₀ wird nicht abgelehnt. Das Ergebnis ist noch normaler Zufall.', correct: false, feedback: `Vergleiche mit der Regel: ${seen} liegt im Ablehnungsbereich ${m(region)}.` }
+        : { text: `H₀ wird abgelehnt. Das Ergebnis spricht deutlich für ${m(`H_1\\colon ${h.h1}`)}.`, correct: false, feedback: `Vergleiche mit der Regel: ${seen} liegt nicht im Ablehnungsbereich ${m(region)}.` },
+      reject
+        ? { text: `${m(`H_1\\colon ${h.h1}`)} ist jetzt mit 95 % Wahrscheinlichkeit richtig.`, correct: false, feedback: 'Die 5 % beschreiben, wie oft der Test irrt, wenn H₀ stimmt. Über die Wahrscheinlichkeit von H₁ sagen sie nichts.' }
+        : { text: `Damit ist bewiesen, dass ${m(h.h0)} gilt.`, correct: false, feedback: 'Ein Test kann H₀ nur ablehnen, nie beweisen. „Nicht abgelehnt“ heißt nur: Es gibt keinen deutlichen Widerspruch.' },
+    ]),
+    explanation: 'Im Ablehnungsbereich: H₀ ablehnen. Sonst: H₀ beibehalten, aber nicht für bewiesen halten.',
+  });
+}
+
 export const hypothesesGen: Spec = {
   id: stGen('hypotheses'),
   skills: [stSkill('hypotheses')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 5],
   provokes: [stBug('hypotheses-swapped')],
   ...base,
   makeCore(rng, d): TaskCore {
@@ -70,7 +100,8 @@ export const hypothesesGen: Spec = {
     const ptex = pTex(p);
     const text = c.text(pct(p));
     const right = hyp(c.side, ptex);
-    if (d >= 3 && rng.chance(0.5)) {
+    if (d >= 5) return verdictTask(rng);
+    if (d >= 3) {
       const name: Record<Side, string> = { right: 'rechtsseitig', left: 'linksseitig', two: 'zweiseitig' };
       const where: Record<Side, string> = { right: 'große Trefferzahlen sprechen gegen H₀', left: 'kleine Trefferzahlen sprechen gegen H₀', two: 'zu kleine und zu große Trefferzahlen sprechen gegen H₀' };
       return choiceCore({
@@ -113,6 +144,10 @@ const SIGMA_TESTS: readonly { n: number; p: Rational; mu: number; sigma: number 
   { n: 900, p: Q.rat(1, 10), mu: 90, sigma: 9 },
   { n: 625, p: Q.rat(1, 5), mu: 125, sigma: 10 },
   { n: 1600, p: Q.rat(1, 2), mu: 800, sigma: 20 },
+  { n: 144, p: Q.rat(1, 2), mu: 72, sigma: 6 },
+  { n: 225, p: Q.rat(1, 5), mu: 45, sigma: 6 },
+  { n: 400, p: Q.rat(1, 10), mu: 40, sigma: 6 },
+  { n: 900, p: Q.rat(1, 5), mu: 180, sigma: 12 },
 ];
 
 /** Signifikanzniveaus mit der passenden σ-Regel; `oneZ` ist der z-Wert, den man ohne α/2 erwischt. */
@@ -144,12 +179,12 @@ export const sigmaTestGen: Spec = {
   id: stGen('test-sigma'),
   skills: [stSkill('test-sigma')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 4, 5],
   provokes: [stBug('alpha-not-halved')],
   ...base,
   makeCore(rng, d): TaskCore {
     const t = rng.pick(SIGMA_TESTS);
-    const lv = rng.pick(d <= 2 ? LEVELS.filter((l) => l.two && l.z === 1.96) : LEVELS);
+    const lv = rng.pick(d <= 1 ? LEVELS.filter((l) => l.two && l.z === 1.96) : LEVELS);
     const ctx = `Ein Hersteller gibt an, dass ${pct(t.p)} seiner Teile die Sorte A haben. Das wird an ${t.n} zufällig gewählten Teilen geprüft; X ist die Anzahl der Teile der Sorte A.`;
     const given$ = d <= 3 ? ` Unter ${m(`H_0`)} gilt ${m(`\\mu=${t.mu}`)} und ${m(`\\sigma=${t.sigma}`)}.` : ' Berechne zuerst μ und σ unter H₀.';
     const lo = t.mu - lv.z * t.sigma;
@@ -196,6 +231,23 @@ export const sigmaTestGen: Spec = {
       hints,
     });
   },
+  asks: {
+    5(rng) {
+      const t = rng.pick(SIGMA_TESTS);
+      const z = rng.pick([2, 3]);
+      const [lo, hi] = [t.mu - z * t.sigma, t.mu + z * t.sigma];
+      return askCore({
+        instruction: `Zum Test von ${tx(`H_0\\colon p=${pTex(t.p)}`)} wurde der Annahmebereich mit ${tx(`\\mu\\pm ${z}\\sigma`)} berechnet. Er reicht genau von ${lo} bis ${hi}. Wie groß waren ${tx('\\mu')}, ${tx('\\sigma')} und der Stichprobenumfang ${tx('n')}?`,
+        find: [
+          { name: '\\mu', value: t.mu, wrong: [[(hi - lo) / 2, 'Das ist die halbe Breite. Der Mittelwert liegt in der Mitte des Bereichs.']] },
+          { name: '\\sigma', value: t.sigma, wrong: [[z * t.sigma, `Das ist der ganze Abstand zum Rand, also ${z}σ.`], [2 * t.sigma * z, 'Das ist die ganze Breite.']] },
+          { name: 'n', value: t.n, wrong: [[Q.mul(Q.rat(t.mu), t.p), 'Es gilt μ = n · p. Also durch p teilen, nicht malnehmen.']] },
+        ],
+        hints: ['Der Bereich liegt gleich weit nach links und rechts um μ.', `${tx(`${z}\\sigma=${z * t.sigma}`)}, und ${tx(`\\mu=n\\cdot ${pTex(t.p)}`)}.`],
+        solution: `${tx(`\\mu=\\frac{${lo}+${hi}}{2}=${t.mu}`)}, ${tx(`\\sigma=${z * t.sigma}:${z}=${t.sigma}`)}, ${tx(`n=${t.mu}:${pTex(t.p)}=${t.n}`)}.`,
+      });
+    },
+  },
 };
 
 /* ───────────── S29 Test mit der Binomialtafel ───────────── */
@@ -237,10 +289,10 @@ export const tableTestGen: Spec = {
   ...base,
   makeCore(rng, d): TaskCore {
     for (;;) {
-      const n = rng.pick(d <= 3 ? TEST_N.filter((x) => x <= 50) : TEST_N);
+      const n = rng.pick(d <= 3 ? TEST_N.filter((x) => x <= 50) : TEST_N.filter((x) => x >= 50));
       const p = rng.pick(TEST_P);
       const alpha = rng.pick(d <= 3 ? [Q.rat(1, 20)] : [Q.rat(1, 20), Q.rat(1, 10)]);
-      const side = d <= 2 ? 'right' : rng.pick(['right', 'left'] as const);
+      const side = d <= 2 ? 'right' : d === 3 ? 'left' : rng.pick(['right', 'left'] as const);
       const k = criticalValue(n, p, alpha, side);
       if (k === undefined || k <= 1 || k >= n) continue;
       const F = (j: number) => tableValue(n, p, j);
@@ -277,6 +329,29 @@ export const tableTestGen: Spec = {
       });
     }
   },
+  asks: {
+    5: again((rng) => {
+      // Zweiseitig: α auf beide Ränder verteilen
+      const [n, p] = [rng.pick(TEST_N), rng.pick(TEST_P)];
+      const alpha = rng.pick([Q.rat(1, 20), Q.rat(1, 10)]);
+      const half = Q.div(alpha, Q.rat(2))!;
+      const [lo, hi] = [criticalValue(n, p, half, 'left'), criticalValue(n, p, half, 'right')];
+      if (lo === undefined || lo < 1 || hi === undefined || hi > n - 1) return null;
+      const [lo1, hi1] = [criticalValue(n, p, alpha, 'left')!, criticalValue(n, p, alpha, 'right')!];
+      const [pt, at, ht] = [pTex(Q.rat(Math.round(p * 100), 100)), dec(alpha), dec(half)];
+      const whole = `Hier wurde ganz α = ${at} für diesen Rand genommen. Zweiseitig bekommt jeder Rand nur die Hälfte.`;
+      return askCore({
+        instruction: `Stichprobe mit ${tx(`n=${n}`)}. Getestet wird ${tx(`H_0\\colon p=${pt}`)} gegen ${tx(`H_1\\colon p\\ne ${pt}`)} auf dem Niveau ${tx(`\\alpha=${at}`)}. H₀ wird abgelehnt, wenn ${tx('X\\le a')} oder ${tx('X\\ge b')}. Wie groß sind ${tx('a')} und ${tx('b')}, wenn beide Bereiche so groß wie möglich sein sollen?`,
+        find: [
+          { name: 'a', value: lo, wrong: [[lo1, whole, stBug('alpha-not-halved')], [lo + 1, `P(X ≤ ${lo + 1}) ist schon größer als ${ht}.`]] },
+          { name: 'b', value: hi, wrong: [[hi1, whole, stBug('alpha-not-halved')], [hi - 1, `P(X ≥ ${hi - 1}) ist noch größer als ${ht}.`, stBug('complement-off-by-one')]] },
+        ],
+        hints: [`Teile α auf: Auf jeder Seite dürfen höchstens ${tx(ht)} liegen.`, `Links: letzter Tafelwert ${tx(`P(X\\le a)\\le ${ht}`)}. Rechts: erster Tafelwert ${tx(`P(X\\le b-1)\\ge ${dec(Q.sub(Q.ONE, half))}`)}.`],
+        solution: `${tx(`P(X\\le ${lo})=${dn(Q.toNumber(tableValue(n, p, lo)))}`)}, also ${tx(`a=${lo}`)}. ${tx(`P(X\\le ${hi - 1})=${dn(Q.toNumber(tableValue(n, p, hi - 1)))}`)}, also ${tx(`b=${hi}`)}.`,
+        panel: { kind: 'binomial', n, p },
+      });
+    }),
+  },
 };
 
 /* ───────────── S30 Fehler 1. und 2. Art, Alternativtest ───────────── */
@@ -289,6 +364,11 @@ const ERROR_CASES: readonly { n: number; p0: number; p1: number }[] = [
   { n: 50, p0: 0.1, p1: 0.2 },
   { n: 100, p0: 0.3, p1: 0.4 },
   { n: 100, p0: 0.2, p1: 0.3 },
+  { n: 20, p0: 0.1, p1: 0.3 },
+  { n: 20, p0: 0.25, p1: 0.5 },
+  { n: 50, p0: 0.25, p1: 0.4 },
+  { n: 50, p0: 0.4, p1: 0.5 },
+  { n: 100, p0: 0.1, p1: 0.2 },
 ];
 
 export const testErrorGen: Spec = {
@@ -309,7 +389,8 @@ export const testErrorGen: Spec = {
       ? `Alternativtest: Eine Maschine arbeitet entweder richtig (Ausschussquote ${m(`p_0=${p0}`)}) oder verstellt (${m(`p_1=${p1}`)}). In einer Stichprobe von ${cs.n} Teilen ist X die Anzahl der Ausschussteile. Entscheidungsregel: Ab ${k} Ausschussteilen gilt die Maschine als verstellt (${m(`H_0\\colon p=${p0}`)} wird abgelehnt).`
       : `Getestet wird ${m(`H_0\\colon p\\le ${p0}`)} mit ${m(`n=${cs.n}`)}; X ist die Anzahl der Treffer. H₀ wird abgelehnt, wenn ${m(`X\\ge ${k}`)}.`;
     const bind = new Bindings();
-    if (rng.chance(0.5)) {
+    // Stufe 2 Fehler 1. Art, Stufe 3 Fehler 2. Art, Stufe 4 beides im Alternativtest
+    if (d <= 2 || (alt && rng.chance(0.5))) {
       const F = tableValue(cs.n, cs.p0, k - 1);
       bind.given(Pr(le(k - 1)), F).given(Pr(ge(k)), Q.sub(Q.ONE, F));
       bind.model('alpha', add(num(1), neg(sym(Pr(le(k - 1))))), 'complement');
@@ -336,6 +417,30 @@ export const testErrorGen: Spec = {
       decimals: true,
     });
   },
+  asks: {
+    5(rng) {
+      // Die Grenze verschieben: Was gewinnt der eine Fehler, was verliert der andere?
+      const cs = rng.pick(ERROR_CASES);
+      const k = criticalValue(cs.n, cs.p0, Q.rat(1, 20), 'right')!;
+      const step = rng.pick([1, -1]);
+      const now = k + step;
+      const F = (p: number, j: number) => tableValue(cs.n, p, j);
+      const [alpha, beta] = [Q.sub(Q.ONE, F(cs.p0, now - 1)), F(cs.p1, now - 1)];
+      const p$ = (p: number) => pTex(Q.rat(Math.round(p * 100), 100));
+      const old = (what: string) => `Das ist ${what} für die alte Grenze ${k}. Gefragt ist die neue.`;
+      return askCore({
+        instruction: `Alternativtest mit ${tx(`n=${cs.n}`)}, ${tx(`p_0=${p$(cs.p0)}`)} und ${tx(`p_1=${p$(cs.p1)}`)}. Bisher wurde H₀ ab ${k} Treffern abgelehnt. Die Grenze wird auf ${now} ${step > 0 ? 'erhöht' : 'gesenkt'}. Wie groß sind jetzt der Fehler 1. Art ${tx('\\alpha')} und der Fehler 2. Art ${tx('\\beta')}? Beide Tafeln: n = ${cs.n}, einmal mit ${tx('p_0')}, einmal mit ${tx('p_1')}.`,
+        find: [
+          { name: '\\alpha', value: alpha, tolerance: 0.00011, wrong: [[F(cs.p0, now - 1), 'Das ist die Wahrscheinlichkeit, H₀ beizubehalten. Der Fehler 1. Art ist das Gegenereignis.', stBug('complement-missing')], [Q.sub(Q.ONE, F(cs.p0, k - 1)), old('α')]] },
+          { name: '\\beta', value: beta, tolerance: 0.00011, wrong: [[Q.sub(Q.ONE, beta), 'So oft wird richtig abgelehnt. Der Fehler 2. Art ist, H₀ zu Unrecht zu behalten.', stBug('complement-missing')], [F(cs.p1, k - 1), old('β')]] },
+        ],
+        hints: [`Abgelehnt wird jetzt ab ${now}. α rechnet mit ${tx('p_0')}, β mit ${tx('p_1')}.`, `${tx(`\\alpha=1-P_{p_0}(X\\le ${now - 1})`)} und ${tx(`\\beta=P_{p_1}(X\\le ${now - 1})`)}.`],
+        solution: `${tx(`\\alpha=${dn(Q.toNumber(alpha))}`)} und ${tx(`\\beta=${dn(Q.toNumber(beta))}`)}. ${step > 0 ? 'Die strengere Grenze macht α kleiner und β größer.' : 'Die lockere Grenze macht α größer und β kleiner.'}`,
+        decimal: true,
+        panel: { kind: 'binomial', n: cs.n, p: cs.p0 },
+      });
+    },
+  },
 };
 
 /** S30: Fehlerarten im Sachkontext deuten (Auswahl). */
@@ -344,17 +449,37 @@ export const errorMeaningGen: Spec = {
   title: 'Fehlerarten deuten (Auswahl)',
   skills: [stSkill('test-errors')],
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4],
+  difficulties: [2, 4],
   provokes: [stBug('error-types-swapped')],
   ...base,
-  makeCore(rng): TaskCore {
+  makeCore(rng, d): TaskCore {
     const ctxs = [
       { text: 'Ein Zulieferer garantiert höchstens 10 % undichte Dichtungen (H₀: p ≤ 0,1). Der Abnehmer testet, ob es mehr sind, und schickt die Lieferung bei zu vielen undichten Dichtungen zurück.', wrongReject: 'Die Lieferung wird zurückgeschickt, obwohl höchstens 10 % undicht sind.', wrongKeep: 'Die Lieferung wird angenommen, obwohl mehr als 10 % undicht sind.' },
       { text: 'Eine Schulung soll die Fehlerquote von 20 % senken (H₀: p ≥ 0,2). Nur bei wenigen Fehlern in der Stichprobe wird die Schulung für alle eingeführt.', wrongReject: 'Die Schulung wird eingeführt, obwohl sie die Fehlerquote nicht senkt.', wrongKeep: 'Die Schulung wird nicht eingeführt, obwohl sie die Fehlerquote senkt.' },
       { text: 'Eine Münze gilt als fair (H₀: p = 0,5). Bei auffällig vielen oder wenigen Köpfen wird sie aussortiert.', wrongReject: 'Die Münze wird aussortiert, obwohl sie fair ist.', wrongKeep: 'Die Münze bleibt im Spiel, obwohl sie gezinkt ist.' },
+      { text: 'Ein neues Mittel soll öfter helfen als das alte (H₀: p ≤ 0,6). Nur bei vielen Heilungen in der Studie wird es zugelassen.', wrongReject: 'Das Mittel wird zugelassen, obwohl es nicht öfter hilft.', wrongKeep: 'Das Mittel wird nicht zugelassen, obwohl es öfter hilft.' },
+      { text: 'Ein Rauchmelder schlägt Alarm, wenn seine Messwerte zu hoch sind (H₀: Es brennt nicht).', wrongReject: 'Der Melder schlägt Alarm, obwohl es nicht brennt.', wrongKeep: 'Der Melder bleibt still, obwohl es brennt.' },
+      { text: 'Ein Filter sortiert E-Mails aus, die nach Werbung aussehen (H₀: Die Mail ist erwünscht).', wrongReject: 'Eine erwünschte Mail landet im Werbeordner.', wrongKeep: 'Eine Werbemail landet im Posteingang.' },
+      { text: 'Eine Maschine wird angehalten, wenn zu viele Teile einer Stichprobe Ausschuss sind (H₀: p ≤ 0,02).', wrongReject: 'Die Maschine wird angehalten, obwohl sie richtig arbeitet.', wrongKeep: 'Die Maschine läuft weiter, obwohl sie zu viel Ausschuss produziert.' },
+      { text: 'Vor dem Flug prüft ein Sensor das Triebwerk und sperrt den Start bei Auffälligkeiten (H₀: Das Triebwerk ist in Ordnung).', wrongReject: 'Der Start wird gesperrt, obwohl das Triebwerk in Ordnung ist.', wrongKeep: 'Der Start wird freigegeben, obwohl das Triebwerk defekt ist.' },
+      { text: 'Ein Schnelltest soll Infizierte erkennen (H₀: Die Person ist gesund).', wrongReject: 'Der Test schlägt an, obwohl die Person gesund ist.', wrongKeep: 'Der Test schlägt nicht an, obwohl die Person infiziert ist.' },
+      { text: 'Ein Betrieb glaubt, dass mehr als 30 % der Kunden Zubehör kaufen (H₀: p ≤ 0,3). Bei vielen Käufen in der Stichprobe wird das Lager erweitert.', wrongReject: 'Das Lager wird erweitert, obwohl höchstens 30 % Zubehör kaufen.', wrongKeep: 'Das Lager bleibt klein, obwohl mehr als 30 % Zubehör kaufen.' },
     ] as const;
     const c = rng.pick(ctxs);
     const first = rng.chance(0.5);
+    if (d >= 4) {
+      // Andersherum: Der Fall steht da, gesucht ist sein Name und was ihn seltener macht
+      return choiceCore({
+        instruction: `${c.text} Es passiert: „${first ? c.wrongReject : c.wrongKeep}“`,
+        question: 'Welcher Fehler ist das, und wie wird er seltener?',
+        options: shuffle(rng, [
+          { text: `Fehler ${first ? '1.' : '2.'} Art. Seltener wird er, wenn H₀ ${first ? 'erst bei deutlicheren' : 'schon bei weniger deutlichen'} Abweichungen abgelehnt wird.`, correct: true, feedback: first ? 'Richtig: H₀ stimmt und wird abgelehnt. Eine strengere Grenze (kleineres α) macht das seltener.' : 'Richtig: H₀ ist falsch und wird beibehalten. Eine lockerere Grenze oder eine größere Stichprobe macht das seltener.' },
+          { text: `Fehler ${first ? '2.' : '1.'} Art. Seltener wird er, wenn H₀ ${first ? 'schon bei weniger deutlichen' : 'erst bei deutlicheren'} Abweichungen abgelehnt wird.`, correct: false, feedback: first ? 'H₀ stimmt hier und wird abgelehnt, das ist der Fehler 1. Art.' : 'H₀ ist hier falsch und wird beibehalten, das ist der Fehler 2. Art.', bug: stBug('error-types-swapped') },
+          { text: `Fehler ${first ? '1.' : '2.'} Art. Seltener wird er, wenn H₀ ${first ? 'schon bei weniger deutlichen' : 'erst bei deutlicheren'} Abweichungen abgelehnt wird.`, correct: false, feedback: 'Der Name stimmt. Aber mit dieser Regel käme genau dieser Fehler öfter vor.' },
+        ]),
+        explanation: 'Wer den einen Fehler durch eine andere Grenze seltener macht, macht den anderen häufiger. Beide zugleich sinken nur mit einer größeren Stichprobe.',
+      });
+    }
     return choiceCore({
       instruction: c.text,
       question: `Was bedeutet hier der Fehler ${first ? '1.' : '2.'} Art?`,
@@ -383,17 +508,19 @@ export const sampleSizeGen: Spec = {
   id: stGen('sample-size'),
   skills: [stSkill('sample-size')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3, 4, 5],
   provokes: [stBug('inequality-direction')],
   ...base,
   makeCore(rng, d): TaskCore {
-    if (d <= 3 || rng.chance(0.5)) {
-      const p = d <= 2 ? 0.5 : rng.pick([0.5, 0.2, 0.1]);
-      const target = rng.pick(p === 0.5 ? [0.9, 0.95, 0.99, 0.999] : [0.9, 0.95, 0.99]);
-      const q = 1 - p;
+    if (d <= 3) {
+      // Stufe 1: Zweier- und Zehnerpotenzen im Kopf, Stufe 3: mit Potenzliste
+      const p = d <= 1 ? rng.pick([0.5, 0.5, 0.9, 0.8]) : rng.pick([0.4, 0.3, 0.25, 0.2, 0.15, 0.1]);
+      const target = rng.pick(d <= 1 ? [0.75, 0.9, 0.95, 0.99, 0.999] : [0.8, 0.9, 0.95, 0.99]);
+      const q = Math.round((1 - p) * 100) / 100;
       const nn = minAtLeastOne(q, target);
+      if (nn < 2) return sampleSizeGen.makeCore(rng, d, 'scratchpad');
       const qTex = String(q).replace('.', '{,}');
-      const helper = p === 0.5 ? '' : ` Hilfe: ${[nn - 2, nn - 1, nn, nn + 1].map((k) => m(`${qTex}^{${k}}\\approx ${powDec(q, k).replace(',', '{,}')}`)).join(', ')}.`;
+      const helper = d <= 1 ? '' : ` Hilfe: ${[nn - 2, nn - 1, nn, nn + 1].filter((k) => k > 0).map((k) => m(`${qTex}^{${k}}\\approx ${powDec(q, k).replace(',', '{,}')}`)).join(', ')}.`;
       const pText = String(p).replace('.', ',');
       return tableTask(
         `Bei jedem Versuch tritt unabhängig mit Wahrscheinlichkeit ${pText} ein Treffer auf. Wie viele Versuche braucht man mindestens, damit mit mindestens ${String(target * 100).replace('.', ',')} % Wahrscheinlichkeit mindestens ein Treffer dabei ist?${helper}`,
@@ -419,6 +546,11 @@ export const sampleSizeGen: Spec = {
       { p: '0,2', s: 0.4, eps: '0,1', e: 0.1 },
       { p: '0,2', s: 0.4, eps: '0,08', e: 0.08 },
       { p: '0,2', s: 0.4, eps: '0,05', e: 0.05 },
+      { p: '0,5', s: 0.5, eps: '0,02', e: 0.02 },
+      { p: '0,1', s: 0.3, eps: '0,1', e: 0.1 },
+      { p: '0,1', s: 0.3, eps: '0,05', e: 0.05 },
+      { p: '0,1', s: 0.3, eps: '0,03', e: 0.03 },
+      { p: '0,8', s: 0.4, eps: '0,02', e: 0.02 },
     ];
     const c = rng.pick(cases);
     const root = Math.round((2 * c.s) / c.e);
@@ -434,6 +566,25 @@ export const sampleSizeGen: Spec = {
       },
     );
   },
+  asks: {
+    5(rng) {
+      const c = rng.pick([{ p: '0,5', s: 5 }, { p: '0,2', s: 4 }, { p: '0,1', s: 3 }, { p: '0,8', s: 4 }, { p: '0,9', s: 3 }]);
+      const root = rng.pick([10, 20, 40, 50]);
+      const better = rng.pick([2, 3, 5]);
+      const n = root * root;
+      const dev = Q.rat(2 * c.s, 10 * root);
+      return askCore({
+        instruction: `Eine Umfrage mit ${n} Befragten schätzt einen Anteil von etwa ${c.p}. Nach der 2σ-Regel weicht das Ergebnis höchstens um ${tx(`e=2\\cdot\\sqrt{\\frac{p(1-p)}{n}}`)} ab. Wie groß ist ${tx('e')}? Und wie viele Befragte ${tx('m')} braucht man, damit die Abweichung nur noch ${better === 2 ? 'halb so groß' : better === 3 ? 'ein Drittel davon' : 'ein Fünftel davon'} ist?`,
+        find: [
+          { name: 'e', value: dev, wrong: [[Q.div(dev, Q.rat(2))!, 'Der Faktor 2 aus der 2σ-Regel fehlt.'], [Q.rat(2 * c.s * c.s, 100), 'Hier fehlt die Wurzel, und durch n ist noch nicht geteilt.']] },
+          { name: 'm', value: n * better * better, wrong: [[n * better, `Unter der Wurzel wirkt n nur gebremst: ${better}-mal so viele Befragte machen das Ergebnis nicht ${better}-mal so genau.`, stBug('inequality-direction')], [Q.rat(n, better), 'Genauer wird es nur mit mehr Befragten.']] },
+        ],
+        hints: [`${tx(`\\sqrt{p(1-p)}=${dn(c.s / 10)}`)} und ${tx(`\\sqrt{${n}}=${root}`)}.`, `n steht unter der Wurzel. Für ${better}-mal so genau muss n mit ${better} zum Quadrat malgenommen werden.`],
+        solution: `${tx(`e=\\frac{2\\cdot ${dn(c.s / 10)}}{${root}}=${dn(Q.toNumber(dev))}`)}. Dann ${tx(`m=${better}^2\\cdot ${n}=${n * better * better}`)}.`,
+        decimal: true,
+      });
+    },
+  },
 };
 
 /* ───────────── S32 Exponentialverteilung (Ing.) ───────────── */
@@ -448,13 +599,13 @@ export const exponentialGen: Spec = {
   provokes: [stBug('complement-missing')],
   ...base,
   makeCore(rng, d): TaskCore {
-    const lambda = rng.pick([Q.rat(1, 2), Q.rat(1, 4), Q.rat(1, 5), Q.rat(1, 10)]);
+    const lambda = rng.pick(d <= 1 ? [Q.rat(1, 2), Q.rat(1, 4), Q.rat(1, 5), Q.rat(1, 10), Q.rat(1, 20), Q.rat(2, 5), Q.rat(1, 8), Q.rat(1, 25)] : [Q.rat(1, 2), Q.rat(1, 4), Q.rat(1, 5), Q.rat(1, 10)]);
     const lt = rng.pick([Q.rat(1, 2), Q.ONE, Q.rat(2)]);
     const t = Q.div(lt, lambda)!;
     const tT = dec(t).replace('{,}', ',');
     const text = `Die Lebensdauer T eines Lagers (in Jahren) ist exponentialverteilt mit der Ausfallrate ${m(`\\lambda=${dec(lambda)}`)} pro Jahr.`;
     const bind = new Bindings();
-    const kind = d <= 1 ? 'le' : d === 2 ? rng.pick(['le', 'mean'] as const) : d === 3 ? rng.pick(['le', 'gt', 'mean'] as const) : rng.pick(['gt', 'memoryless', 'le'] as const);
+    const kind = d <= 1 ? 'mean' : d === 2 ? 'gt' : d === 3 ? 'le' : 'memoryless';
     const tail = pow(E, numR(Q.neg(lt)));
     const le$: RvExpr = { v: 'T', hi: { value: t, strict: false } };
     const gt$: RvExpr = { v: 'T', lo: { value: t, strict: true } };
@@ -473,6 +624,29 @@ export const exponentialGen: Spec = {
         ? `${text} Ein Lager läuft schon seit ${s} Jahr${s === 1 ? '' : 'en'} ohne Ausfall. Wie wahrscheinlich hält es noch mehr als ${tT} weitere Jahre? Die Exponentialverteilung „vergisst“ das Alter: Gesucht ist ${m(Pr(gt$))}; ein Term mit e genügt.`
         : `${text} Wie wahrscheinlich hält es länger als ${tT} Jahre? Berechne ${m(Pr(gt$))}; ein Term mit e genügt.`;
     return valueCore({ target: Pr(gt$), instruction, bindings: bind, quantity: 'probability', exact: false });
+  },
+  asks: {
+    5: again((rng) => {
+      const [mean, k] = [rng.pick([2, 4, 5, 8, 10, 20, 25]), rng.pick([0.5, 1, 2, 3])];
+      const t = mean * k;
+      const exp = k === 1 ? 'e^{-1}' : `e^{-${dn(k)}}`;
+      if (rng.chance(0.4)) {
+        return askCore({
+          instruction: `Ein Bauteil hält im Mittel ${mean} Jahre, die Lebensdauer ist exponentialverteilt. Wie groß ist die Ausfallrate ${tx('\\lambda')} pro Jahr?`,
+          find: [{ name: '\\lambda', value: 1 / mean, wrong: [[mean, 'Das ist die mittlere Lebensdauer. Die Ausfallrate ist ihr Kehrwert.']] }],
+          decimal: true,
+          hints: ['Die mittlere Lebensdauer ist der Kehrwert der Ausfallrate.', `${tx(`\\lambda=\\frac{1}{${mean}}`)}.`],
+          solution: `${tx(`\\lambda=\\frac{1}{${mean}}=${dn(1 / mean)}`)}.`,
+        });
+      }
+      return askCore({
+        instruction: `Die Lebensdauer eines Bauteils ist exponentialverteilt mit ${tx(`\\lambda=${dn(1 / mean)}`)} pro Jahr. Nach welcher Zeit t (in Jahren) leben noch genau ${tx(exp)} aller Teile?`,
+        find: [{ name: 't', value: t, wrong: [[k, 'Das ist λ · t. Teile noch durch λ.'], [k / mean, 'Hier wird durch λ geteilt, nicht malgenommen.']] }],
+        decimal: true,
+        hints: [`Der Anteil, der noch lebt, ist ${tx('e^{-\\lambda t}')}.`, `Vergleiche die Exponenten: ${tx(`${dn(1 / mean)}\\cdot t=${dn(k)}`)}.`],
+        solution: `${tx(`t=${dn(k)}:${dn(1 / mean)}=${dn(t)}`)}.`,
+      });
+    }),
   },
 };
 

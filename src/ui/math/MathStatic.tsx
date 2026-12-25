@@ -74,6 +74,13 @@ export function stackSystem(latex: string): string {
   return `${prefix}\\left\\{\\begin{aligned}${parts.map((p) => `&${p.trim()}`).join('\\\\')}\\end{aligned}\\right.`;
 }
 
+/**
+ * Offene Intervalle wie ]−5; ∞[: Die nach außen gedrehten Klammern gelten im Formelsatz als „falsch herum“,
+ * das Minus dahinter bekäme Abstände wie ein Rechenzeichen. Deshalb Klammern ausdrücklich als öffnend und schließend setzen.
+ */
+export const openIntervals = (latex: string): string =>
+  latex.replace(/(\\(?:left|right|mathopen|mathclose|big[lr]?)\s*\{?)?([[\]])([^[\];]*);([^[\];]*)([[\]])/g, (all: string, cmd: string | undefined, a: string, lo: string, hi: string, b: string) => (cmd || (a === '[' && b === ']') || lo.startsWith('{') || /\\(right|sqrt)\s*$/.test(hi) ? all : `\\mathopen{${a}}${lo};${hi}\\mathclose{${b}}`));
+
 /** Statische Formel (kein Eingabefeld) – schnell und ohne Shadow DOM. */
 export const MathStatic = memo(function MathStatic({ latex, className = '', display = false, fit = false }: Props) {
   // Passt die Formel auch verkleinert nicht, wird sie an den Relationszeichen umbrochen
@@ -81,7 +88,7 @@ export const MathStatic = memo(function MathStatic({ latex, className = '', disp
   const shown = stacked ? stackRelations(latex) : latex;
   const html = useMemo(() => {
     try {
-      return convertLatexToMarkup(stackSystem(shown), { defaultMode: display ? 'math' : 'inline-math' });
+      return convertLatexToMarkup(openIntervals(stackSystem(shown)), { defaultMode: display ? 'math' : 'inline-math' });
     } catch {
       return shown;
     }

@@ -47,3 +47,7 @@ export function coef(a: Rational, rest: string): string {
   if (Q.eq(a, Q.neg(Q.ONE))) return `-${rest}`;
   return `${tex(a)}${rest.startsWith('\\left') ? '\\cdot ' : ''}${rest}`;
 }
+/** Zahl nach einem Malpunkt oder in einer Potenz: negative in Klammern. */
+export const par = (n: number): string => (n < 0 ? `\\left(${n}\\right)` : `${n}`);
+/** a·x + b als LaTeX, 1 und −1 ohne Ziffer. */
+export const line = (a: number, b: number, v = 'x'): string => `${a === 1 ? '' : a === -1 ? '-' : a}${v}${plus(b)}`;

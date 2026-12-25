@@ -34,6 +34,25 @@ export const isolateRoot = rule(eqRule('isolate-root'), 'Wurzel allein stellen',
   }),
 );
 
+/** k·|A| + c = B → |A| = (B − c)/k: erst die Zahl weg, dann der Faktor. */
+export const isolateAbs = rule(eqRule('isolate-abs'), 'Betrag allein stellen', asLatex('k\\cdot |A|+c=B\\iff |A|=\\frac{B-c}{k}'), [ABS, eqSkill('ineq-absolute')], (ast) =>
+  atAtoms(ast, eqRule('isolate-abs'), (r) => {
+    const [l, right] = r.args as [ExprNode, ExprNode];
+    if (!isNum(right) || r.op === 'NotEqual') return undefined;
+    const isAbsTerm = (t: ExprNode) => hasOp(t, 'Abs');
+    if (isOp(l, 'Add')) {
+      const abs = l.args.filter(isAbsTerm);
+      const rest = l.args.filter((t) => !isAbsTerm(t));
+      if (abs.length !== 1 || !rest.length || rest.some((t) => soleVar(t))) return undefined;
+      return rel(r.op, abs[0]!, tidy(add(right, ...rest.map((t) => neg(t)))));
+    }
+    if (!isOp(l, 'Multiply') || l.args.length !== 2) return undefined;
+    const [k, a] = l.args as [ExprNode, ExprNode];
+    if (!isNum(k) || k.value.num <= 0 || !isOp(a, 'Abs')) return undefined;
+    return rel(r.op, a, numR(Q.div(right.value, k.value)!));
+  }),
+);
+
 /** √A = B → A = B² (nur Folgerung – Probe nötig) */
 export const squareBoth = rule(eqRule('square-both'), 'Beide Seiten quadrieren (Probe nötig)', asLatex('a=b\\implies a^2=b^2'), [RAD], (ast) =>
   atAtoms(ast, eqRule('square-both'), (r) => {
@@ -143,4 +162,4 @@ export const flipNegated = rule(eqRule('flip-negated'), 'Mal (−1): Zeichen umd
   }),
 );
 
-export const SPECIAL_RULES = [isolateRoot, squareBoth, multiplyDenominators, absCases, chainSolve, flipNegated];
+export const SPECIAL_RULES = [isolateRoot, squareBoth, multiplyDenominators, isolateAbs, absCases, chainSolve, flipNegated];

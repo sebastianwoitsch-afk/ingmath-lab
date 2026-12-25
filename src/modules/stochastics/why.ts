@@ -40,6 +40,7 @@ export const ST_WHY: Readonly<Record<string, string>> = {
   'st/eval-factorial': 'Fakultät ausschreiben und ausrechnen.',
   'st/eval-sqrt': 'Wurzel ziehen, um von der Varianz zur Standardabweichung zu kommen.',
   'st/eval-binomial': 'Den Binomialkoeffizienten als Zahl ausrechnen.',
+  'st/drop-ones': 'Mal 1 und durch 1 ändern nichts, also fallen sie weg.',
   'st/eval-power': 'Potenzen der Wahrscheinlichkeiten ausrechnen.',
   'st/multiply': 'Brüche multiplizieren: Zähler mal Zähler, Nenner mal Nenner.',
   'st/divide': 'Durch einen Bruch teilen heißt mit dem Kehrwert multiplizieren.',

@@ -174,17 +174,20 @@ function buildBugHunt(core: TaskCore, ctx: BuildContext, lines: ExprNode[], base
         if (!isProvablyWrong(buggy, lines[i - 1]!, core)) continue;
         const cont = solvePath(buggy, ctx.rules).map((s) => s.ast);
         const all = [...lines.slice(0, i), buggy, ...cont].slice(0, 5);
-        if (all.length < 4 || i >= all.length) continue; // fehlerhafte Zeile muss in den gezeigten Zeilen liegen
+        if (all.length < 3 || i >= all.length) continue; // fehlerhafte Zeile muss in den gezeigten Zeilen liegen
         if (checkPolicy(all, { ...ctx.policy, maxAbsCoefficient: ctx.policy.maxAbsIntermediate }).length) continue;
         candidates.push({ lines: all, faulty: i, bug: pattern.id });
       }
     }
   }
-  if (candidates.length === 0) return { ok: false, reason: 'Kein passender Fehler für Bug-Hunt' };
+  // Vier Zeilen sind der Normalfall; nur die kurzen Wege der Stufen 1 und 2 dürfen mit dreien auskommen
+  const long = candidates.filter((c) => c.lines.length >= 4);
+  const usable = long.length || ctx.difficulty > 2 ? long : candidates;
+  if (usable.length === 0) return { ok: false, reason: 'Kein passender Fehler für Bug-Hunt' };
   // Sachaufgaben: Fehler im stochastischen Ansatz vor allgemeinen Bruchrechenfehlern
-  const own = core.domain.bindings ? candidates.filter((c) => !c.bug.startsWith('core/')) : [];
-  const preferred = ctx.focusBug ? candidates.filter((c) => c.bug === ctx.focusBug) : own;
-  const pick = ctx.rng.pick(preferred.length ? preferred : candidates);
+  const own = core.domain.bindings ? usable.filter((c) => !c.bug.startsWith('core/')) : [];
+  const preferred = ctx.focusBug ? usable.filter((c) => c.bug === ctx.focusBug) : own;
+  const pick = ctx.rng.pick(preferred.length ? preferred : usable);
   return {
     ok: true,
     exercise: {
@@ -292,6 +295,8 @@ function buildGapFill(core: TaskCore, ctx: BuildContext, lines: ExprNode[], rule
 export function expectedDurationMs(e: Exercise): number {
   switch (e.mode) {
     case 'scratchpad':
+      // Fragen mit Lösungsweg brauchen Überlegung, nicht nur Eintragen
+      if (e.table?.solution) return 30_000 + 20_000 * e.table.cells.length;
       if (e.table) return 15_000 * e.table.cells.flat().filter((c) => 'answer' in c).length;
       if (e.choice) return 25_000;
       return 20_000 + 20_000 * e.reference.length;

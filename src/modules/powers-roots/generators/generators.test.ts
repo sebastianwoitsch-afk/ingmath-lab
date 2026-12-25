@@ -11,8 +11,9 @@ import { checkTargetForms } from '@core/cas/target-forms';
 import { createRng } from '@core/learning/generator/rng';
 import { checkPolicy } from '@core/learning/generator/policy';
 import { isOp } from '@core/math/ast';
-import type { DifficultyLevel, Exercise } from '@core/learning/types';
+import type { DifficultyLevel, Exercise, NumberPolicy } from '@core/learning/types';
 import type { DomainSpec, ExprNode } from '@core/math/types';
+import { verifyAsk } from '../../../test/generator-check';
 import { prLookup, PR_GENERATORS, prNumberPolicy } from '.';
 
 const SEEDS = { scratchpad: 200, 'target-challenge': 25, 'bug-hunt': 12, blitz: 12, 'gap-fill': 25 } as const;
@@ -22,8 +23,8 @@ const eq = (a: ExprNode, b: ExprNode, domain: DomainSpec): boolean => {
   return r === 'equivalent' || r === 'equivalent-restricted';
 };
 
-function verify(ex: Exercise): void {
-  const policy = prNumberPolicy(ex.difficulty);
+function verify(ex: Exercise, policy: NumberPolicy): void {
+  if (ex.mode === 'scratchpad' && ex.table) return verifyAsk(ex);
   switch (ex.mode) {
     case 'scratchpad':
     case 'target-challenge': {
@@ -34,7 +35,7 @@ function verify(ex: Exercise): void {
       break;
     }
     case 'bug-hunt': {
-      expect(ex.lines.length).toBeGreaterThanOrEqual(4);
+      expect(ex.lines.length).toBeGreaterThanOrEqual(ex.difficulty <= 2 ? 3 : 4);
       expect(ex.lines.length).toBeLessThanOrEqual(5);
       for (let i = 1; i < ex.lines.length; i++) {
         expect(eq(ex.lines[i - 1]!.ast, ex.lines[i]!.ast, ex.domain), `${ex.id} Zeile ${i}`).toBe(i !== ex.faultyIndex);
@@ -71,9 +72,10 @@ describe('Potenz- & Wurzel-Generatoren', () => {
         let ok = 0;
         for (const d of gen.difficulties) {
           for (let seed = 1; seed <= SEEDS[mode]; seed++) {
-            const ex = gen.generate({ rng: createRng(seed * 7919 + d), mode, difficulty: d as DifficultyLevel, policy: prNumberPolicy(d as DifficultyLevel) });
+            const policy = gen.policy?.(d as DifficultyLevel) ?? prNumberPolicy(d as DifficultyLevel);
+            const ex = gen.generate({ rng: createRng(seed * 7919 + d), mode, difficulty: d as DifficultyLevel, policy });
             expect(ex.mode).toBe(mode);
-            verify(ex);
+            verify(ex, policy);
             ok++;
           }
         }

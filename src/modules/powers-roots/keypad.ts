@@ -38,7 +38,7 @@ export const PR_KEYPAD: KeypadSpec = {
         [d('7'), d('8'), d('9'), frac, lp, rp],
         [d('4'), d('5'), d('6'), times, power, sq],
         [d('1'), d('2'), d('3'), minus, plus, nroot],
-        [d('0'), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('inv', '\\square^{-1}', ins('#@^{-1}'), 'structure', 'hoch minus eins'), k('ratexp', '\\square^{\\frac{\\square}{\\square}}', ins('#@^{\\frac{#?}{#?}}'), 'structure', 'Bruch-Exponent')],
+        [k('d0', '0', ins('0'), 'digit', '0, lang drücken: Dezimalkomma', false, { longPress: ins('{,}') }), v(0), v(1), k('pm', '\\pm', ins('\\pm '), 'operator', 'plus-minus'), k('inv', '\\square^{-1}', ins('#@^{-1}'), 'structure', 'hoch minus eins'), k('ratexp', '\\square^{\\frac{\\square}{\\square}}', ins('#@^{\\frac{#?}{#?}}'), 'structure', 'Bruch-Exponent')],
       ],
     },
     {
@@ -47,7 +47,7 @@ export const PR_KEYPAD: KeypadSpec = {
       rows: [
         [k('va', 'a', ins('a'), 'variable', 'a'), k('vb', 'b', ins('b'), 'variable', 'b'), k('vx', 'x', ins('x'), 'variable', 'x'), k('vy', 'y', ins('y'), 'variable', 'y'), frac, power],
         [k('sq2', '\\square^{2}', ins('#@^{2}'), 'structure', 'Quadrat'), k('sq3', '\\square^{3}', ins('#@^{3}'), 'structure', 'hoch drei'), k('negexp', '\\square^{-\\square}', ins('#@^{-#?}'), 'structure', 'negativer Exponent'), k('cbrt', '\\sqrt[3]{\\square}', ins('\\sqrt[3]{#0}'), 'structure', 'Kubikwurzel'), sq, nroot],
-        [k('dot', '.', ins('.'), 'digit', 'Komma', false), k('pi', '\\pi', ins('\\pi'), 'variable', 'Pi'), k('e', 'e', ins('e'), 'variable', 'Eulersche Zahl'), k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), lp, rp],
+        [k('dot', ',', ins('{,}'), 'digit', 'Dezimalkomma', false), k('pi', '\\pi', ins('\\pi'), 'variable', 'Pi'), k('e', 'e', ins('e'), 'variable', 'Eulersche Zahl'), k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), lp, rp],
         [k('eq', '=', ins('='), 'operator', 'gleich'), k('lt', '<', ins('<'), 'operator', 'kleiner'), k('gt', '>', ins('>'), 'operator', 'größer'), times, minus, plus],
       ],
     },
@@ -58,7 +58,7 @@ export const PR_KEYPAD: KeypadSpec = {
         [LOGB, LN, LG, EXP, k('e2', 'e', ins('e'), 'variable', 'Eulersche Zahl'), power],
         [k('lx', 'x', ins('x'), 'variable', 'x'), k('la', 'a', ins('a'), 'variable', 'a'), k('lb', 'b', ins('b'), 'variable', 'b'), frac, lp, rp],
         [d('1'), d('2'), d('3'), k('leq', '=', ins('='), 'operator', 'gleich'), plus, minus],
-        [d('0'), k('d10', '10', ins('10'), 'digit', 'zehn', false), d('5'), times, sq, k('ldot', '.', ins('.'), 'digit', 'Komma', false)],
+        [d('0'), k('d10', '10', ins('10'), 'digit', 'zehn', false), d('5'), times, sq, k('ldot', ',', ins('{,}'), 'digit', 'Dezimalkomma', false)],
       ],
     },
   ],

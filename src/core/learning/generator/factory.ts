@@ -8,6 +8,7 @@ import type { BugPatternId, GeneratorId, LawId, ModuleId, SkillId } from '../../
 import type { DomainSpec } from '../../math/types';
 import type { DifficultyLevel, ExerciseGenerator, GeneratorContext, NumberPolicy, Rng, ShortcutSpec, TaskCore, TrainingMode } from '../types';
 import { buildExercise } from './build';
+import { proseCore } from './prose';
 
 export interface GeneratorSpec {
   readonly id: GeneratorId;
@@ -21,6 +22,11 @@ export interface GeneratorSpec {
   readonly strategy: readonly RewriteRule[];
   strategyFor?(domain: DomainSpec): readonly RewriteRule[];
   makeCore(rng: Rng, difficulty: DifficultyLevel, mode: TrainingMode): TaskCore;
+  /**
+   * Fragen für einzelne Stufen, nur im Schmierblatt: rückwärts denken, mit Parameter rechnen (siehe ask.ts).
+   * Sie wechseln sich mit den Rechenaufgaben aus `makeCore` ab.
+   */
+  readonly asks?: Partial<Record<DifficultyLevel, (rng: Rng) => TaskCore>>;
   /** Eigene Kopfrechen-Grenzen statt der des Moduls (z. B. Rechenvorteile mit vierstelligen Ergebnissen). */
   policy?(difficulty: DifficultyLevel): NumberPolicy;
   /** Kürzerer Weg für „Es geht kürzer“ (Abschnitt 4 des Detailkonzepts). */
@@ -38,6 +44,8 @@ export interface GeneratorEnv {
 export class GenerationError extends Error {}
 
 const MAX_ATTEMPTS = 60;
+/** Anteil der Fragen auf Stufen, die welche haben. */
+const ASK_SHARE = 0.7;
 
 export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): ExerciseGenerator {
   return {
@@ -59,8 +67,11 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
       const all = env.bugPatterns();
       const ordered = [...all.filter((b) => preferred.has(b.id)), ...all.filter((b) => !preferred.has(b.id))];
       let lastReason = '';
+      // Wer einen bestimmten Fehler üben will, braucht den Rechenweg
+      const question = ctx.mode === 'scratchpad' && !ctx.focusBug ? spec.asks?.[ctx.difficulty] : undefined;
+      const ask = question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-        const core = spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
+        const core = proseCore(ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode));
         const res = buildExercise(core, {
           generatorId: spec.id,
           moduleId: spec.moduleId,

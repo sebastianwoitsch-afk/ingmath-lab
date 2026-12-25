@@ -1,8 +1,8 @@
 /** Aufgaben aus Planeinträgen bzw. freier Auswahl erzeugen. */
 import type { BugPatternId, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
-import { taskLevel } from '@core/learning/level';
-import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
+import { closestLevel, pickForLevel, taskLevel } from '@core/learning/level';
+import type { Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
 import type { Settings } from '@core/persistence/schema';
 import { registry } from '../registry';
 import { generatorsFor } from './tracks';
@@ -27,15 +27,12 @@ export function exerciseFromPlan(item: PlannedItem, seed = freshSeed()): Exercis
 
 /** Freies Üben: Skill + Modus wählen; Schwierigkeit aus dem FSRS-Zustand. */
 export function planFree(skillId: SkillId, mode: TrainingMode, state: FSRSState | undefined, focusBug?: BugPatternId, content: Content = NO_FILTER): PlannedItem | undefined {
-  const gens = generatorsFor(skillId, content, mode);
-  const gen = gens[Math.floor(Math.random() * gens.length)];
+  const gen = pickForLevel(generatorsFor(skillId, content, mode), taskLevel(state), Math.random);
   return gen && planned(gen, skillId, mode, state, focusBug);
 }
 
 function planned(gen: ExerciseGenerator, skillId: SkillId, mode: TrainingMode, state: FSRSState | undefined, focusBug?: BugPatternId): PlannedItem {
-  const want = taskLevel(state);
-  const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
-  return { skillId, generatorId: gen.id, mode, difficulty, reason: 'practice', ...(focusBug ? { focusBug } : {}) };
+  return { skillId, generatorId: gen.id, mode, difficulty: closestLevel(gen, taskLevel(state)), reason: 'practice', ...(focusBug ? { focusBug } : {}) };
 }
 
 /** Alle Skills, die einen Modus anbieten. */
@@ -63,8 +60,7 @@ export function checkItems(skillId: SkillId, content: Content = NO_FILTER): Plan
   if (!all.length) return [];
   return [0, 1].map((i) => {
     const gen = all[i % all.length]!;
-    const difficulty = gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - CHECK_LEVEL) < Math.abs(a - CHECK_LEVEL) ? b : a), gen.difficulties[0]!);
-    return { skillId, generatorId: gen.id, mode: 'scratchpad', difficulty, reason: 'check' };
+    return { skillId, generatorId: gen.id, mode: 'scratchpad', difficulty: closestLevel(gen, CHECK_LEVEL), reason: 'check' };
   });
 }
 

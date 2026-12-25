@@ -1,5 +1,6 @@
 /** Phase 8a: Exponentialgleichungen, Gauß 3×3, Polynome mit Horner, Newton, Bisektion, mehrere Beträge, Mengenschreibweise. */
 import { parseLatex } from '@core/cas/adapter/latex-parser';
+import { again, askCore, tx } from '@core/learning/generator/ask';
 import { choiceCore, shuffle } from '@core/learning/generator/choice';
 import type { CellMistake, DifficultyLevel, TableCell, TaskCore } from '@core/learning/types';
 import * as Q from '@core/math/rational';
@@ -7,7 +8,7 @@ import { asLatex, type DomainSpec, type Rational } from '@core/math/types';
 import { eqBug, eqGen, eqSkill } from '../ids';
 import { EQ_STRATEGY } from '../rules';
 import { hornerDivide } from '../rules/advanced';
-import { ALL, coef, ISOLATED, nonZero, signed, type Spec, X } from './common';
+import { ALL, coef, ISOLATED, nonZero, par, plus, signed, type Spec, X } from './common';
 
 const P = parseLatex;
 const m = (s: string) => `\\(${s}\\)`;
@@ -35,31 +36,28 @@ export const expEquationGen: Spec = {
   provokes: [eqBug('ln-one-summand')],
   strategy: EQ_STRATEGY.exponential,
   makeCore(rng, d, mode): TaskCore {
-    const kind = mode === 'bug-hunt' ? 'ln' : d <= 1 ? 'same' : d === 2 ? rng.pick(['same', 'ln'] as const) : d === 3 ? rng.pick(['ln', 'other-base', 'same-shift'] as const) : d === 4 ? rng.pick(['subst', 'ln', 'same-shift'] as const) : rng.pick(['subst', 'two-bases'] as const);
+    const kind = mode === 'bug-hunt' ? 'ln' : d <= 1 ? 'same' : d === 2 ? 'same-shift' : d === 3 ? rng.pick(['ln', 'ln', 'other-base'] as const) : d === 4 ? 'subst' : 'two-bases';
     let latex: string;
     if (kind === 'same') {
-      const [b, k] = rng.pick([[2, 5], [2, 3], [3, 4], [3, 2], [5, 2], [2, 4], [10, 3]] as const);
-      const s = rng.int(-2, 2);
-      latex = `${b}^{${s === 0 ? 'x' : `x${signed(s)}`}}=${b ** k}`;
+      const [b, k] = rng.pick([[2, 5], [2, 3], [3, 4], [3, 2], [5, 2], [2, 4], [10, 3], [4, 3], [6, 2]] as const);
+      latex = `${b}^{x${plus(rng.int(-3, 3))}}=${b ** k}`;
     } else if (kind === 'same-shift') {
-      const [b, k] = rng.pick([[2, 3], [2, 4], [3, 2], [5, 2]] as const);
-      const a = rng.int(2, 5);
-      const c = rng.int(-5, 5);
-      latex = `${a}\\cdot ${b}^{x}${c === 0 ? '' : signed(c)}=${a * b ** k + c}`;
+      const [b, k] = rng.pick([[2, 3], [2, 4], [3, 2], [5, 2], [2, 5], [3, 3], [10, 2]] as const);
+      const [a, c] = [rng.int(2, 5), nonZero(rng, -6, 6)];
+      latex = `${a}\\cdot ${b}^{x}${signed(c)}=${a * b ** k + c}`;
     } else if (kind === 'ln') {
-      const a = rng.int(2, 4);
-      const k = rng.int(1, 3);
-      const c = rng.pick([2, 3, 4, 5, 7]);
-      latex = `${a}e^{${coef(k)}}=${a * c}`;
+      const [a, k, c] = [rng.int(2, 5), rng.int(1, 4), rng.pick([2, 3, 4, 5, 6, 7, 10])];
+      latex = rng.chance(0.4) ? `${a}e^{${coef(k)}}${signed(a)}=${a * (c + 1)}` : `${a}e^{${coef(k)}}=${a * c}`;
     } else if (kind === 'other-base') {
-      const [b, c] = rng.pick([[2, 5], [2, 3], [3, 2], [10, 2], [5, 3]] as const);
+      const [b, c] = rng.pick([[2, 5], [2, 3], [3, 2], [10, 2], [5, 3], [2, 7], [3, 5], [10, 7], [4, 3], [5, 2]] as const);
       latex = `${b}^{x}=${c}`;
     } else if (kind === 'subst') {
-      const [u1, u2] = rng.pick([[1, 2], [1, 3], [2, 3], [1, 4], [2, 5]] as const);
+      const u1 = rng.int(1, 5);
+      const u2 = u1 + rng.int(1, 4);
       latex = `e^{2x}${signed(-(u1 + u2))}e^{x}${signed(u1 * u2)}=0`;
     } else {
-      const [b1, b2] = rng.pick([[2, 3], [3, 2], [2, 5], [5, 2]] as const);
-      latex = `${b1}^{x}=${b2}^{x+1}`;
+      const [b1, b2] = rng.pick([[2, 3], [3, 2], [2, 5], [5, 2], [3, 5], [5, 3], [2, 7], [3, 7], [7, 2], [10, 3]] as const);
+      latex = `${b1}^{x}=${b2}^{x${signed(rng.pick([1, 2, -1]))}}`;
     }
     return {
       start: P(latex),
@@ -68,6 +66,22 @@ export const expEquationGen: Spec = {
       domain: X,
       askSolutionSet: true,
     };
+  },
+  asks: {
+    5: again((rng) => {
+      const [b, k] = rng.pick([[2, 3], [2, 4], [2, 5], [2, 6], [3, 2], [3, 3], [3, 4], [5, 2], [5, 3], [10, 3]] as const);
+      const [x, s] = [nonZero(rng, -4, 4), nonZero(rng, -5, 5)];
+      const a = Q.rat(k - s, x);
+      if (a.den !== 1 || a.num === 0) return null;
+      const v = a.num;
+      return askCore({
+        instruction: `Die Gleichung ${tx(`${b}^{a\\cdot x${signed(s)}}=${b ** k}`)} hat die Lösung ${tx(`x=${x}`)}. Wie groß ist ${tx('a')}?`,
+        find: [{ name: 'a', value: v, wrong: [[k, 'Das ist der ganze Exponent. Da steckt noch mehr drin als a.'], [k - s, `Teile noch durch ${x}.`], [Q.rat(k + s, x), 'Beim Umstellen ist ein Vorzeichen verrutscht.', eqBug('move-without-sign')]] }],
+        check: `${b}^{a\\cdot ${par(x)}${signed(s)}}=${b ** k}`,
+        hints: [`Schreib rechts auch als Potenz von ${b}.`, `${tx(`${b ** k}=${b}^{${k}}`)}, also ${tx(`a\\cdot ${par(x)}${signed(s)}=${k}`)}.`],
+        solution: `${tx(`a\\cdot ${par(x)}=${k - s}`)}, also ${tx(`a=${v}`)}.`,
+      });
+    }),
   },
 };
 
@@ -99,21 +113,61 @@ export const gaussGen: Spec = {
   difficulties: ALL,
   provokes: [eqBug('gauss-rhs-forgotten')],
   strategy: EQ_STRATEGY.gauss,
-  makeCore(rng, d): TaskCore {
+  makeCore(rng, level, mode): TaskCore {
+    const d = mode === 'bug-hunt' ? Math.max(2, level) : level;
     for (;;) {
       const sol = [nonZero(rng, -3, 3), rng.int(-3, 3), nonZero(rng, -3, 3)];
-      const r = d <= 2 ? 2 : 3;
-      const A = [0, 1, 2].map((i) => [0, 1, 2].map(() => (d <= 1 && i === 0 ? 1 : rng.int(-r, r))));
+      const r = d <= 3 ? 2 : 3;
+      const A = [0, 1, 2].map((i) => [0, 1, 2].map(() => (d <= 2 && i === 0 ? 1 : rng.int(-r, r))));
+      // Stufe 1: schon in Stufenform, nur noch rückwärts einsetzen
+      if (d <= 1) {
+        A[1] = [0, rng.int(1, 3), nonZero(rng, -3, 3)];
+        A[2] = [0, 0, rng.int(2, 4)];
+      }
+      // Stufe 2: in den unteren Zeilen fehlt je eine Unbekannte
+      if (d === 2) {
+        A[1]![rng.int(0, 2)] = 0;
+        A[2]![rng.int(0, 2)] = 0;
+      }
       if (A[0]![0] === 0 || det3(A) === 0) continue;
-      if (d <= 2 && A.some((row) => row.filter((x) => x !== 0).length < 2)) continue;
+      const zeros = A.flat().filter((x) => x === 0).length;
+      if (d >= 2 && A.some((row) => row.filter((x) => x !== 0).length < 2)) continue;
+      if (d >= 3 && zeros > (d >= 4 ? 1 : 3)) continue;
       const c = A.map((row) => row.reduce((s, a, j) => s + a * sol[j]!, 0));
       return {
         start: P(A.map((row, i) => rowLatex(row, c[i]!)).join('\\land ')),
-        instruction: 'Löse das Gleichungssystem mit dem Gauß-Verfahren: erst Stufenform, dann rückwärts einsetzen (jede Zeile ist das ganze System).',
+        instruction: d <= 1 ? 'Das System steht schon in Stufenform. Setz von unten nach oben ein (jede Zeile ist das ganze System).' : 'Löse das Gleichungssystem mit dem Gauß-Verfahren: erst Stufenform, dann rückwärts einsetzen (jede Zeile ist das ganze System).',
         targetForms: ISOLATED,
         domain: XYZ,
       };
     }
+  },
+  asks: {
+    5: again((rng) => {
+      // Zwei Zeilen, in denen ein Parameter das y verschwinden lässt oder nicht
+      const [k, p, q, u] = [rng.int(2, 4), nonZero(rng, -4, 4), nonZero(rng, -4, 4), rng.int(1, 6)];
+      const [z, y] = [nonZero(rng, -3, 3), nonZero(rng, -3, 3)];
+      if (rng.chance(0.5)) {
+        // Vielfaches: dritte Zeile a·z = c mit a = t − k·q
+        const sum = `y${signed(p)}z`.replace(/([+-])1z/, '$1z');
+        return askCore({
+          instruction: `Nach dem ersten Schritt bleiben die Zeilen ${tx(`${sum}=${u}`)} und ${tx(`${k}y+a\\cdot z=${k * u + rng.pick([-3, -1, 2, 5])}`)}. Für welche Zahl ${tx('a')} hat das System keine Lösung?`,
+          find: [{ name: 'a', value: k * p, wrong: [[p, `Die zweite Zeile ist beim y das ${k}-Fache. Das muss auch beim z so sein.`], [-k * p, 'Das Vorzeichen: Beim Abziehen müssen y und z beide wegfallen.']] }],
+          hints: [`Zieh das ${k}-Fache der ersten Zeile von der zweiten ab.`, `Vor z bleibt ${tx(`a-${k}\\cdot ${par(p)}`)}. Wann wird das 0?`],
+          solution: `Für ${tx(`a=${k}\\cdot ${par(p)}=${k * p}`)} bleibt links 0, rechts aber nicht. Das ist ein Widerspruch.`,
+        });
+      }
+      const c = q * y + p * z;
+      return askCore({
+        instruction: `Zwei Zeilen eines Systems lauten ${tx(`${k}z=${k * z}`)} und ${tx(`a\\cdot y${signed(p)}z=${c}`.replace(/([+-])1z/, '$1z'))}. Bekannt ist ${tx(`y=${y}`)}. Wie groß sind ${tx('z')} und ${tx('a')}?`,
+        find: [
+          { name: 'z', value: z, wrong: [[k * z, `Teile noch durch ${k}.`]] },
+          { name: 'a', value: q, wrong: [[q * y, `Das ist a · y. Teile noch durch ${y}.`]] },
+        ],
+        hints: ['Fang mit der Zeile an, in der nur eine Unbekannte steht.', `${tx(`z=${z}`)} einsetzen: ${tx(`a\\cdot ${par(y)}${signed(p * z)}=${c}`)}.`],
+        solution: `${tx(`z=${z}`)}. Dann ist ${tx(`a\\cdot ${par(y)}=${c - p * z}`)}, also ${tx(`a=${q}`)}.`,
+      });
+    }),
   },
 };
 
@@ -123,16 +177,35 @@ export const gaussSpecialGen: Spec = {
   title: 'Sonderfälle (keine/unendlich viele Lösungen)',
   skills: [eqSkill('gauss')],
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4],
+  difficulties: [2, 4],
   provokes: [eqBug('null-row-empty')],
   strategy: EQ_STRATEGY.gauss,
-  makeCore(rng): TaskCore {
+  makeCore(rng, d): TaskCore {
     const kind = rng.pick(['none', 'many', 'one'] as const);
+    if (d >= 4) {
+      // Letzte Zeile mit Parameter: (a − p)·z = q für einen bestimmten Wert von a
+      const [p, q] = [rng.int(-5, 5), nonZero(rng, -6, 6)];
+      const at = kind === 'one' ? p + nonZero(rng, -3, 3) : p;
+      const rhs = kind === 'many' ? `a${p === 0 ? '' : signed(-p)}` : String(q);
+      const row = `\\left(a${p === 0 ? '+0' : signed(-p)}\\right)\\cdot z=${rhs}`.replace('\\left(a+0\\right)', 'a');
+      const left = at - p;
+      const why = `Für a = ${at} steht dort ${m(`${left === 0 ? '0' : `${left}z`}=${kind === 'many' ? 0 : q}`)}.`;
+      return choiceCore({
+        instruction: `Die letzte Zeile eines Systems in Stufenform lautet ${m(row)}.`,
+        question: `Wie viele Lösungen hat das System für ${m(`a=${at}`)}?`,
+        options: shuffle(rng, [
+          { text: 'Genau eine Lösung', correct: kind === 'one', feedback: kind === 'one' ? `Richtig: ${why} Damit ist z festgelegt.` : `${why} Damit ist z nicht festgelegt.` },
+          { text: 'Keine Lösung', correct: kind === 'none', feedback: kind === 'none' ? `Richtig: ${why} Das ist nie wahr.` : `${why} Das ist kein Widerspruch.`, ...(kind === 'many' ? { bug: eqBug('null-row-empty') } : {}) },
+          { text: 'Unendlich viele Lösungen', correct: kind === 'many', feedback: kind === 'many' ? `Richtig: ${why} Das ist immer wahr, z ist frei.` : kind === 'none' ? `${why} Das ist nie wahr, also gibt es gar keine Lösung.` : `${why} Damit ist z festgelegt.` },
+        ]),
+        explanation: 'Setz den Wert für a ein und schau auf die Zeile: Zahl mal z = Zahl → eine Lösung, 0 = Zahl → keine, 0 = 0 → unendlich viele.',
+      });
+    }
     const a = nonZero(rng, -3, 3);
     const b = nonZero(rng, -3, 3);
     const c = rng.int(-6, 6);
     const last = kind === 'none' ? `0=${nonZero(rng, -5, 5)}` : kind === 'many' ? '0=0' : `${coef(nonZero(rng, 2, 4), 'z')}=${2 * c}`;
-    const sys = `x${signed(a)}y${signed(b)}z=${c}\\\\ \\phantom{x}${coef(nonZero(rng, 1, 3), 'y')}${signed(nonZero(rng, -3, 3))}z=${rng.int(-6, 6)}\\\\ ${last}`;
+    const sys = `x${signed(a)}y${signed(b)}z=${c}\\\\ \\phantom{x}${coef(nonZero(rng, 1, 3), 'y')}${signed(nonZero(rng, -3, 3))}z=${rng.int(-6, 6)}\\\\ ${last}`.replace(/([+-])1(?=[yz])/g, '$1');
     const options = [
       { text: 'Genau eine Lösung', correct: kind === 'one', feedback: kind === 'one' ? 'Richtig: Die Stufenform ist vollständig; z, y, x folgen eindeutig.' : 'Dafür müsste die letzte Zeile noch eine Variable enthalten.' },
       { text: 'Keine Lösung', correct: kind === 'none', feedback: kind === 'none' ? 'Richtig: 0 = c mit c ≠ 0 ist ein Widerspruch.' : kind === 'many' ? '0 = 0 ist immer wahr – das ist kein Widerspruch.' : 'Es gibt keinen Widerspruch im System.', ...(kind === 'many' ? { bug: eqBug('null-row-empty') } : {}) },
@@ -183,13 +256,16 @@ export const polynomialGen: Spec = {
   strategy: EQ_STRATEGY.polynomial,
   makeCore(rng, d): TaskCore {
     for (;;) {
-      const pool = d <= 2 ? [-2, -1, 1, 2, 3] : [-3, -2, -1, 1, 2, 3, 4];
-      const roots = shuffle(rng, pool).slice(0, d >= 5 && rng.chance(0.5) ? 4 : 3);
-      const cs = expand(roots);
-      if (cs.some((c) => Math.abs(c) > 40)) continue;
+      const pool = d <= 2 ? [-3, -2, -1, 1, 2, 3] : [-4, -3, -2, -1, 1, 2, 3, 4, 5];
+      const three = shuffle(rng, pool);
+      const lead = d === 4 ? rng.pick([2, 3, -1, -2]) : 1;
+      // Stufe 1: eine Nullstelle ist 0, x lässt sich ausklammern. Stufe 4: Zahl vor x³. Stufe 5: Grad 4
+      const roots = d <= 1 ? [0, ...shuffle(rng, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]).slice(0, 2)] : d >= 5 ? shuffle(rng, [-3, -2, -1, 1, 2, 3, 4]).slice(0, 4) : three.slice(0, 3);
+      const cs = expand(roots).map((c) => c * lead);
+      if (cs.some((c) => Math.abs(c) > 60)) continue;
       return {
         start: P(`${polyLatex(cs)}=0`),
-        instruction: 'Löse die Gleichung: Nullstelle raten (Teiler des Absolutglieds), mit Horner abspalten, Rest lösen.',
+        instruction: d <= 1 ? 'Löse die Gleichung: Eine Nullstelle siehst du sofort, dann bleibt eine quadratische Gleichung.' : 'Löse die Gleichung: Nullstelle raten (Teiler des Absolutglieds), mit Horner abspalten, Rest lösen.',
         targetForms: ISOLATED,
         domain: X,
         askSolutionSet: true,
@@ -209,16 +285,16 @@ export const hornerTableGen: Spec = {
   strategy: EQ_STRATEGY.polynomial,
   makeCore(rng, d): TaskCore {
     for (;;) {
-      // ab Stufe 3 oft ohne x²-Term (Wurzeln mit Summe 0): die 0 muss in die Kopfzeile
-      const zeroSq = d >= 3 && rng.chance(0.5);
-      const triple = zeroSq ? rng.pick([[1, 2, -3], [-1, -2, 3], [2, 1, -3], [-2, -1, 3], [1, 3, -4]] as const) : undefined;
-      const r = triple ? triple[0] : rng.pick(d <= 2 ? [1, -1, 2] : [1, -1, 2, -2, 3]);
-      const others = triple ? [triple[1], triple[2]] : [rng.int(-3, 3), rng.int(-3, 3)];
+      // Stufe 3 ohne x²-Term (Wurzeln mit Summe 0): die 0 muss in die Kopfzeile
+      const triple = d === 3 ? shuffle(rng, rng.pick([[1, 2, -3], [-1, -2, 3], [1, 3, -4], [-1, -3, 4], [1, 1, -2], [2, 2, -4], [1, 4, -5], [2, 3, -5]] as const)) : undefined;
+      const r = triple ? triple[0]! : rng.pick(d <= 1 ? [1, -1] : d === 2 ? [2, -2, 3, -3] : [1, -1, 2, -2]);
+      // Stufe 4: Grad 4
+      const others = triple ? [triple[1]!, triple[2]!] : Array.from({ length: d >= 4 ? 3 : 2 }, () => rng.int(-3, 3));
       const cs = expand([r, ...others]);
       const rat = cs.map((c) => Q.rat(c));
       const { q, rest } = hornerDivide(rat, Q.rat(r));
       if (!Q.isZero(rest)) continue;
-      if (cs.some((c) => Math.abs(c) > 30)) continue;
+      if (cs.some((c) => Math.abs(c) > 40) || (d <= 2 && cs.some((c) => c === 0))) continue;
       const desc = [...cs].reverse();
       const sums = [...[...q].reverse().map((x) => x.num), 0];
       const prods = sums.slice(0, -1).map((s) => s * r);
@@ -242,6 +318,26 @@ export const hornerTableGen: Spec = {
       };
     }
   },
+  asks: {
+    5: again((rng) => {
+      const [r, a, b] = [rng.pick([1, -1, 2, -2, 3]), nonZero(rng, -6, 6), nonZero(rng, -6, 6)];
+      const c = -(r ** 3 + a * r * r + b * r);
+      if (Math.abs(c) > 40 || c === 0) return null;
+      const which = rng.int(0, 2);
+      const [name, value] = which === 0 ? ['a', a] : which === 1 ? ['b', b] : ['c', c];
+      const poly = `x^3${which === 0 ? '+a\\cdot x^2' : `${signed(a)}x^2`}${which === 1 ? '+b\\cdot x' : `${signed(b)}x`}${which === 2 ? '+c' : signed(c)}`.replace(/([+-])1x/g, '$1x');
+      const at = `${par(r)}^3${which === 0 ? '+a' : signed(a)}\\cdot ${par(r)}^2${which === 1 ? '+b' : signed(b)}\\cdot ${par(r)}${which === 2 ? '+c' : signed(c)}`;
+      const known = (which === 0 ? 0 : a * r * r) + (which === 1 ? 0 : b * r) + (which === 2 ? 0 : c) + r ** 3;
+      const factor = which === 0 ? r * r : which === 1 ? r : 1;
+      return askCore({
+        instruction: `Für welche Zahl ${tx(name)} geht die Division von ${tx(poly)} durch ${tx(`x${signed(-r)}`)} ohne Rest auf?`,
+        find: [{ name, value, wrong: [[-value, 'Das Vorzeichen: Der Rest muss 0 werden, also kommt der bekannte Teil mit umgekehrtem Vorzeichen auf die andere Seite.']] }],
+        check: `${at}=0`,
+        hints: ['Der Rest ist der Wert des Polynoms an der Nullstelle des Teilers.', `Setz ${r} ein: ${tx(`${known}${factor === 1 ? '+' : factor === -1 ? '-' : signed(factor)}${name}=0`)}.`],
+        solution: `Aus ${tx(`${known}${factor === 1 ? '+' : factor === -1 ? '-' : signed(factor)}${name}=0`)} folgt ${tx(`${name}=${value}`)}.`,
+      });
+    }),
+  },
 };
 
 /** Rest ≠ 0 heißt: keine Nullstelle (Auswahl). */
@@ -250,22 +346,42 @@ export const hornerRestGen: Spec = {
   title: 'Rest der Polynomdivision',
   skills: [eqSkill('poly-division')],
   modes: ['scratchpad'],
-  difficulties: [2, 3, 4],
+  difficulties: [2, 4],
   provokes: [eqBug('remainder-ignored')],
   strategy: EQ_STRATEGY.polynomial,
-  makeCore(rng): TaskCore {
-    const roots = shuffle(rng, [-2, -1, 1, 3]).slice(0, 3);
+  makeCore(rng, d): TaskCore {
+    const roots = shuffle(rng, [-3, -2, -1, 1, 2, 3, 4]).slice(0, 3);
     const cs = expand(roots);
-    const tryR = rng.pick([2, -3, 4].filter((x) => !roots.includes(x)));
+    const isRoot = d <= 2 && rng.chance(0.3);
+    const tryR = isRoot ? roots[0]! : rng.pick([1, 2, -1, -2, -3, 4, 5].filter((x) => !roots.includes(x)));
     const { rest } = hornerDivide(cs.map((c) => Q.rat(c)), Q.rat(tryR));
+    const f = m(`p(x)=${polyLatex(cs)}`);
+    if (d >= 4) {
+      // Rest als Funktionswert nutzen, ohne das Schema noch einmal zu rechnen
+      const factor = (r: number) => m(`x${signed(-r)}`);
+      const other = roots.find((r) => !roots.includes(-r));
+      if (other === undefined) return hornerRestGen.makeCore(rng, d, 'scratchpad');
+      return choiceCore({
+        instruction: `Bei ${f} ist der Rest für r = ${other} gleich 0 und für r = ${tryR} gleich ${rest.num}.`,
+        question: 'Welcher Faktor steckt sicher in p(x)?',
+        options: shuffle(rng, [
+          { text: factor(other), correct: true, feedback: 'Richtig: Rest 0 heißt Nullstelle, und zu jeder Nullstelle r gehört der Faktor x − r.' },
+          { text: factor(-other), correct: false, feedback: `Zur Nullstelle ${m(String(other))} gehört ${factor(other)}. Achte auf das Vorzeichen.` },
+          ...(tryR === -other ? [] : [{ text: factor(tryR), correct: false, feedback: 'Dort ist der Rest nicht 0, also ist es keine Nullstelle.', bug: eqBug('remainder-ignored') }]),
+          { text: 'Keiner, dafür müsste man alle Nullstellen kennen.', correct: false, feedback: 'Eine einzige Nullstelle genügt für einen Faktor.' },
+        ]),
+        explanation: 'Ist der Rest bei r gleich 0, dann ist r eine Nullstelle und p(x) = (x − r) · q(x).',
+      });
+    }
+    const zero = rest.num === 0;
     return choiceCore({
-      instruction: `Für ${m(`p(x)=${polyLatex(cs)}`)} liefert das Horner-Schema mit r = ${tryR} den Rest ${rest.num}.`,
+      instruction: `Für ${f} liefert das Horner-Schema mit r = ${tryR} den Rest ${rest.num}.`,
       question: `Was folgt daraus für x = ${tryR}?`,
       options: shuffle(rng, [
-        { text: `${tryR} ist keine Nullstelle, denn p(${tryR}) = ${rest.num}.`, correct: true, feedback: 'Richtig: Der Rest beim Horner-Schema ist genau der Funktionswert p(r).' },
-        { text: `${tryR} ist eine Nullstelle; der Rest spielt keine Rolle.`, correct: false, feedback: 'Nur bei Rest 0 ist (x − r) ein Faktor. Der Rest ist p(r).', bug: eqBug('remainder-ignored') },
+        { text: `${tryR} ist ${zero ? 'eine' : 'keine'} Nullstelle, denn p(${tryR}) = ${rest.num}.`, correct: true, feedback: 'Richtig: Der Rest beim Horner-Schema ist genau der Funktionswert p(r).' },
+        { text: zero ? `${tryR} ist keine Nullstelle, denn es blieb nichts übrig.` : `${tryR} ist eine Nullstelle; der Rest spielt keine Rolle.`, correct: false, feedback: 'Nur bei Rest 0 ist (x − r) ein Faktor. Der Rest ist p(r).', bug: eqBug('remainder-ignored') },
         { text: `${-tryR} ist eine Nullstelle.`, correct: false, feedback: 'Aus dem Rest bei r folgt nichts über −r – dafür müsste man neu rechnen.' },
-        { text: `Das Polynom hat keine ganzzahligen Nullstellen.`, correct: false, feedback: 'Ein einzelner Fehlversuch sagt nichts über andere Teiler des Absolutglieds.' },
+        { text: zero ? 'Das Polynom hat sonst keine Nullstellen mehr.' : 'Das Polynom hat keine ganzzahligen Nullstellen.', correct: false, feedback: zero ? 'Nach dem Abspalten bleibt noch ein quadratischer Term, der weitere Nullstellen haben kann.' : 'Ein einzelner Fehlversuch sagt nichts über andere Teiler des Absolutglieds.' },
       ]),
       explanation: 'Horner liefert p(x) = (x − r) · q(x) + Rest, und der Rest ist p(r).',
     });
@@ -282,7 +398,7 @@ export const ineqRationalGen: Spec = {
   title: 'Bruchungleichung lösen',
   skills: [eqSkill('ineq-rational')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
-  difficulties: ALL,
+  difficulties: [1, 2, 3, 4, 5],
   provokes: [eqBug('ineq-rational-no-cases')],
   strategy: EQ_STRATEGY.rationalIneq,
   makeCore(rng, d, mode): TaskCore {
@@ -297,9 +413,12 @@ export const ineqRationalGen: Spec = {
       a = 0;
       n = p + nonZero(rng, -4, 4);
     } else {
-      a = d <= 1 ? 1 : nonZero(rng, -3, 3);
+      a = d <= 1 ? 1 : d === 3 ? rng.int(1, 3) : nonZero(rng, -3, 3);
       n = rng.int(-5, 5);
     }
+    // Stufe 4: das x² bzw. x wird beim Zusammenfassen negativ, das Zeichen dreht sich
+    if (d === 3 && a <= k) return ineqRationalGen.makeCore(rng, d, mode);
+    if (d >= 4 && a >= k) return ineqRationalGen.makeCore(rng, d, mode);
     if (n === p || a === k) return ineqRationalGen.makeCore(rng, d, mode);
     const b = -(a - k) * n - k * p; // (a − k)x + b + kp hat die Nullstelle n
     const top = a === 0 ? String(b) : `${coef(a)}${b === 0 ? '' : signed(b)}`;
@@ -312,6 +431,24 @@ export const ineqRationalGen: Spec = {
       askSolutionSet: true,
     };
   },
+  asks: {
+    5: again((rng) => {
+      // Die Lösungsmenge steht da: Welcher Rand gehört zum Zähler, welcher zum Nenner?
+      const [n, p] = [nonZero(rng, -7, 7), nonZero(rng, -7, 7)];
+      if (n === p) return null;
+      const [lo, hi] = [Math.min(n, p), Math.max(n, p)];
+      const set = iv(String(lo), String(hi), lo === n, hi === n);
+      return askCore({
+        instruction: `Die Ungleichung ${tx('\\frac{x+a}{x+b}\\le 0')} hat die Lösungsmenge ${tx(`L=${set}`)}. Wie groß sind ${tx('a')} und ${tx('b')}?`,
+        find: [
+          { name: 'a', value: -n, wrong: [[n, 'Der Zähler muss dort 0 werden. Setz den Rand für x ein.'], [-p, 'Dieser Rand gehört nicht zur Lösung. Dort wird der Nenner 0.', eqBug('ineq-rational-no-cases')]] },
+          { name: 'b', value: -p, wrong: [[p, 'Der Nenner muss dort 0 werden. Setz den Rand für x ein.'], [-n, 'Dieser Rand gehört zur Lösung. Dort wird der Zähler 0.', eqBug('ineq-rational-no-cases')]] },
+        ],
+        hints: ['An einem Rand ist der Zähler 0, am anderen der Nenner. Durch 0 darf man nicht teilen, dieser Rand gehört also nie dazu.', `${n} gehört dazu: Dort ist der Zähler 0. ${p} gehört nicht dazu: Dort ist der Nenner 0.`],
+        solution: `Zähler: ${tx(`${n}+a=0`)}, also ${tx(`a=${-n}`)}. Nenner: ${tx(`${p}+b=0`)}, also ${tx(`b=${-p}`)}.`,
+      });
+    }),
+  },
 };
 
 /** Vorzeichentabelle: +1 oder −1 für Zähler, Nenner und Bruch in jedem Bereich. */
@@ -320,7 +457,7 @@ export const ineqSignTableGen: Spec = {
   title: 'Vorzeichentabelle ausfüllen',
   skills: [eqSkill('ineq-rational')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 3],
   provokes: [],
   strategy: EQ_STRATEGY.rationalIneq,
   makeCore(rng, d): TaskCore {
@@ -328,7 +465,7 @@ export const ineqSignTableGen: Spec = {
     const hi = lo + rng.int(1, 5);
     const zeroFirst = rng.chance(0.5);
     const [n, p] = zeroFirst ? [lo, hi] : [hi, lo];
-    const s = d >= 3 && rng.chance(0.5) ? -1 : 1;
+    const s = d >= 3 ? -1 : 1;
     const top = s > 0 ? `x${n === 0 ? '' : signed(-n)}` : n === 0 ? '-x' : `${n}-x`;
     const bottom = p === 0 ? 'x' : `x${signed(-p)}`;
     const probe = [lo - 1, (lo + hi) / 2, hi + 1];
@@ -362,66 +499,74 @@ export const ineqRationalChoiceGen: Spec = {
   title: 'Bruchungleichung: Falle erkennen',
   skills: [eqSkill('ineq-rational')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [2, 4],
   provokes: [eqBug('ineq-rational-no-cases')],
   strategy: EQ_STRATEGY.rationalIneq,
-  makeCore(rng): TaskCore {
+  makeCore(rng, d): TaskCore {
+    // Stufe 4: die Lücke liegt nicht bei 0
+    const p = d >= 4 ? nonZero(rng, -4, 4) : 0;
     const c = rng.int(1, 6);
     const k = rng.int(1, 5);
     const less = rng.chance(0.5);
-    const b = Q.rat(c, k);
-    const lim = b.den === 1 ? String(b.num) : `\\frac{${b.num}}{${b.den}}`;
-    const right = less ? `x<0\\ \\text{oder}\\ x>${lim}` : `0<x<${lim}`;
+    const b = Q.add(Q.rat(c, k), Q.rat(p));
+    const lim = b.den === 1 ? String(b.num) : `${b.num < 0 ? '-' : ''}\\frac{${Math.abs(b.num)}}{${b.den}}`;
+    const den = p === 0 ? 'x' : `x${signed(-p)}`;
+    const outside = `x<${p}\\ \\text{oder}\\ x>${lim}`;
+    const inside = `${p}<x<${lim}`;
+    const [right, other] = less ? [outside, inside] : [inside, outside];
     const wrong = less ? `x>${lim}` : `x<${lim}`;
-    const other = less ? `0<x<${lim}` : `x<0\\ \\text{oder}\\ x>${lim}`;
+    const far = 2 * c + p;
     return choiceCore({
-      instruction: `Löse ${m(`\\frac{${c}}{x}${less ? '<' : '>'}${k}`)}.`,
+      instruction: `Löse ${m(`\\frac{${c}}{${den}}${less ? '<' : '>'}${k}`)}.`,
       question: 'Welche Lösung stimmt?',
       options: shuffle(rng, [
-        { text: m(right), correct: true, feedback: less ? 'Richtig: Für negative x ist der Bruch negativ und damit immer kleiner.' : 'Richtig: Für negative x ist der Bruch negativ, die fallen alle weg.' },
-        { text: m(wrong), correct: false, feedback: less ? 'Teste x = −1: Der Bruch ist negativ, also kleiner. Diese Lösungen fehlen, weil nur mal x gerechnet wurde.' : 'Teste x = −1: Der Bruch ist negativ, also nicht größer. Beim Malnehmen mit x muss man negative x getrennt ansehen.', bug: eqBug('ineq-rational-no-cases') },
-        { text: m(other), correct: false, feedback: `Teste ${m(`x=${2 * c}`)}: Dann ist der Bruch ${m('\\frac{1}{2}')}.` },
+        { text: m(right), correct: true, feedback: less ? `Richtig: Für ${m(`x<${p}`)} ist der Bruch negativ und damit immer kleiner.` : `Richtig: Für ${m(`x<${p}`)} ist der Bruch negativ, diese Zahlen fallen alle weg.` },
+        { text: m(wrong), correct: false, feedback: (less ? `Teste x = ${p - 1}: Der Bruch ist negativ, also kleiner. Diese Lösungen fehlen, weil nur mal ${den} gerechnet wurde.` : `Teste x = ${p - 1}: Der Bruch ist negativ, also nicht größer. Beim Malnehmen mit dem Nenner musst du sein Vorzeichen getrennt ansehen.`), bug: eqBug('ineq-rational-no-cases') },
+        { text: m(other), correct: false, feedback: `Teste ${m(`x=${far}`)}: Dann ist der Bruch ${m('\\frac{1}{2}')}.` },
       ]),
-      explanation: 'x kann positiv oder negativ sein. Mal x dreht das Zeichen nur bei negativem x. Deshalb zwei Fälle ansehen oder alles auf eine Seite bringen und die Vorzeichen prüfen.',
+      explanation: 'Der Nenner kann positiv oder negativ sein. Malnehmen dreht das Zeichen nur bei negativem Nenner. Deshalb zwei Fälle ansehen oder alles auf eine Seite bringen und die Vorzeichen prüfen.',
     });
   },
 };
 
 /* ───────────── E17 Newton, E20 Bisektion ───────────── */
 
-const sq = (a: number): string => `x^{2}-${a}`;
-
 export const newtonGen: Spec = {
   id: eqGen('newton'),
   skills: [eqSkill('newton')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [2, 3, 4, 5],
   provokes: [],
   strategy: EQ_STRATEGY.polynomial,
   makeCore(rng, d): TaskCore {
-    const cubic = d >= 4 && rng.chance(0.5);
-    let f: string;
-    let fp: string;
+    // Stufe 2: x² − a, Stufe 3: x² + bx − c, Stufe 4: x³ + px − q
+    let cs: number[]; // aufsteigend
     let x0: number;
-    let x1: Rational;
-    let x2: Rational;
-    if (cubic) {
-      f = 'x^{3}-2x-5';
-      fp = '3x^{2}-2';
-      x0 = 2;
-      const F = (x: Rational) => Q.sub(Q.sub(Q.powInt(x, 3)!, Q.mul(Q.rat(2), x)), Q.rat(5));
-      const Fp = (x: Rational) => Q.sub(Q.mul(Q.rat(3), Q.powInt(x, 2)!), Q.rat(2));
-      x1 = Q.sub(Q.rat(x0), Q.div(F(Q.rat(x0)), Fp(Q.rat(x0)))!);
-      x2 = Q.sub(x1, Q.div(F(x1), Fp(x1))!);
-    } else {
-      const a = rng.pick(d <= 2 ? [2, 3, 5, 10] : [2, 3, 5, 6, 7, 8, 10, 11]);
-      f = sq(a);
-      fp = '2x';
+    if (d <= 2) {
+      const a = rng.pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]);
+      cs = [-a, 0, 1];
       x0 = Math.max(1, Math.round(Math.sqrt(a)));
-      const step = (x: Rational) => Q.sub(x, Q.div(Q.sub(Q.mul(x, x), Q.rat(a)), Q.mul(Q.rat(2), x))!);
-      x1 = step(Q.rat(x0));
-      x2 = step(x1);
+    } else {
+      const [p, q] = [nonZero(rng, -4, 5), rng.int(1, 19)];
+      cs = d === 3 ? [-q, p, 1] : [-q, p, 0, 1];
+      const f = (x: number) => cs.reduceRight((acc, c) => acc * x + c, 0);
+      // Startwert: die ganze Zahl direkt neben dem Vorzeichenwechsel, die näher dran ist
+      const lo = [0, 1, 2, 3, 4, 5].find((x) => f(x) < 0 && f(x + 1) > 0);
+      if (lo === undefined) return newtonGen.makeCore(rng, d, 'scratchpad');
+      x0 = Math.abs(f(lo)) < Math.abs(f(lo + 1)) ? lo : lo + 1;
+      if (x0 === 0) x0 = 1;
     }
+    const f = polyLatex(cs);
+    const fp = polyLatex(cs.slice(1).map((c, i) => c * (i + 1)));
+    const at = (poly: readonly number[], x: Rational) => poly.reduceRight((acc, c) => Q.add(Q.mul(acc, x), Q.rat(c)), Q.ZERO);
+    const step = (x: Rational): Rational | undefined => {
+      const slope = at(cs.slice(1).map((c, i) => c * (i + 1)), x);
+      return Q.isZero(slope) ? undefined : Q.sub(x, Q.div(at(cs, x), slope)!);
+    };
+    const x1 = step(Q.rat(x0));
+    const x2 = x1 && step(x1);
+    // Nur Aufgaben, bei denen der Bruch handlich bleibt und das Verfahren schnell trifft
+    if (!x1 || !x2 || x1.den > 40 || Q.eq(x1, Q.rat(x0)) || Math.abs(x1.num / x1.den - x0) > 1 || Math.abs(x2.num / x2.den - x1.num / x1.den) > 0.2) return newtonGen.makeCore(rng, d, 'scratchpad');
     const signErr = Q.add(Q.rat(x0), Q.sub(Q.rat(x0), x1));
     // Ableitung durch Funktion statt umgekehrt: Kehrwert des Schritts
     const flip = Q.div(Q.ONE, Q.sub(Q.rat(x0), x1));
@@ -436,10 +581,29 @@ export const newtonGen: Spec = {
         corner: asLatex('n'),
         colHeads: [asLatex('x_n')],
         rowHeads: [asLatex('1'), asLatex('2')],
-        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.', bug: eqBug('newton-sign') }, ...flipped] })], [cell(x2, { tolerance: 6e-4 })]],
-        hints: [`x₁ = x₀ − f(x₀) : f′(x₀). Zuerst f(${x0}) und f′(${x0}) ausrechnen.`, `x₁ = ${dec(x1).replace('{,}', ',')}; für x₂ dieselbe Formel mit x₁.`],
+        cells: [[cell(x1, { tolerance: 5e-5, mistakes: [{ value: signErr, text: 'Vorzeichen: x₁ = x₀ − f(x₀)/f′(x₀). Mit „+“ läuft man von der Nullstelle weg.', bug: eqBug('newton-sign') }, ...flipped] })], [cell(Q.rat(Math.round((x2.num / x2.den) * 1e4), 1e4), { tolerance: 6e-4 })]],
+        hints: [`x₁ = x₀ − f(x₀) : f′(x₀). Zuerst f(${x0}) und f′(${x0}) ausrechnen.`, `${m(`x_1=${dec(x1)}`)}. Für x₂ dieselbe Formel mit x₁.`],
       },
     };
+  },
+  asks: {
+    5: again((rng) => {
+      // f(x) = x² − a: aus Startwert und erstem Näherungswert zurück auf a
+      const a = rng.int(2, 60);
+      const x0 = Math.max(1, Math.round(Math.sqrt(a)) + rng.pick([0, 0, 1, -1]));
+      if (x0 * x0 === a) return null;
+      const x1 = Q.rat(x0 * x0 + a, 2 * x0);
+      const slope = 2 * x0;
+      return askCore({
+        instruction: `Das Newton-Verfahren für ${tx('f(x)=x^2-a')} liefert mit dem Startwert ${tx(`x_0=${x0}`)} als Nächstes ${tx(`x_1=${dec(x1).includes('frac') ? `\\frac{${x1.num}}{${x1.den}}` : dec(x1)}`)}. Welche Zahl ${tx('a')} steckt in f, und wie groß ist die Steigung ${tx("s=f'(x_0)")}?`,
+        find: [
+          { name: 's', value: slope, wrong: [[x0 * x0 - a, 'Das ist der Funktionswert, nicht die Ableitung.'], [x0, 'Die Ableitung von x² ist 2x.']] },
+          { name: 'a', value: a, wrong: [[2 * x0 * x0 - a, 'Vorzeichen: Newton zieht f(x₀) : f′(x₀) ab.', eqBug('newton-sign')], [x0 * x0, 'Dann wäre x₀ schon die Nullstelle und das Verfahren bliebe stehen.']] },
+        ],
+        hints: [`Setz in die Newton-Formel ein, was du kennst: ${tx('x_1=x_0-\\frac{f(x_0)}{s}')}.`, `Mit ${tx(`s=${slope}`)} steht dort ${tx(`${dec(x1).includes('frac') ? `\\frac{${x1.num}}{${x1.den}}` : dec(x1)}=${x0}-\\frac{${x0 * x0}-a}{${slope}}`)}.`],
+        solution: `${tx(`s=2\\cdot ${x0}=${slope}`)}. Aus der Formel folgt ${tx(`${x0 * x0}-a=${x0 * x0 - a}`)}, also ${tx(`a=${a}`)}.`,
+      });
+    }),
   },
 };
 
@@ -447,29 +611,36 @@ export const bisectionGen: Spec = {
   id: eqGen('bisection'),
   skills: [eqSkill('bisection')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [2, 4, 5],
   provokes: [],
   strategy: EQ_STRATEGY.polynomial,
-  makeCore(rng): TaskCore {
-    const a = rng.pick([2, 3, 5, 6, 7, 10, 11, 13]);
-    const lo = Math.floor(Math.sqrt(a));
-    const f = (x: Rational) => Q.sub(Q.mul(x, x), Q.rat(a));
+  makeCore(rng, d): TaskCore {
+    // Stufe 2: x² − a, Stufe 4: x³ + px − q
+    const cs = d <= 2 ? [-rng.pick([2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23, 24]), 0, 1] : [-rng.int(1, 15), rng.int(-3, 4), 0, 1];
+    const f = (x: Rational) => cs.reduceRight((acc, c) => Q.add(Q.mul(acc, x), Q.rat(c)), Q.ZERO);
+    const sign = (n: number) => Math.sign(f(Q.rat(n)).num);
+    const lo = [0, 1, 2, 3, 4].find((n) => sign(n) < 0 && sign(n + 1) > 0);
+    if (lo === undefined) return bisectionGen.makeCore(rng, d, 'scratchpad');
+    const latex = polyLatex(cs);
     let A = Q.rat(lo);
     let B = Q.rat(lo + 1);
     const rows: TableCell[][] = [];
     for (let k = 0; k < 2; k++) {
       const M = Q.div(Q.add(A, B), Q.rat(2))!;
       const fm = f(M);
+      if (Q.isZero(fm)) return bisectionGen.makeCore(rng, d, 'scratchpad'); // Nullstelle genau getroffen
       const left = fm.num > 0; // Nullstelle links von M
       const [nA, nB] = left ? [A, M] : [M, B];
       const wrong = left ? M : A;
-      rows.push([cell(M), cell(fm), cell(nA, { mistakes: [{ value: wrong, text: 'Behalte die Hälfte, an deren Rändern f verschiedene Vorzeichen hat.' }] }), cell(nB)]);
+      // Bei x³ entstehen lange Dezimalzahlen: zwei Stellen genügen für das Vorzeichen
+      const rounded = Q.rat(Math.round((fm.num / fm.den) * 100), 100);
+      rows.push([cell(M), d <= 2 ? cell(fm) : cell(rounded, { tolerance: 0.006 }), cell(nA, { mistakes: [{ value: wrong, text: 'Behalte die Hälfte, an deren Rändern f verschiedene Vorzeichen hat.' }] }), cell(nB)]);
       A = nA;
       B = nB;
     }
     return {
-      start: P(sq(a)),
-      instruction: `${m(`f(x)=${sq(a)}`)} hat im Intervall ${m(`[${lo};\\,${lo + 1}]`)} eine Nullstelle (Vorzeichenwechsel). Führe zwei Schritte des Bisektionsverfahrens aus.`,
+      start: P(latex),
+      instruction: `${m(`f(x)=${latex}`)} hat im Intervall ${m(`[${lo};\\,${lo + 1}]`)} eine Nullstelle (Vorzeichenwechsel). Führe zwei Schritte des Bisektionsverfahrens aus.${d <= 2 ? '' : ` ${m('f(m)')} genügt auf zwei Nachkommastellen.`}`,
       targetForms: [],
       domain: X,
       table: {
@@ -481,6 +652,19 @@ export const bisectionGen: Spec = {
       },
     };
   },
+  asks: {
+    5(rng) {
+      const [len, inv] = [rng.int(1, 6), rng.pick([10, 20, 50, 100, 200, 500, 1000])];
+      let n = 0;
+      while (len * inv > 2 ** n) n++;
+      return askCore({
+        instruction: `Das Startintervall ist ${len} lang. Bei jedem Schritt der Bisektion halbiert sich die Länge. Nach wie vielen Schritten ${tx('n')} ist das Intervall zum ersten Mal höchstens ${tx(`\\frac{1}{${inv}}`)} lang?`,
+        find: [{ name: 'n', value: n, wrong: [[n - 1, 'Da ist das Intervall noch ein bisschen zu lang.'], [n + 1, 'Einen Schritt früher reicht es schon.'], [len * inv, 'So oft müsste man in gleich große Stücke teilen. Beim Halbieren geht es viel schneller.']] }],
+        hints: ['Nach n Schritten ist die Länge durch 2 hoch n geteilt.', `Gesucht ist die kleinste Zweierpotenz mit ${tx(`2^n\\ge ${len * inv}`)}.`],
+        solution: `${tx(`2^{${n - 1}}=${2 ** (n - 1)}`)} ist zu klein, ${tx(`2^{${n}}=${2 ** n}`)} reicht. Also ${tx(`n=${n}`)}.`,
+      });
+    },
+  },
 };
 
 /* ───────────── E18 Mehrere Beträge ───────────── */
@@ -489,14 +673,14 @@ export const absMultipleGen: Spec = {
   id: eqGen('abs-multiple'),
   skills: [eqSkill('abs-multiple')],
   modes: ['scratchpad', 'bug-hunt', 'gap-fill'],
-  difficulties: [2, 3, 4, 5],
+  difficulties: [2, 4, 5],
   provokes: [eqBug('abs-no-cases')],
   strategy: EQ_STRATEGY.absMultiple,
   makeCore(rng, d): TaskCore {
     for (;;) {
       const p = rng.int(-4, 2);
       const q = p + rng.int(2, 5);
-      const diff = d >= 4 && rng.chance(0.5);
+      const diff = d >= 4;
       const ab = (s: number) => `\\left|x${signed(-s)}\\right|`.replace('x+0', 'x').replace('x-0', 'x');
       if (!diff) {
         const c = q - p + 2 * rng.int(1, 3);
@@ -506,6 +690,24 @@ export const absMultipleGen: Spec = {
       if ((c + p + q) % 2 !== 0) continue;
       return { start: P(`${ab(p)}-${ab(q)}=${c}`), instruction: 'Löse die Gleichung mit Fallunterscheidung an den Knickstellen.', targetForms: ISOLATED, domain: X, askSolutionSet: true };
     }
+  },
+  asks: {
+    5(rng) {
+      const p = rng.int(-6, 4);
+      const w = rng.int(2, 9);
+      const q = p + w;
+      const abs = (r: number) => (r === 0 ? '|x|' : `|x${signed(-r)}|`);
+      const sum = rng.chance(0.5);
+      return askCore({
+        instruction: `Für welche kleinste Zahl ${tx('c')} hat ${tx(`${abs(p)}+${abs(q)}=c`)} überhaupt eine Lösung${sum ? '' : `, und wie groß ist die linke Seite bei ${tx(`x=${q + 2}`)}`}?`,
+        find: [
+          { name: 'c', value: w, wrong: [[0, 'Beide Beträge können nicht gleichzeitig 0 sein.'], [Math.abs(p) + Math.abs(q), 'Das ist der Wert bei x = 0. Zwischen den Knickstellen ist er am kleinsten.']] },
+          ...(sum ? [] : [{ name: `x=${q + 2}`, value: w + 4, wrong: [[w, 'Außerhalb der Knickstellen wächst die Summe.', eqBug('abs-no-cases')]] as const }]),
+        ],
+        hints: ['Die beiden Beträge sind Abstände zu zwei festen Punkten auf dem Zahlenstrahl.', `Die Punkte sind ${p} und ${q}. Liegt x dazwischen, ergeben die Abstände zusammen genau die Strecke.`],
+        solution: `Die Punkte ${tx(String(p))} und ${tx(String(q))} liegen ${w} auseinander, also ${tx(`c=${w}`)}.${sum ? '' : ` Bei ${tx(`x=${q + 2}`)} sind es ${w + 2} und 2, zusammen ${w + 4}.`}`,
+      });
+    },
   },
 };
 
@@ -517,11 +719,11 @@ export const setNotationGen: Spec = {
   id: eqGen('set-notation'),
   skills: [eqSkill('set-notation')],
   modes: ['scratchpad'],
-  difficulties: ALL,
+  difficulties: [1, 2, 3, 4, 5],
   provokes: [eqBug('interval-bracket')],
   strategy: EQ_STRATEGY.linear,
   makeCore(rng, d): TaskCore {
-    const kind = d <= 2 ? rng.pick(['builder', 'ray'] as const) : rng.pick(['builder', 'abs', 'cap', 'cup'] as const);
+    const kind = d <= 1 ? 'ray' : d === 2 ? 'builder' : d === 3 ? 'abs' : rng.pick(['cap', 'cup'] as const);
     const bug = eqBug('interval-bracket');
     if (kind === 'ray') {
       const a = rng.int(-5, 5);
@@ -544,7 +746,7 @@ export const setNotationGen: Spec = {
       const a = rng.int(-4, 1);
       const b = a + rng.int(2, 6);
       const [lc, hc] = [rng.chance(0.5), rng.chance(0.5)];
-      const r = kind === 'abs' ? rng.int(1, 5) : 0;
+      const r = kind === 'abs' ? rng.int(1, 12) : 0;
       const text = kind === 'abs' ? `\\{x\\in\\mathbb{R}\\mid |x|${lc ? '\\le' : '<'} ${r}\\}` : `\\{x\\in\\mathbb{R}\\mid ${a}${lc ? '\\le' : '<'} x${hc ? '\\le' : '<'} ${b}\\}`;
       const [L, H, cl, ch] = kind === 'abs' ? [String(-r), String(r), lc, lc] : [String(a), String(b), lc, hc];
       return choiceCore({
@@ -575,6 +777,22 @@ export const setNotationGen: Spec = {
       ]),
       explanation: 'Schnitt ∩: in beiden Mengen. Vereinigung ∪: in mindestens einer. Ränder einzeln prüfen.',
     });
+  },
+  asks: {
+    5(rng) {
+      const [mid, r] = [nonZero(rng, -6, 6), rng.int(1, 9)];
+      const closed = rng.chance(0.5);
+      const [lo, hi] = [mid - r, mid + r];
+      return askCore({
+        instruction: `Das Intervall ${tx(iv(String(lo), String(hi), closed, closed))} soll als Menge ${tx(`\\{x\\in\\mathbb{R}\\mid |x-a|${closed ? '\\le' : '<'} r\\}`)} geschrieben werden. Wie groß sind ${tx('a')} und ${tx('r')}?`,
+        find: [
+          { name: 'a', value: mid, wrong: [[-mid, 'Im Betrag steht x minus a. Prüfe das Vorzeichen.'], [lo, 'a ist die Mitte des Intervalls, nicht der linke Rand.']] },
+          { name: 'r', value: r, wrong: [[2 * r, 'Das ist die ganze Länge. r ist der Abstand von der Mitte bis zum Rand.'], [hi, 'r ist ein Abstand, kein Rand.']] },
+        ],
+        hints: [`Der Betrag ${tx('|x-a|')} ist der Abstand zwischen x und a. Gesucht sind also Mitte und halbe Länge.`, `Die Mitte ist ${tx(`\\frac{${lo}${signed(hi)}}{2}`)}.`],
+        solution: `Mitte ${tx(`a=${mid}`)}, halbe Länge ${tx(`r=${r}`)}.`,
+      });
+    },
   },
 };
 

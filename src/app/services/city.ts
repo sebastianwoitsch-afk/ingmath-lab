@@ -2,7 +2,8 @@
 import { CREATURES, DISTRICTS, SITE, STAGE, STATIONS, bigStep, creatureById, districtById, examSkills, isStrict, riskOf, riskOption, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
-import type { DifficultyLevel, Exercise, ExerciseGenerator, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
+import { closestLevel } from '@core/learning/level';
+import type { Exercise, FSRSState, PlannedItem, TrainingMode } from '@core/learning/types';
 import type { Settings } from '@core/persistence/schema';
 import { registry } from '../registry';
 import { sheetForSkill } from './sheets';
@@ -61,6 +62,10 @@ export function couldSlip(e: Exercise, bug: string): boolean {
   return lines.some((l) => pattern.applicableTo.includes(l.kind) && pattern.mutate(l.ast).length > 0);
 }
 
+const ANY: readonly TrainingMode[] = ['scratchpad', 'target-challenge', 'gap-fill', 'bug-hunt', 'blitz'];
+/** Abnahme und Risiko: nur selbst gerechnete Aufgaben. */
+const STRICT: readonly TrainingMode[] = ['scratchpad', 'target-challenge'];
+
 export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, FSRSState>, now = Date.now()): CityWorld {
   const { skills, byId } = citySkills();
   return {
@@ -69,6 +74,7 @@ export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, F
     learning: (id) => isSkillLearning(id as SkillId, settings),
     daily: (id) => isDaily(id as SkillId, settings, states),
     state: (id) => states.get(id as SkillId),
+    offers: (id) => [...new Set(STRICT.flatMap((m) => generatorsFor(id as SkillId, settings, m).flatMap((g) => g.difficulties)))].sort((a, b) => a - b),
     labs: new Set(settings.labsTried).size,
     focus: examFocus(settings, now),
     lairs: (bug) => (lairMap().get(bug) ?? []).filter((id) => isDaily(id as SkillId, settings, states)),
@@ -78,22 +84,20 @@ export function cityWorld(settings: CitySettings, states: ReadonlyMap<SkillId, F
 export const projectTitles = (district: string): readonly string[] => (districtById(district) ?? DISTRICTS[0]!).projects;
 export const orderTitles = (district: string): readonly string[] => districtById(district)?.orders ?? DISTRICTS[0]!.orders;
 
-const nearest = (gen: ExerciseGenerator, want: number): DifficultyLevel => gen.difficulties.reduce<DifficultyLevel>((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a), gen.difficulties[0]!);
-
 /** Eine Aufgabe möglichst genau auf dieser Stufe; der erste angebotene Modus gewinnt. */
 export function planAtLevel(skillId: SkillId, level: number, modes: readonly TrainingMode[], settings: CitySettings, rand: () => number = Math.random): PlannedItem | undefined {
   for (const mode of modes) {
     const gens = generatorsFor(skillId, settings, mode);
     if (!gens.length) continue;
-    const best = Math.min(...gens.map((g) => Math.abs(nearest(g, level) - level)));
-    const fit = gens.filter((g) => Math.abs(nearest(g, level) - level) === best);
+    const best = Math.min(...gens.map((g) => Math.abs(closestLevel(g, level) - level)));
+    const fit = gens.filter((g) => Math.abs(closestLevel(g, level) - level) === best);
     const gen = fit[Math.floor(rand() * fit.length)]!;
-    return { skillId, generatorId: gen.id, mode, difficulty: nearest(gen, level), reason: 'practice' };
+    return { skillId, generatorId: gen.id, mode, difficulty: closestLevel(gen, level), reason: 'practice' };
   }
   return undefined;
 }
 
-const ANY: readonly TrainingMode[] = ['scratchpad', 'target-challenge', 'gap-fill', 'bug-hunt', 'blitz'];
+
 const ROUND: readonly (readonly TrainingMode[])[] = [ANY, ['target-challenge', ...ANY], ANY];
 /** Wenig Zeit: erst die kurzen Aufgabenarten. */
 const QUICK: readonly TrainingMode[] = ['blitz', 'bug-hunt', ...ANY];
@@ -108,6 +112,13 @@ export function exerciseForItem(item: PlannedItem): Exercise {
   // Nicht jede Zufallsaufgabe enthält die Falle, und manche Fehler passen in keinen kurzen Bug-Hunt
   for (let i = 0; i < (item.mode === 'bug-hunt' ? 5 : 40) && !couldSlip(e, bug); i++) e = exerciseFromPlan(item);
   if (item.mode === 'bug-hunt' && !couldSlip(e, bug) && registry.generator(item.generatorId)?.modes.includes('scratchpad')) return exerciseForItem({ ...item, mode: 'scratchpad' });
+  // Manche Fehler lauern nur auf bestimmten Stufen: dann die nächstgelegene Stufe nehmen, auf der es klappt
+  const others = couldSlip(e, bug) ? [] : [...(registry.generator(item.generatorId)?.difficulties ?? [])].filter((d) => d !== item.difficulty).sort((a, b) => Math.abs(a - item.difficulty) - Math.abs(b - item.difficulty));
+  for (const difficulty of others)
+    for (let i = 0; i < 10; i++) {
+      const other = exerciseFromPlan({ ...item, difficulty });
+      if (couldSlip(other, bug)) return other;
+    }
   return e;
 }
 
@@ -117,8 +128,8 @@ export function huntItems(bug: string, skillId: SkillId, level: number, count: n
   const trap = registry.trapFor(id);
   const skills = [skillId, ...((world.lairs?.(bug) ?? []) as readonly SkillId[]).filter((s) => s !== skillId)];
   const of = (mode: TrainingMode): PlannedItem[] =>
-    skills.flatMap((s) => generatorsFor(s, settings, mode).filter((g) => g.provokes.includes(id)).map((g): PlannedItem => ({ skillId: s, generatorId: g.id, mode, difficulty: nearest(g, level), reason: 'bug-focus', focusBug: id })));
-  const traps: PlannedItem[] = trap ? [{ skillId, generatorId: trap.id, mode: 'scratchpad', difficulty: nearest(trap, level), reason: 'bug-focus', focusBug: id }] : [];
+    skills.flatMap((s) => generatorsFor(s, settings, mode).filter((g) => g.provokes.includes(id)).map((g): PlannedItem => ({ skillId: s, generatorId: g.id, mode, difficulty: closestLevel(g, level), reason: 'bug-focus', focusBug: id })));
+  const traps: PlannedItem[] = trap ? [{ skillId, generatorId: trap.id, mode: 'scratchpad', difficulty: closestLevel(trap, level), reason: 'bug-focus', focusBug: id }] : [];
   const lists = [of('scratchpad'), of('bug-hunt'), traps].filter((l) => l.length);
   if (!lists.length) return [];
   return Array.from({ length: count }, (_, i) => {
@@ -164,7 +175,6 @@ export function jobItems(job: CityJob, city: CityState, world: CityWorld, settin
   const skillId = job.kind === 'small' ? job.skillId : order?.stages[job.stage]?.skillId;
   if (!skillId) return [];
   const strict = isStrict(city, job);
-  const strictModes = ANY.slice(0, 2);
   const risk = order && strict ? riskOf(order) : 0;
   if (order && risk) {
     const o = riskOption(city, world, targetOf(order), risk, Date.now());
@@ -172,10 +182,10 @@ export function jobItems(job: CityJob, city: CityState, world: CityWorld, settin
     const near = world.skills.filter((s) => s.id !== skillId && world.daily(s.id) && (s.prerequisites.includes(skillId) || world.skill(skillId)!.prerequisites.includes(s.id) || s.lane === world.skill(skillId)!.lane)).map((s) => s.id);
     const mix = o.mixed && near.length ? rng.shuffle(near) : [];
     const skills = [skillId, mix[0] ?? skillId, mix[1] ?? mix[0] ?? skillId];
-    return compact(skills.map((id) => planAtLevel(id, o.level, strictModes, settings, rand))).slice(order.attempt!.log.length);
+    return compact(skills.map((id) => planAtLevel(id, o.level, STRICT, settings, rand))).slice(order.attempt!.log.length);
   }
   const quick = job.kind === 'small' && job.quick;
-  return compact(ROUND.slice(0, STAGE.tasks).map((modes) => planAtLevel(skillId, levelOf(skillId), strict ? strictModes : quick ? QUICK : modes, settings, rand)));
+  return compact(ROUND.slice(0, STAGE.tasks).map((modes) => planAtLevel(skillId, levelOf(skillId), strict ? STRICT : quick ? QUICK : modes, settings, rand)));
 }
 
 /** Kopfzeile einer Etappe. */

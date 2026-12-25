@@ -98,7 +98,9 @@ describe('Generatoren', () => {
         for (const difficulty of [1, 3, 5] as const) {
           const ex = g.generate({ rng: createRng(7 + difficulty), mode, difficulty, policy: functionsModule.numberPolicy(difficulty) });
           expect(ex.generatorId).toBe(g.id);
-          if (['fn.match-graph', 'fn.mirror-graph', 'fn.transform-params', 'fn.restrict-domain'].includes(g.id)) {
+          // Rückwärtsaufgaben („fehlender Wert") kommen ohne Bild aus
+          const ask = 'table' in ex && !!ex.table?.solution;
+          if (!ask && ['fn.match-graph', 'fn.mirror-graph', 'fn.transform-params', 'fn.restrict-domain'].includes(g.id)) {
             const plotted = 'plot' in ex && !!ex.plot;
             const optionPlots = 'choice' in ex && !!ex.choice?.options.some((o) => o.plot);
             expect(plotted || optionPlots, g.id).toBe(true);
@@ -113,7 +115,8 @@ describe('Generatoren', () => {
         const ex = g.generate({ rng: createRng(11 + difficulty), mode: 'scratchpad', difficulty, policy: functionsModule.numberPolicy(difficulty) });
         const ref = 'reference' in ex ? ex.reference.map((r) => String(r.term.latex)) : [];
         expect(new Set(ref).size, `${g.id}: ${ref.join(' | ')}`).toBe(ref.length);
-        expect(ref.length, g.id).toBeLessThan(10);
+        // Ab Stufe 4 stehen zwei Hyperbelfunktionen im Term, jede wird einzeln eingesetzt
+        expect(ref.length, g.id).toBeLessThan(difficulty > 3 ? 14 : 10);
       }
   });
 

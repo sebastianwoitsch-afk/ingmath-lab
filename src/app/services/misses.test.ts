@@ -41,8 +41,9 @@ describe('Nacharbeit', () => {
 
   it('die gezeigte nächste Zeile ist wirklich ein richtiger Schritt', () => {
     let checked = 0;
-    for (const g of generators.filter((x) => x.modes.includes('scratchpad'))) {
-      const e = make(g.id, 'scratchpad', g.difficulties.at(-1)!, 99);
+    // Stufe 5 fragt oft rückwärts nach einem Wert, dort gibt es keine nächste Zeile
+    for (const [g, d] of generators.filter((x) => x.modes.includes('scratchpad')).flatMap((x) => x.difficulties.map((l) => [x, l] as const))) {
+      const e = make(g.id, 'scratchpad', d, 99);
       if (e.mode !== 'scratchpad' || e.choice || e.table) continue;
       const n = noteOf(e, outcome([['1=2', 'not-equivalent']]));
       expect(n.kind).toBe('line');
@@ -62,7 +63,7 @@ describe('Nacharbeit', () => {
       expect(isAcceptedVerdict(ev.verdict), `${g.id}: ${e.start.latex} → ${right} (${ev.verdict})`).toBe(true);
       checked++;
     }
-    expect(checked).toBeGreaterThan(80);
+    expect(checked).toBeGreaterThan(250);
   }, 120_000);
 
   it('rechnet nach der letzten richtigen Zeile weiter und nennt Fehlermuster und Gesetz', () => {
