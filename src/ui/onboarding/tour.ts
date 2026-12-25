@@ -6,7 +6,9 @@
 export type TourDemo =
   | { readonly kind: 'lines'; readonly lines: readonly (readonly [mark: '' | '✓' | '⚠' | '✗', latex: string])[]; readonly note?: string }
   | { readonly kind: 'chips'; readonly chips: readonly string[] }
-  | { readonly kind: 'modules' };
+  | { readonly kind: 'modules' }
+  /** Eine Zeichnung aus einer Themenkarte. */
+  | { readonly kind: 'picture'; readonly sheet: string; readonly title: string };
 
 export interface TourSlide {
   readonly id: string;
@@ -26,11 +28,11 @@ export const TOUR: readonly TourSlide[] = [
     id: 'welcome',
     icon: '👋',
     title: 'Willkommen bei IngMath Lab',
-    text: 'Ein Trainer für Mathematik ohne Taschenrechner – vom Bruchrechnen bis zu Grenzwerten und Stochastik, zugeschnitten auf den Einstieg ins Maschinenbau-Studium.',
+    text: 'Ein Trainer für Mathematik ohne Taschenrechner – vom Grundrechnen bis zu Grenzwerten und Stochastik, zugeschnitten auf den Einstieg ins Maschinenbau-Studium.',
     points: [
       'Du rechnest wie auf Papier, die App prüft jede Zeile.',
       'Läuft offline, alle Daten bleiben auf deinem Gerät.',
-      'Dieser Rundgang zeigt dir alle Bereiche in etwa zwei Minuten.',
+      'Dieser Rundgang dauert etwa drei Minuten. Du musst dir nichts merken, alles steht auch in der Dokumentation.',
     ],
     demo: { kind: 'chips', chips: ['Training', 'Stadt', 'Dashboard', 'Wissen', 'Labs', 'Mehr'] },
     docId: 'overview',
@@ -38,16 +40,29 @@ export const TOUR: readonly TourSlide[] = [
   {
     id: 'plan',
     icon: '📅',
-    title: 'Training und Tagesplan',
-    text: 'Ein Tipp auf „Sitzung starten“ genügt: Die App stellt aus fälligen Wiederholungen und deinen neu aufgenommenen Skills den Tagesplan zusammen.',
+    title: 'Dein Tagesplan',
+    text: 'Du entscheidest, was du lernst. Die App merkt sich, wann es wieder dran ist. Ein Tipp auf „Sitzung starten“ genügt.',
     points: [
-      'Was du sicher kannst, kommt seltener wieder, Wackeliges öfter (Wiederholungsplanung FSRS).',
-      'Täglich geübt wird nur, was du selbst aufnimmst. Die App schlägt neue Skills vor, wenn ihre Voraussetzungen sitzen. Ein neuer Skill kommt an Tag 1, 2 und 5 dran, danach immer seltener.',
-      'Zwischendurch Gesetzeskarten, damit die Formelsammlung im Kopf bleibt.',
+      'Die Startseite schlägt neue Skills vor. Erst mit „Aufnehmen“ kommen sie in deine tägliche Übung.',
+      'Ein neuer Skill kommt an Tag 1, 2 und 5 dran und wird dabei langsam schwerer. Danach siehst du ihn immer seltener.',
+      'Ist dir etwas noch zu schwer, tippst du auf „Später“ oder nimmst es wieder heraus. Dein Lernstand bleibt.',
       'Eine angefangene Sitzung kannst du später fortsetzen.',
     ],
     where: 'Training → Sitzung starten',
-    docId: 'session',
+    docId: 'start',
+  },
+  {
+    id: 'sheets',
+    icon: '📄',
+    title: 'Erst verstehen: Themenkarten',
+    text: 'Vor jedem neuen Thema bekommst du eine Karte, die es von Grund auf erklärt: mit einem Bild aus dem Alltag, kleinen Schritten und Zeichnungen wie dieser.',
+    points: [
+      'Am Ende probierst du es in einer Mini-Übung selbst aus. Sie zählt nicht für den Lernstand.',
+      'Kennst du das Thema schon, überspringst du die Karte.',
+      'Über ⋮ oben rechts holst du sie jederzeit zurück, auch mitten in einer Aufgabe.',
+    ],
+    demo: { kind: 'picture', sheet: 'fr/fractions', title: 'Dreimal dieselbe Menge' },
+    docId: 'sheets',
   },
   {
     id: 'scratchpad',
@@ -96,11 +111,25 @@ export const TOUR: readonly TourSlide[] = [
     text: 'Die App kennt typische Fehlermuster. Passiert dir einer, siehst du die falsche Regel mit Gegenbeispiel und die richtige Regel.',
     points: [
       'Fehler-Check: auf Wunsch sofort eine ähnliche Aufgabe.',
+      'Misslingt eine Aufgabe, kommt am Ende der Sitzung eine ähnliche. Im Fehlerheft bleibt sie stehen, bis du es geschafft hast.',
       'Kommt derselbe Fehler öfter vor, gibt es eine Mini-Lektion mit Kontrastaufgaben.',
       '„So geht’s schneller“ zeigt nach passenden Aufgaben den kurzen Weg.',
     ],
     demo: { kind: 'lines', lines: [['', '(a+b)^2'], ['✗', 'a^2+b^2']], note: 'Gegenbeispiel \\(a=b=1\\): \\(4\\neq 2\\)' },
     docId: 'aids',
+  },
+  {
+    id: 'applied',
+    icon: '🧭',
+    title: 'Vom Text zur Rechnung',
+    text: 'Im Beruf und in der Klausur steht selten eine fertige Gleichung da. Hier übst du den Weg dorthin. Ein Taxi kostet 4 € Grundgebühr und 2 € je Kilometer, die Uhr zeigt 18 €. Wie weit bist du gefahren?',
+    points: [
+      'Sachaufgaben löst du in vier Schritten: Gesucht, Ansatz, Rechnen, Antwort.',
+      'Den Ansatz schreibst du selbst, und jede gleichwertige Gleichung zählt.',
+      '„Welches Verfahren passt?“ übt das Erkennen: erst entscheiden, dann rechnen.',
+    ],
+    demo: { kind: 'lines', lines: [['', '4+2x=18'], ['✓', '2x=14'], ['✓', 'x=7']], note: 'Antwort: Du bist 7 km gefahren.' },
+    docId: 'applied',
   },
   {
     id: 'modes',
@@ -124,6 +153,7 @@ export const TOUR: readonly TourSlide[] = [
     text: 'Probe unter echten Bedingungen: Bereiche und Dauer wählen, Aufgaben gemischt, keine Tipps, Restzeit läuft.',
     points: [
       '30, 60 oder 90 Minuten mit 6, 10 oder 14 Aufgaben.',
+      'Welches Verfahren passt, entscheidest du selbst, wie in der echten Klausur.',
       'Auswertung mit Punkten, Orientierungsnote und Ergebnis je Bereich.',
       '„Das solltest du als Nächstes üben“ – mit direktem Übungs-Knopf.',
     ],
@@ -151,7 +181,9 @@ export const TOUR: readonly TourSlide[] = [
     points: [
       'Wird ein Skill fällig, zieht Nebel auf. Eine Aufgabe vertreibt ihn.',
       'Schnuppern: Neues ausprobieren, ohne dass es in die tägliche Übung kommt.',
+      'Nebelwesen: Hinter jedem steckt ein typischer Rechenfehler. Du fängst es, wenn dir der Fehler nicht mehr passiert.',
       'Aufträge in kurzen Etappen mit je 3 Aufgaben, sechs Zeitalter von Babylon bis zur Computerzeit.',
+      'Riskieren kannst du nur Hausstufen und Münzen, nie deinen Lernstand.',
     ],
     where: 'Reiter Stadt',
     docId: 'city',
@@ -164,7 +196,7 @@ export const TOUR: readonly TourSlide[] = [
     points: [
       'Lernlandkarte: was worauf aufbaut, eingefärbt nach deinem Stand.',
       'Wackelige Fundamente und fällige Skills mit Start-Knopf.',
-      'Deine häufigsten Fehlermuster mit Erklärung.',
+      'Fehlerheft und deine häufigsten Fehlermuster mit Erklärung.',
     ],
     where: 'Reiter Dashboard',
     docId: 'dashboard',
@@ -172,11 +204,11 @@ export const TOUR: readonly TourSlide[] = [
   {
     id: 'knowledge',
     icon: '📚',
-    title: 'Wissen: Karten, Tafeln, Lexikon',
-    text: 'Deine Formelsammlung zum Nachschlagen – jede Karte mit Bedingungen, Herleitung, Merkhilfe und typischen Fehlern.',
+    title: 'Wissen zum Nachschlagen',
+    text: 'Deine Formelsammlung – jede Karte mit Bedingungen, Herleitung, Merkhilfe und typischen Fehlern.',
     points: [
       '⚡ Abkürzungskarten zeigen den kurzen und den langen Weg.',
-      'Themenkarten erklären ein neues Thema vollständig, bevor du übst – jederzeit über ⋮ oben rechts.',
+      'Hier stehen auch alle Themenkarten, geordnet nach Bereichen.',
       'Gesetze-Training fragt die Karten ab, die gerade wackeln.',
       'Tafeln: Binomial, Φ, Einheitskreis, Steckbriefe der Funktionen.',
       'Lexikon: alle Begriffe, Symbole und eine Seite je Skill.',
@@ -201,7 +233,10 @@ export const TOUR: readonly TourSlide[] = [
     icon: '🗂',
     title: 'Was du lernen kannst',
     text: 'Die Inhalte sind in Bereiche gegliedert, jeder Bereich in kleine Skills, die aufeinander aufbauen.',
-    points: ['Unter Mehr → Lerninhalte legst du je Skill fest: Lernen, Test oder Aus.'],
+    points: [
+      'Unter Mehr → Lerninhalte legst du je Skill fest: Lernen, Test oder Aus.',
+      '„Grundrechnen“ ist der sanfteste Einstieg. Du kannst aber in jedem Bereich anfangen.',
+    ],
     demo: { kind: 'modules' },
     docId: 'content',
   },
@@ -215,7 +250,7 @@ export const TOUR: readonly TourSlide[] = [
       'Zahl der Vorschläge für neue Skills, Hilfen einzeln an- und abschalten, Schreibweisen.',
       'Rechnerweg für den zugelassenen Casio fx-87DE X.',
       'Automatische Sicherung in eine Datei deiner Wahl (Chrome, Edge) – oder Export und Import als JSON-Datei.',
-      'Die Dokumentation mit allen Details und Suche.',
+      'Die Dokumentation mit einem Beispiel für die ersten Tage, allen Details und Suche.',
     ],
     where: 'Reiter Mehr',
     docId: 'settings',

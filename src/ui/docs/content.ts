@@ -5,6 +5,7 @@
 
 export type DocBlock =
   | { readonly p: string }
+  | { readonly h: string }
   | { readonly list: readonly string[] }
   | { readonly steps: readonly string[] }
   | { readonly tip: string }
@@ -24,7 +25,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '🧭',
     title: 'Überblick',
     blocks: [
-      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner – zugeschnitten auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
+      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Grenzwerten und Stochastik. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
       {
         list: [
           'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
@@ -39,11 +40,31 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Training', 'Tagesplan, Trainingsmodi, Skill-Liste, Klausur-Simulation, eigene Aufgabe lösen'],
           ['Stadt', 'Die Rechenstadt: ein freiwilliges Aufbauspiel, das von deinem Üben lebt'],
           ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, Fehlerheft, häufige Fehler'],
-          ['Wissen', 'Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
+          ['Wissen', 'Themenkarten mit Bildern, Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
           ['Labs', 'Interaktive Experimente mit Reglern'],
           ['Mehr', 'Einstellungen, Lerninhalte, Einstufung, Datensicherung, diese Dokumentation'],
         ],
       },
+      { p: 'Oben rechts öffnen drei Punkte ⋮ von überall die Themenkarten, auch mitten in einer Aufgabe.' },
+    ],
+  },
+  {
+    id: 'new',
+    icon: '✨',
+    title: 'Neu in den letzten Versionen',
+    blocks: [
+      {
+        table: [
+          ['p26 · Doku', 'Überarbeitete Einführung und Dokumentation, mit einem Beispiel für deine ersten fünf Tage.'],
+          ['p25 · Bilder', 'Auf jeder Themenkarte sind ein bis drei Zeichnungen, zum Beispiel Bruchstreifen, eine Waage oder ein Graph mit Markierungen.'],
+          ['p24 · Anwenden', 'Sachaufgaben in vier Schritten und die Frage „Welches Verfahren passt?“. Ab Stufe 4 steht das Verfahren nicht mehr in der Aufgabe.'],
+          ['p23 · Grundrechnen', 'Ein neuer Bereich ganz am Anfang: Vorzeichen, Rechenreihenfolge, Dezimalzahlen, Prozent, Dreisatz und Einheiten.'],
+          ['p22 · Echte Stufen', 'Jede Stufe ist wirklich schwerer als die davor. Auf Stufe 5 denkst du oft rückwärts.'],
+          ['p21 · Übungsplan', 'Ein neuer Skill hat drei feste Termine. Misslungene Aufgaben kommen wieder, und im Dashboard gibt es ein Fehlerheft.'],
+          ['p20 · Mini-Übungen', 'Am Ende jeder Themenkarte tippst du Antworten ein, und die App prüft sie.'],
+        ],
+      },
+      { p: 'Neue Skills stehen immer zuerst auf „Test“. In deine tägliche Übung kommt nur, was du selbst aufnimmst.' },
     ],
   },
   {
@@ -53,7 +74,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         steps: [
-          'Einführung durchblättern: ein Rundgang mit je einem Bildschirm pro Bereich (beim ersten Start; später unter Mehr → „Einführung ansehen“). Über ☰ springst du direkt zu einem Thema.',
+          'Einführung durchblättern: ein Rundgang mit je einem Bildschirm pro Thema (beim ersten Start, später unter Mehr → „Einführung ansehen“). Über ☰ springst du direkt zu einem Thema.',
           'Optional: Einstufungstest machen (Mehr → „Einstufungstest starten“). Er prüft ohne Hinweise, was du schon kannst, und zeigt dir am Ende eine Liste. Du hakst ab, was davon in die tägliche Übung kommt. Etwa 10–15 Minuten.',
           'Lerninhalte festlegen (Mehr → Lerninhalte): Je Skill „Lernen“, „Test“ oder „Aus“. Ingenieur-Ergänzungen kannst du hier abschalten.',
           'Skills aufnehmen: Der Reiter Training schlägt neue Skills vor. Mit „Aufnehmen“ kommen sie in deine tägliche Übung, mit „Später“ verschwindet der Vorschlag für eine Woche. „Kann ich schon“ prüft dich mit zwei Aufgaben auf Stufe 3 (oder der nächstgelegenen) und nimmt den Skill ohne Einstieg auf, wenn beide klappen.',
@@ -61,6 +82,18 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         ],
       },
       { tip: 'Lieber jeden Tag 15 Minuten als einmal pro Woche zwei Stunden: Die Wiederholungsplanung wirkt am besten bei kurzen, regelmäßigen Sitzungen.' },
+      { h: 'Ein Beispiel: So lernst du ein neues Thema' },
+      { p: 'Nehmen wir an, du willst „Lineare Gleichungen“ lernen. So läuft das in den ersten Tagen ab:' },
+      {
+        table: [
+          ['Vorher', 'Im Reiter Training steht der Skill unter den Vorschlägen. Fehlt er dort, stellst du ihn unter Mehr → Lerninhalte auf „Lernen“. Du tippst auf „Aufnehmen“.'],
+          ['Tag 1', 'Du startest eine Sitzung. Ist das Thema neu für dich, kommt zuerst seine Themenkarte: eine Waage als Bild im Kopf, dann Schritt für Schritt die Regeln. Danach rechnest du drei Aufgaben auf Stufe 1, etwa \\(5x-3=17\\).'],
+          ['Tag 2', 'Zwei Aufgaben auf Stufe 2. Hier steht x schon auf beiden Seiten. Hängst du fest, hilft 💡 Tipp erst mit der Idee und dann mit der Stelle.'],
+          ['Tag 5', 'Zwei Aufgaben auf Stufe 3, dem Normalfall einer Klausur. Sitzen sie, ist der Einstieg geschafft.'],
+          ['Danach', 'Die App holt den Skill immer seltener hervor. Geht etwas schief, kommt er früher wieder.'],
+        ],
+      },
+      { p: 'Klappt ein Termin nicht, ist das kein Problem: Er kommt am nächsten Tag noch einmal. Und wenn dir ein Thema gerade zu schwer ist, nimmst du es unter Mehr → Lerninhalte wieder heraus. Dein Lernstand bleibt gespeichert.' },
     ],
   },
   {
@@ -74,8 +107,6 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Eine Sitzung hat 6 Aufgaben. Aufgaben zu neuen Skills kommen obendrauf, zusammen höchstens 12. Was nicht hineinpasst, bleibt für die nächste Sitzung stehen.',
           'Einstieg: Ein neuer Skill kommt an Tag 1 mit drei Aufgaben auf Stufe 1, an Tag 2 mit zwei auf Stufe 2 und an Tag 5 mit zwei auf Stufe 3. Ein Termin ist geschafft, wenn die letzten zwei Aufgaben klappen, ohne dass du dir die nächste Zeile verraten lässt. Sonst kommt er am nächsten Tag noch einmal. Danach plant die App die Wiederholungen. Ein Lerntag beginnt um 4 Uhr früh.',
           'Stufen: Nach einer guten Wiederholung steigt die Aufgabenstufe um höchstens eins, nach einer misslungenen sinkt sie um eins.',
-          'Das bedeuten die Stufen: 1 kurzer Weg mit kleinen Zahlen, 2 eine zweite Schwierigkeit, 3 der Normalfall einer Klausur, 4 ungünstige Vorzeichen, Brüche oder Sonderfälle, 5 rückwärts denken oder mit Parameter rechnen. Nicht jeder Aufgabentyp hat alle fünf. Dann nimmt die App die nächstgelegene.',
-          'Rückwärtsaufgaben: Auf Stufe 5 fragt die App oft nach einem fehlenden Wert, zum Beispiel: Für welches a hat die Gleichung keine Lösung? Du trägst die Werte in eine kleine Tabelle ein. Nach dem Lösen steht der Weg darunter.',
           'Zweiter Versuch: Misslingt eine Aufgabe, kommt am Ende der Sitzung eine ähnliche, ab Stufe 3 eine Stufe leichter. Mehr als drei sind es nie.',
           'Rückblick: Am Ende siehst du zu jeder misslungenen Aufgabe deine Zeile, die richtige und das Gesetz dazu. Von dort startest du gleich eine ähnliche Aufgabe.',
           'Täglich geübt wird nur, was du selbst aufnimmst. Probierst du etwas anderes aus, wird nichts gewertet und nichts fällig; am Ende fragt die App, ob du es aufnehmen willst. Herausnehmen geht jederzeit unter Mehr → Lerninhalte oder am Haus in der Stadt, der Lernstand bleibt gespeichert.',
@@ -85,6 +116,17 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Unter „Trainingsmodus wählen“ startest du gezielt einen Modus; in der Skill-Liste darunter (oder auf jeder Skill-Seite mit „Üben“) übst du einen bestimmten Skill – unabhängig vom Plan.',
         ],
       },
+      { h: 'Die fünf Stufen' },
+      {
+        table: [
+          ['Stufe 1', 'Kurzer Weg mit kleinen Zahlen'],
+          ['Stufe 2', 'Eine zweite Schwierigkeit kommt dazu'],
+          ['Stufe 3', 'Der Normalfall einer Klausur'],
+          ['Stufe 4', 'Ungünstige Vorzeichen, Brüche oder Sonderfälle; das Verfahren steht nicht mehr dabei'],
+          ['Stufe 5', 'Rückwärts denken oder mit Parameter rechnen, etwa: Für welches a hat die Gleichung keine Lösung? Die Werte trägst du in eine kleine Tabelle ein, nach dem Lösen steht der Weg darunter.'],
+        ],
+      },
+      { p: 'Nicht jeder Aufgabentyp hat alle fünf Stufen. Dann nimmt die App die nächstgelegene.' },
     ],
   },
   {
@@ -102,9 +144,28 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         ],
       },
       { p: 'Manche Aufgaben sind Tabellen (z. B. Scheitel und Nullstellen ablesen, Grenzwerte mit \\(\\pm\\infty\\)) oder Auswahlaufgaben (z. B. „Welcher Graph passt?“). Sie erscheinen im Schmierblatt-Modus.' },
-      { p: 'Sachaufgaben: Vom Text zur Gleichung sind es vier Schritte, oben siehst du, wo du bist: Gesucht (wofür steht x?), Ansatz (du schreibst die Gleichung selbst), Rechnen (wie gewohnt Zeile für Zeile, mit deinem Ansatz als Start) und Antwort (welcher Satz passt zur Frage?). Beim Ansatz gilt jede gleichwertige Gleichung. Bei zwei Unbekannten gibst du die Gleichungen einzeln ein.' },
+    ],
+  },
+  {
+    id: 'applied',
+    icon: '🧭',
+    title: 'Sachaufgaben und Verfahrenswahl',
+    blocks: [
+      { h: 'Vom Text zur Gleichung' },
+      { p: 'In einer Sachaufgabe steht eine Geschichte, keine Gleichung. Du gehst in vier Schritten vor, und oben siehst du, wo du gerade bist. Zum Beispiel: Ein Taxi kostet 4 € Grundgebühr und 2 € für jeden Kilometer. Am Ziel zeigt die Uhr 18 €. Wie lang war die Fahrt?' },
+      {
+        table: [
+          ['1. Gesucht', 'Wofür steht x? Hier: für die Strecke in Kilometern.'],
+          ['2. Ansatz', 'Du schreibst die Gleichung selbst: \\(4+2x=18\\). Jede gleichwertige Gleichung gilt. Tippst du gleich das fertige Ergebnis ein, ist das kein Fehler, die App bittet dich nur um die Gleichung.'],
+          ['3. Rechnen', 'Wie gewohnt Zeile für Zeile, mit deinem Ansatz als Start: \\(x=7\\).'],
+          ['4. Antwort', 'Welcher Satz passt zur Frage? Hier: Die Fahrt war 7 km lang.'],
+        ],
+      },
+      { list: ['Bei zwei Unbekannten gibst du die zwei Gleichungen einzeln ein.', 'Zu jedem dieser Skills gibt es auch eine Kurzform: Du liest den Text und wählst nur die passende Gleichung aus.'] },
       { tip: 'Eine Lösung der Gleichung muss nicht zur Geschichte passen. Eine negative Länge streichst du im letzten Schritt.' },
-      { p: 'Welches Verfahren passt? In diesen Skills entscheidest du zuerst und rechnest dann. Jeder Weg, der zum Ziel führt, gilt als richtig. Gibt es einen kürzeren, sagt die App das dazu. Auch bei den übrigen Aufgaben steht das Verfahren ab Stufe 4 nicht mehr dabei.' },
+      { h: 'Welches Verfahren passt?' },
+      { p: 'In diesen Skills entscheidest du zuerst und rechnest dann. Bei \\(x^2=7x\\) wäre das Ausklammern, denn jedes Glied hat ein x. Jeder Weg, der zum Ziel führt, gilt als richtig. Mit der pq-Formel klappt es hier auch, dann sagt dir die App nur, dass es kürzer geht.' },
+      { p: 'Beide Themen haben eine eigene Themenkarte: „Vom Text zur Gleichung“ und „Welcher Weg passt?“. Die Skills stehen in den Bereichen, zu denen sie gehören, nicht in einem eigenen.' },
     ],
   },
   {
@@ -178,12 +239,14 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Fachbegriffe', 'Gepunktet unterstrichene Wörter in Aufgaben und Rückmeldungen öffnen die Erklärung im Lexikon.'],
           ['Warum?', 'In Musterlösung, Lückentext, Löser und beim ersten Tipp steht zu jedem Schritt ein Satz, warum er jetzt dran ist.'],
           ['Fehler-Check', 'Passiert ein typischer Fehler zum ersten Mal in einer Sitzung: falsche Regel mit Gegenbeispiel, richtige Regel – und auf Wunsch sofort eine ähnliche Aufgabe.'],
+          ['Zweiter Versuch', 'Eine misslungene Aufgabe kommt am Ende der Sitzung in ähnlicher Form wieder.'],
+          ['Fehlerheft', 'Im Dashboard steht je Aufgabentyp die letzte misslungene Aufgabe, bis du eine ähnliche geschafft hast.'],
           ['Mini-Lektion', 'Kommt derselbe Fehler in 14 Tagen dreimal vor, gibt es eine kurze Lektion mit drei Kontrastaufgaben.'],
           ['So geht\'s schneller', 'Nach Tabellen- und Auswahlaufgaben: der kurze Weg aus den Abkürzungskarten (z. B. Scheitel über \\(-\\tfrac{b}{2a}\\)).'],
           ['Tafeln', 'In passenden Aufgaben lassen sich Binomial-, Φ- oder Einheitskreis-Tafel aufklappen; Antippen übernimmt den Wert.'],
         ],
       },
-      { p: 'Jede dieser Hilfen lässt sich unter Mehr einzeln abschalten.' },
+      { p: 'Fachbegriffe, „Warum?“, Fehler-Check und kürzere Wege schaltest du unter Mehr einzeln ab.' },
     ],
   },
   {
@@ -201,37 +264,63 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Ruhendes Haus', 'Aus der täglichen Übung genommen: kein Einkommen, kein Nebel, Stufe und Lernstand bleiben.'],
         ],
       },
+      { h: 'Haus und Münzen' },
       {
         list: [
           'Dunst und Nebel: Am Tag der Fälligkeit zieht nur Dunst auf. Ab dem nächsten Tag ist es Nebel, und das Haus verdient die Hälfte. Eine Aufgabe zu diesem Skill vertreibt beides, egal ob im Training oder in der Stadt. Ist der Skill noch im Einstieg, braucht es den ganzen Termin.',
           'Lieferkette: Sind ein Haus und seine Voraussetzungen frei von dichtem Nebel, gibt es 15 % mehr. Das gelbe Zeichen am Haus heißt: Ein Zulieferer liegt im Nebel.',
           'Einsammeln: Das Lager fasst 48 Stunden, mit Tontafelhaus und Forschung mehr. Danach kommt nichts mehr dazu, bis du einsammelst.',
           'Lohn: Jede richtig gelöste Aufgabe zahlt in Stadtstunden, also so viel, wie deine Stadt in dieser Zeit verdient: ¾, 1, 1½, 2 oder 3, je nach Stufe. Im normalen Training und beim Schnuppern gibt es nach „Nächste Zeile“ die Hälfte, ebenso ab der vierten Aufgabe zum selben Skill am selben Tag. Fällige Aufgaben sind davon ausgenommen.',
+        ],
+      },
+      { h: 'Aufträge' },
+      {
+        list: [
+          'Ich habe 2, 5 oder 15 Minuten: öffnet sofort die passenden Etappen.',
           'Kleinauftrag: 3 Aufgaben zu einem Haus. Bauauftrag: 2 bis 3 Etappen mit je 3 Aufgaben, am Ende die Abnahme bei Frau Null (2 von 3 richtig, je zwei Versuche, nur Denkanstoß). Dazu kommt ein Abschlussbonus, und ganz ohne Hilfe 25 % Meisterbonus.',
           'Hinweise in Aufträgen kosten einen Teil des Aufgabenlohns: Denkanstoß 10 %, Stelle 25 %, Nächste Zeile 50 %. Bezahlt wird je Aufgabe nur einmal. Im Training, beim Schnuppern und auf der Baustelle bleiben sie gratis.',
           'Risiko: Vor der Abnahme kannst du ab Hausstufe 2 schwerere Aufgaben wählen. Risiko 1 zahlt das Dreifache und kostet bei Misserfolg eine Stufe, Risiko 2 das Sechsfache und zwei Stufen, dazu gibt es einen Baugutschein. Eine Versicherung erspart genau eine Stufe. Dein Lernstand ist nie im Einsatz.',
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
+          'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
           'Archiv: 33 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Wer eins benutzt, bekommt keinen Meisterbonus.',
+        ],
+      },
+      { h: 'Nebelwesen' },
+      {
+        list: [
           'Nebelwesen: Jedes der 149 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
-          'Ich habe 2, 5 oder 15 Minuten: öffnet sofort die passenden Etappen.',
+        ],
+      },
+      { h: 'Zeitalter und Forschung' },
+      {
+        list: [
           'Zeitalter: Stehen genug Häuser, tippst du aufs Rathaus und legst eine Prüfung in drei Etappen ab. Durchfallen kostet nichts, bestandene Etappen bleiben.',
           'Wahrzeichen: Jedes Zeitalter hat eines aus 8 Teilen, jedes Teil kostet eine Blaupause und Münzen. Steht es ganz, bringt es einen dauerhaften Vorteil, etwa ein größeres Lager oder 10 % mehr Lohn bei Aufträgen.',
           'Blaupausen gibt es nur fürs Lernen: eine für 10 wiederholte fällige Gesetzeskarten, zwei je bestandener Zeitalter-Prüfung, eine bis drei für die Große Inspektion und eine für Risiko 2 auf einem Haus der Stufe 5. Den Stand siehst du im Rathaus.',
           'Große Inspektion: Das ist die Klausur-Simulation. Hältst du bis zum Ende durch, bekommst du eine Blaupause, ab 50 % zwei und ab 75 % drei, höchstens einmal pro Woche. Münzen gibt es dafür keine.',
           'Universität: In jedem Zeitalter erforschst du einen von drei Wegen. Umlernen geht einmal pro Woche für 6 Stadtstunden. Jedes Lab, das du 30 Sekunden lang mit drei Einstellungen ausprobierst, macht die Forschung 1 % günstiger.',
+        ],
+      },
+      { h: 'Zwischendurch' },
+      {
+        list: [
           'Expedition: drei Stationen mit je 3 Aufgaben aus deiner täglichen Übung, höchstens zwei Expeditionen pro Woche. Die Ausrüstung bestimmt, was in den Truhen liegt, und das siehst du vorher. Für eine Truhe brauchst du 2 richtige Aufgaben, sonst wiederholst du nur diese Station.',
           'Museum: 24 Fundstücke aus der Geschichte des Rechnens. Ein volles Set bringt eine Figur in die Stadt. Dort steht auch die Stadtchronik mit den Seiten, die du für 3 von 3 richtigen findest.',
           'Gestalten: Im Viertel tauschst du Häuser und stellst Schmuck auf, am Haus änderst du unter „Aussehen“ Wand und Dach. Das ist reine Zierde.',
+          'Bewohner: 21 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
           'Bank: Du legst Münzen für 1 bis 28 Tage an, höchstens so viele, wie deine Stadt in 48 Stunden verdient. Zur Wahl stehen fester Zins und Zinseszins. Kündigen geht jederzeit, dann ohne Zinsen.',
           'Jahrmarkt: Jeden Tag beurteilst du drei Buden: ungünstig, fair oder günstig. Ein richtiges Urteil bringt eine halbe Stadtstunde. Setzen ist freiwillig und auf 2 Stadtstunden am Tag begrenzt, für alle Buden zusammen.',
           'Kontor: Ein Handelsschiff liegt von Montag bis Mittwoch da, das nächste von Donnerstag bis Sonntag. Es bringt drei Angebote: Hinweis-Scheine, Versicherungsscheine und Schmuck. Eines ist besonders günstig, eines zu teuer. Je Sorte passen 5 Scheine ins Lager.',
-          'Bewohner: 18 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
-          'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Klausurtermin: Im Rathaus oder bei der Klausur-Simulation trägst du Tag und Bereiche ein. Aufträge kommen dann aus den passenden Vierteln, und passende neue Skills stehen in den Vorschlägen vorn. Aufgenommen wird weiter nur von Hand.',
-          'Nach einer Pause: Liegen fünf oder mehr Häuser im Nebel, zeigt Balduin nur die drei, bei denen eine Aufgabe am meisten bringt.',
           'Zwischendurch: „Wahr oder falsch“ und „Paare finden“ zahlen je Runde höchstens den halben Lohn der Stufe 1. Jede falsche Antwort hebt eine richtige auf. Für Lernstand, Nebel und Übungstage zählen die Spiele nicht.',
+        ],
+      },
+      { h: 'Rhythmus und Klausur' },
+      {
+        list: [
           'Woche: Vier Übungstage bringen einen Wimpel ans Rathaus. Verpasste Tage nehmen nichts weg.',
+          'Nach einer Pause: Liegen fünf oder mehr Häuser im Nebel, zeigt Balduin nur die drei, bei denen eine Aufgabe am meisten bringt.',
+          'Klausurtermin: Im Rathaus oder bei der Klausur-Simulation trägst du Tag und Bereiche ein. Aufträge kommen dann aus den passenden Vierteln, und passende neue Skills stehen in den Vorschlägen vorn. Aufgenommen wird weiter nur von Hand.',
         ],
       },
       { tip: 'Der Name der Stadt und die Szenen mit Balduin, Mira und Frau Null lassen sich im Rathaus ändern oder abschalten. Der Spielstand steckt in deiner Sicherungsdatei.' },
@@ -274,12 +363,35 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     ],
   },
   {
+    id: 'sheets',
+    icon: '📄',
+    title: 'Themenkarten',
+    blocks: [
+      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 38.' },
+      { h: 'So ist jede Karte aufgebaut' },
+      {
+        steps: [
+          'Leitbild: ein Vergleich aus dem Alltag, etwa die Waage für Gleichungen oder die Pizza für Brüche. Darunter steht, wo der Vergleich aufhört.',
+          'Erklärung in kleinen Schritten, mit allen Schreibweisen und Gesetzen. Angetippte Formeln öffnen die Wissenskarte mit der Herleitung.',
+          'Ein bis drei Zeichnungen an der passenden Stelle. Der Text unter dem Bild sagt, worauf du achten sollst.',
+          'Typische Fehler mit Gegenbeispiel und Kopfrechentricks.',
+          'Beispiele aus Alltag und Technik zum Aufklappen, vom Leichten zum Schweren.',
+          'Schritt für Schritt selbst: drei Aufgaben, bei denen von Mal zu Mal mehr Zeilen fehlen.',
+          'Mini-Übung: Du tippst deine Antworten ein, und die App prüft sie sofort. Stimmt der Wert, aber noch nicht die Form (etwa ungekürzt), bekommst du einen Hinweis statt eines Fehlers. Für den Lernstand zählt sie nicht.',
+          'Auf einen Blick: die wichtigsten Formeln als Zusammenfassung.',
+        ],
+      },
+      { h: 'So findest du sie wieder' },
+      { list: ['Über ⋮ oben rechts, auch mitten in einer Aufgabe.', 'Im Reiter Wissen unter „📄 Themenkarten“.', 'Auf der Seite des Skills im Lexikon.'] },
+      { p: 'Oben auf der Karte stehen die Karten mit den Grundlagen, unten die weiterführenden und freie Erklärseiten im Netz. Nur diese Seiten brauchen Internet.' },
+      { tip: 'Du musst eine Karte nicht auf einmal lesen. Die Knöpfe unter der Überschrift springen direkt zu einem Abschnitt.' },
+    ],
+  },
+  {
     id: 'knowledge',
     icon: '📚',
-    title: 'Wissen: Karten, Tafeln, Lexikon',
+    title: 'Wissenskarten, Tafeln, Lexikon',
     blocks: [
-      { p: 'Themenkarten: Vor dem ersten Skill eines neuen Themas erscheint eine Themenkarte – ein vollständiges Infoblatt mit Idee, Zeichnungen, Definition, allen Rechengesetzen samt Herleitung, Verfahren, typischen Fehlern, Kopfrechentricks und Mini-Übung. „Kenne ich schon“ überspringt sie. Jederzeit erreichbar über ⋮ oben rechts (auch in jeder Aufgabe), unter Wissen in der Kategorie „📄 Themenkarten“ und auf der Skill-Seite im Lexikon. Jede Karte beginnt mit einem Leitbild, zeigt Alltags- und Technikbeispiele zum Aufklappen und Aufgaben, bei denen von Mal zu Mal mehr Zeilen fehlen. Zu jedem Skill der App gibt es eine Karte, insgesamt 38, geordnet nach Bereichen. Auf jeder Karte sind ein bis drei Zeichnungen; der Satz darunter sagt, worauf du achten sollst.' },
-      { p: 'Mini-Übung: Am Ende jeder Karte tippst du deine Antworten ein, und die App prüft sie sofort. Stimmt der Wert, aber noch nicht die Form (etwa ungekürzt), bekommst du einen Hinweis statt eines Fehlers. Für den Lernstand zählt die Übung nicht. Oben auf der Karte stehen die Karten mit den Grundlagen, unten die weiterführenden und freie Erklärseiten im Netz. Nur diese Seiten brauchen Internet.' },
       { p: 'Wissenskarten bilden deine Formelsammlung. Jede Karte enthält das Gesetz, die Bedingungen, eine Herleitung Schritt für Schritt, Merkhilfen, typische Fehler und die passenden Skills. Karten mit ⚡ sind Abkürzungen: Sie zeigen einen kurzen Weg und den langen Weg, den er ersetzt.' },
       {
         list: [
@@ -297,7 +409,16 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     title: 'Labs',
     blocks: [
       { p: 'Labs sind Experimente mit Reglern: Du veränderst Parameter und siehst sofort, was mit Term, Bild oder Graph passiert. Umgekehrt kannst du einen Term eingeben, und das Lab stellt die Regler passend ein.' },
-      { p: 'Beispiele: Waage für Gleichungen, Parabel, Galtonbrett, Glockenkurve, Hypothesentest, Bits und Stellenwerte, Transformationen von Funktionen, Umkehrfunktion, Wachstum, Sinus mit Einheitskreis, rationale Funktionen, ε-δ.' },
+      {
+        table: [
+          ['Brüche und Terme', 'Flächenmodell, Bruchgitter'],
+          ['Potenzen, Wurzeln, Logarithmen', 'Faktor-Kette, Potenztreppe, Wurzel-Quadrat, Logarithmus zählt Faktoren'],
+          ['Gleichungen', 'Waage, Zahlenstrahl, Parabel, Newton und Bisektion'],
+          ['Stochastik', 'Baumdiagramm, Vierfeldertafel und Bayes, Galtonbrett, Glockenkurve, Hypothesentest'],
+          ['Zahlensysteme', 'Bits und Stellenwerte'],
+          ['Funktionen', 'Transformationen, Umkehrfunktion, Wachstum, Sinus, Rationale Funktionen, ε-δ'],
+        ],
+      },
     ],
   },
   {
@@ -318,6 +439,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       { p: 'Die Inhalte sind in Bereiche gegliedert, jeder Bereich in Skills (kleine, klar abgegrenzte Fähigkeiten). Skills bauen aufeinander auf – vorgeschlagen werden neue Skills erst, wenn ihre Voraussetzungen sitzen.' },
       { modules: true },
+      { p: 'Fängst du ganz von vorn an, ist „Grundrechnen“ der richtige Einstieg. Alle anderen Bereiche kannst du auch ohne ihn beginnen.' },
       { p: 'Unter Mehr → Lerninhalte legst du je Skill fest: Lernen (gehört zu deinem Stoff und wird vorgeschlagen; täglich geübt wird es nach „Aufnehmen“), Test (nur selbst üben, nichts wird gespeichert) oder Aus (überall ausgeblendet). Skills mit dem Zusatz „Ingenieur“ gehen über den Schulstoff hinaus (z. B. Hyperbelfunktionen, ε-δ, Partialbruchzerlegung).' },
     ],
   },
@@ -407,6 +529,8 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Warum kommt ein Skill so oft wieder?', 'Nach Fehlern oder vielen Hinweisen plant die App ihn früher ein. Mit sicheren Lösungen werden die Abstände länger.'],
           ['Wie werde ich schneller fertig?', 'Kurzwege nutzen (⚡-Karten), „⧉ Zeile“ zum Weiterbearbeiten der letzten Zeile, Fokus-Modus einschalten.'],
           ['Kann ich ein Thema gezielt üben?', 'Ja: im Reiter Training über die Skill-Liste oder „Trainingsmodus wählen“, auf jeder Skill-Seite mit „Üben“ oder aus der Auswertung der Klausur-Simulation.'],
+          ['Ein Thema ist mir noch zu schwer.', 'Nimm den Skill unter Mehr → Lerninhalte aus der täglichen Übung oder tippe beim Vorschlag auf „Später“. Lies die Themenkarte mit ihren Grundlagen-Karten, und probier es später noch einmal.'],
+          ['Ich finde bei einer Textaufgabe den Anfang nicht.', 'Lies die Themenkarte „Vom Text zur Gleichung“. Rate zuerst eine Zahl und rechne damit durch, ob sie stimmt. Ersetz sie dann durch x, und der Ansatz steht da.'],
           ['Ich verstehe einen Begriff nicht.', 'Antippen, wenn er gepunktet unterstrichen ist – sonst im Lexikon (Wissen) suchen.'],
           ['Wie zähle ich in der Klausur-Simulation?', 'Nur vollständig ohne Hilfe gelöste Aufgaben zählen. Übersprungene oder offene zählen nicht.'],
         ],

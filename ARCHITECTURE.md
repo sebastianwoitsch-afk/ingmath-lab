@@ -598,3 +598,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Prüfung** (`picture/verify.ts`, Teil von `verifySheet`): Flächen sind Breite mal Höhe, die Waage ist im Gleichgewicht, Punkte liegen auf dem Graphen, Äste ergeben zusammen 1, Legenden stimmen mit der Zeichnung überein. `pictures.test.ts` vergleicht zusätzlich jede Zahl im Bild mit dem Text des Abschnitts; neue Zahlen brauchen dort ihre Rechnung.
 - **Zeichnen** (`ui/pictures/*`): reines SVG mit den Farben des Themas, keine Bilddateien. `FunctionPlot` kann jetzt Flächen, Hilfslinien und Säulen (`PlotSpec.areas`, `lines`, `bars`, `xStep`, `yStep`, `bareY`).
 - **Browser:** `qa/pictures.py` fotografiert alle Bilder bei 360 px in hell und dunkel und meldet Text außerhalb der Zeichnung oder übereinander.
+
+### Nachtrag 2.0.0-p26: Doku und Einführung
+
+- **Dokumentation** (`ui/docs/content.ts`): neue Kapitel „Neu in den letzten Versionen“, „Sachaufgaben und Verfahrenswahl“ und „Themenkarten“, dazu ein Beispiel für die ersten fünf Tage. Zwischenüberschriften (`{ h }`) gliedern lange Kapitel, die Rechenstadt hat sechs Abschnitte.
+- **Einführung** (`ui/onboarding/tour.ts`): 18 Bildschirme in der Reihenfolge des Lernens. `kind: 'picture'` zeigt eine Zeichnung aus einer Themenkarte.
+- **Gegen Veralten:** `docs.test.ts` vergleicht die genannten Zahlen (Karten, Wesen, Figuren, Fundstücke, Schemata) und alle Labs mit den Daten der App. Bei einer neuen Version kommt eine Zeile in das Kapitel „Neu“.

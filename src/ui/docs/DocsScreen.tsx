@@ -10,6 +10,7 @@ import { DOC_SECTIONS, type DocBlock, type DocSection } from './content';
 
 const plain = (b: DocBlock): string => {
   if ('p' in b) return b.p;
+  if ('h' in b) return b.h;
   if ('tip' in b) return b.tip;
   if ('list' in b) return b.list.join(' ');
   if ('steps' in b) return b.steps.join(' ');
@@ -74,6 +75,7 @@ function Block({ b }: { b: DocBlock }) {
         <RichText text={b.p} terms />
       </p>
     );
+  if ('h' in b) return <h4 className="mt-4 text-sm font-semibold">{b.h}</h4>;
   if ('tip' in b)
     return (
       <p className="mt-2 rounded-xl border border-accent/30 bg-accent/5 px-3 py-2 text-sm">

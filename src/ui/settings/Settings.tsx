@@ -70,7 +70,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold">Dokumentation</div>
-          <div className="text-xs text-muted">Alle Funktionen erklärt: Training, Modi, Hilfen, Klausur, Wissen, Labs, Löser, Daten</div>
+          <div className="text-xs text-muted">Alles erklärt, mit Beispiel für den Einstieg, Neuigkeiten und Suche</div>
         </div>
         <span className="text-muted" aria-hidden>
           ›
@@ -215,7 +215,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
 
       <SectionTitle>Einführung</SectionTitle>
       <Card>
-        <p className="text-sm text-muted">Der Rundgang durch alle Bereiche: Training, Schmierblatt, Hilfen, Modi, Klausur, Dashboard, Wissen, Labs und Einstellungen.</p>
+        <p className="text-sm text-muted">Der Rundgang durch die App: vom ersten Skill über Themenkarten, Schmierblatt und Sachaufgaben bis zu Stadt, Wissen und Einstellungen.</p>
         <Button tone="ghost" className="mt-2 w-full" onClick={() => setShowIntro(true)}>
           Einführung ansehen
         </Button>
@@ -230,8 +230,7 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
       <SectionTitle>Einstufung</SectionTitle>
       <Card>
         <p className="text-sm text-muted">
-          {settings.placementDoneAt ? `Zuletzt eingestuft am ${new Date(settings.placementDoneAt).toLocaleDateString('de-DE')}.` : 'Noch nicht eingestuft.'} Ein neuer Test plant nur bisher unberührte
-          Skills ein – vorhandener Lernfortschritt bleibt.
+          {settings.placementDoneAt ? `Zuletzt eingestuft am ${new Date(settings.placementDoneAt).toLocaleDateString('de-DE')}.` : 'Noch nicht eingestuft.'} Ein neuer Test ändert nichts an Skills, die du schon übst. Am Ende hakst du ab, was in die tägliche Übung kommt.
         </p>
         <Button tone="ghost" className="mt-2 w-full" onClick={onPlacement}>
           Einstufungstest starten

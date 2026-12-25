@@ -12,7 +12,9 @@ import { MathStatic, RichText } from '../math/MathStatic';
 import { useBackLayer } from '../nav/backstack';
 import { SwipeArea } from '../nav/swipe';
 import { Button } from '../primitives';
+import { PictureView } from '../pictures/PictureView';
 import { TOUR, type TourDemo } from './tour';
+import { tourPicture } from './tour-picture';
 
 const MARK_CLASS: Record<string, string> = { '✓': 'text-ok', '⚠': 'text-warn', '✗': 'text-bad', '': '' };
 
@@ -27,6 +29,10 @@ function Demo({ demo }: { demo: TourDemo }) {
         ))}
       </div>
     );
+  }
+  if (demo.kind === 'picture') {
+    const picture = tourPicture(demo.sheet, demo.title);
+    return picture ? <PictureView picture={picture} /> : null;
   }
   if (demo.kind === 'modules') {
     const mods = registry.modules();
@@ -131,6 +137,11 @@ export function Onboarding({ onDone, onDocs }: { onDone?: () => void; onDocs?: (
               </div>
               <h2 className="mt-2 text-2xl font-semibold">{s.title}</h2>
               <RichText text={s.text} className="mt-3 block text-[15px] leading-relaxed text-muted" />
+              {s.demo?.kind === 'picture' && (
+                <div className="mt-4">
+                  <Demo demo={s.demo} />
+                </div>
+              )}
               {s.points.length > 0 && (
                 <ul className="mt-4 space-y-2 text-[15px]">
                   {s.points.map((p) => (
@@ -147,7 +158,7 @@ export function Onboarding({ onDone, onDocs }: { onDone?: () => void; onDocs?: (
                   {s.where}
                 </div>
               )}
-              {s.demo && (
+              {s.demo && s.demo.kind !== 'picture' && (
                 <div className="mt-5">
                   <Demo demo={s.demo} />
                 </div>
@@ -165,7 +176,7 @@ export function Onboarding({ onDone, onDocs }: { onDone?: () => void; onDocs?: (
           </div>
         )}
 
-        <div className="flex flex-wrap justify-center gap-1.5 py-3">
+        <div className="flex justify-center gap-0.5 py-3">
           {TOUR.map((t, k) => (
             <button key={t.id} type="button" aria-label={t.title} onClick={() => go(k)} className="p-0.5">
               <span className={`block h-2 w-2 rounded-full ${k === i ? 'bg-accent' : k < i ? 'bg-accent/40' : 'bg-line'}`} />
