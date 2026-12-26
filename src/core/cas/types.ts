@@ -144,6 +144,8 @@ export interface RewriteRule {
   readonly skills: readonly SkillId[];
   /** Alle Stellen, an denen die Regel greift, mit Ergebnis. */
   apply(ast: ExprNode): readonly RuleApplication[];
+  /** Rechenhilfe zur Stelle `before`, steht im zweiten Hinweis: So findest du die Zahlen, ohne sie zu verraten. */
+  aid?(before: ExprNode): string | undefined;
 }
 
 export interface RuleApplication {

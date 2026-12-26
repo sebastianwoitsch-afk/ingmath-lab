@@ -1,4 +1,6 @@
 /** Quadratische Gleichungen und Ungleichungen: Nullform, Ausklammern, Vieta, Nullprodukt, Ergänzung, pq-Formel, Substitution, Vorzeichenregel. */
+import { middleAid } from '@core/cas/hints/middle';
+import type { RewriteRule } from '@core/cas/types';
 import { frSkill } from '@modules/fractions-terms/ids';
 import { add, and, isNum, isOp, key, mul, num, numR, op, or, pow, sym } from '@core/math/ast';
 import { evalExact } from '@core/math/evaluate';
@@ -8,7 +10,7 @@ import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type Rational } from '@core/math/types';
 import { eqRule, eqSkill } from '../ids';
 import { atAtoms, atRoot, rel, rule, surd } from './atoms';
-import { degree, FLIP, fromPoly, soleVar, toPoly } from './poly';
+import { degree, FLIP, fromPoly, soleVar, toPoly, isRel } from './poly';
 
 const PQ = eqSkill('pq');
 const PURE = eqSkill('pure-quadratic');
@@ -64,7 +66,8 @@ export const factorOutX = rule(eqRule('factor-out-x'), 'x ausklammern (nicht dur
 );
 
 /** Quadratischen Term mit ganzzahligen Nullstellen in Linearfaktoren zerlegen (Vieta). */
-export const factorVieta = rule(eqRule('factor-vieta'), 'Mit Vieta faktorisieren', asLatex('x^2-5x+6=(x-2)(x-3)'), [PURE, frSkill('factor-vieta')], (ast) =>
+export const factorVieta: RewriteRule = {
+  ...rule(eqRule('factor-vieta'), 'Mit Vieta faktorisieren', asLatex('x^2-5x+6=(x-2)(x-3)'), [PURE, frSkill('factor-vieta')], (ast) =>
   atAtoms(ast, eqRule('factor-vieta'), (r) => {
     const v = soleVar(r);
     if (!v || !isZeroNode(r.args[1]!)) return undefined;
@@ -78,7 +81,13 @@ export const factorVieta = rule(eqRule('factor-vieta'), 'Mit Vieta faktorisieren
     const prod = Q.eq(a, Q.ONE) ? mul(...factors) : mul(numR(a), ...factors);
     return rel(r.op, factors.length === 1 && Q.eq(a, Q.ONE) ? factors[0]! : prod, num(0));
   }),
-);
+),
+  aid(n) {
+    const v = soleVar(n);
+    const p = v && n.kind === 'op' && isRel(n) ? toPoly(n.args[0]!, v) : undefined;
+    return p && degree(p) === 2 ? middleAid(Q.div(p[1]!, p[2]!)!, Q.div(p[0]!, p[2]!)!) : undefined;
+  },
+};
 
 /** x² − k² mit der dritten binomischen Formel zerlegen. */
 export const factorSquares = rule(eqRule('factor-squares'), 'Dritte binomische Formel', asLatex('x^2-a^2=(x-a)(x+a)'), [eqSkill('ineq-quadratic'), frSkill('factor-binomial')], (ast) =>

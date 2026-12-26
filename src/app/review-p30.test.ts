@@ -139,3 +139,16 @@ describe('Jeder typische Fehler kann in seinem Skill passieren', () => {
     expect(open).toEqual([]);
   }, 60_000);
 });
+
+describe('Hinweis „Mitte und Abstand“ (p32)', () => {
+  it('zweiter Hinweis nennt Mitte und d² mit den Zahlen der Aufgabe, der erste nicht', async () => {
+    const { hintFor } = await import('@core/cas/hints/hints');
+    const { factorVieta } = await import('../modules/fractions-terms/rules/factor');
+    const { factorVieta: eqVieta } = await import('../modules/equations/rules/quadratic');
+    const at = (l: string, rule: any, level: 1 | 2) => hintFor({ current: term(l).ast, level, rules: [rule], targetForms: [], lookup: () => undefined }).text;
+    expect(at('x^2-4x-12', factorVieta, 2)).toContain('Mitte der beiden Nullstellen ist 2. Für ihren Abstand d zur Mitte gilt d² = 2² + 12.');
+    expect(at('x^2-4x-12', factorVieta, 1)).not.toContain('Mitte');
+    expect(at('x^2+5x+6', factorVieta, 2)).toContain('ist −2,5. Für ihren Abstand d zur Mitte gilt d² = (−2,5)² − 6.');
+    expect(at('x^2-4x-12=0', eqVieta, 2)).toContain('d² = 2² + 12.');
+  });
+});

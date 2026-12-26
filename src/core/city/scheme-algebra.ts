@@ -42,7 +42,46 @@ const common = (v: Raw) => {
   return { a, r, s, d, H, f1, f2, f3, X: f1 + f2 * r, K: f1 * a + f2 * s, R: f3 * d };
 };
 
+const middle = (v: Raw) => {
+  const [b, c] = nums(v, 'bc') as [number, number];
+  const m = -b / 2;
+  return { b, c, m, D: m * m - c, d: Math.sqrt(m * m - c) };
+};
+
 export const ALGEBRA: readonly Scheme[] = [
+  {
+    id: 'middle',
+    title: 'Mitte und Abstand',
+    icon: '🎪',
+    district: 'fr',
+    price: 300,
+    works: 'jedem Term x² + b·x + c',
+    drawback: 'steht vor x² eine andere Zahl, musst du sie erst ausklammern',
+    faster: 'Bei kleinen Zahlen siehst du das Paar oft sofort: malgenommen die letzte Zahl, zusammengezählt die mittlere.',
+    skills: ['fr.factor-vieta', 'eq.pq'],
+    form: '\\(x^2+b\\,x+c\\)',
+    inputs: [
+      { key: 'b', label: '\\(b\\) (Zahl vor x, mit Vorzeichen)', example: '-4', empty: '0' },
+      { key: 'c', label: '\\(c\\) (letzte Zahl, mit Vorzeichen)', example: '-12', empty: '0' },
+    ],
+    next(v, done) {
+      const { b, c, m, D, d } = middle(v);
+      const steps: SchemeStep[] = [
+        { ask: `Mitte der beiden Nullstellen: ${show(-b)} : 2`, want: m, tip: 'Die Zahl vor x halbieren und das Vorzeichen umdrehen.' },
+        { ask: `Abstand zum Quadrat: d² = ${par(m)}² ${signed(-c)}`, want: D, tip: 'Mitte mal Mitte, minus die letzte Zahl. Minus eine negative Zahl gibt plus.' },
+      ];
+      if (D > 0) steps.push({ ask: `Abstand d = √${show(D)}`, want: d }, { ask: `Von der Mitte nach rechts: ${show(m)} + ${show(d)}`, want: m + d }, { ask: `Von der Mitte nach links: ${show(m)} − ${show(d)}`, want: m - d }, { ask: `Probe: ${show(m + d)} · ${par(m - d)} muss die letzte Zahl ergeben`, want: c });
+      return line(steps, done.length);
+    },
+    result(v) {
+      const { m, D, d } = middle(v);
+      if (D < 0) return 'd² ist negativ. Der Term lässt sich mit reellen Zahlen nicht zerlegen.';
+      const f = (x: number) => (x === 0 ? 'x' : `\\left(x${plusTex(-x)}\\right)`);
+      if (D === 0) return `Beide Zahlen sind gleich ${show(m)}: \\(${m === 0 ? 'x^2' : `${f(m)}^2`}\\)`;
+      if (!asFraction(d)) return `Keine glatten Zahlen: x ≈ ${show(m + d)} und x ≈ ${show(m - d)}. Genau: ${show(m)} ± √${show(D)}`;
+      return `Nullstellen ${show(m + d)} und ${show(m - d)}, also \\(${m - d === 0 || m + d === 0 ? `x${m + d === 0 ? f(m - d) : f(m + d)}` : f(m + d) + f(m - d)}\\)`;
+    },
+  },
   {
     id: 'flip',
     title: 'Kehrwert nehmen',

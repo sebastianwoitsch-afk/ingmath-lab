@@ -1,4 +1,4 @@
-/** A1: Abkürzung Zuhaltemethode – ersetzt den Koeffizientenvergleich bei der Partialbruchzerlegung. */
+/** Abkürzungen A1 Zuhaltemethode (statt Koeffizientenvergleich) und A9 Mitte und Abstand (statt Probieren bei Vieta). */
 import type { Law } from '@core/knowledge/types';
 import { frBug, frSkill } from '../ids';
 import { L, law, tex } from './helpers';
@@ -41,5 +41,40 @@ export const SHORTCUT_LAWS: readonly Law[] = [
       ],
     },
     tags: ['formelsammlung', 'ingenieur'],
+  }),
+  law({
+    id: L('middle-distance'),
+    kind: 'shortcut',
+    code: 'A9',
+    title: 'Mitte und Abstand: zwei Zahlen ohne Raten',
+    statement: tex`r,s=m\pm d\quad\text{mit}\quad d^2=m^2-r\cdot s`,
+    check: 'none',
+    conditions: { variables: [] },
+    conditionsText: 'm ist die halbe Summe der beiden Zahlen; bei x² + px + q ist m = −p/2 und r·s = q',
+    derivedFrom: [L('binomial-3'), L('vieta')],
+    derivation: {
+      idea: 'Zwei Zahlen liegen immer gleich weit links und rechts von ihrer Mitte m. Sie heißen also m − d und m + d. Malgenommen ergibt das nach der dritten binomischen Formel m² − d². Beispiel x² − 4x − 12:',
+      kind: 'argument',
+      steps: [
+        { latex: tex`(2+d)(2-d)=-12`, because: 'Die Zahlen ergeben zusammen 4, ihre Mitte ist 2; malgenommen müssen sie −12 ergeben' },
+        { latex: tex`4-d^2=-12`, because: 'dritte binomische Formel', lawId: L('binomial-3') },
+        { latex: tex`d^2=16`, because: 'umstellen: d² = Mitte² − Produkt, also 4 + 12' },
+        { latex: tex`d=4\lor d=-4`, because: 'beide Fälle führen zu 2 + 4 = 6 und 2 − 4 = −2, also x² − 4x − 12 = (x − 6)(x + 2)', lawId: L('vieta') },
+      ],
+    },
+    howTo: ['Vor x² muss eine 1 stehen, sonst erst ausklammern.', 'Mitte: mittlere Zahl halbieren und das Vorzeichen umdrehen.', 'd² = Mitte² − letzte Zahl. Ist die letzte Zahl negativ, wird daraus plus.', 'Wurzel ziehen, dann Mitte + d und Mitte − d. Das sind die Nullstellen.', 'Ist d² keine Quadratzahl, gibt es keine ganzen Zahlen. Ist d² negativ, geht die Zerlegung gar nicht.'],
+    mnemonics: [{ text: 'Mitte zum Quadrat, minus die letzte Zahl, daraus die Wurzel.', type: 'satz' }],
+    pitfalls: [frBug('vieta-sign')],
+    mistakes: ['Die Zahlen 6 und −2 sind die Nullstellen. In den Klammern stehen sie mit umgedrehtem Vorzeichen: (x − 6)(x + 2).'],
+    outlook: ['Schreibst du m = −p/2, steht da genau die pq-Formel.'],
+    rules: [],
+    skills: [frSkill('factor-vieta')],
+    replaces: {
+      lawIds: [L('vieta')],
+      when: 'Du findest die zwei Zahlen nicht auf einen Blick, zum Beispiel bei großen Zahlen.',
+      shortWay: [tex`m=5`, tex`d^2=25+119=144`, tex`5+12=17,\quad 5-12=-7`, tex`(x-17)(x+7)`],
+      longWay: [tex`x^2-10x-119`, tex`119=1\cdot 119`, tex`\text{nicht durch 2, 3, 5 teilbar}`, tex`119=7\cdot 17`, tex`7-17=-10`, tex`(x+7)(x-17)`],
+    },
+    tags: ['formelsammlung', 'klausur'],
   }),
 ];

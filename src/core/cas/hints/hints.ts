@@ -41,7 +41,7 @@ export function hintFor(req: HintRequest): Hint {
     case 1:
       return { level: 1, text: `Denk an: ${rule.name}  \\(${rule.law}\\)`, ruleId: rule.id };
     case 2:
-      return { level: 2, text: `Forme zuerst \\(${toLatex(app.before)}\\) um.`, focus: app.at };
+      return { level: 2, text: [`Forme zuerst \\(${toLatex(app.before)}\\) um.`, rule.aid?.(app.before)].filter(Boolean).join(' '), focus: app.at };
     case 3:
       return {
         level: 3,

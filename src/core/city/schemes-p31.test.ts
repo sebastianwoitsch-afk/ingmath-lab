@@ -46,9 +46,19 @@ let seed = 23;
 const rnd = (a: number, b: number) => a + ((seed = (seed * 48271) % 2147483647) % (b - a + 1));
 const not0 = (a: number, b: number): number => rnd(a, b) || not0(a, b);
 
-it('45 Schemata; Beispiele laufen durch', () => {
-  expect(SCHEMES).toHaveLength(45);
+it('46 Schemata; Beispiele laufen durch', () => {
+  expect(SCHEMES).toHaveLength(46);
   for (const s of SCHEMES) if (!['bisection', 'insert'].includes(s.id)) if (s.inputs.some((i) => i.options) || ['ratio', 'radical', 'peel', 'order', 'factors', 'domain', 'moves', 'expect'].includes(s.id)) expect(run(s.id, Object.fromEntries(s.inputs.map((i) => [i.key, i.example]))).result.length).toBeGreaterThan(5);
+});
+
+it('Mitte und Abstand: findet jedes ganzzahlige Paar', () => {
+  expect(run('middle', { b: -4, c: -12 }).result).toBe('Nullstellen 6 und −2, also \\(\\left(x-6\\right)\\left(x+2\\right)\\)');
+  expect(run('middle', { b: -10, c: -119 }).result).toContain('17 und −7');
+  expect(run('middle', { b: 6, c: 9 }).result).toContain('left(x+3\\right)^2');
+  expect(run('middle', { b: -3 }).result).toContain('\\(x\\left(x-3\\right)\\)');
+  expect(run('middle', { b: 1, c: 1 }).result).toContain('nicht zerlegen');
+  expect(run('middle', { b: 2, c: -1 }).result).toContain('−1 ± √2');
+  for (let r = -12; r <= 12; r++) for (let s = r + 1; s <= 12; s++) expect(run('middle', { b: -(r + s), c: r * s }).wants.slice(3, 5), `${r}, ${s}`).toEqual([s, r]);
 });
 
 describe('Grundrechnen', () => {

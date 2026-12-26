@@ -1,5 +1,6 @@
 /** Faktorisieren (Ausklammern, Binome rückwärts, Vieta) und Kürzen von Bruchtermen. */
 import { applyEverywhere } from '@core/cas/rules/helpers';
+import { middleAid } from '@core/cas/hints/middle';
 import type { RewriteRule } from '@core/cas/types';
 import { add, isOp, num, pow, sym, variables } from '@core/math/ast';
 import { asMonomial, monoKey, monomialToAst, mulMono, polyCoeffs, sqrtMonomial, sumOf, termsOf, type Monomial } from '@core/math/polynomial';
@@ -129,6 +130,10 @@ export const factorVieta: RewriteRule = {
       const [r, s] = roots;
       return r === s ? pow(linear(x, r), num(2)) : productOf([linear(x, r), linear(x, s)]);
     });
+  },
+  aid(n) {
+    const c = polyCoeffs(n, [...variables(n)][0] ?? 'x');
+    return c?.length === 3 ? middleAid(c[1]!, c[0]!) : undefined;
   },
 };
 

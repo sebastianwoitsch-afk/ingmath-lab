@@ -290,7 +290,7 @@ export const TERM_LAWS: readonly Law[] = [
         { latex: tex`\left(x-r\right)\left(x-s\right)`, because: 'T4 rückwärts', lawId: L('bracket-bracket') },
       ],
     },
-    howTo: ['Zwei Zahlen suchen: Produkt = q, Summe = −p.', 'Bei q > 0 gleiche Vorzeichen, bei q < 0 verschiedene.', 'Vorher Leitkoeffizienten ausklammern.', 'Probe: Nullstellen einsetzen.'],
+    howTo: ['Zwei Zahlen suchen: Produkt = q, Summe = −p.', 'Bei q > 0 gleiche Vorzeichen, bei q < 0 verschiedene.', 'Vorher Leitkoeffizienten ausklammern.', 'Nichts gefunden? Mit Mitte und Abstand (Karte A9) rechnest du die Zahlen aus.', 'Probe: Nullstellen einsetzen.'],
     mnemonics: [
       { text: '„Mal gibt q, plus gibt minus p.“', type: 'reim' },
       { text: 'x² − 5x + 6: 2·3 = 6 und 2 + 3 = 5 → (x − 2)(x − 3).', type: 'probe' },

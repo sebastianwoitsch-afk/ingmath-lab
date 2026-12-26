@@ -651,3 +651,8 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Auswahlschritte:** `SchemeStep.options` zeigt Antworten zum Antippen, `SchemeInput.options` eine Liste statt eines Eingabefelds. `answerOk` prüft beides. `table` kann jetzt auch die Binomialtafel zu n und p öffnen.
 - **Rechenbaum:** Zur Auswahl stehen nur Rechnungen, die das Ergebnis verändern würden. Eine erlaubte andere Reihenfolge wird nie als falsch angeboten.
 - **Frei unter Wissen:** `ui/knowledge/SchemesView.tsx` zeigt alle Schemata nach Bereich. Der Kauf im Archiv entscheidet weiterhin nur, ob ein Schema direkt über einer Aufgabe steht. Freies Rechnen unter Wissen ändert den Spielstand nicht.
+
+### Nachtrag 2.0.0-p32: Mitte und Abstand
+
+- Schema `middle`, Wissenskarte `fr/middle-distance` (A9), Abschnitt auf der Themenkarte Faktorisieren.
+- `RewriteRule.aid(before)`: eine Regel kann im zweiten Hinweis eine Rechenhilfe mit den Zahlen der Aufgabe mitgeben. Zuerst genutzt von den beiden Vieta-Regeln.
