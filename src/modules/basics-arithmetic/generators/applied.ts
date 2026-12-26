@@ -13,7 +13,7 @@ export const percentGen: Spec = {
   title: 'Prozentwert, Prozentsatz, Grundwert',
   skills: [grSkill('percent')],
   difficulties: ALL,
-  provokes: [BASE],
+  provokes: [BASE, grBug('percent-shift')],
   ...VALUES,
   makeCore(rng, d) {
     const p = d <= 1 ? rng.pick([10, 20, 25, 50]) : rng.pick([5, 10, 15, 20, 30, 40, 60]);
@@ -26,7 +26,7 @@ export const percentGen: Spec = {
     const E = round(down ? G - W : G + W);
     const f = round(down ? 1 - p / 100 : 1 + p / 100);
     if (d === 4)
-      return ask({ instruction: `Eine Bohrmaschine kostet ${G} €. Der Preis ${down ? 'sinkt' : 'steigt'} um ${m(pct(p))}. Mit welchem Faktor ${m('q')} kannst du direkt rechnen, und wie hoch ist der neue Preis ${m('E')} in €?`, find: [{ name: 'q', value: f, wrong: [[round(p / 100), `Das ist nur die Änderung. Das Ganze (1) ${down ? 'minus' : 'plus'} die Änderung ergibt den Faktor.`]] }, { name: 'E', value: E, wrong: [[W, 'Das ist nur die Änderung, nicht der neue Preis.'], [round(down ? G + W : G - W), 'Falsche Richtung: Lies noch einmal, ob der Preis steigt oder sinkt.']] }], hints: [`Der alte Preis ist 100 %. Wie viel Prozent sind es nach der Änderung?`, `${m(`100\\,\\%${down ? '-' : '+'}${pct(p)}=${pct(100 * f)}`)}.`], solution: `${m(`q=${dec(f)}`)} und ${m(`E=${dec(f)}\\cdot ${G}=${dec(E)}`)}.` });
+      return ask({ instruction: `Eine Bohrmaschine kostet ${G} €. Der Preis ${down ? 'sinkt' : 'steigt'} um ${m(pct(p))}. Mit welchem Faktor ${m('q')} kannst du direkt rechnen, und wie hoch ist der neue Preis ${m('E')} in €?`, find: [{ name: 'q', value: f, wrong: [[round(p / 100), `Das ist nur die Änderung. Das Ganze (1) ${down ? 'minus' : 'plus'} die Änderung ergibt den Faktor.`], ...(p < 10 ? [[round(down ? 1 - p / 10 : 1 + p / 10), `Das wären ${10 * p} %. Prozent heißt Hundertstel: ${p} % sind ${dec(p / 100)}.`, grBug('percent-shift')] as [number, string, ReturnType<typeof grBug>]] : [])] }, { name: 'E', value: E, wrong: [[W, 'Das ist nur die Änderung, nicht der neue Preis.'], [round(down ? G + W : G - W), 'Falsche Richtung: Lies noch einmal, ob der Preis steigt oder sinkt.']] }], hints: [`Der alte Preis ist 100 %. Wie viel Prozent sind es nach der Änderung?`, `${m(`100\\,\\%${down ? '-' : '+'}${pct(p)}=${pct(100 * f)}`)}.`], solution: `${m(`q=${dec(f)}`)} und ${m(`E=${dec(f)}\\cdot ${G}=${dec(E)}`)}.` });
     return ask({ instruction: `Nach ${m(pct(p))} Rabatt kostet eine Bohrmaschine noch ${dec(E)} €. Was kostete sie vorher (${m('G')} in €)?`, find: [{ name: 'G', value: G, wrong: [[round(E * (1 + p / 100)), `Der Rabatt bezog sich auf den alten Preis, nicht auf ${dec(E)} €.`, BASE], [round(E + p), 'Prozente sind keine Euro.']] }], check: `${dec(f)}\\cdot G=${dec(E)}`, hints: [`${dec(E)} € sind nicht 100 %, sondern weniger. Wie viel Prozent vom alten Preis sind es?`, `${m(`${dec(f)}\\cdot G=${dec(E)}`)}.`], solution: `${dec(E)} € sind ${m(pct(100 - p))}, also ${m(`G=\\frac{${dec(E)}}{${dec(f)}}=${G}`)}.` });
   },
 };

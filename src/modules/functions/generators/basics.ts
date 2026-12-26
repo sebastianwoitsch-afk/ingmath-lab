@@ -459,7 +459,7 @@ export const maxDomainChoiceGen: Spec = {
   skills: [fnSkill('max-domain')],
   modes: ['scratchpad'],
   difficulties: [2, 4],
-  provokes: [fnBug('domain-forgotten')],
+  provokes: [fnBug('domain-forgotten'), eqBug('interval-bracket')],
   strategy: [],
   makeCore(rng, d): TaskCore {
     const a = rng.int(-3, 2);
@@ -481,7 +481,7 @@ export const maxDomainChoiceGen: Spec = {
         { text: m(`D=${right}`), correct: true, feedback: `Richtig: ${useLn ? `${xPlus(-a)} > 0` : `${xPlus(-a)} ≥ 0`} und x ≠ ${b} – beides zusammen.` },
         { text: m(`D=${onlyRoot}`), correct: false, feedback: `Die Nennerbedingung fehlt: Bei x = ${b} wird durch 0 geteilt.`, bug: fnBug('domain-forgotten') },
         { text: m(`D=${onlyDen}`), correct: false, feedback: `Die Bedingung des ${useLn ? 'ln (Argument > 0)' : 'Radikanden (≥ 0)'} fehlt.`, bug: fnBug('domain-forgotten') },
-        { text: m(`D=${wrongBracket}`), correct: false, feedback: useLn ? `Beim ln muss das Argument echt größer 0 sein – x = ${a} gehört nicht dazu.` : `√0 = 0 ist definiert – x = ${a} gehört dazu.` },
+        { text: m(`D=${wrongBracket}`), correct: false, feedback: useLn ? `Beim ln muss das Argument echt größer 0 sein – x = ${a} gehört nicht dazu.` : `√0 = 0 ist definiert – x = ${a} gehört dazu.`, bug: eqBug('interval-bracket') },
       ]),
       explanation: 'Maximaler D: alle Bedingungen sammeln (Nenner ≠ 0, Radikand ≥ 0, ln-Argument > 0), jede lösen, dann die Schnittmenge bilden.',
     });

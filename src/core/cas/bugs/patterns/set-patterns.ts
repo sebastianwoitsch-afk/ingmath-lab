@@ -3,13 +3,16 @@
  * Sie entstehen nicht durch eine falsche Umformungsregel, sondern durch einen
  * vergessenen Abschlussschritt – die Engine erkennt sie beim Mengenvergleich.
  */
-import { bugPatternId } from '../../../ids';
+import { bugPatternId, type ModuleId } from '../../../ids';
 import { asLatex } from '../../../math/types';
 import type { BugPattern } from '../../types';
 
 export const EXTRANEOUS_KEPT = bugPatternId('core', 'extraneous-kept');
 export const DOMAIN_IGNORED = bugPatternId('core', 'domain-ignored');
 export const SOLUTION_MISSING = bugPatternId('core', 'solution-missing');
+
+/** Gehört zum Modul Gleichungen; die Engine erkennt es am Vergleich der Ränder. */
+export const INTERVAL_BRACKET = bugPatternId('eq' as ModuleId, 'interval-bracket');
 
 export const extraneousKept: BugPattern = {
   id: EXTRANEOUS_KEPT,

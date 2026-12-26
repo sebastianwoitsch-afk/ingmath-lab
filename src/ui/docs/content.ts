@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p30 · Gleichungen', '14 neue Denkfehler bei Gleichungen und Funktionen, zum Beispiel \\(|x|=-3\\), also \\(x=3\\), oder \\(\\sin(2x)=2\\sin x\\). Auch bei \\(L=\\ldots\\) und \\(D=\\ldots\\) wird der Fehler jetzt benannt. Dazu 30 neue Auswahlaufgaben: „Welche Zeile folgt?“'],
           ['p29 · Denkfehler', '21 neue Denkfehler bekommen einen Namen, eine Erklärung und ein Nebelwesen, zum Beispiel \\(\\frac12+\\frac13=\\frac16+\\frac16\\) oder 1,5 h = 1 h 50 min. Dazu drei neue Tafeln: Einheiten, Quadratzahlen und Primzahlen.'],
           ['p28 · Tastatur', 'Die n-te Wurzel gibt es jetzt auch bei Gleichungen, dazu zweite Belegungen durch langes Drücken. Die Tipps helfen auch dann weiter, wenn x rechts steht, zum Beispiel bei \\(1000 = x^3\\).'],
           ['p27 · Gesamtprüfung', 'Beim Tippen auf „Prüfen“ wird keine Antwort mehr versehentlich mit angetippt. Dazu kommen genauere Rückmeldungen, zum Beispiel wenn ein Ergebnis nur gerundet ist, durch 0 geteilt wird oder eine Scheinlösung wegfällt.'],
@@ -300,7 +301,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 170 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Sieben Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 184 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },

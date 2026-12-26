@@ -636,3 +636,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Fünf Auswahltypen:** `pr.root-or-stay`, `pr.split-exponent`, `pr.log-or-stay`, `pr.root-exists` (`generators/stay.ts`) und `fr.opposite-difference`. Sie machen Fehler möglich, die in den Rechenaufgaben nicht vorkommen.
 - **Tafeln:** `ui/knowledge/BasicTables.tsx`. `panelForSkills` klappt sie in Aufgaben passender Skills auf.
 - `app/review-p29.test.ts` rechnet die Auswahlzeilen nach.
+
+### Nachtrag 2.0.0-p30: Denkfehler bei Gleichungen und Funktionen (Lieferung 2)
+
+- **14 neue Fehlermuster:** zehn in `equations/bugs/named.ts`, vier in `functions/bugs/extra.ts`. Erweitert wurden `move-without-sign` (auch x-Terme und Formelzeichen, beide Richtungen), `divide-coefficient-wrong` (Formeln), `nested-fraction-flip` und `composition-order`.
+- **Aus keiner Lösung wird eine:** Ergibt eine Zeile ohne Lösung plötzlich eine, sucht `engine.ts` erst nach einem Fehlermuster. Findet es keins (Quadrieren), bleibt es bei „nur Folgerung, Probe nötig“.
+- **Mengenzeilen:** `bugsInSet` prüft L = … mit denselben Mustern wie eine Zeile (`setAsStatement`). `onlyBrackets` erkennt eine falsche Klammer am Rand, auch bei D. Scheinlösungen bei Logarithmen heißen jetzt so und nicht mehr „Definitionsmenge“.
+- **30 Auswahltypen:** `core/learning/generator/which.ts` ist der gemeinsame Baukasten, die Aufgaben stehen je Modul in `generators/steps.ts` oder `stay.ts`. Damit kann jeder Fehler aus `typicalBugs` in mindestens einer Aufgabe des Skills vorkommen. `HUNT_ONLY` enthält nur noch zwei Wesen.
+- `app/review-p30.test.ts` rechnet alle Auswahlzeilen nach und prüft, dass jeder typische Fehler im Skill möglich ist.

@@ -5,10 +5,11 @@ import { equals, isStatement, variables } from '../math/ast';
 import { complexity } from '../math/complexity';
 import { normalize } from '../math/normalize';
 import { asLatex, type DomainSpec, type ExprNode } from '../math/types';
+import { lineKindOf } from './adapter/mathjson';
 import { detectBugs } from './bugs/detect';
 import { DEFAULT_COUNTEREXAMPLE_POLICY, findCounterexample } from './counterexample/counterexample';
 import { checkEquivalence } from './equivalence';
-import { evaluateSetLine } from './set-line';
+import { evaluateSetLine, setAsStatement } from './set-line';
 import { evaluateValueStep } from './value-line';
 import { looksLikeSet } from './solve/notation';
 import { onlyRounded, ROUNDED_NOTE } from './solve/rounded';
@@ -63,6 +64,18 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
     return open(goal) < open(checkTargetForms(prev, goal.results.map((r) => r.spec), lookup)) ? { ...p, direction: 'closer' } : p;
   };
 
+  /** L = {…} ohne eigenen Befund: dieselben Fehlermuster wie bei einer Zeile „x = 3 ∨ x = −3“. */
+  const bugsInSet = (sets: { unknown: string; after: Parameters<typeof setAsStatement>[0] }, req: StepEvaluationRequest) => {
+    const claim = setAsStatement(sets.after, sets.unknown);
+    if (!claim) return [];
+    const kind = lineKindOf(claim);
+    for (const from of [req.previous, req.origin]) {
+      const found = from && isStatement(from.ast) ? detectBugs(from.ast, claim, kind, req.bugPatterns, req.domain) : [];
+      if (found.length) return found;
+    }
+    return [];
+  };
+
   return {
     findCounterexample(before: ExprNode, after: ExprNode, domain: DomainSpec, policy?: CounterexamplePolicy) {
       return findCounterexample(before, after, domain, policy ?? DEFAULT_COUNTEREXAMPLE_POLICY);
@@ -82,7 +95,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         return {
           ...base,
           verdict: r.verdict,
-          bugMatches: r.bugMatches,
+          bugMatches: r.bugMatches.length || !r.sets || r.label !== 'L' || r.verdict !== 'not-equivalent' ? r.bugMatches : bugsInSet(r.sets, req),
           targetForm: r.targetForm,
           progress: neutral,
           note: r.note,
@@ -119,12 +132,18 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
           return { ...base, verdict: 'equivalent', evidence: eq.evidence, targetForm, progress, remark: `Scheinlösung aussortiert. ${(eq.note ?? '').replace(/^Verloren: /, 'Die Ausgangsgleichung erfüllt sie nicht: ')}`.trim(), elapsedMs: now() - t0 };
         }
       }
+      // Aus „keine Lösung“ wird eine Lösung: Das ist kein Umformen mit Probe, wenn ein Denkfehler dahintersteckt (|x| = −3, also x = 3)
+      const fromNothing = eq.relation === 'implied' && eq.sets?.before.length === 0;
+      if (fromNothing) {
+        const bugMatches = detectBugs(prev, cur, parsed.term.kind, req.bugPatterns, req.domain);
+        if (bugMatches.length) return { ...base, verdict: 'not-equivalent', evidence: eq.evidence, bugMatches, note: 'Die Zeile darüber hat keine Lösung.', sets: eq.sets!, targetForm, progress, elapsedMs: now() - t0 };
+      }
       const verdict: StepVerdict = eq.relation;
       // „2½“ heißt hier 2 · ½ – wer die gemischte Zahl meint, soll erfahren, warum es nicht passt
       const mixed = eq.relation === 'not-equivalent' && req.current.search(MIXED_NUMBER) >= 0 ? deps.adapter.parse(asLatex(req.current.replace(MIXED_NUMBER, '($1+$2)'))) : undefined;
       const meantMixed = !!mixed?.ok && checkEquivalence(prev, mixed.term.ast, { domain: req.domain }).relation === 'equivalent';
       const rounded = eq.relation === 'not-equivalent' && !!eq.sets && onlyRounded(eq.sets.before, eq.sets.after);
-      const extra = { ...(rounded ? { note: ROUNDED_NOTE } : meantMixed ? { note: MIXED_NOTE } : eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
+      const extra = { ...(rounded ? { note: ROUNDED_NOTE } : meantMixed ? { note: MIXED_NOTE } : fromNothing ? { note: `Die Zeile darüber hat keine Lösung, die neue schon. ${eq.note ?? ''}`.trim() } : eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
       const domainNote =
         eq.relation === 'equivalent-restricted'
           ? { lostPoints: eq.lostPoints, message: eq.note ?? 'Gilt nur eingeschränkt.' }

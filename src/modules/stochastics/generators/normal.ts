@@ -302,6 +302,7 @@ const TAILS: readonly { z: number; pct: string }[] = [
 
 export const normalQuantileGen: Spec = {
   id: stGen('normal-quantile'),
+  title: 'Grenze, μ oder σ berechnen',
   skills: [stSkill('normal-quantile')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: [2, 3, 4, 5],

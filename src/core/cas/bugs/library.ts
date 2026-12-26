@@ -22,5 +22,5 @@ export const CORE_BUG_PATTERNS: readonly BugPattern[] = [
   productMultipliesExponents,
 ];
 
-export { CORE_SET_PATTERNS, DOMAIN_IGNORED, EXTRANEOUS_KEPT, SOLUTION_MISSING } from './patterns/set-patterns';
+export { CORE_SET_PATTERNS, DOMAIN_IGNORED, EXTRANEOUS_KEPT, INTERVAL_BRACKET, SOLUTION_MISSING } from './patterns/set-patterns';
 export { CORE_VALUE_PATTERNS, PROB_RANGE } from './patterns/value-patterns';

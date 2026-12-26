@@ -147,14 +147,42 @@ describe('Nebelwesen', () => {
     ['pr', 'pr/root-of-negative', '\\sqrt{-9}', '-3'],
     ['pr', 'pr/root-number-only', '\\sqrt{4x}', '2x'],
     ['pr', 'pr/odd-power-sign', '(-2)^3', '8'],
+    ['eq', 'eq/negative-divisor', '-3x=12', 'x=4'],
+    ['eq', 'eq/negative-divisor', '-x=5', 'x=5'],
+    ['eq', 'eq/reverse-operation', '\\frac{x+1}{2}=3', 'x+1=\\frac{3}{2}'],
+    ['eq', 'eq/reverse-operation', '3x=12', 'x=36'],
+    ['eq', 'eq/termwise-reciprocal', '\\frac{1}{x}=\\frac{1}{2}+\\frac{1}{3}', 'x=2+3'],
+    ['eq', 'eq/termwise-reciprocal', '\\frac{1}{x+2}=\\frac{1}{x}+\\frac{1}{2}', 'x+2=x+2'],
+    ['eq', 'eq/coefficient-under-root', '4x^2=36', '4x=6'],
+    ['eq', 'eq/back-substitution', 'x^4-5x^2+4=0', 'x=1\\lor x=4'],
+    ['eq', 'eq/parabola-side', 'x^2-4x+3\\le 0', 'x\\le 1\\lor x\\ge 3'],
+    ['eq', 'eq/parabola-side', 'x^2-4x+3\\ge 0', '1\\le x\\le 3'],
+    ['eq', 'eq/distance-side', '|x-4|<3', 'x<1\\lor x>7'],
+    ['eq', 'eq/distance-side', '|x-4|>3', '1<x<7'],
+    ['eq', 'eq/and-for-or', '(x-2)(x-3)=0', 'x=3\\land x=2'],
+    ['eq', 'eq/and-for-or', 'x=2\\lor x=3', 'x=2\\land x=3'],
+    ['eq', 'eq/no-solution-denied', '|x|=-3', 'x=3\\lor x=-3'],
+    ['eq', 'eq/no-solution-denied', 'x^2=-9', 'x=-3'],
+    ['eq', 'eq/no-solution-denied', 'e^x=0', 'x=0'],
+    ['eq', 'eq/inner-before-outer', 'v=v_0+a\\cdot t', '\\frac{v}{a}=v_0+t'],
+    ['eq', 'eq/inner-before-outer', '2x+6=10', 'x+6=5'],
+    ['eq', 'eq/move-without-sign', '5x=2x+9', '7x=9'],
+    ['eq', 'eq/divide-coefficient-wrong', 'U=R\\cdot I', 'I=U-R'],
+    ['fn', 'fn/angle-factor-out', '\\sin(2x)', '2\\sin(x)'],
+    ['fn', 'fn/angle-cancelled', '\\frac{\\sin(2x)}{2}', '\\sin(x)'],
+    ['fn', 'fn/composition-order', 'f(x+3)', 'f(x)+3'],
+    ['fr', 'fr/nested-fraction-flip', '\\frac{a}{\\frac{b}{c}}', '\\frac{a}{b\\cdot c}'],
+    ['fr', 'core/minus-distribution', '(2x+y)-(2x-3y)', '-2y'],
   ];
   it('richtige Zeilen lösen keinen der neuen Denkfehler aus', () => {
     const right: [string, string][] = [['10-3-2', '7-2'], ['24:6:2', '2'], ['\\frac{1}{2}+\\frac{1}{3}', '\\frac{3}{6}+\\frac{2}{6}'], ['\\frac{3-x}{x-3}', '-1'], ['-2x+6', '-2(x-3)'], ['2\\cdot 3^2', '18'], ['\\sqrt{4}+\\sqrt{9}', '5'], ['3\\sqrt{2}+2\\sqrt{2}', '5\\sqrt{2}'], ['e^{x+2}', 'e^x\\cdot e^2'], ['\\ln(20)-\\ln(5)', '\\ln(4)'], ['(-2)^4', '16'], ['\\sqrt{4x}', '2\\sqrt{x}']];
     const all = registry.activeBugPatterns(registry.modules().map((m) => m.manifest.id as ModuleId));
     for (const [a, b] of right) {
       const cur = createLiteAdapter().parse(asLatex(b));
-      if (!cur.ok) throw new Error(b);
-      expect(detectBugs(P(a), cur.term.ast, cur.term.kind, all, { variables: [] }).map((x) => x.mutation.patternId), `${a} → ${b}`).toEqual([]);
+      // der Parser der App: 24:6:2 von links nach rechts
+      const start = createLiteAdapter().parse(asLatex(a));
+      if (!cur.ok || !start.ok) throw new Error(b);
+      expect(detectBugs(start.term.ast, cur.term.ast, cur.term.kind, all, { variables: [] }).map((x) => x.mutation.patternId), `${a} → ${b}`).toEqual([]);
     }
   });
   it('zu frühes Umdrehen beim Logarithmieren gilt nicht als vergessenes Umdrehen', () => {

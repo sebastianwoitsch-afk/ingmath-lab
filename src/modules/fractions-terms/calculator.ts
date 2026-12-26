@@ -2,6 +2,11 @@
 import type { CalculatorKind } from '@core/plugin/types';
 
 export const FR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
+  // Auswahl „Welche Zeile stimmt?“: im Kopf entscheiden
+  'fr.reduce-or-stay': 'none',
+  'fr.bracket-times-bracket': 'none',
+  'fr.subtract-fraction': 'none',
+  'fr.tempting-order': 'none',
   'fr.reduce': 'fraction',
   'fr.multiply': 'fraction',
   'fr.add': 'fraction',

@@ -175,6 +175,7 @@ export const powerOfPowerGen: Spec = {
 
 export const negativeExponentGen: Spec = {
   id: gid('negative-exponent'),
+  title: 'Null und Minus in der Hochzahl berechnen',
   skills: [prSkill('zero-negative-exponent')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
   difficulties: ALL_LEVELS,

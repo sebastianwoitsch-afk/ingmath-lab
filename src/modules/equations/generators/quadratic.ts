@@ -33,6 +33,7 @@ const factor = (r: number): string => (r === 0 ? 'x' : `\\left(x${signed(-r)}\\r
 
 export const pureGen: Spec = {
   id: eqGen('pure'),
+  title: 'Ohne Formel lösen',
   skills: [eqSkill('pure-quadratic')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -186,6 +187,7 @@ const biquad = (z1: number, z2: number): string => {
 
 export const substitutionGen: Spec = {
   id: eqGen('substitution'),
+  title: 'Mit z = x² lösen',
   skills: [eqSkill('substitution')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: [1, 2, 3, 5],
@@ -228,6 +230,7 @@ export const substitutionGen: Spec = {
 
 export const rationalGen: Spec = {
   id: eqGen('rational'),
+  title: 'Bruchgleichungen lösen',
   skills: [eqSkill('rational')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -344,6 +347,7 @@ export const radicalGen: Spec = {
 
 export const absoluteGen: Spec = {
   id: eqGen('absolute'),
+  title: 'Betragsgleichungen lösen',
   skills: [eqSkill('absolute')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -378,6 +382,7 @@ export const absoluteGen: Spec = {
 
 export const ineqQuadGen: Spec = {
   id: eqGen('ineq-quadratic'),
+  title: 'Quadratische Ungleichungen lösen',
   skills: [eqSkill('ineq-quadratic')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -417,6 +422,7 @@ export const ineqQuadGen: Spec = {
 
 export const ineqAbsGen: Spec = {
   id: eqGen('ineq-absolute'),
+  title: 'Betragsungleichungen lösen',
   skills: [eqSkill('ineq-absolute')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: ALL,

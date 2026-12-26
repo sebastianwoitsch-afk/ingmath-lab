@@ -177,6 +177,7 @@ export const partialRootGen: Spec = {
 
 export const rationalizeGen: Spec = {
   id: gid('rationalize'),
+  title: 'Nenner rational machen',
   skills: [prSkill('rationalize-denominator')],
   modes: ['scratchpad', 'blitz', 'target-challenge', 'gap-fill'],
   difficulties: ALL_LEVELS,

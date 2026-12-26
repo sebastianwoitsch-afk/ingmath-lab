@@ -3,7 +3,7 @@ import { coreTargetFormLookup } from '@core/cas/target-forms';
 import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
 import { PR_BUG_PATTERNS } from '../bugs';
-import { logOrStayGen, rootExistsGen, rootOrStayGen, splitExponentGen } from './stay';
+import { logOrStayGen, rootExistsGen, rootOrStayGen, splitExponentGen, powerOrStayGen, zeroExponentGen, rationalizeFactorGen } from './stay';
 import { PR } from '../ids';
 import { PR_RULES } from '../rules';
 import { mixedGen, negativeExponentGen, powerOfPowerGen, productSameBaseGen, quotientSameBaseGen } from './powers';
@@ -46,4 +46,7 @@ export const PR_GENERATORS: readonly ExerciseGenerator[] = [
   splitExponentGen,
   logOrStayGen,
   rootExistsGen,
+  powerOrStayGen,
+  zeroExponentGen,
+  rationalizeFactorGen,
 ].map((spec) => defineGenerator({ ...spec, moduleId: PR }, env));

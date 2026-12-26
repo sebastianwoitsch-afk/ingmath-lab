@@ -591,12 +591,13 @@ export const doubleAngleGen: Spec = {
   skills: [fnSkill('addition')],
   modes: ['scratchpad'],
   difficulties: [2, 4],
-  provokes: [fnBug('sin-additive')],
+  provokes: [fnBug('sin-additive'), fnBug('angle-factor-out'), fnBug('angle-cancelled')],
   strategy: [],
   makeCore(rng, d): TaskCore {
-    const all = [
-      { q: '\\sin(2x)', right: '2\\sin x\\cos x', wrong: ['2\\sin x', '\\sin^{2}x+\\cos^{2}x'] },
-      { q: '\\cos(2x)', right: '\\cos^{2}x-\\sin^{2}x', wrong: ['2\\cos x', '2\\sin x\\cos x'] },
+    const all: readonly { q: string; right: string; wrong: readonly string[]; bug?: string }[] = [
+      { q: '\\sin(2x)', right: '2\\sin x\\cos x', wrong: ['2\\sin x', '\\sin^{2}x+\\cos^{2}x'], bug: 'angle-factor-out' },
+      { q: '\\frac{\\sin(2x)}{2}', right: '\\sin x\\cos x', wrong: ['\\sin x', '\\sin^{2}x'], bug: 'angle-cancelled' },
+      { q: '\\cos(2x)', right: '\\cos^{2}x-\\sin^{2}x', wrong: ['2\\cos x', '2\\sin x\\cos x'], bug: 'angle-factor-out' },
       { q: '1-2\\sin^{2}x', right: '\\cos(2x)', wrong: ['\\sin(2x)', '\\cos^{2}x'] },
       { q: '\\frac{\\sin(2x)}{2\\cos x}', right: '\\sin x', wrong: ['\\tan(2x)', '\\frac{\\tan x}{2}'] },
       { q: '2\\cos^{2}x-1', right: '\\cos(2x)', wrong: ['2\\cos(2x)', '\\sin^{2}x'] },
@@ -617,7 +618,7 @@ export const doubleAngleGen: Spec = {
         question: `Wie groß ist ${m(f)}?`,
         options: shuffle(rng, [
           { text: m(tex(right)), correct: true, feedback: wantSin ? 'Richtig: 2 · sin x · cos x.' : 'Richtig: cos²x − sin²x.' },
-          { text: m(tex(naive)), correct: false, feedback: 'Der Winkel wurde verdoppelt, nicht der Wert.', bug: fnBug('sin-additive') },
+          { text: m(tex(naive)), correct: false, feedback: 'Der Winkel wurde verdoppelt, nicht der Wert.', bug: fnBug('angle-factor-out') },
           { text: m(tex(wrong)), correct: false, feedback: `Das ist ${wantSin ? 'cos(2x)' : 'sin(2x)'}.` },
           { text: m(tex(Q.neg(right))), correct: false, feedback: wantSin ? 'Beide Werte sind positiv, das Produkt also auch.' : 'Reihenfolge vertauscht: cos²x − sin²x.' },
         ]),
@@ -627,7 +628,7 @@ export const doubleAngleGen: Spec = {
     const k = rng.pick(all);
     const opts: ChoiceOption[] = [
       { text: m(k.right), correct: true, feedback: 'Richtig: doppelter Winkel = Additionstheorem mit α = β = x.' },
-      { text: m(k.wrong[0]!), correct: false, feedback: 'Setz zur Probe x = 45° ein. Beim doppelten Winkel hilft das Additionstheorem mit α = β = x.', bug: fnBug('sin-additive') },
+      { text: m(k.wrong[0]!), correct: false, feedback: 'Setz zur Probe x = 45° ein. Beim doppelten Winkel hilft das Additionstheorem mit α = β = x.', bug: fnBug(k.bug ?? 'sin-additive') },
       { text: m(k.wrong[1]!), correct: false, feedback: 'Setz zur Probe x = 90° oder x = 45° ein: Links und rechts kommt Verschiedenes heraus.' },
     ];
     return choiceCore({

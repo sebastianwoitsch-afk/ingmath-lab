@@ -3,6 +3,14 @@ import type { CalculatorKind } from '@core/plugin/types';
 
 const A: CalculatorKind = 'ansatz';
 export const ST_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
+  // Auswahl „Welche Zeile stimmt?“: im Kopf entscheiden
+  'st.nothing-chosen': 'none',
+  'st.draw-together': 'none',
+  'st.fourfold-or': 'none',
+  'st.variance-scale': 'none',
+  'st.bernoulli-path': 'none',
+  'st.quantile-sign': 'none',
+  'st.test-width': 'none',
   'st.product-rule': A,
   'st.permutation': A,
   'st.combination': A,

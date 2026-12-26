@@ -3,6 +3,18 @@ import type { CalculatorKind } from '@core/plugin/types';
 
 const EQ: CalculatorKind = 'equation';
 export const EQ_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
+  // Auswahl „Welche Zeile stimmt?“: im Kopf entscheiden
+  'eq.formula-step': 'none',
+  'eq.fraction-step': 'none',
+  'eq.quadratic-step': 'none',
+  'eq.back-substitution': 'none',
+  'eq.rational-step': 'none',
+  'eq.ineq-quadratic-set': 'none',
+  'eq.ineq-absolute-set': 'none',
+  'eq.ineq-rational-case': 'none',
+  'eq.exp-step': 'none',
+  'eq.absolute-step': 'none',
+  'eq.abs-equal': 'none',
   'eq.linear': EQ,
   'eq.fractions': EQ,
   'eq.formulas': 'none',

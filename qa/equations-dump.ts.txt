@@ -1,0 +1,15 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { registry } from './app/registry';
+import { exerciseFromPlan } from './app/services/exercises';
+const NEW = 'pr.power-or-stay pr.zero-exponent pr.rationalize-factor fr.reduce-or-stay fr.bracket-times-bracket fr.subtract-fraction fr.tempting-order eq.formula-step eq.fraction-step eq.quadratic-step eq.back-substitution eq.rational-step eq.ineq-quadratic-set eq.ineq-absolute-set eq.ineq-rational-case eq.exp-step eq.absolute-step eq.abs-equal st.nothing-chosen st.draw-together st.fourfold-or st.variance-scale st.bernoulli-path st.quantile-sign st.test-width fn.read-term fn.move-graph fn.insert-term fn.rate-from-factor fn.undo-function'.split(' ');
+it('dump', () => {
+  const make = (g: string, d: number, i: number): any => exerciseFromPlan({ skillId: registry.generator(g as never)!.skills[0], generatorId: g, mode: 'scratchpad', difficulty: d, reason: 'practice' } as never, i);
+  const find = (g: string, d: number, ok: (e: any) => boolean): any => { for (let i = 1; i < 4000; i++) { const e = make(g, d, i); if (ok(e)) return e; } throw new Error(g); };
+  writeFileSync('/tmp/equations.json', JSON.stringify({
+    choices: NEW.flatMap((g) => registry.generator(g as never)!.difficulties.map((d) => [`${g}-${d}`, make(g, d, 7)])),
+    linear: find('eq.linear', 2, (e) => e.start?.latex.startsWith('-')),
+    pure: find('eq.pure', 2, (e) => /^\d+x\^\{2\}-\d+=0$/.test(e.start?.latex ?? '')),
+    quad: find('eq.ineq-quadratic', 2, (e) => /x\^\{2\}[+-]\d*x[+-]\d+\\(ge|le) 0/.test(e.start?.latex ?? '')),
+  }));
+});

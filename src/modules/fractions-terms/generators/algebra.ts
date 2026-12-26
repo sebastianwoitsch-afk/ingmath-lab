@@ -15,6 +15,7 @@ const par = (a: number, b: number): string => `\\left(${lead(a, 'x')}${signed(b)
 
 export const distributeGen: Spec = {
   id: frGen('distribute'),
+  title: 'Ausmultiplizieren und zusammenfassen',
   skills: [frSkill('distribute')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'target-challenge', 'gap-fill'],
   difficulties: ALL,
@@ -282,6 +283,7 @@ export const rationalReduceGen: Spec = {
 
 export const rationalAddGen: Spec = {
   id: frGen('rational-add'),
+  title: 'Bruchterme zusammenfassen',
   skills: [frSkill('rational-add')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: ALL,

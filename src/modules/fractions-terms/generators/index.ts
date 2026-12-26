@@ -3,6 +3,7 @@ import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
 import { FR_BUG_PATTERNS } from '../bugs';
 import { oppositeGen } from './opposite';
+import { bracketTimesBracketGen, reduceOrStayGen, subtractFractionGen, temptingOrderGen } from './stay';
 import { FR } from '../ids';
 import { FR_RULES } from '../rules';
 import { binomialGen, distributeGen, factorBinomialGen, factorCommonGen, rationalAddGen, rationalReduceGen, vietaGen } from './algebra';
@@ -17,10 +18,12 @@ const env = { lawPool: FR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...FR
 
 export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   reduceGen,
+  reduceOrStayGen,
   multiplyGen,
   addGen,
   nestedGen,
   distributeGen,
+  bracketTimesBracketGen,
   binomialGen,
   factorCommonGen,
   factorBinomialGen,
@@ -28,6 +31,7 @@ export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   rationalReduceGen,
   oppositeGen,
   rationalAddGen,
+  subtractFractionGen,
   partialFractionsGen,
   partialDoubleGen,
   partialAnsatzGen,
@@ -35,4 +39,5 @@ export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   partialImproperGen,
   partialSpecialChoiceGen,
   ...MENTAL_GENERATORS,
+  temptingOrderGen,
 ].map((spec) => defineGenerator({ ...spec, moduleId: FR }, env));

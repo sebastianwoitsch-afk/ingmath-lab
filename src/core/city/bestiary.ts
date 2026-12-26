@@ -126,6 +126,20 @@ export const CREATURES: readonly Creature[] = [
   c('eq', 'eq/impossible-answer', 'Unmöglichmacher', '−5 m', 'x² = 25, also ist das Brett −5 m lang', 'Passt die Zahl zur Geschichte? Sonst streichen.'),
   c('eq', 'eq/counts-as-values', 'Stückzahlhändler', '€#', '60 Karten für 390 €: x + y = 390', 'Links und rechts muss dasselbe stehen: Stück oder Euro.'),
   c('eq', 'eq/root-or-log', 'Hochtiefverwechsler', '2ˣ', '2ˣ = 8, also x = √8', 'x unten: Wurzel. x oben: Logarithmus.'),
+  c('eq', 'eq/negative-divisor', 'Negativteiler', '−3x', '−3x = 12, also x = 4', 'Plus durch Minus gibt Minus. Das Vorzeichen teilt mit.'),
+  c('eq', 'eq/reverse-operation', 'Gegenrechner', '⇄', '(x + 1) : 2 = 3, also x + 1 = 3 : 2', 'Geteilt nimmst du mit Mal zurück, Mal mit Geteilt.'),
+  c('eq', 'eq/termwise-reciprocal', 'Stückkehrer', '1/x', '1/x = 1/2 + 1/3, also x = 2 + 3', 'Erst die Seite zu einem Bruch machen, dann umdrehen.'),
+  c('eq', 'eq/coefficient-under-root', 'Vorzahlschoner', '4x²', '4x² = 36, also 4x = 6', 'Erst die Zahl vor x² wegteilen, dann die Wurzel ziehen.'),
+  c('eq', 'eq/back-substitution', 'Rückwegvergesser', 'z↩', 'x⁴ − 5x² + 4 = 0, also x = 1 oder x = 4', 'z ist nur ein Ersatz. Am Ende x² = z lösen, mit Plus und Minus.'),
+  c('eq', 'eq/parabola-side', 'Außenseiter', '∪≤', 'x² − 4x + 3 ≤ 0, also x ≤ 1 oder x ≥ 3', 'Nach oben offen: innen negativ, außen positiv.'),
+  c('eq', 'eq/distance-side', 'Abstandsdreher', '|<|', '|x − 4| < 3, also x < 1 oder x > 7', 'Kleiner heißt nah dran, also dazwischen.'),
+  c('eq', 'eq/and-for-or', 'Undsager', '∧', 'x² − 5x + 6 = 0, also x = 2 und x = 3', 'Zwei Lösungen verbindet „oder“. Beides zugleich geht nicht.'),
+  c('eq', 'eq/no-solution-denied', 'Leermengenleugner', '∅', '|x| = −3, also x = 3 oder x = −3', 'Abstand, Quadrat und eˣ werden nie negativ. Dann ist L leer.'),
+  c('eq', 'eq/inner-before-outer', 'Schalenspringer', '(())', 'v = v₀ + a · t, also v : a = v₀ + t', 'Von außen nach innen auspacken: erst Plus weg, dann Mal.'),
+  c('fn', 'fn/slope-first-number', 'Steigungsgreifer', '3+', 'f(x) = 3 + 2x hat die Steigung 3', 'Die Steigung ist die Zahl vor dem x, egal wo sie steht.'),
+  c('fn', 'fn/mirror-axis', 'Klappverwechsler', '−f', '−f(x) spiegelt an der y-Achse', 'Minus außen tauscht oben und unten, Minus innen links und rechts.'),
+  c('fn', 'fn/angle-factor-out', 'Winkelverdoppler', '2∠', 'sin(2x) = 2 · sin x', 'Doppelter Winkel ist nicht doppelte Höhe: 2 · sin x · cos x.'),
+  c('fn', 'fn/angle-cancelled', 'Sinuskürzer', 's/2', 'sin(2x) : 2 = sin x', 'Aus dem Sinus heraus lässt sich nichts kürzen.'),
   c('fn', 'fn/slope-inverted', 'Steigungsdreher', 'Δ', 'm = Δx : Δy', 'Hoch durch rüber, nie andersherum.'),
   c('fn', 'fn/vertex-sign', 'Scheitelspiegler', '∪', '(x − 2)² + 1 hat S(−2 | 1)', 'Der Scheitel liegt da, wo die Klammer null wird.'),
   c('fn', 'fn/square-no-balance', 'Ergänzungsschummler', '(+3)', 'x² + 6x + 2 = (x + 3)² + 2', 'Was du ergänzt, musst du wieder abziehen.'),
@@ -200,11 +214,6 @@ export const CREATURE_HOMES: readonly string[] = [...new Set(CREATURES.map((x) =
  * (ein Test in app/creatures.test.ts sucht alle Aufgabentypen danach ab).
  */
 export const HUNT_ONLY: ReadonlySet<string> = new Set([
-  'core/power-of-sum',
   'core/solution-missing',
   'core/prob-range',
-  'pr/log-of-one',
-  'fn/stretch-x-confused',
-  'fn/zero-vs-intercept',
-  'st/variance-factor',
 ]);

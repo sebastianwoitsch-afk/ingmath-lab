@@ -8,6 +8,7 @@ import { eqLookup } from './common';
 import { fractionEqGen, formulaGen, ineqLinearGen, linearGen, systemGen } from './linear';
 import { absMultipleGen, bisectionGen, expEquationGen, gaussGen, gaussSpecialGen, hornerRestGen, hornerTableGen, ineqRationalChoiceGen, ineqRationalGen, ineqSignTableGen, newtonGen, polynomialGen, setNotationGen } from './advanced';
 import { absoluteGen, completeSquareGen, ineqAbsGen, ineqQuadGen, pqGen, pureGen, radicalGen, rationalGen, substitutionGen } from './quadratic';
+import { EQ_STEP_GENERATORS } from './steps';
 
 export { eqLookup, eqNumberPolicy } from './common';
 
@@ -41,4 +42,5 @@ export const EQ_GENERATORS: readonly ExerciseGenerator[] = [
   bisectionGen,
   absMultipleGen,
   setNotationGen,
+  ...EQ_STEP_GENERATORS,
 ].map((spec) => defineGenerator({ ...spec, moduleId: EQ }, env));

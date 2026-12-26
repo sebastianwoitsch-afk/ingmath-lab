@@ -57,6 +57,10 @@ export const functionsModule: ModulePlugin = {
   bugLaws: {
     'fn/zero-vs-intercept': 'fn/slope',
     'fn/second-angle-missing': 'fn/unit-circle',
+    'fn/angle-factor-out': 'fn/double-angle',
+    'fn/angle-cancelled': 'fn/double-angle',
+    'fn/mirror-axis': 'fn/transformations',
+    'fn/slope-first-number': 'fn/slope',
   },
 };
 

@@ -219,6 +219,7 @@ const PAIRS: readonly (readonly [number, number])[] = [[2, 5], [4, 5], [5, 6], [
 
 export const sameExponentGen: Spec = {
   id: gid('same-exponent'),
+  title: 'Potenzen mit gleicher Hochzahl',
   skills: [prSkill('same-exponent')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: ALL_LEVELS,

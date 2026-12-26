@@ -55,6 +55,16 @@ export const equationsModule: ModulePlugin = {
     'eq/denominator-skips-term': 'eq/multiply-both',
     'eq/newton-sign': 'eq/newton-bisection',
     'eq/interval-bracket': 'fn/domain-range',
+    'eq/negative-divisor': 'eq/linear-solution',
+    'eq/reverse-operation': 'eq/multiply-both',
+    'eq/termwise-reciprocal': 'eq/multiply-term',
+    'eq/coefficient-under-root': 'eq/square-root-both',
+    'eq/back-substitution': 'eq/substitution',
+    'eq/parabola-side': 'eq/sign-product',
+    'eq/distance-side': 'eq/abs-inequality',
+    'eq/and-for-or': 'eq/square-root-both',
+    'eq/no-solution-denied': 'eq/discriminant',
+    'eq/inner-before-outer': 'eq/multiply-both',
   },
 };
 

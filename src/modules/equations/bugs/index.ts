@@ -7,6 +7,7 @@ import { tidy } from '@core/math/normalize';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type LineKind, type Rational } from '@core/math/types';
 import { EQ_EXTRA_PATTERNS } from './extra';
+import { EQ_NAMED_PATTERNS } from './named';
 import { eqBug, eqSkill } from '../ids';
 import { rel, surd } from '../rules/atoms';
 import { degree, fromPoly, isRel, soleVar, toPoly } from '../rules/poly';
@@ -67,8 +68,17 @@ export const moveWithoutSign = pattern(
     remediationSkills: [eqSkill('linear')],
   },
   (r) => {
-    const k = constTerm(r.args[0]!);
-    return k ? [rel(r.op, without(r.args[0]!, k), add(r.args[1]!, k))] : [];
+    const [l, rr] = r.args as [ExprNode, ExprNode];
+    const k = constTerm(l);
+    const out = k ? [rel(r.op, without(l, k), add(rr, k))] : [];
+    // auch ein x-Term oder ein Formelzeichen, und beides auch von rechts nach links
+    const move = (from: ExprNode, to: ExprNode, back: (f: ExprNode, t: ExprNode) => ExprNode) => {
+      if (isOp(from, 'Add')) for (const t of from.args) if (t !== k || from !== l) out.push(back(without(from, t), add(to, t)) as Rel);
+    };
+    move(l, rr, (f, t) => rel(r.op, f, t));
+    move(rr, l, (f, t) => rel(r.op, t, f));
+    if (!isOp(rr, 'Add') && isOp(rr, 'Multiply') && soleVar(r) && !isZero(rr) && variablesOf(rr).size && variablesOf(l).size) out.push(rel(r.op, add(l, rr), num(0)));
+    return out;
   },
 );
 
@@ -83,6 +93,9 @@ export const divideCoefficientWrong = pattern(
   },
   (r) => {
     const [l, c] = r.args as [ExprNode, ExprNode];
+    // Formeln: U = R · I, also I = U − R
+    if (variablesOf(r).size >= 3 && r.op === 'Equal')
+      return ([[l, c], [c, l]] as const).flatMap(([p, o]) => (isOp(p, 'Multiply') && p.args.length === 2 ? [0, 1].filter((i) => p.args[1 - i]!.kind === 'sym').map((i) => rel('Equal', p.args[1 - i]!, add(o, neg(p.args[i]!)))) : []));
     if (!isOp(l, 'Multiply') || l.args.length !== 2 || !isNum(l.args[0]!) || l.args[1]!.kind !== 'sym' || !isNum(c)) return [];
     const a = l.args[0].value;
     if (a.den !== 1 || Math.abs(a.num) < 2) return [];
@@ -419,6 +432,7 @@ export const intervalBracket = choiceBug('interval-bracket', {
 
 export const EQ_BUG_PATTERNS: readonly BugPattern[] = [
   ...EQ_EXTRA_PATTERNS,
+  ...EQ_NAMED_PATTERNS,
   lnOneSummand,
   absNoCases,
   gaussRhsForgotten,

@@ -14,7 +14,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Lineare Gleichungen',
     canDo: '\\(3(x-2)+4=2x+5\\) sicher nach x auflösen',
     prerequisites: [frSkill('distribute')],
-    typicalBugs: [b('one-side-only'), b('move-without-sign'), b('divide-coefficient-wrong')],
+    typicalBugs: [b('one-side-only'), b('move-without-sign'), b('divide-coefficient-wrong'), b('negative-divisor'), b('reverse-operation')],
     labs: [eqLab('balance')],
   }),
   node({
@@ -22,14 +22,14 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Gleichungen mit Brüchen',
     canDo: 'mit dem Hauptnenner multiplizieren, dann linear lösen',
     prerequisites: [s('linear'), frSkill('fraction-add')],
-    typicalBugs: [b('one-side-only'), core('fraction-add-across'), b('denominator-skips-term')],
+    typicalBugs: [b('one-side-only'), core('fraction-add-across'), b('denominator-skips-term'), b('reverse-operation')],
   }),
   node({
     id: s('formulas'),
     title: 'Formeln umstellen',
     canDo: 'Hebelgesetz, \\(\\sigma=\\frac{F}{A}\\) oder \\(\\omega=\\sqrt{\\frac{c}{m}}\\) nach jeder Größe auflösen',
     prerequisites: [s('linear')],
-    typicalBugs: [b('move-without-sign'), b('divide-coefficient-wrong')],
+    typicalBugs: [b('move-without-sign'), b('divide-coefficient-wrong'), b('inner-before-outer'), b('reverse-operation')],
   }),
   node({
     id: s('system'),
@@ -43,7 +43,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Reinquadratisch und Nullprodukt',
     canDo: '\\(x^2=9\\) und \\(x^2=3x\\) ohne Lösungsverlust',
     prerequisites: [s('linear'), frSkill('factor-vieta')],
-    typicalBugs: [b('sqrt-one-root'), b('divide-by-variable'), b('zero-product-nonzero')],
+    typicalBugs: [b('sqrt-one-root'), b('divide-by-variable'), b('zero-product-nonzero'), b('coefficient-under-root'), b('and-for-or'), b('no-solution-denied')],
     labs: [eqLab('parabola')],
   }),
   node({
@@ -67,14 +67,14 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Substitution',
     canDo: '\\(x^4-5x^2+4=0\\) über \\(z=x^2\\) lösen',
     prerequisites: [s('pq')],
-    typicalBugs: [b('sqrt-one-root')],
+    typicalBugs: [b('sqrt-one-root'), b('back-substitution')],
   }),
   node({
     id: s('rational'),
     title: 'Bruchgleichungen',
     canDo: 'erst D, dann mit dem Hauptnenner multiplizieren, Scheinlösungen streichen',
     prerequisites: [s('fractions'), s('pq'), frSkill('rational-add')],
-    typicalBugs: [core('domain-ignored'), core('extraneous-kept'), b('one-side-only'), b('denominator-skips-term')],
+    typicalBugs: [core('domain-ignored'), core('extraneous-kept'), b('one-side-only'), b('denominator-skips-term'), b('termwise-reciprocal')],
   }),
   node({
     id: s('radical'),
@@ -88,7 +88,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Betragsgleichungen',
     canDo: '\\(|x-3|=5\\) als Abstand: zwei Lösungen',
     prerequisites: [s('linear')],
-    typicalBugs: [b('abs-one-case')],
+    typicalBugs: [b('abs-one-case'), b('no-solution-denied')],
     labs: [eqLab('number-line')],
   }),
   node({
@@ -104,7 +104,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Quadratische Ungleichungen',
     canDo: 'Nullstellen, Vorzeichen der Faktoren, Lösungsmenge',
     prerequisites: [s('ineq-linear'), s('pq')],
-    typicalBugs: [b('ineq-square-root'), b('ineq-no-flip')],
+    typicalBugs: [b('ineq-square-root'), b('ineq-no-flip'), b('parabola-side')],
     labs: [eqLab('parabola'), eqLab('number-line')],
   }),
   node({
@@ -112,7 +112,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Betragsungleichungen',
     canDo: 'Toleranzen \\(|d-d_N|\\le T/2\\) als Intervall',
     prerequisites: [s('ineq-linear'), s('absolute')],
-    typicalBugs: [b('abs-one-case'), b('ineq-no-flip')],
+    typicalBugs: [b('abs-one-case'), b('ineq-no-flip'), b('distance-side')],
     labs: [eqLab('number-line')],
   }),
   node({
@@ -129,7 +129,7 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     title: 'Exponentialgleichungen',
     canDo: 'gleiche Basis, Logarithmieren mit ln, Substitution \\(u=e^x\\)',
     prerequisites: [prSkill('log-laws'), s('substitution'), s('linear')],
-    typicalBugs: [b('ln-one-summand'), prBug('log-power-outside')],
+    typicalBugs: [b('ln-one-summand'), prBug('log-power-outside'), b('no-solution-denied')],
   }),
   node({
     id: s('gauss'),

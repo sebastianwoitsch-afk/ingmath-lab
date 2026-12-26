@@ -3,6 +3,10 @@ import type { CalculatorKind } from '@core/plugin/types';
 
 const T: CalculatorKind = 'term';
 export const PR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
+  // Auswahl „Welche Zeile stimmt?“: im Kopf entscheiden
+  'pr.power-or-stay': 'none',
+  'pr.zero-exponent': 'none',
+  'pr.rationalize-factor': 'none',
   'pr.power-value': T,
   'pr.root-value': T,
   'pr.root-of-sum': T,

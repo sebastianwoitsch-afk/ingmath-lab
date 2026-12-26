@@ -136,6 +136,7 @@ export const distributionValueGen: Spec = {
 /** S17: Erwartungswert, Varianz, σ, fairer Einsatz. */
 export const expectationGen: Spec = {
   id: stGen('expectation'),
+  title: 'Erwartungswert, Varianz und σ berechnen',
   skills: [stSkill('expectation')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: [1, 3, 4, 5],
@@ -230,6 +231,7 @@ const pText = (p: Rational) => m(dec(p));
 /** S18: Bernoulli-Formel. */
 export const bernoulliGen: Spec = {
   id: stGen('bernoulli'),
+  title: 'Bernoulli-Formel anwenden',
   skills: [stSkill('bernoulli')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: [1, 3, 5],

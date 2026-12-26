@@ -14,7 +14,7 @@ export const linearGen: Spec = {
   skills: [eqSkill('linear')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill', 'target-challenge'],
   difficulties: ALL,
-  provokes: [eqBug('one-side-only'), eqBug('move-without-sign'), eqBug('divide-coefficient-wrong')],
+  provokes: [eqBug('one-side-only'), eqBug('move-without-sign'), eqBug('divide-coefficient-wrong'), eqBug('negative-divisor')],
   strategy: EQ_STRATEGY.linear,
   makeCore(rng, d) {
     for (;;) {
@@ -23,8 +23,10 @@ export const linearGen: Spec = {
       const base = { instruction: 'Löse nach x auf.', targetForms: ISOLATED, domain: X, targetShape: shape('x=\\ldots'), askSolutionSet: d >= 2 };
       if (d <= 1) return { ...base, start: P(`${coef(a)}${signed(b)}=${a * x + b}`) };
       if (d === 2) {
-        if (a === c) continue;
-        return { ...base, start: P(`${coef(a)}${signed(b)}=${coef(c)}${plus((a - c) * x + b)}`) };
+        // Jede dritte Aufgabe beginnt mit einer negativen Zahl vor x
+        const k = rng.chance(0.35) ? -a : a;
+        if (k === c) continue;
+        return { ...base, start: P(`${coef(k)}${signed(b)}=${coef(c)}${plus((k - c) * x + b)}`) };
       }
       const [k, m] = [nonZero(rng, 2, 4), nonZero(rng, -6, 6)];
       if (d === 3) {
@@ -64,6 +66,7 @@ export const linearGen: Spec = {
 
 export const fractionEqGen: Spec = {
   id: eqGen('fractions'),
+  title: 'Gleichungen mit Brüchen lösen',
   skills: [eqSkill('fractions')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -141,6 +144,7 @@ const show = (v: string) => SYMBOL[v] ?? v;
 
 export const formulaGen: Spec = {
   id: eqGen('formulas'),
+  title: 'Formeln umstellen',
   skills: [eqSkill('formulas')],
   modes: ['scratchpad', 'blitz', 'gap-fill', 'target-challenge'],
   difficulties: ALL,

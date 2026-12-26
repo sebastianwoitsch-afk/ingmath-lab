@@ -2,6 +2,12 @@
 import type { CalculatorKind } from '@core/plugin/types';
 
 export const FN_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
+  // Auswahl „Welche Zeile stimmt?“: im Kopf entscheiden
+  'fn.read-term': 'none',
+  'fn.move-graph': 'none',
+  'fn.insert-term': 'none',
+  'fn.rate-from-factor': 'none',
+  'fn.undo-function': 'none',
   'fn.evaluate-value': 'function',
   'fn.is-function': 'none',
   'fn.read-range': 'function',

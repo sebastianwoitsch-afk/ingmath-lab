@@ -177,6 +177,7 @@ function boundary(side: 'lo' | 'hi', exact: number, mistakes: readonly (Omit<Cel
 
 export const sigmaTestGen: Spec = {
   id: stGen('test-sigma'),
+  title: 'Test mit σ-Regeln durchführen',
   skills: [stSkill('test-sigma')],
   modes: ['scratchpad'],
   difficulties: [1, 3, 4, 5],

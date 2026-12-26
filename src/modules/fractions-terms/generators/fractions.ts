@@ -13,6 +13,7 @@ const WHICH = 'Welche Zahl gehört für \\(a\\) hin?';
 
 export const reduceGen: Spec = {
   id: frGen('reduce'),
+  title: 'Kürzen und Erweitern',
   skills: [frSkill('fraction-reduce')],
   modes: ['scratchpad', 'blitz'],
   difficulties: ALL,

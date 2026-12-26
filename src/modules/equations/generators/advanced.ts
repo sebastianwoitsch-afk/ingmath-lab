@@ -30,6 +30,7 @@ const given = (s: string): TableCell => ({ given: asLatex(s) });
 
 export const expEquationGen: Spec = {
   id: eqGen('exp-equation'),
+  title: 'Exponentialgleichungen lösen',
   skills: [eqSkill('exp-equations')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: ALL,
@@ -674,6 +675,7 @@ export const bisectionGen: Spec = {
 
 export const absMultipleGen: Spec = {
   id: eqGen('abs-multiple'),
+  title: 'Mehrere Beträge lösen',
   skills: [eqSkill('abs-multiple')],
   modes: ['scratchpad', 'bug-hunt', 'gap-fill'],
   difficulties: [2, 4, 5],

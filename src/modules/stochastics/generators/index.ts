@@ -1,3 +1,4 @@
+import { ST_STEP_GENERATORS } from './steps';
 import { CORE_BUG_PATTERNS, CORE_VALUE_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
@@ -60,4 +61,5 @@ export const ST_GENERATORS: readonly ExerciseGenerator[] = [
   errorMeaningGen,
   sampleSizeGen,
   exponentialGen,
+  ...ST_STEP_GENERATORS,
 ].map((spec) => defineGenerator({ ...spec, moduleId: ST }, env));

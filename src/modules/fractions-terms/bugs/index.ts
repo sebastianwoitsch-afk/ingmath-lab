@@ -101,7 +101,7 @@ export const nestedFractionFlip: BugPattern = {
       // 24 : 6 : 2 ist eine Kette von Divisionen, kein Doppelbruch: Dafür gibt es ein eigenes Muster (gr/right-to-left)
       if (isOp(t, 'Divide') && isChain(t, b)) return [];
       if (isOp(t, 'Divide') && !isOp(b, 'Divide')) return [{ buggy: div(mul(t.args[0]!, b), t.args[1]!) }];
-      if (!isOp(t, 'Divide') && isOp(b, 'Divide')) return [{ buggy: div(mul(t, b.args[0]!), b.args[1]!) }];
+      if (!isOp(t, 'Divide') && isOp(b, 'Divide')) return [{ buggy: div(mul(t, b.args[0]!), b.args[1]!) }, { buggy: div(t, mul(b.args[0]!, b.args[1]!)) }];
       return [];
     }),
 };

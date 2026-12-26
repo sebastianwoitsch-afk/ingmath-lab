@@ -81,6 +81,7 @@ export const productRuleGen: Spec = {
 /** S9: Permutation n! und Variation n!/(n−k)!. */
 export const permutationGen: Spec = {
   id: stGen('permutation'),
+  title: 'Reihenfolgen zählen',
   skills: [stSkill('permutation')],
   modes: ['scratchpad', 'blitz', 'gap-fill'],
   difficulties: [1, 3, 4, 5],
@@ -205,6 +206,7 @@ export const combinationGen: Spec = {
 /** S11: Ziehen ohne Reihenfolge – Laplace mit Binomialkoeffizienten. */
 export const urnCombinGen: Spec = {
   id: stGen('laplace-combin'),
+  title: 'Wahrscheinlichkeit mit n über k',
   skills: [stSkill('laplace-combin')],
   modes: ['scratchpad', 'bug-hunt', 'blitz', 'gap-fill'],
   difficulties: [1, 3, 4, 5],
