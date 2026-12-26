@@ -72,7 +72,7 @@ export function ArchiveSheet({ city, onClose }: { city: CityState; onClose: () =
         <p className="text-sm">
           „Ein Schema führt dich Feld für Feld zum Ziel. Es ist selten der schnellste Weg, aber fast immer ein sicherer. Gekauft gehört es dir für immer.“
         </p>
-        <p className="mt-2 text-xs text-muted">In einer passenden Aufgabe steht dein Schema oben über der Aufgabe. In Abnahmen und Prüfungen bleibt es hier. Wer eins benutzt, bekommt keinen Meisterbonus.</p>
+        <p className="mt-2 text-xs text-muted">In einer passenden Aufgabe steht dein Schema oben über der Aufgabe. Zum Nachrechnen mit eigenen Zahlen sind alle Schemata frei, du findest sie unter Wissen. In Abnahmen und Prüfungen bleibt es hier. Wer eins benutzt, bekommt keinen Meisterbonus.</p>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Viertel">
           {[undefined, ...DISTRICTS].map((d) => (
             <button key={d?.id ?? 'all'} type="button" aria-pressed={district === d?.id} onClick={() => setDistrict(d?.id)} className={`min-h-9 rounded-full border px-3 text-xs ${district === d?.id ? 'border-accent bg-accent/10 font-semibold' : 'border-line bg-surface'}`} data-testid={`archive-filter-${d?.id ?? 'all'}`}>

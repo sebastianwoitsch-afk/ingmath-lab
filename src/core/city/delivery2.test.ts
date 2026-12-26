@@ -191,9 +191,9 @@ describe('Hinweise und Schemata', () => {
     expect(C.taskPay(c, w, r, C.payMode(c, { kind: 'small', skillId: 'b' as SkillId }), T0)).toBe(wage);
     expect(C.taskPay(c, w, r, C.payMode(c, undefined), T0)).toBe(Math.round(wage / 2));
   });
-  it('33 Schemata, je Viertel eines geschenkt, 100 bis 4 000 Münzen', () => {
-    expect(C.SCHEMES).toHaveLength(33);
-    expect(new Set(C.SCHEMES.map((s) => s.id)).size).toBe(33);
+  it('45 Schemata, je Viertel eines geschenkt, 100 bis 4 000 Münzen', () => {
+    expect(C.SCHEMES).toHaveLength(45);
+    expect(new Set(C.SCHEMES.map((s) => s.id)).size).toBe(45);
     expect(C.SCHEMES.filter((s) => s.price === 0).map((s) => s.district).sort()).toEqual(['eq', 'fn', 'fr', 'gr', 'ns', 'pr', 'st']);
     const paid = C.SCHEMES.filter((s) => s.price).map((s) => s.price).sort((a, b) => a - b);
     expect([paid[0], paid.at(-1)]).toEqual([100, 4000]);
@@ -226,8 +226,8 @@ function solve(id: string, raw: Record<string, string>, free: (ask: string, done
     const a = step.want === undefined ? free(step.ask, done) : step.want;
     if (typeof a === 'number') expect(Number.isFinite(a), `${id}: ${step.ask}`).toBe(true);
     const text = typeof a === 'number' ? C.show(a) : a;
-    expect(C.stepOk(step.want, text), `${id}: ${step.ask} → ${text}`).toBe(true);
-    if (typeof step.want === 'number') expect(C.stepOk(step.want, C.show(step.want + 1))).toBe(false);
+    expect(C.answerOk(step, text), `${id}: ${step.ask} → ${text}`).toBe(true);
+    if (typeof step.want === 'number') expect(C.answerOk(step, C.show(step.want + 1))).toBe(false);
     done.push(text);
   }
   throw new Error(`${id} endet nicht`);

@@ -15,6 +15,7 @@ import { Chip, SectionTitle } from '../primitives';
 import { KIND_LABEL } from './LawCard';
 import { useKnowledgeNav } from './nav';
 import { Lexicon } from './Lexicon';
+import { SchemesView } from './SchemesView';
 import { sheetGroups } from '../../app/services/sheets';
 import { SheetGroups, sheetMatches } from '../sheets/SheetList';
 
@@ -45,13 +46,14 @@ const haystack = (l: Law): string =>
     .toLowerCase();
 
 export function KnowledgeScreen() {
-  const [view, setView] = useState<'cards' | 'lexicon'>('cards');
+  const [view, setView] = useState<'cards' | 'schemes' | 'lexicon'>('cards');
   return (
     <div className="px-4 pb-6">
-      <div role="tablist" aria-label="Ansicht" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-surface2 p-1">
+      <div role="tablist" aria-label="Ansicht" className="mt-3 grid grid-cols-[1fr_1.7fr_1fr] gap-1 rounded-xl bg-surface2 p-1">
         {(
           [
             ['cards', 'Karten'],
+            ['schemes', 'Rechenschemata'],
             ['lexicon', 'Lexikon'],
           ] as const
         ).map(([v, label]) => (
@@ -67,7 +69,7 @@ export function KnowledgeScreen() {
           </button>
         ))}
       </div>
-      {view === 'cards' ? <Cards /> : <Lexicon />}
+      {view === 'cards' ? <Cards /> : view === 'schemes' ? <SchemesView /> : <Lexicon />}
     </div>
   );
 }

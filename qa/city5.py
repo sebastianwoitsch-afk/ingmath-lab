@@ -1,4 +1,4 @@
-"""Lieferung 4b (360 px): 33 Schemata mit Filter, alle Beispiele im Browser durchgerechnet, Minispiele. Bilder nach /tmp/city5."""
+"""Lieferung 4b (360 px): 45 Schemata mit Filter, alle Beispiele im Browser durchgerechnet, Minispiele. Bilder nach /tmp/city5."""
 import asyncio, os
 _c = open('/home/claude/ingmath-lab/qa/city3.py').read(); exec(_c[:_c.index('\nasync def main')])
 OUT = '/tmp/city5'; os.makedirs(OUT, exist_ok=True)
@@ -30,9 +30,9 @@ async def main():
             await fresh(page, rows=rows); await stadt(page); await page.get_by_role('button', name='Stadt gründen').click(); await page.wait_for_timeout(900); await scenes(page)
             seen = (await city(page))['seen']
             await fresh(page, city={'coins': 100000, 'seen': seen}); await stadt(page); await scenes(page)
-            check('7 von 33' in await page.get_by_test_id('open-archive').inner_text(), 'Kachel zählt 7 von 33')
+            check('7 von 45' in await page.get_by_test_id('open-archive').inner_text(), 'Kachel zählt 7 von 45')
             await tap(page, 'open-archive'); await scenes(page); await shot(page, f'{theme}-01-archiv'); await width_ok(page, 'Archiv')
-            await tap(page, 'archive-filter-fn'); check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 5, 'Filter Verkehr zeigt 5'); await shot(page, f'{theme}-02-filter')
+            await tap(page, 'archive-filter-fn'); check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 8, 'Filter Verkehr zeigt 8'); await shot(page, f'{theme}-02-filter')
             await tap(page, 'archive-filter-all'); r = page.get_by_test_id('archive-bell'); await r.scroll_into_view_if_needed(); await shot(page, f'{theme}-03-teuerstes'); await r.get_by_role('button').click(); await page.wait_for_timeout(300)
             c = await city(page); check('bell' in c['schemes'] and c['coins'] == 96000, 'Glocke gekauft für 4 000', c['coins']); await back(page)
             await fresh(page, city={'schemes': {k: now for k in NEW}}); await stadt(page); await scenes(page); await tap(page, 'open-archive')

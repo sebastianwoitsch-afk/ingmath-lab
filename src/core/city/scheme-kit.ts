@@ -10,6 +10,10 @@ export interface SchemeInput {
   readonly text?: boolean;
   /** Darf leer bleiben und gilt dann als dieser Wert. */
   readonly empty?: string;
+  /** Auswahlliste statt Eingabe. */
+  readonly options?: readonly string[];
+  /** Buchstaben: Groß und klein bedeuten Verschiedenes, die Tastatur soll nicht umschalten. */
+  readonly letters?: boolean;
 }
 
 export interface SchemeStep {
@@ -19,8 +23,10 @@ export interface SchemeStep {
   readonly tip?: string;
   /** Erlaubte Abweichung, wenn es genauer sein muss als üblich (Tafelwerte). */
   readonly tol?: number;
-  /** Für diesen Schritt die Φ-Tafel anbieten. */
-  readonly table?: 'phi';
+  /** Für diesen Schritt die Φ-Tafel oder die Binomialtafel zu n und p anbieten. */
+  readonly table?: 'phi' | { readonly n: number; readonly p: number };
+  /** Antworten zum Antippen; `want` ist eine davon. */
+  readonly options?: readonly string[];
 }
 
 export interface Scheme {
@@ -64,6 +70,9 @@ export function stepOk(want: number | string | undefined, answer: string, tol?: 
   if (Number.isInteger(want)) return Math.abs(n - want) < 1e-9;
   return Math.abs(n - want) <= (tol ?? (size < 0.1 ? Math.max(0.00006, 0.051 * size) : 0.0051 * Math.max(1, Math.min(10, size))));
 }
+
+/** Antwort auf einen Schritt: Auswahl wörtlich, sonst nachgerechnet. */
+export const answerOk = (step: SchemeStep, answer: string): boolean => (step.options ? answer === step.want : stepOk(step.want, answer, step.tol));
 
 export const N = (v: Raw, k: string): number => parseNumber(v[k] ?? '') ?? NaN;
 export const show = (x: number): string => {
@@ -134,3 +143,28 @@ export const polyTex = (c: readonly number[]): string => {
   });
   return parts.join('').replace(/^\+/, '') || '0';
 };
+
+/** Polynom als Text: [1, −4, 4] → „x² − 4x + 4“. */
+export const polyText = (c: readonly number[], x = 'x'): string => {
+  const parts = c.flatMap((k, i) => {
+    if (Math.abs(k) < 1e-12) return [];
+    const e = c.length - 1 - i;
+    const name = e === 0 ? '' : e === 1 ? x : `${x}${sup(e)}`;
+    return [`${k < 0 ? '− ' : '+ '}${Math.abs(k) === 1 && name ? '' : show(Math.abs(k))}${name}`];
+  });
+  return parts.join(' ').replace(/^\+ /, '').replace(/^− /, '−') || '0';
+};
+/** Lösung als LaTeX: exakter Bruch oder gerundet. */
+export const near = (x: number): string => (asFraction(x) && asFraction(x)![1] <= 10_000 ? tex(x) : `\\approx ${show(x).replace(',', '{,}').replace('−', '-')}`);
+
+/** Lösungsschritte für A·x² + B·x + C = 0, auch wenn A = 0 ist. */
+export function solveSteps(A: number, B: number, C: number): { steps: SchemeStep[]; xs: number[] } {
+  if (A === 0) return B === 0 ? { steps: [], xs: [] } : { steps: [{ ask: `${polyText([B, C])} = 0, also x = …`, want: -C / B, tip: 'Erst die Zahl ohne x hinüber, dann teilen.' }], xs: [-C / B] };
+  const D = B * B - 4 * A * C;
+  const w = Math.sqrt(D);
+  const steps: SchemeStep[] = [{ ask: `${polyText([A, B, C])} = 0 mit der abc-Formel. Unter der Wurzel: ${par(B)}² − 4 · ${par(A)} · ${par(C)}`, want: D }];
+  if (D < 0) return { steps, xs: [] };
+  steps.push({ ask: `√${show(D)}`, want: w }, { ask: `${D > 0 ? 'Erste Lösung' : 'Lösung'}: (${show(-B)} + ${show(w)}) : ${par(2 * A)}`, want: (-B + w) / (2 * A) });
+  if (D > 0) steps.push({ ask: `Zweite Lösung: (${show(-B)} − ${show(w)}) : ${par(2 * A)}`, want: (-B - w) / (2 * A) });
+  return { steps, xs: D > 0 ? [(-B + w) / (2 * A), (-B - w) / (2 * A)] : [-B / (2 * A)] };
+}

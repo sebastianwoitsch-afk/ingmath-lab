@@ -15,7 +15,7 @@ import { stochasticsModule } from '@modules/stochastics';
 import { functionsModule } from '@modules/functions';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p30';
+export const APP_VERSION = '2.0.0-p31';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept

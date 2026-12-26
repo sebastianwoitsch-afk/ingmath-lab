@@ -1,6 +1,8 @@
 /** Ein Rechenschema: Zahlen eintragen, dann Feld für Feld rechnen; jeder Schritt wird nachgeprüft. */
-import { schemeById, stepOk, parseNumber, show, type Raw, type Scheme } from '@core/city';
+import { TABLE_N, TABLE_P } from '@core/cas/prob/tables';
+import { answerOk, schemeById, parseNumber, show, type Raw, type Scheme } from '@core/city';
 import { useState } from 'react';
+import { BinomialTable } from '../knowledge/BinomialTable';
 import { PhiTable } from '../knowledge/PhiTable';
 import { RichText } from '../math/MathStatic';
 import { Button } from '../primitives';
@@ -23,7 +25,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
       const t = (raw[i.key] ?? '').trim();
       const x = t === '' && i.empty !== undefined ? i.empty : t;
       if (x === '' && i.empty === undefined) return setProblem(`Hier fehlt noch etwas: ${i.label}`);
-      if (!i.text && x !== '' && parseNumber(x) === undefined) return setProblem(`Das ist keine Zahl: ${i.label}. Brüche schreibst du als 3/4, Kommazahlen als 0,75.`);
+      if (!i.text && !i.options && x !== '' && parseNumber(x) === undefined) return setProblem(`Das ist keine Zahl: ${i.label}. Brüche schreibst du als 3/4, Kommazahlen als 0,75.`);
       v[i.key] = x;
     }
     const p = s.problem?.(v);
@@ -47,7 +49,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
   };
   const check = () => {
     if (!value.trim() || !step) return;
-    if (stepOk(step.want, value, step.tol)) accept(value.trim());
+    if (answerOk(step, value.trim())) accept(value.trim());
     else setWrong((n) => n + 1);
   };
   const wanted = step?.want === undefined ? '' : typeof step.want === 'number' ? show(step.want) : step.want.replace('-', '−');
@@ -65,13 +67,22 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
             start();
           }}
         >
-          <div className={`mt-3 grid gap-2 ${s.inputs.length > 6 ? 'grid-cols-4' : 'grid-cols-2'}`}>
+          <div className={`mt-3 grid gap-2 ${s.inputs.length > 7 ? 'grid-cols-4' : 'grid-cols-2'}`}>
             {s.inputs.map((i) => (
               <label key={i.key} className="min-w-0 text-xs text-muted">
                 <span className="block min-h-8 leading-tight">
                   <RichText text={i.label} />
                 </span>
-                <input value={raw[i.key] ?? ''} onChange={(e) => setRaw({ ...raw, [i.key]: e.target.value })} placeholder={i.example && `z. B. ${i.example}`} autoComplete="off" autoCapitalize="characters" className={`${field} border-line text-text`} data-field={i.key} />
+                {i.options ? (
+                  <select value={raw[i.key] ?? ''} onChange={(e) => setRaw({ ...raw, [i.key]: e.target.value })} className={`${field} border-line text-text`} data-field={i.key}>
+                    <option value="">wählen …</option>
+                    {i.options.map((o) => (
+                      <option key={o}>{o}</option>
+                    ))}
+                  </select>
+                ) : (
+                <input value={raw[i.key] ?? ''} onChange={(e) => setRaw({ ...raw, [i.key]: e.target.value })} placeholder={i.example && `z. B. ${i.example}`} autoComplete="off" autoCapitalize={i.letters ? 'none' : 'characters'} spellCheck={false} className={`${field} border-line text-text`} data-field={i.key} />
+                )}
               </label>
             ))}
           </div>
@@ -87,7 +98,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
       ) : (
         <>
           <p className="mt-2 text-sm">
-            {s.inputs.filter((i) => ready[i.key] !== '').map((i) => (
+            {s.inputs.filter((i) => (raw[i.key] ?? '').trim() !== '').map((i) => (
               <span key={i.key} className="mr-3 inline-block">
                 <RichText text={i.label.replace(/ \(.*$/, '').replace(/ …( %)?$/, '')} /> = <b>{ready[i.key]!.replace('-', '−')}</b>
               </span>
@@ -112,15 +123,33 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
                 check();
               }}
             >
-              <label className="block text-[15px]" htmlFor="scheme-value">
+              <label className="block text-[15px]" htmlFor={step.options ? undefined : 'scheme-value'}>
                 {step.ask}
               </label>
+              {step.options ? (
+                <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Antwort wählen">
+                  {step.options.map((o) => (
+                    <button key={o} type="button" onClick={() => (o === step.want ? accept(o) : setWrong((n) => n + 1))} className="min-h-11 min-w-20 rounded-xl border border-line bg-bg px-3 text-[15px] font-medium active:bg-surface2" data-scheme-option={o === step.want ? 'right' : 'wrong'}>
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              ) : (
               <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
                 <input id="scheme-value" value={value} onChange={(e) => setValue(e.target.value)} autoComplete="off" autoCapitalize="characters" className={`${field} ${wrong ? 'border-bad' : 'border-line'}`} data-testid="scheme-value" />
                 <Button type="submit" data-testid="scheme-check">
                   Prüfen
                 </Button>
               </div>
+              )}
+              {typeof step.table === 'object' && (TABLE_N as readonly number[]).includes(step.table.n) && (TABLE_P as readonly number[]).includes(step.table.p) && (
+                <details className="mt-2 text-sm">
+                  <summary className="cursor-pointer text-accent">Binomialtafel aufklappen</summary>
+                  <div className="mt-2 max-h-72 overflow-auto rounded-xl border border-line bg-bg p-2">
+                    <BinomialTable n={step.table.n} p={step.table.p} compact />
+                  </div>
+                </details>
+              )}
               {step.table === 'phi' && (
                 <details className="mt-2 text-sm">
                   <summary className="cursor-pointer text-accent">Φ-Tafel aufklappen</summary>
@@ -136,7 +165,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
                 </p>
               )}
               {wrong > 1 && step.want !== undefined && (
-                <button type="button" className="mt-1 text-sm text-accent" onClick={() => accept(wanted)}>
+                <button type="button" className="mt-1 text-sm text-accent" onClick={() => accept(step.options ? String(step.want) : wanted)}>
                   Zeig mir den Wert
                 </button>
               )}

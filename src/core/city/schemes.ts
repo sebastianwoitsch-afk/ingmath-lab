@@ -1,11 +1,16 @@
 /**
  * Rechenschemata: feste Rechenwege, die Feld für Feld führen. Zahlen kommen aus der Aufgabe,
  * jeder Zwischenschritt wird nachgerechnet. Unten steht immer der schnellere Weg.
- * Hier stehen die ersten 15, die übrigen in scheme-algebra, scheme-functions und scheme-data.
+ * Hier stehen die ersten 15, die übrigen nach Thema in den Dateien scheme-*.
  */
 import { ALGEBRA } from './scheme-algebra';
+import { BASICS } from './scheme-basics';
+import { CHANCE } from './scheme-chance';
 import { DATA } from './scheme-data';
+import { EQUATIONS } from './scheme-equations';
+import { FORMULA } from './scheme-formula';
 import { FUNCTIONS } from './scheme-functions';
+import { GRAPHS } from './scheme-graphs';
 import { N, gcd, line, parseNumber, polyTex, primes, show, signed, whole, type Raw, type Scheme, type SchemeStep } from './scheme-kit';
 
 const sys = (v: Raw): { rows: number[][]; three: boolean } => {
@@ -640,7 +645,7 @@ function eliminate(rows: readonly (readonly number[])[]): { second: number[][]; 
 }
 
 /** Alle Schemata. */
-export const SCHEMES: readonly Scheme[] = [...BASIC, ...ALGEBRA, ...FUNCTIONS, ...DATA];
+export const SCHEMES: readonly Scheme[] = [...BASIC, ...BASICS, ...ALGEBRA, ...FORMULA, ...EQUATIONS, ...FUNCTIONS, ...GRAPHS, ...DATA, ...CHANCE];
 
 export const schemeById = (id: string): Scheme | undefined => SCHEMES.find((s) => s.id === id);
 export const schemesFor = (skillId: string): readonly Scheme[] => SCHEMES.filter((s) => s.skills.includes(skillId));

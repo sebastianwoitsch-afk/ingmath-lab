@@ -40,7 +40,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Training', 'Tagesplan, Trainingsmodi, Skill-Liste, Klausur-Simulation, eigene Aufgabe lösen'],
           ['Stadt', 'Die Rechenstadt: ein freiwilliges Aufbauspiel, das von deinem Üben lebt'],
           ['Dashboard', 'Dein Stand, Lernlandkarte, fällige Skills, wackelige Fundamente, Fehlerheft, häufige Fehler'],
-          ['Wissen', 'Themenkarten mit Bildern, Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Lexikon'],
+          ['Wissen', 'Themenkarten mit Bildern, Wissenskarten (Formelsammlung), Gesetze-Training, Tafeln, Rechenschemata, Lexikon'],
           ['Labs', 'Interaktive Experimente mit Reglern'],
           ['Mehr', 'Einstellungen, Lerninhalte, Einstufung, Datensicherung, diese Dokumentation'],
         ],
@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p31 · Schemata', 'Unter Wissen gibt es den Reiter „Rechenschemata“: alle 45 frei mit deinen eigenen Zahlen. Zwölf sind neu, zum Beispiel Dreisatz-Tafel, Einheiten-Treppe, Formel schälen und Definitionsbereich-Check. Manche Fragen beantwortest du jetzt durch Antippen.'],
           ['p30 · Gleichungen', '14 neue Denkfehler bei Gleichungen und Funktionen, zum Beispiel \\(|x|=-3\\), also \\(x=3\\), oder \\(\\sin(2x)=2\\sin x\\). Auch bei \\(L=\\ldots\\) und \\(D=\\ldots\\) wird der Fehler jetzt benannt. Dazu 30 neue Auswahlaufgaben: „Welche Zeile folgt?“'],
           ['p29 · Denkfehler', '21 neue Denkfehler bekommen einen Namen, eine Erklärung und ein Nebelwesen, zum Beispiel \\(\\frac12+\\frac13=\\frac16+\\frac16\\) oder 1,5 h = 1 h 50 min. Dazu drei neue Tafeln: Einheiten, Quadratzahlen und Primzahlen.'],
           ['p28 · Tastatur', 'Die n-te Wurzel gibt es jetzt auch bei Gleichungen, dazu zweite Belegungen durch langes Drücken. Die Tipps helfen auch dann weiter, wenn x rechts steht, zum Beispiel bei \\(1000 = x^3\\).'],
@@ -295,7 +296,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 33 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 45 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
@@ -404,6 +405,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📚',
     title: 'Wissenskarten, Tafeln, Lexikon',
     blocks: [
+      { p: 'Der Reiter Wissen hat drei Ansichten: Karten, Rechenschemata und Lexikon. Ein Rechenschema führt dich mit deinen eigenen Zahlen Feld für Feld durch eine Rechnung, prüft jeden Schritt und nennt am Ende den schnelleren Weg.' },
       { p: 'Wissenskarten bilden deine Formelsammlung. Jede Karte enthält das Gesetz, die Bedingungen, eine Herleitung Schritt für Schritt, Merkhilfen, typische Fehler und die passenden Skills. Karten mit ⚡ sind Abkürzungen: Sie zeigen einen kurzen Weg und den langen Weg, den er ersetzt.' },
       {
         list: [

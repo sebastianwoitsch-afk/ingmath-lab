@@ -644,3 +644,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Mengenzeilen:** `bugsInSet` prüft L = … mit denselben Mustern wie eine Zeile (`setAsStatement`). `onlyBrackets` erkennt eine falsche Klammer am Rand, auch bei D. Scheinlösungen bei Logarithmen heißen jetzt so und nicht mehr „Definitionsmenge“.
 - **30 Auswahltypen:** `core/learning/generator/which.ts` ist der gemeinsame Baukasten, die Aufgaben stehen je Modul in `generators/steps.ts` oder `stay.ts`. Damit kann jeder Fehler aus `typicalBugs` in mindestens einer Aufgabe des Skills vorkommen. `HUNT_ONLY` enthält nur noch zwei Wesen.
 - `app/review-p30.test.ts` rechnet alle Auswahlzeilen nach und prüft, dass jeder typische Fehler im Skill möglich ist.
+
+### Nachtrag 2.0.0-p31: zwölf Rechenschemata und die Seite unter Wissen (Lieferung 3)
+
+- **Neue Dateien:** `scheme-basics.ts` (Dreisatz, Einheiten, Primfaktoren, Rechenbaum), `scheme-formula.ts` (Formel schälen mit eigenem kleinen Leser), `scheme-equations.ts` (Bruch- und Wurzelgleichung), `scheme-graphs.ts` (Umkehrfunktion, Definitionsbereich, Verwandlungen), `scheme-chance.ts` (Erwartungswert, Testrezept). Zusammen sind es 45 Schemata.
+- **Auswahlschritte:** `SchemeStep.options` zeigt Antworten zum Antippen, `SchemeInput.options` eine Liste statt eines Eingabefelds. `answerOk` prüft beides. `table` kann jetzt auch die Binomialtafel zu n und p öffnen.
+- **Rechenbaum:** Zur Auswahl stehen nur Rechnungen, die das Ergebnis verändern würden. Eine erlaubte andere Reihenfolge wird nie als falsch angeboten.
+- **Frei unter Wissen:** `ui/knowledge/SchemesView.tsx` zeigt alle Schemata nach Bereich. Der Kauf im Archiv entscheidet weiterhin nur, ob ein Schema direkt über einer Aufgabe steht. Freies Rechnen unter Wissen ändert den Spielstand nicht.

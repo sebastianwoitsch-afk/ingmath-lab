@@ -12,7 +12,7 @@ export * from './risk';
 export * from './creatures';
 export * from './archive';
 export * from './schemes';
-export { asFraction, parseNumber, show, stepOk, type Raw, type Scheme, type SchemeInput, type SchemeStep } from './scheme-kit';
+export { answerOk, asFraction, parseNumber, show, stepOk, type Raw, type Scheme, type SchemeInput, type SchemeStep } from './scheme-kit';
 export * from './bonus';
 export * from './blueprints';
 export * from './university';
