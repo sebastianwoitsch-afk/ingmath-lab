@@ -10,7 +10,7 @@ export const DECIMALS_SHEET = sheet({
   title: 'Dezimalzahlen und Runden',
   icon: '📏',
   minutes: 10,
-  skills: [S('decimals'), S('rounding')],
+  skills: [S('decimals'), S('rounding'), S('mean')],
   lead: r`Mit dem Komma im Kopf rechnen ist leichter, als es aussieht: Du rechnest erst ohne Komma und setzt es danach an die richtige Stelle.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -51,6 +51,15 @@ export const DECIMALS_SHEET = sheet({
       p(r`Bevor du genau rechnest, rundest du beide Zahlen grob und rechnest im Kopf. Aus \(49{,}7\cdot 20{,}3\) wird \(50\cdot 20=1000\). Steht im Taschenrechner dann 100,891, weißt du sofort: Da fehlt eine Stelle.`),
       warn(r`Runde nur **einmal**, und zwar am Ende. Wer Zwischenergebnisse rundet, sammelt kleine Fehler ein, bis einer davon sichtbar wird.`),
     ], S('rounding')),
+    sec('mean', 'Mittelwert mit geschätzter Mitte', [
+      p(r`Du misst eine Welle viermal und liest 98, 103, 101 und 106 ab. Für den Mittelwert könntest du alles zusammenzählen und durch 4 teilen. Leichter geht es wie bei einer Wippe: Du schätzt, wo der Drehpunkt ungefähr liegt, und schaust nur noch, wie weit die Werte links und rechts davon sitzen.`),
+      p(r`Nimm 100 als Mitte. Dann bleiben ganz kleine Zahlen übrig:`),
+      table(['Wert', 'Abweichung von 100'], ['98', '−2'], ['103', '+3'], ['101', '+1'], ['106', '+6']),
+      steps('Nur die Abweichungen mitteln', [r`100+\frac{-2+3+1+6}{4}`, r`100+\frac{8}{4}`, r`100+2`, r`102`]),
+      law(r`\frac{(m+a)+(m+b)+(m+c)}{3}=m+\frac{a+b+c}{3}`, L('mean-guess')),
+      p(r`Hättest du 105 geschätzt, wären die Abweichungen −7, −2, −4 und +1, zusammen −12, geteilt durch 4 also −3. Wieder 102. **Jede Schätzung führt zum richtigen Ergebnis**, eine gute macht die Zahlen nur kleiner.`),
+      tip(r`Kommt ein Wert mehrmals vor, zählt auch seine Abweichung mehrmals.`),
+    ], S('mean')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`0{,}4\cdot 0{,}03=0{,}12`, r`0{,}4\cdot 0{,}03=0{,}12`, r`Drei Stellen hinter dem Komma müssen es sein, eine und zwei.`, r`0{,}4\cdot 0{,}03=0{,}012`),
       wrong(r`\frac{1{,}2}{0{,}04}=0{,}3`, r`\frac{1{,}2}{0{,}04}=0{,}3`, r`Das Komma wurde falsch verschoben. In 1,20 m passen dreißig Stücke zu 4 cm.`, r`\frac{1{,}2}{0{,}04}=30`),

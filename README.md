@@ -1,6 +1,6 @@
 # IngMath Lab 2.0
 
-Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom Grundrechnen bis zu Grenzwerten und Stochastik: 132 Skills in sieben Bereichen.
+Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom Grundrechnen bis zu Grenzwerten und Stochastik: 138 Skills in sieben Bereichen.
 
 **App öffnen:** https://sebastianwoitsch-afk.github.io/ingmath-lab/ – am Handy über ⋮ → „App installieren“ auf den Startbildschirm legen.
 

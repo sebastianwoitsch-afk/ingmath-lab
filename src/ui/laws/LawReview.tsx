@@ -190,6 +190,11 @@ export function LawReview({ law, state, onDone }: { law: Law; state: LawStateRow
 
         {q.kind === 'true-false' && (
           <div className="mt-4">
+            {q.context && (
+              <p className="mb-3 text-[15px] leading-relaxed" data-testid="claim-context">
+                <RichText text={q.context} />
+              </p>
+            )}
             <div className="rounded-2xl border border-line bg-surface p-4 text-center">
               <MathStatic latex={q.claim} className="text-2xl" />
             </div>

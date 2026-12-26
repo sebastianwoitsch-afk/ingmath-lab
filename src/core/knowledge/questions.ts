@@ -13,6 +13,7 @@ import type { BugPattern } from '../cas/types';
 import type { Rng, Rating } from '../learning/types';
 import { toLatex } from '../math/latex';
 import { asLatex, type ExprNode, type Latex } from '../math/types';
+import { claimContext } from './claim-context';
 import type { Law } from './types';
 import { holdsInRandomSpaces, lawSides } from './verify';
 
@@ -21,7 +22,7 @@ export type LawQuestionKind = 'complete' | 'condition' | 'true-false' | 'order' 
 export type LawQuestion =
   | { readonly kind: 'complete'; readonly law: Law; readonly given: Latex; readonly joiner: string; readonly expected: ExprNode; readonly answer: Latex }
   | { readonly kind: 'condition'; readonly law: Law; readonly options: readonly { readonly text: string; readonly correct: boolean }[] }
-  | { readonly kind: 'true-false'; readonly law: Law; readonly claim: Latex; readonly isTrue: boolean; readonly fromBug?: BugPattern }
+  | { readonly kind: 'true-false'; readonly law: Law; readonly claim: Latex; /** Lage, in der die Aussage gelten soll. */ readonly context?: string; readonly isTrue: boolean; readonly fromBug?: BugPattern }
   | { readonly kind: 'order'; readonly law: Law; readonly steps: readonly { readonly latex: Latex; readonly because: string; readonly index: number }[] }
   | { readonly kind: 'apply'; readonly law: Law };
 
@@ -67,7 +68,8 @@ export function buildQuestion(kind: LawQuestionKind, law: Law, ctx: { readonly r
     case 'true-false': {
       const bug = ctx.pitfalls.length ? rng.pick(ctx.pitfalls) : undefined;
       const showFalse = !!bug && rng.chance(0.5);
-      return showFalse ? { kind, law, claim: bug.wrongLaw, isTrue: false, fromBug: bug } : { kind, law, claim: law.statement, isTrue: true };
+      const context = claimContext(law, showFalse ? bug : undefined);
+      return { kind, law, ...(context ? { context } : {}), ...(showFalse ? { claim: bug.wrongLaw, isTrue: false, fromBug: bug } : { claim: law.statement, isTrue: true }) };
     }
     case 'order': {
       const steps = law.derivation?.steps ?? [];

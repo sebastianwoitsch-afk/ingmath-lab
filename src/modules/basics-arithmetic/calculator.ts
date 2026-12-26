@@ -23,4 +23,8 @@ export const GR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'gr.prefixes': 'value',
   'gr.unit-convert': 'value',
   'gr.speed': 'value',
+  'gr.times-eleven': 'value',
+  'gr.times-teens': 'value',
+  'gr.mean-guess': 'value',
+  'gr.mean-weighted': 'value',
 };

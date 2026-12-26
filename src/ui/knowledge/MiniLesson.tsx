@@ -5,10 +5,11 @@
 import { useMemo } from 'react';
 import { negatedLaw } from '@core/cas/verdict';
 import type { BugPatternId } from '@core/ids';
+import { bugContext } from '@core/knowledge/claim-context';
 import { counterexampleForPattern } from '@core/knowledge/verify';
 import { registry } from '../../app/registry';
 import { CounterexampleView } from '../feedback/StepFeedback';
-import { MathStatic } from '../math/MathStatic';
+import { MathStatic, RichText } from '../math/MathStatic';
 import { Button, SectionTitle } from '../primitives';
 import { useKnowledgeNav } from './nav';
 
@@ -31,6 +32,11 @@ export function MiniLesson({ patternId, count, onContinue, variant = 'lesson' }:
 
       <SectionTitle>1 · Die falsche Regel im Kopf</SectionTitle>
       <div className="rounded-2xl border border-bad/30 bg-bad/5 p-3">
+      {bugContext(pattern.id) && (
+        <p className="mb-2 text-sm">
+          <RichText text={bugContext(pattern.id)!} />
+        </p>
+      )}
         <MathStatic latex={negatedLaw(pattern.wrongLaw)} className="!text-xl" />
         {ce && <CounterexampleView ce={ce} labels={['nach der richtigen Rechnung', 'nach der falschen Regel']} />}
       </div>

@@ -11,7 +11,7 @@ export const FRACTIONS_SHEET = sheet({
   title: 'Bruchrechnen und Rechenvorteile',
   icon: '🍕',
   minutes: 16,
-  skills: [S('fraction-reduce'), S('mental-tricks'), S('fraction-multiply'), S('fraction-add'), S('nested-fraction')],
+  skills: [S('fraction-reduce'), S('fraction-compare'), S('mental-tricks'), S('fraction-multiply'), S('fraction-add'), S('nested-fraction')],
   lead: r`Ein Bruch ist eine Geteilt-Aufgabe, die man noch nicht ausgerechnet hat. Gerade ohne Taschenrechner ist das praktisch: Oft kürzt sich fast alles weg.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -42,6 +42,13 @@ export const FRACTIONS_SHEET = sheet({
       law(r`\frac{a}{-b}=-\frac{a}{b}`, L('sign'), NZ),
       p(r`Ein Minus darf oben, unten oder vor dem Bruch stehen. Zwei Minus heben sich auf.`),
     ], S('fraction-reduce')),
+    sec('compare', 'Vergleichen: über Kreuz', [
+      p(r`Zwei Bäckereien verkaufen ihre Bleche in Stücken. In der einen sind noch 4 von 9 Stücken da, in der anderen 3 von 7. Wo liegt mehr? Dafür brauchst du keinen Hauptnenner. Nimm jeden Zähler mal den Nenner **des anderen** Bruchs und schreib das Ergebnis über den Zähler, aus dem es kommt.`),
+      table(['Bruch', 'Über Kreuz', 'Ergebnis'], [r`\(\frac49\)`, r`\(4\cdot 7\)`, '28'], [r`\(\frac37\)`, r`\(3\cdot 9\)`, '27']),
+      p(r`28 ist mehr als 27, also ist \(\frac49\) größer. **Warum geht das?** Auf den Nenner 63 gebracht, heißen die beiden Brüche \(\frac{28}{63}\) und \(\frac{27}{63}\). Du hast nur die Zähler ausgerechnet.`),
+      law(r`\frac{a}{b}-\frac{c}{d}=\frac{a\cdot d-c\cdot b}{b\cdot d}`, L('cross-compare'), { a: 'R', b: 'R+', c: 'R', d: 'R+' }),
+      tip(r`Bei gleichen Zählern geht es ohne Rechnen: \(\frac38\) ist kleiner als \(\frac37\), weil Achtel kleinere Stücke sind als Siebtel.`),
+    ], S('fraction-compare')),
     sec('add', 'Addieren: erst gleiche Stücke', [
       p(r`3 Achtel plus 2 Achtel sind 5 Achtel, so wie 3 Äpfel plus 2 Äpfel 5 Äpfel sind. Der Nenner ist nur der **Name** der Stücke, er wird nicht mitaddiert.`),
       law(r`\frac{a}{c}+\frac{b}{c}=\frac{a+b}{c}`, L('add-same'), { b: 'R', c: 'R*' }),

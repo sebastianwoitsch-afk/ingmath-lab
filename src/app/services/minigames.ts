@@ -1,4 +1,5 @@
 /** Fragen für die Minispiele: aus echten Aufgaben der ausgewählten Skills, aufgefüllt mit Gesetzeskarten. */
+import { claimContext } from '@core/knowledge/claim-context';
 import { checkEquivalence } from '@core/cas/equivalence';
 import type { SkillId } from '@core/ids';
 import { lawSides, holdsInRandomSpaces } from '@core/knowledge/verify';
@@ -83,7 +84,8 @@ function lawClaim(skillId: SkillId, rng: Rng, used: ReadonlySet<string>): Claim 
   if (!laws.length) return undefined;
   const law = rng.pick(laws);
   const bug = rng.chance(0.5) ? rng.pick(pitfallsOf(law)) : undefined;
-  return { skillId, prompt: 'Gilt dieses Gesetz?', latex: bug ? bug.wrongLaw : law.statement, isTrue: !bug, truth: law.statement, ...(bug ? { why: bug.misconception } : {}) };
+  const context = claimContext(law, bug);
+  return { skillId, prompt: 'Gilt dieses Gesetz?', ...(context ? { context } : {}), latex: bug ? bug.wrongLaw : law.statement, isTrue: !bug, truth: law.statement, ...(bug ? { why: bug.misconception } : {}) };
 }
 
 /** Fragen für „Wahr oder falsch“; die Skills wechseln sich ab. */

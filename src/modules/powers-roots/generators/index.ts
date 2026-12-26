@@ -4,6 +4,7 @@ import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
 import { PR_BUG_PATTERNS } from '../bugs';
 import { logOrStayGen, rootExistsGen, rootOrStayGen, splitExponentGen, powerOrStayGen, zeroExponentGen, rationalizeFactorGen } from './stay';
+import { tripleCheckGen, tripleSideGen } from './triples';
 import { PR } from '../ids';
 import { PR_RULES } from '../rules';
 import { mixedGen, negativeExponentGen, powerOfPowerGen, productSameBaseGen, quotientSameBaseGen } from './powers';
@@ -49,4 +50,6 @@ export const PR_GENERATORS: readonly ExerciseGenerator[] = [
   powerOrStayGen,
   zeroExponentGen,
   rationalizeFactorGen,
+  tripleSideGen,
+  tripleCheckGen,
 ].map((spec) => defineGenerator({ ...spec, moduleId: PR }, env));

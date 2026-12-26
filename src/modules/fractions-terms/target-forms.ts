@@ -7,6 +7,7 @@ import * as Q from '@core/math/rational';
 import type { ExprNode } from '@core/math/types';
 import { collectLikeTerms } from './rules/algebra';
 import { factorBinomial, factorCommon, factorVieta } from './rules/factor';
+import { splitMiddle } from './rules/leading';
 import { evaluateAll } from './rules/fractions';
 
 export const fullyFactored: TargetFormChecker = {
@@ -15,7 +16,7 @@ export const fullyFactored: TargetFormChecker = {
   check(ast, spec) {
     const top = factored.check(ast, { ...spec, id: 'factored' }).map((v) => ({ ...v, formId: this.id }));
     if (top.length) return top;
-    const more = [factorCommon, factorBinomial, factorVieta].flatMap((r) => r.apply(ast));
+    const more = [factorCommon, factorBinomial, factorVieta, splitMiddle].flatMap((r) => r.apply(ast));
     return more.length ? [{ formId: this.id, message: 'Ein Faktor lässt sich noch weiter zerlegen.', at: more[0]!.at }] : [];
   },
 };

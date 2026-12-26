@@ -12,7 +12,7 @@ export const ROOTS_SHEET: TopicSheet = {
   title: 'Wurzeln',
   icon: '🌱',
   minutes: 14,
-  skills: [prSkill('root-definition'), prSkill('rational-exponent'), prSkill('root-laws'), prSkill('rationalize-denominator')],
+  skills: [prSkill('root-definition'), prSkill('rational-exponent'), prSkill('root-laws'), prSkill('rationalize-denominator'), prSkill('pythagoras')],
   lead: r`Die Wurzel macht das Potenzieren rückgängig: „Welche Zahl hoch n ergibt a?“ Und weil jede Wurzel auch als Potenz geschrieben werden kann, gelten alle Potenzgesetze weiter.`,
   sections: [
     {
@@ -125,8 +125,22 @@ export const ROOTS_SHEET: TopicSheet = {
       ],
     },
     {
+      id: 'pythagoras',
+      title: '7. Pythagoras-Zahlen: die Wurzel, die glatt aufgeht',
+      forSkills: [prSkill('pythagoras')],
+      blocks: [
+        { kind: 'p', text: r`Ein Maurer will eine Ecke genau rechtwinklig anlegen. Er misst an der einen Wand 3 m ab, an der anderen 4 m. Liegen zwischen beiden Punkten genau 5 m, stimmt der Winkel. Denn im rechtwinkligen Dreieck ergeben die Quadrate der kurzen Seiten zusammen das Quadrat der langen:` },
+        { kind: 'steps', title: '3, 4 und 5', steps: [{ latex: tex`\sqrt{3^2+4^2}` }, { latex: tex`\sqrt{9+16}`, why: 'erst zusammenzählen' }, { latex: tex`\sqrt{25}` }, { latex: tex`5` }] },
+        { kind: 'p', text: r`Meistens kommt eine krumme Wurzel heraus. Bei diesen vier Mustern geht es glatt auf, und das nutzen Klausuren gern:` },
+        { kind: 'table', head: ['Muster', 'mal 2', 'mal 3', 'mal 10'], rows: [['3-4-5', '6-8-10', '9-12-15', '30-40-50'], ['5-12-13', '10-24-26', '15-36-39', '50-120-130'], ['8-15-17', '16-30-34', '24-45-51', '80-150-170'], ['7-24-25', '14-48-50', '21-72-75', '70-240-250']] },
+        { kind: 'formula', latex: tex`(3\cdot k)^2+(4\cdot k)^2=(5\cdot k)^2`, law: L('pythagoras-numbers'), check: 'identity', domain: { k: 'R+' } },
+        { kind: 'p', text: r`**So gehst du vor:** Teile beide Seiten durch ihren gemeinsamen Teiler. Aus 18 und 24 wird 3 und 4, der Teiler ist 6. Also fehlt \(5\cdot 6=30\).` },
+        { kind: 'note', tone: 'warn', text: r`Die größte Zahl gehört immer zur langen Seite gegenüber dem rechten Winkel. Sind 5 und 3 die beiden **kurzen** Seiten, hilft das Muster nicht: \(\sqrt{34}\) ist nicht glatt.` },
+      ],
+    },
+    {
       id: 'mistakes',
-      title: '7. Typische Fehler',
+      title: '8. Typische Fehler',
       blocks: [
         { kind: 'wrong', wrong: tex`\sqrt{a+b}=\sqrt{a}+\sqrt{b}`, instance: tex`\sqrt{9+16}=\sqrt{9}+\sqrt{16}`, counter: r`\(\sqrt{25}=5\), aber \(3+4=7\). Nur bei Mal und Geteilt darf man trennen.`, right: tex`\sqrt{a\cdot b}=\sqrt{a}\cdot\sqrt{b}`, domain: { a: 'R+', b: 'R+' } },
         { kind: 'wrong', wrong: tex`\sqrt{a^2}=a`, instance: tex`\sqrt{\left(-5\right)^2}=-5`, counter: r`\(\sqrt{25}=5\). Für negative \(a\) fehlt der Betrag.`, right: tex`\sqrt{a^2}=\left|a\right|` },
@@ -137,7 +151,7 @@ export const ROOTS_SHEET: TopicSheet = {
     },
     {
       id: 'tricks',
-      title: '8. Kopfrechentricks',
+      title: '9. Kopfrechentricks',
       blocks: [
         {
           kind: 'list',
@@ -153,12 +167,12 @@ export const ROOTS_SHEET: TopicSheet = {
     },
     {
       id: 'life',
-      title: '9. Im Alltag und in der Technik',
+      title: '10. Im Alltag und in der Technik',
       blocks: [{ kind: 'p', text: r`Zum Aufklappen, vom Leichten zum Schweren.` }, { kind: 'h', text: 'Aus dem Alltag' }, ...ROOTS_EVERYDAY, { kind: 'h', text: 'Aus der Technik' }, ...ROOTS_ENGINEERING],
     },
     {
       id: 'faded',
-      title: '10. Schritt für Schritt selbst',
+      title: '11. Schritt für Schritt selbst',
       blocks: [
         { kind: 'p', text: r`Rechne die fehlenden Zeilen erst auf Papier, dann decke sie auf. Von Beispiel zu Beispiel fehlt mehr.` },
         { kind: 'faded', title: 'Eine Zeile fehlt', task: r`Ziehe teilweise die Wurzel: \(\sqrt{45}\).`, hide: 1, steps: [{ latex: tex`\sqrt{45}` }, { latex: tex`\sqrt{9\cdot 5}`, why: 'größte Quadratzahl: 9' }, { latex: tex`3\sqrt{5}` }] },
@@ -168,7 +182,7 @@ export const ROOTS_SHEET: TopicSheet = {
     },
     {
       id: 'quiz',
-      title: '11. Mini-Übung',
+      title: '12. Mini-Übung',
       blocks: [
         {
           kind: 'quiz',
@@ -185,7 +199,7 @@ export const ROOTS_SHEET: TopicSheet = {
     },
     {
       id: 'summary',
-      title: '12. Auf einen Blick',
+      title: '13. Auf einen Blick',
       blocks: [
         {
           kind: 'box',

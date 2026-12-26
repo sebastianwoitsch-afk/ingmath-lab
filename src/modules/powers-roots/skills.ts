@@ -105,6 +105,15 @@ export const PR_SKILLS = [
     typicalBugs: [bug('core', 'binomial-missing-cross-term')],
   },
   {
+    id: s('pythagoras'),
+    moduleId: PR,
+    tier: 1,
+    title: 'Pythagoras-Zahlen',
+    canDo: 'bei den kurzen Seiten 6 und 8 sofort 10 sehen: Muster 3-4-5, 5-12-13, 8-15-17',
+    prerequisites: [s('root-definition')],
+    typicalBugs: [bug('core', 'root-of-sum')],
+  },
+  {
     id: s('mixed-simplification'),
     moduleId: PR,
     tier: 1,

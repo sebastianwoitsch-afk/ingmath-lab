@@ -57,7 +57,8 @@ describe('Sitzungsplaner', () => {
     const before = reviewed(1, 3, 0);
     return { ...before, phase: 'learning', due, entry: { step, day: learnDay(now), done, streak: done, slips: 0, before } };
   };
-  const ids = graph.order;
+  // ohne pr.pythagoras: dort trifft ein Typ nicht jede Stufe, die Probe unten zählt feste Plätze
+  const ids = graph.order.filter((id) => id !== 'pr.pythagoras');
 
   it('Einstiegsaufgaben kommen obendrauf, zusammen höchstens zwölf, und nur als ganzer Termin', () => {
     const states = new Map<SkillId, FSRSState>(ids.slice(0, 6).map((id) => [id, reviewed(10, 8, -1)]));

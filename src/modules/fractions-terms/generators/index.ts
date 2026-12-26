@@ -10,6 +10,7 @@ import { binomialGen, distributeGen, factorBinomialGen, factorCommonGen, rationa
 import { frLookup } from './common';
 import { addGen, multiplyGen, nestedGen, reduceGen } from './fractions';
 import { MENTAL_GENERATORS } from './mental';
+import { TRICK_GENERATORS } from './tricks';
 import { partialAnsatzGen, partialDoubleGen, partialFractionsGen, partialImproperGen, partialQuadraticGen, partialSpecialChoiceGen } from './partial';
 
 export { frLookup, frNumberPolicy } from './common';
@@ -40,4 +41,5 @@ export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   partialSpecialChoiceGen,
   ...MENTAL_GENERATORS,
   temptingOrderGen,
+  ...TRICK_GENERATORS,
 ].map((spec) => defineGenerator({ ...spec, moduleId: FR }, env));

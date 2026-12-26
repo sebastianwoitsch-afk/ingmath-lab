@@ -10,6 +10,7 @@ export const PR_USES: Readonly<Record<string, string>> = {
   'pr.rational-exponent': 'Kennlinien mit Exponenten wie √x = x^0,5 (z. B. Durchfluss durch eine Düse) umformen.',
   'pr.root-laws': 'Ergebnisse wie den Betrag einer Kraft √(Fx² + Fy²) exakt vereinfachen.',
   'pr.rationalize-denominator': 'Ausdrücke wie 1/√2 bei 45°-Kräftezerlegungen in die übliche Form √2/2 bringen.',
+  'pr.pythagoras': 'Resultierende zweier senkrechter Kräfte, Längen von Streben, rechte Winkel auf der Baustelle.',
   'pr.mixed-simplification': 'Formeln aus Festigkeitslehre und Strömung mit Potenzen und Wurzeln sauber vereinfachen.',
   'pr.log-definition': 'Dezibel, pH-Wert und Zeitkonstanten: Logarithmen holen den Exponenten zurück.',
   'pr.log-laws': 'Exponentielle Abkühl- und Entladevorgänge nach der Zeit auflösen.',

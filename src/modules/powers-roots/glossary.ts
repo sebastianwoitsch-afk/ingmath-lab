@@ -159,4 +159,15 @@ export const PR_GLOSSARY = glossary(PR, [
     skills: ['pr.log-laws', 'eq.exp-equations'],
     cards: ['LG3'],
   },
+  {
+    id: 'pythagoras-numbers',
+    kind: 'term',
+    name: 'Pythagoras-Zahlen',
+    aliases: ['pythagoreische Tripel', 'Satz des Pythagoras', '3-4-5'],
+    meaning: 'Drei ganze Zahlen mit \\(a^2 + b^2 = c^2\\), zum Beispiel 3-4-5, 5-12-13, 8-15-17 und 7-24-25. Auch alle Vielfachen gehören dazu.',
+    example: 'Kurze Seiten 6 und 8: Das ist 3-4-5 mal 2, die lange Seite ist 10.',
+    confusion: 'Die größte Zahl gehört immer zur Seite gegenüber dem rechten Winkel.',
+    skills: ['pr.pythagoras'],
+    cards: ['A15'],
+  },
 ]);

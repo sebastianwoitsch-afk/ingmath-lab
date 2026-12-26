@@ -13,6 +13,8 @@ export const FR_WHY: Readonly<Record<string, string>> = {
   'fr/factor-common': 'Ein Faktor steckt in jedem Summanden – ausgeklammert wird der Term zum Produkt.',
   'fr/factor-binomial': 'Das Muster a² − b² erkennen und als Produkt schreiben – so kann man kürzen oder Nullstellen ablesen.',
   'fr/factor-vieta': 'Zwei Zahlen mit passender Summe und passendem Produkt liefern die Linearfaktoren.',
+  'fr/split-middle': 'Steht vor x² eine Zahl, passt Vieta nicht direkt. Aufgeteilt lässt sich je ein Paar ausklammern.',
+  'fr/factor-pairs': 'Aus jedem Paar kommt dieselbe Klammer heraus. Die kannst du dann als Ganzes ausklammern.',
   'fr/cancel-factors': 'Nur gemeinsame FAKTOREN dürfen gekürzt werden – jetzt stehen sie als Produkt da.',
   'fr/pbz-factor-denominator': 'Für die Partialbruchzerlegung braucht man die Linearfaktoren des Nenners.',
   'fr/pbz-divide-first': 'Der Ansatz passt nur, wenn der Zählergrad kleiner ist. Die Division spaltet den ganzen Teil ab.',

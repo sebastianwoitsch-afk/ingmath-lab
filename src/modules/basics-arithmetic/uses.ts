@@ -10,4 +10,6 @@ export const GR_USES: Readonly<Record<string, string>> = {
   'gr.rule-of-three': 'Material für eine andere Stückzahl, Zeit bei mehr Maschinen, Mischungen.',
   'gr.powers-of-ten': 'Von Nanometern in der Oberfläche bis zu Gigapascal beim Elastizitätsmodul.',
   'gr.units': 'Die häufigste Fehlerquelle in Klausuren: Millimeter und Meter in einer Formel gemischt.',
+  'gr.quick-times': 'Stückzahlen, Flächen und Stundenlöhne überschlagen, ohne zum Rechner zu greifen.',
+  'gr.mean': 'Messreihen auswerten: Fünfmal messen, Mittelwert bilden, fertig.',
 };

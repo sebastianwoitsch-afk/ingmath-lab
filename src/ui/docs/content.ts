@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p33 · Rechenhilfen zum Üben', 'Sechs neue Häuser in der Rechenstadt: Brüche vergleichen, Mitte und Abstand, Faktorisieren mit Zahl vor x², Pythagoras-Zahlen, Schnell malnehmen und Mittelwert im Kopf. Dazu drei Rechenschemata, sechs Wissenskarten (A10 bis A15) und neue Abschnitte auf fünf Themenkarten. Bei „Wahr oder falsch?“ steht jetzt die Situation dabei, wenn die Aussage davon abhängt.'],
           ['p32 · Mitte und Abstand', 'Die zwei Zahlen bei \\(x^2+px+q\\) kannst du jetzt ausrechnen statt raten: als Rechenschema, als Wissenskarte A9, auf der Themenkarte Faktorisieren und im zweiten Hinweis.'],
           ['p31 · Schemata', 'Unter Wissen gibt es den Reiter „Rechenschemata“: alle 45 frei mit deinen eigenen Zahlen. Zwölf sind neu, zum Beispiel Dreisatz-Tafel, Einheiten-Treppe, Formel schälen und Definitionsbereich-Check. Manche Fragen beantwortest du jetzt durch Antippen.'],
           ['p30 · Gleichungen', '14 neue Denkfehler bei Gleichungen und Funktionen, zum Beispiel \\(|x|=-3\\), also \\(x=3\\), oder \\(\\sin(2x)=2\\sin x\\). Auch bei \\(L=\\ldots\\) und \\(D=\\ldots\\) wird der Fehler jetzt benannt. Dazu 30 neue Auswahlaufgaben: „Welche Zeile folgt?“'],
@@ -297,7 +298,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 46 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 49 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },

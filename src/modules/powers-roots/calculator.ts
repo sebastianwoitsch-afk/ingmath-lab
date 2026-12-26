@@ -30,4 +30,6 @@ export const PR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'pr.power-of-power': T,
   'pr.negative-exponent': T,
   'pr.mixed': T,
+  'pr.triple-side': 'value',
+  'pr.triple-check': 'none',
 };

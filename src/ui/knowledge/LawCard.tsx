@@ -6,12 +6,13 @@ import { useMemo } from 'react';
 import { SwipeArea } from '../nav/swipe';
 import { negatedLaw } from '@core/cas/verdict';
 import type { LawId } from '@core/ids';
+import { bugContext } from '@core/knowledge/claim-context';
 import { counterexampleForPattern, isDerivable } from '@core/knowledge/verify';
 import type { Law } from '@core/knowledge/types';
 import { registry } from '../../app/registry';
 import { useApp } from '../../app/context';
 import { CounterexampleView } from '../feedback/StepFeedback';
-import { MathStatic } from '../math/MathStatic';
+import { MathStatic, RichText } from '../math/MathStatic';
 import { Button, Chip, SectionTitle } from '../primitives';
 import { useKnowledgeNav } from './nav';
 
@@ -45,6 +46,11 @@ function Pitfall({ patternId }: { patternId: Law['pitfalls'][number] }) {
   return (
     <div className="rounded-xl border border-bad/30 bg-bad/5 p-3 text-sm">
       <div className="font-semibold text-bad">{p.title}</div>
+      {bugContext(p.id) && (
+        <p className="text-muted">
+          <RichText text={bugContext(p.id)!} />
+        </p>
+      )}
       <MathStatic latex={negatedLaw(p.wrongLaw)} />
       <p className="text-muted">{p.misconception}</p>
       {ce && <CounterexampleView ce={ce} labels={['nach der richtigen Rechnung', 'nach der falschen Regel']} />}

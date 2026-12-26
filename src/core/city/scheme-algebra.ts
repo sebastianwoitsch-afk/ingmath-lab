@@ -58,7 +58,7 @@ export const ALGEBRA: readonly Scheme[] = [
     works: 'jedem Term x² + b·x + c',
     drawback: 'steht vor x² eine andere Zahl, musst du sie erst ausklammern',
     faster: 'Bei kleinen Zahlen siehst du das Paar oft sofort: malgenommen die letzte Zahl, zusammengezählt die mittlere.',
-    skills: ['fr.factor-vieta', 'eq.pq'],
+    skills: ['fr.factor-vieta', 'fr.factor-middle', 'eq.pq'],
     form: '\\(x^2+b\\,x+c\\)',
     inputs: [
       { key: 'b', label: '\\(b\\) (Zahl vor x, mit Vorzeichen)', example: '-4', empty: '0' },

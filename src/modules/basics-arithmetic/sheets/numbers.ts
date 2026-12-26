@@ -10,7 +10,7 @@ export const NUMBERS_SHEET = sheet({
   title: 'Vorzeichen, Reihenfolge, Teiler',
   icon: '🌡️',
   minutes: 12,
-  skills: [S('signed'), S('order'), S('divisors')],
+  skills: [S('signed'), S('order'), S('divisors'), S('quick-times')],
   lead: r`Hier geht es um das Handwerkszeug, das in jeder späteren Aufgabe steckt. Du brauchst dafür nichts außer Plus, Minus, Mal und Geteilt mit normalen Zahlen.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -57,6 +57,17 @@ export const NUMBERS_SHEET = sheet({
       show(r`\text{ggT}\cdot\text{kgV}=a\cdot b`, L('gcd-lcm')),
       tip(r`Kontrolle ohne Rechnen: Der ggT ist höchstens so groß wie die kleinere Zahl, das kgV mindestens so groß wie die größere.`),
     ], S('divisors')),
+    sec('quick', 'Schnell malnehmen', [
+      h('Mal 11'),
+      p(r`Zieh die Ziffern auseinander und schreib ihre Summe in die Lücke. Aus 43 wird 4, dann \(4+3=7\), dann 3: also 473. Das klappt, weil mal 11 dasselbe ist wie mal 10 und noch einmal die Zahl.`),
+      steps(r`\(11\cdot 43\)`, [r`11\cdot 43`, r`430+43 # zehnmal und einmal`, r`473`]),
+      p(r`Ist die Summe zweistellig, wandert die 1 nach links. Bei 78 ist \(7+8=15\): In der Mitte bleibt die 5, aus der 7 wird eine 8. Ergebnis 858.`),
+      law(r`11\cdot(10\cdot a+b)=100\cdot a+10\cdot(a+b)+b`, L('times-eleven')),
+      h('Zahlen von 11 bis 19'),
+      p(r`Stell dir zwei Stapel mit 13 und 14 Münzen vor. Schieb die 4 Einer vom zweiten zum ersten: Dann sind es 17 und 10. Das ist leicht zu rechnen, nur ein kleines Stück fehlt noch, nämlich Einer mal Einer.`),
+      steps(r`\(13\cdot 14\)`, [r`13\cdot 14`, r`17\cdot 10+3\cdot 4 # 13 und 4 sind 17`, r`170+12`, r`182`]),
+      law(r`(10+a)(10+b)=10\cdot(10+a+b)+a\cdot b`, L('times-teens')),
+    ], S('quick-times')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`4-(-5)=4-5`, r`4-(-5)=-1`, r`Ein Schuldschein wird weggenommen, danach hast du mehr, nicht weniger.`, r`4-(-5)=9`),
       wrong(r`(-3)\cdot(-6)=-18`, r`(-3)\cdot(-6)=-18`, r`Zwei gleiche Vorzeichen ergeben plus.`, r`(-3)\cdot(-6)=18`),

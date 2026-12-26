@@ -1,5 +1,5 @@
 /** Themenkarte Faktorisieren: Binome rückwärts, Vieta, Differenz dritter Potenzen. */
-import { analogy, box, faded, h, law, life, ol, p, quiz, sec, sheet, show, steps, table, ul, warn, wrong } from '@core/knowledge/sheet-build';
+import { analogy, box, faded, h, law, life, ol, p, quiz, sec, sheet, show, steps, table, tip, ul, warn, wrong } from '@core/knowledge/sheet-build';
 import { FR, frLaw as L, frSkill as S } from '../ids';
 
 const r = String.raw;
@@ -10,7 +10,7 @@ export const FACTORING_SHEET = sheet({
   title: 'Faktorisieren',
   icon: '🧩',
   minutes: 12,
-  skills: [S('factor-binomial'), S('factor-vieta')],
+  skills: [S('factor-binomial'), S('factor-vieta'), S('factor-middle'), S('factor-leading')],
   lead: r`Faktorisieren macht aus einer Summe ein Produkt. Produkte sind viel nützlicher: Du siehst Nullstellen sofort und kannst kürzen.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -53,16 +53,25 @@ export const FACTORING_SHEET = sheet({
       steps('Zerlegt', [r`x^2+2x-15`, r`(x+5)(x-3)`]),
       table(['q', 'p', 'Die zwei Zahlen'], ['positiv', 'positiv', 'beide plus'], ['positiv', 'negativ', 'beide minus'], ['negativ', 'egal', 'eins plus, eins minus']),
       warn(r`In der Klammer steht das Vorzeichen der gesuchten Zahl, die **Nullstelle** hat das umgekehrte: \((x+5)\) wird bei \(x=-5\) null.`),
-      h('Ohne Raten: Mitte und Abstand'),
+      h('Wenn sich aus allem etwas ausklammern lässt'),
+      steps(r`Erst ausklammern: \(2x^2-14x+24\)`, [r`2x^2-14x+24`, r`2\cdot(x^2-7x+12)`, r`2\cdot(x-3)(x-4) # Produkt 12, Summe −7`]),
+    ], S('factor-vieta')),
+    sec('middle', 'Ohne Raten: Mitte und Abstand', [
       p(r`Die zwei Nullstellen liegen gleich weit von ihrer **Mitte** entfernt, wie zwei Kinder auf einer Wippe. Die Mitte kennst du sofort: mittlere Zahl halbieren, Vorzeichen umdrehen. Den **Abstand** d rechnest du aus: \(d^2=\text{Mitte}^2-q\).`),
       p(r`**Beispiel** \(x^2-4x-12\): Die Mitte ist 2, die Nullstellen heißen also \(2+d\) und \(2-d\). Malgenommen müssen sie \(-12\) ergeben:`),
       steps('Abstand ausrechnen', [r`(2+d)(2-d)=-12`, r`4-d^2=-12 # drittes Binom`, r`d^2=16`, r`d=4\lor d=-4`]),
       p(r`Von der 2 gehst du 4 nach rechts und 4 nach links: 6 und −2. Also gilt \(x^2-4x-12=(x-6)(x+2)\).`),
       p(r`Das lohnt sich bei großen Zahlen. Bei \(x^2-10x-119\) ist die Mitte 5 und \(d^2=25+119=144\), also \(d=12\). Die Nullstellen sind 17 und −7. Kommt für \(d^2\) keine Quadratzahl heraus, kannst du aufhören zu suchen: Ganze Zahlen gibt es dann nicht.`),
       show(r`d^2=m^2-q\quad\text{mit}\quad m=-\frac{p}{2}`, L('middle-distance')),
-      h('Wenn vor x² etwas steht'),
-      steps(r`Erst ausklammern: \(2x^2-14x+24\)`, [r`2x^2-14x+24`, r`2\cdot(x^2-7x+12)`, r`2\cdot(x-3)(x-4) # Produkt 12, Summe −7`]),
-    ], S('factor-vieta')),
+    ], S('factor-middle')),
+    sec('leading', 'Wenn vor x² eine Zahl stehen bleibt', [
+      p(r`Bei \(2x^2+7x+3\) lässt sich die 2 nicht ausklammern, denn in 7 und 3 steckt keine 2. Stell dir vor, du packst vier Dinge in zwei Taschen: Du teilst die Mitte so auf, dass in beiden Taschen am Ende **dieselbe Klammer** liegt.`),
+      ol(r`Erste mal letzte Zahl: \(2\cdot 3=6\).`, r`Such zwei Zahlen mit **Produkt 6** und **Summe 7**: 6 und 1. Findest du sie nicht, rechne sie mit Mitte und Abstand aus.`, r`Teil \(7x\) in \(6x+x\) auf.`, r`Klammere aus jedem Paar aus.`, r`Klammere die gemeinsame Klammer aus.`),
+      steps(r`\(2x^2+7x+3\)`, [r`2x^2+7x+3`, r`2x^2+6x+x+3 # Mitte aufteilen`, r`2x\cdot(x+3)+1\cdot(x+3) # aus jedem Paar`, r`(2x+1)(x+3) # gemeinsame Klammer`]),
+      steps(r`Mit Minus: \(6x^2-x-2\), Produkt \(-12\), Summe \(-1\), also 3 und −4`, [r`6x^2-x-2`, r`6x^2+3x-4x-2`, r`3x\cdot(2x+1)-2\cdot(2x+1) # Minus dreht das Vorzeichen in der Klammer`, r`(3x-2)(2x+1)`]),
+      show(r`m\cdot n=a\cdot c,\quad m+n=b`, L('split-middle')),
+      tip(r`Kommen zwei verschiedene Klammern heraus, stimmt meist ein Vorzeichen beim zweiten Paar nicht.`),
+    ], S('factor-leading')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`a^2+b^2=(a+b)(a-b)`, r`3^2+4^2=(3+4)(3-4)`, r`\(25\), aber \(-7\). Eine **Summe** von Quadraten lässt sich nicht zerlegen.`, r`a^2-b^2=(a+b)(a-b)`),
       wrong(r`x^2-5x+6=(x+2)(x+3)`, r`1-5+6=(1+2)(1+3)`, r`Für \(x=1\): 2, aber 12. Beide Zahlen müssen negativ sein.`, r`x^2-5x+6=(x-2)(x-3)`),

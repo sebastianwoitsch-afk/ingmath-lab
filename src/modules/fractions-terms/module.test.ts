@@ -29,7 +29,7 @@ describe('Modul „Brüche, Terme & Faktorisieren“', () => {
   it('besteht die Registry-Validierung zusammen mit Modul 1', () => {
     const reg = both();
     expect(reg.validate()).toEqual([]);
-    expect(reg.allLaws()).toHaveLength(25 + FR_LAWS.length);
+    expect(reg.allLaws()).toHaveLength(26 + FR_LAWS.length);
     expect(reg.lawsForBug('core/binomial-missing-cross-term' as never).map((l) => l.code)).toEqual(expect.arrayContaining(['BI1', 'BI2']));
   });
 

@@ -656,3 +656,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 
 - Schema `middle`, Wissenskarte `fr/middle-distance` (A9), Abschnitt auf der Themenkarte Faktorisieren.
 - `RewriteRule.aid(before)`: eine Regel kann im zweiten Hinweis eine Rechenhilfe mit den Zahlen der Aufgabe mitgeben. Zuerst genutzt von den beiden Vieta-Regeln.
+
+### Nachtrag 2.0.0-p33: Rechenhilfen mit eigenem Haus
+
+- **Sechs Skills, 13 Aufgabentypen:** `fr.fraction-compare`, `fr.factor-middle`, `fr.factor-leading` (`fractions-terms/generators/tricks.ts`), `pr.pythagoras` (`generators/triples.ts`), `gr.quick-times`, `gr.mean` (`basics-arithmetic/generators/tricks.ts`). Sie starten wie alle neuen Skills auf „Test“ und sind in der Stadt sofort baubar.
+- **Zahl vor x²:** `rules/leading.ts` mit `fr/split-middle` (samt Rechenhilfe im zweiten Hinweis) und `fr/factor-pairs`. `fr/fully-factored` erkennt jetzt auch einen unzerlegten Faktor mit Zahl vor x².
+- **Schemata:** `scheme-tricks.ts` (Kreuzvergleich, Mitte aufteilen, Mittelwert-Wippe), zusammen 49.
+- **Karten:** A10 bis A15, alle als Identität geprüft. `app/review-p33.test.ts` rechnet jede Aufgabe unabhängig nach.
+- **Wahr oder falsch:** `core/knowledge/claim-context.ts` liefert zu Aussagen, die nur in einer bestimmten Lage gelten, einen Satz dazu (Gesetze-Training, Minispiel, Wissenskarte, Mini-Lektion). Karte und Fehler haben immer beide eine Situation oder keiner.
