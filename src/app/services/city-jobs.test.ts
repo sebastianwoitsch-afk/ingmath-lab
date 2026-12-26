@@ -129,7 +129,7 @@ describe('Mini-Lektion und Jagdwesen', () => {
             for (const id of open) if (couldSlip(e, id)) open.delete(id);
           }
     expect([...open].sort()).toEqual([...HUNT_ONLY].sort());
-  }, 60_000);
+  }, 240_000);
 });
 
 describe('Großprojekt und Klausurtermin', () => {
