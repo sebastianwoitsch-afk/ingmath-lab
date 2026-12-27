@@ -79,6 +79,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Die neue Stadtmauer', 'Das Haus der Maße', 'Der große Kornkeller'],
     orders: ['Das Pflaster am Alten Markt', 'Die Waage im Torhaus', 'Der Brunnen der Handwerker', 'Das Maß aller Ellen', 'Der Keller unter null', 'Die Glocke im Zwölferschlag'],
   },
+  {
+    id: 'sq',
+    name: 'Terrassenviertel',
+    landmarks: ['Hängende Gärten', 'Stufentheater', 'Wassertreppe', 'Weinterrassen', 'Schrägaufzug', 'Terrassenhochhaus'],
+    projects: ['Die große Freitreppe', 'Der Kaskadenbrunnen', 'Der Weinkeller im Hang'],
+    orders: ['Die nächste Stufe', 'Der Ball auf der Treppe', 'Die halbe Reihe Reben', 'Das Wasser von Becken zu Becken', 'Die Dominomauer', 'Der Weg, der nie endet'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

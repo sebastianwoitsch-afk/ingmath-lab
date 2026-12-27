@@ -177,8 +177,8 @@ export const CORE_GLOSSARY = glossary('core', [
     speak: 'Summe über i von 1 bis n',
     meaning: 'Kurzschrift für eine lange Summe: Der Laufindex nimmt nacheinander alle Werte von unten bis oben an, die Terme werden addiert.',
     example: '\\(\\sum_{i=1}^{3} i^{2} = 1 + 4 + 9 = 14\\)',
-    related: ['st.expectation-term'],
-    skills: ['st.expectation'],
+    related: ['st.expectation-term', 'sq.sigma'],
+    skills: ['st.expectation', 'sq.sigma'],
   },
   {
     id: 'prime',

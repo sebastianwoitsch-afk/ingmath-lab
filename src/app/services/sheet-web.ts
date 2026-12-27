@@ -12,6 +12,10 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'sq/sequences': [wiki('Folge', 'Folge_(Mathematik)'), wiki('Geometrische Folge', 'Geometrische_Folge')],
+  'sq/limits': [wiki('Grenzwert einer Folge', 'Grenzwert_(Folge)')],
+  'sq/series': [wiki('Geometrische Reihe', 'Geometrische_Reihe'), wiki('Vollständige Induktion', 'Vollst%C3%A4ndige_Induktion')],
+  'sq/convergence': [wiki('Quotientenkriterium', 'Quotientenkriterium'), wiki('Konvergenzradius', 'Konvergenzradius')],
   'gr/numbers': [wiki('Operatorrangfolge (Punkt vor Strich)', 'Operatorrangfolge'), wiki('Größter gemeinsamer Teiler', 'Gr%C3%B6%C3%9Fter_gemeinsamer_Teiler')],
   'gr/decimals': [wiki('Rundung', 'Rundung')],
   'gr/percent': [wiki('Prozent', 'Prozent'), wiki('Dreisatz', 'Dreisatz')],

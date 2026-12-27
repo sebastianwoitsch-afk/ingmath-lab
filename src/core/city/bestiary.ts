@@ -202,6 +202,18 @@ export const CREATURES: readonly Creature[] = [
   c('ns', 'ns/sign-bit-ignored', 'Vorzeichenbitblinder', '±1', '10000000₂ mit 8 Bit und Vorzeichen ist +128', 'Beginnt es mit 1, ist die Zahl negativ: Das linke Bit zählt −128.'),
   c('ns', 'ns/carry-lost', 'Übertragsverlierer', '1+1', '11₂ + 1₂ = 10₂', '1 + 1 ist 10₂: 0 hinschreiben, 1 nach links mitnehmen.'),
   c('ns', 'ns/binary-point-decimal', 'Kommaverleser', '0,1', '0,1₂ = 0,1', 'Hinter dem Komma kommen Halbe, Viertel, Achtel: 0,1₂ ist 0,5.'),
+  c('sq', 'sq/recursion-index', 'Hausnummernesser', 'a₃', 'a₁ = 2, dann immer mal 3: a₃ = 3 · 2', 'Eingesetzt wird das Glied davor, nicht seine Platznummer.'),
+  c('sq', 'sq/alternating-sign', 'Vorzeichenhüpfer', '±', '(−1)⁴ = −1', 'Gerade Hochzahl plus, ungerade minus.'),
+  c('sq', 'sq/index-shift', 'Zaunpfostenzähler', 'n−1', '5, 8, 11: Platz 20 ist 5 + 20 · 3', 'Zehn Pfosten haben neun Lücken.'),
+  c('sq', 'sq/ratio-as-difference', 'Stufenverwechsler', '·+', '3, 6, 12, 18', 'Erst den Abstand prüfen, dann den Faktor.'),
+  c('sq', 'sq/limit-constant-term', 'Kleingeldzähler', 'n²', '(3n² + 1)/(n² + 4) geht gegen 1/4', 'Bei riesigem n zählen nur die höchsten Potenzen.'),
+  c('sq', 'sq/bounded-means-limit', 'Pendelschläfer', '↔', '−1, 1, −1, 1 … nähert sich 0', 'Beschränkt reicht nicht, die Folge muss auch in eine Richtung laufen.'),
+  c('sq', 'sq/sum-count', 'Endenvergesser', 'Σ', 'Von 3 bis 7 sind es vier Zahlen', 'Oben minus unten plus 1: Beide Enden zählen mit.'),
+  c('sq', 'sq/geo-start-ignored', 'Einsanfänger', '1/', '6 + 3 + 1,5 + … = 2', 'Oben in den Bruch gehört das erste Glied.'),
+  c('sq', 'sq/null-means-sum', 'Schrumpfgläubiger', '→0', '1 + 1/2 + 1/3 + … hat einen festen Wert', 'Klein werden reicht nicht, es muss schnell genug gehen.'),
+  c('sq', 'sq/ratio-flipped', 'Quotientenkopfsteher', '⇅', 'Bei 1/2ⁿ ist der Quotient 2', 'Oben das nächste Glied, unten das jetzige.'),
+  c('sq', 'sq/induction-start', 'Dominoträumer', 'n+1', 'Der Schritt klappt, also stimmt die Formel', 'Fällt der erste Stein nicht, fällt gar keiner.'),
+  c('sq', 'sq/radius-inverted', 'Radiusumdreher', '1/R', '3ⁿ · xⁿ hat den Radius 3', 'Große Vorzahlen, kleiner Radius: Kehrwert nehmen.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

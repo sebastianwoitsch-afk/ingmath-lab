@@ -27,6 +27,9 @@ const LOOK: Readonly<Record<string, readonly [hat: string, tool: string]>> = {
   'gr-karl': ['cap', 'lamp'],
   'gr-berta': ['scarf', 'scale'],
   'gr-theo': ['helmet', 'paper'],
+  'sq-hanna': ['straw', 'jug'],
+  'sq-zeno': ['short', 'flag'],
+  'sq-sigrid': ['bun', 'lamp'],
 };
 
 function Hat({ kind, hair, coat }: { kind: string; hair: string; coat: string }) {

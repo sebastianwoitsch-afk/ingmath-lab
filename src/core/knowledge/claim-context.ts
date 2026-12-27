@@ -44,6 +44,7 @@ const BUG: Readonly<Record<string, string>> = {
   'fn/half-life-inverted': DOUBLING,
   'fn/delta-epsilon-swapped': 'Du zeigst, dass \\(f(x)=3x\\) stetig ist, und suchst zu ε ein passendes δ.',
   'fn/composition-order': 'f und g sind zwei beliebige Funktionen.',
+  'sq/ratio-as-difference': 'Eine Folge beginnt mit 3, 6, 12. So geht es nach derselben Regel weiter:',
 };
 
 const LAW: Readonly<Record<string, string>> = {
@@ -91,6 +92,12 @@ const LAW: Readonly<Record<string, string>> = {
   'fn/bounded-growth': 'Ein Bestand wächst auf die Schranke S zu, f beschränkt und g logistisch.',
   'fn/epsilon-delta': 'f ist an der Stelle x₀ stetig.',
   'fn/composition': 'f und g sind zwei beliebige Funktionen.',
+  'sq/arithmetic': 'Von Glied zu Glied kommt immer derselbe Wert d dazu. n ist die Platznummer und beginnt bei 1.',
+  'sq/geometric-sequence': 'Von Glied zu Glied wird immer mit q malgenommen. n ist die Platznummer und beginnt bei 1.',
+  'sq/geometric-partial': 'a ist der erste von n Summanden, jeder ist q-mal so groß wie der vorige, q ist nicht 1.',
+  'sq/geometric-series': 'a ist der erste Summand, der Faktor q liegt zwischen −1 und 1.',
+  'sq/limit-fraction': 'n wird größer als jede Zahl. Wohin geht der Bruch?',
+  'sq/radius': 'R ist der Konvergenzradius der Potenzreihe mit den Vorzahlen aₙ.',
 };
 
 /** Ohne Fehlermuster: die Lage zur wahren Aussage der Karte. */

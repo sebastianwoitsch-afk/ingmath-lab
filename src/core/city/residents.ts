@@ -1,4 +1,4 @@
-/** Bewohner: 21 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+/** Bewohner: 24 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
 import { addStock, decorById } from './design';
 import { cityHour, isResting } from './income';
 import { RESIDENT_SHARE } from './prices';
@@ -91,6 +91,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('gr-theo', 2, 'Theo Dreisatz', 'Baumeister', 'Drei Maurer, acht Tage. Sechs Maurer, vier Tage. Hundert Maurer, keiner kommt mehr durchs Tor.',
     w('Eine Hecke, damit nicht jeder über die Baustelle läuft.', 4, 'hedge', 'Theo stellte einmal wirklich hundert Leute ein. Seitdem weiß er, wo der Dreisatz aufhört und das Gedränge anfängt.'),
     w('Einen Teich in der Größe von genau einem Ar.', 6, 'pond', 'Zehn Meter mal zehn Meter. Theos Lehrling hatte zehn Quadratmeter ausgehoben. Die Enten warteten sehr geduldig auf den Rest.')),
+  r('sq-hanna', 0, 'Hanna Halbe', 'Winzerin', 'Von jeder Terrasse ernte ich halb so viel wie von der darunter. Trotzdem reicht es jedes Jahr für genau zwei Fässer.',
+    w('Eine Bank ganz oben am Hang. Bis dahin brauche ich eine Pause.', 2, 'bench', 'Hanna trinkt jeden Abend die Hälfte aus ihrer Flasche. Seit sieben Jahren ist noch immer ein Schluck drin.'),
+    w('Eine Hecke zwischen den Terrassen, damit die Ziegen unten bleiben.', 4, 'hedge', 'Die Ziegen springen trotzdem, aber jedes Mal nur noch halb so hoch. Hanna hat ausgerechnet, dass sie nie ganz oben ankommen.')),
+  r('sq-zeno', 1, 'Zeno Schritt', 'Treppenläufer', 'Erst die halbe Strecke, dann die Hälfte vom Rest, dann wieder. Alle sagen, so käme ich nie an. Ich bin jeden Tag pünktlich.',
+    w('Einen Wegweiser, auf dem steht, wie viel noch fehlt.', 3, 'signpost', 'Auf dem Wegweiser stehen jetzt unendlich viele Etappen. Zusammen sind es genau tausend Schritte, und die geht Zeno vor dem Frühstück.'),
+    w('Laternen an der Treppe. Die letzten Stufen sind so furchtbar klein.', 5, 'lantern', 'Ein Philosoph bewies Zeno einmal, dass Bewegung unmöglich ist. Zeno hörte höflich zu und ging dann nach Hause.')),
+  r('sq-sigrid', 2, 'Sigrid Summe', 'Kellermeisterin', 'Hundert Fässer zählen? Ich nehme das erste und das letzte, dann das zweite und das vorletzte. Nach einer Minute bin ich fertig.',
+    w('Blumen in Reihen: eine, zwei, drei, bis zehn. Ich weiß, wie viele das sind.', 3, 'flowers', 'Es sind fünfundfünfzig. Der Gärtner zählte nach und kam auf vierundfünfzig. Er hatte die erste Reihe vergessen.'),
+    w('Einen Brunnen, bei dem das Wasser von Schale zu Schale läuft.', 6, 'fountain', 'In jeder Schale bleibt ein Teil zurück. Sigrid sitzt davor und zählt im Kopf mit, bis nichts mehr ankommt. Fertig wird sie damit nicht, aber sie weiß, was herauskommt.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

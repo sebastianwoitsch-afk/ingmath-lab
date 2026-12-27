@@ -679,3 +679,9 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - Statt Text ist eine Funktion erlaubt. `quadraticNext` (`core/learning/generator/next.ts`) baut aus der Startzeile Produktform, Scheitelstelle und Vieta-Kontrolle, wenn die Nullstellen ganz sind.
 - Geführte Aufgaben zeigen den Kasten erst nach der letzten Frage, Einstufung und Prüfungen gar nicht.
 - `review-p33.test.ts` verlangt für jeden Schmierblatt-Typ einen Text. Neue Typen brauchen also immer einen Eintrag.
+
+### Nachtrag 2.0.0-p37: Folgen und Reihen (Lieferung 5)
+
+- **Modul `modules/sequences` (Kürzel `sq`):** zehn Skills, 24 Aufgabentypen, 15 Wissenskarten FR1–FR15, vier Themenkarten, 12 Fehlermuster mit je einer Jagdaufgabe, Lab `sq.ball`. Es gibt keine Umformungsregeln: Gerechnet wird mit Werten (`askCore`) und Auswahl (`choiceCore`), die Fehlermuster hängen an typischen Fehlwerten (`wrong`, `bug`), `mutate` liefert nichts.
+- Kein alter Skill hängt von `sq` ab. Steht in der Kursreihenfolge hinter den Funktionen.
+- **Terrassenviertel:** `DISTRICTS`, `TERRACES` in `landmarks.ts`, drei Bewohner, Schemata in `core/city/scheme-series.ts` (`climb` ist geschenkt). Auf der Karte liegen Viertel mit y ≥ 400 vor der Mauer; Altstadt und Terrassenviertel teilen sich diese Reihe.

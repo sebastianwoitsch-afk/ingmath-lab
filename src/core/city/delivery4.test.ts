@@ -207,9 +207,9 @@ describe('Handelsschiff', () => {
 });
 
 describe('Bewohner', () => {
-  it('21 Figuren, drei je Viertel, Wünsche für 2 bis 6 Stadtstunden', () => {
-    expect(C.RESIDENTS).toHaveLength(21);
-    expect(new Set(C.RESIDENTS.map((x) => x.id)).size).toBe(21);
+  it('24 Figuren, drei je Viertel, Wünsche für 2 bis 6 Stadtstunden', () => {
+    expect(C.RESIDENTS).toHaveLength(24);
+    expect(new Set(C.RESIDENTS.map((x) => x.id)).size).toBe(24);
     for (const d of C.DISTRICTS) expect(C.RESIDENTS.filter((x) => x.district === d.id).map((x) => x.order)).toEqual([0, 1, 2]);
     for (const y of C.RESIDENTS.flatMap((x) => x.wishes)) {
       expect(y.hours).toBeGreaterThanOrEqual(2);

@@ -41,7 +41,7 @@ describe('p16', () => {
       expect(m.uses?.[id], id).toBeTruthy();
       expect(x.typicalBugs!.every((b) => registry.bugPattern(b)), id).toBe(true);
     }
-    expect(registry.modules().flatMap((m) => m.skills)).toHaveLength(138);
+    expect(registry.modules().flatMap((m) => m.skills)).toHaveLength(148);
   });
 
   it('alle neuen Generatoren liefern in jedem Modus richtige Aufgaben', () => {
