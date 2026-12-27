@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p41 · Rechner', 'Ein Taschenrechner, der sich wie der fx-87DE X bedient: gleiche Tastenplätze, SHIFT und ALPHA, exakte Brüche, Wurzeln und π, S⇔D, STO, CALC und SETUP. Du öffnest ihn über ⋮ oben rechts, nach einer gelösten Aufgabe beim Rechnerweg und in der Klausur-Simulation.'],
           ['p40 · Integrieren', 'Neuer Bereich Integralrechnung mit 13 Skills: Stammfunktion, Hauptsatz, Flächen, Substitution, partielle Integration, Partialbrüche, Mittelwert, Rotationskörper, Kurvenlänge und Flächen bis ins Unendliche. Du integrierst Zeile für Zeile, auch halb fertig, mit u und du. Die Probe unter der Zeile leitet dein Ergebnis zurück ab. Dazu sieben Themenkarten, das Lab mit den schmalen Streifen und das Wasserviertel.'],
           ['p39 · Kurven untersuchen', 'Neun neue Skills im Bergviertel: Hoch- und Tiefpunkte, Wendepunkte, Graphen zuordnen, Kurvendiskussion, Extremwert- und Steckbriefaufgaben, Taylorpolynom mit Restfehler und knickfreie Übergänge. Dazu fünf Themenkarten, das Lab „Näher heran mit Taylor“, sechs Rechenschemata und 11 Nebelwesen. Alle neuen Skills beginnen als Test.'],
           ['p38 · Ableiten', 'Neuer Bereich Differenzialrechnung mit 10 Skills: von der mittleren Steigung über alle Ableitungsregeln bis zu Tangente und de l’Hospital. Du leitest Zeile für Zeile ab, \\((x^2)\'\\) heißt „Ableitung von“, und halb fertige Zwischenschritte zählen. Dazu vier Themenkarten, ein Lab, fünf Rechenschemata, 16 Nebelwesen und das Bergviertel. Alle neuen Skills beginnen als Test.'],
@@ -477,6 +478,9 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       { p: 'Die App ist für das Rechnen ohne Rechner gebaut. Weil in IU-Präsenzklausuren der Casio fx-87DE X zugelassen ist, zeigt sie nach dem Lösen auf Wunsch, wie du dein Ergebnis damit prüfst – etwa über die Wertetabelle (MENU 6) für Funktionswerte oder durch Einsetzen der Lösung.' },
       { tip: 'Bei Winkelfunktionen den Rechner auf Bogenmaß (RAD) stellen. Den Rechnerweg schaltest du unter Mehr → Taschenrechner fx-87DE X ab.' },
+      { p: 'Über ⋮ oben rechts → Rechner öffnest du einen Nachbau zum Üben der Bedienung. Die Tasten liegen wie auf dem Gerät: Orange erreichst du mit SHIFT, Rot mit ALPHA. S⇔D wechselt zwischen Bruch und Dezimalzahl, STO und dann ein roter Buchstabe speichert, CALC setzt Werte in eine Formel ein. SHIFT MENU (SETUP) → Winkeleinheit stellt auf Bogenmaß um.' },
+      { tip: 'Der Nachbau rechnet 6 ÷ 2(1 + 2) = 1, genau wie das Gerät: Ein weggelassenes Malzeichen bindet stärker als ÷. Schreib im Zweifel einen Bruch.' },
+      { p: 'Noch nicht dabei: Tabellen, Statistik, Verteilungen, Basis-N, Tabellenkalkulation, Berechnungen prüfen sowie die Tasten CONST, CONV, Pol, Rec, Rnd und Ran#. Der Nachbau sagt es dir, wenn du so eine Taste drückst. Seine Speicher bleiben auf diesem Gerät und sind nicht in der Datensicherung.' },
     ],
   },
   {

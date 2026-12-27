@@ -12,6 +12,8 @@ export interface MathFieldHandle {
   command(cmd: MathfieldCommand): void;
   setValue(latex: string): void;
   getValue(): string;
+  /** Was rechts vom Cursor steht. */
+  after(): string;
   focus(): void;
 }
 
@@ -94,6 +96,7 @@ export function MathField({ initial = '', onChange, onEnter, ariaLabel, ref, cla
       cb.current.onChange?.(el.value);
     },
     getValue: () => mf.current?.value ?? '',
+    after: () => { const el = mf.current; return el ? el.getValue(el.position, el.lastOffset, 'latex') : ''; },
     focus: () => mf.current?.focus(),
   }));
 

@@ -1,8 +1,10 @@
 /** „Mit dem fx-87DE X prüfen“: Tastenfolge zum Kontrollieren einer gelösten Aufgabe. */
 import { IU_NOTE, type CalcRecipe } from '../../app/services/calculator';
+import { useKnowledgeNav } from '../knowledge/nav';
 import { MathStatic } from '../math/MathStatic';
 
 export function CalculatorSheet({ recipe }: { recipe: CalcRecipe }) {
+  const nav = useKnowledgeNav();
   return (
     <details className="mt-3 rounded-xl border border-line bg-surface p-3 text-sm" data-testid="calculator-sheet">
       <summary className="cursor-pointer font-medium">🧮 Mit dem fx-87DE X prüfen</summary>
@@ -30,6 +32,9 @@ export function CalculatorSheet({ recipe }: { recipe: CalcRecipe }) {
         ))}
       </ol>
       {recipe.note && <p className="mt-2 text-xs text-muted">{recipe.note}</p>}
+      <button type="button" onClick={() => nav.openCalculator()} className="mt-2 min-h-11 w-full rounded-xl border border-accent text-sm font-medium text-accent">
+        Rechner öffnen und ausprobieren
+      </button>
       <p className="mt-2 text-[11px] text-muted">{IU_NOTE}</p>
     </details>
   );

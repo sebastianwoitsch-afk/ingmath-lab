@@ -713,3 +713,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Plotter:** Säulen dürfen schmal und negativ sein (`w`), Flächen dürfen bis zu einer zweiten Kurve reichen (`against`).
 - **Wasserviertel:** `WATERS` in `landmarks.ts`, Schemata in `core/city/scheme-integrate.ts` (`meter-reading` ist geschenkt). Das Bergviertel ist auf der Karte nach links gerückt, rechts daneben liegt das Wasserviertel.
 - **`integrals.test.ts`** rechnet alle Antworten mit der Mittelpunktsregel und mit Differenzenquotienten nach.
+
+### Nachtrag 2.0.0-p41: Rechner (Bedienung des fx-87DE X)
+
+- **`core/calculator`** ist eigenständig: `exact.ts` (Dezimalwert plus exakte Form q₁ + q₂√n oder q·π), `evaluate.ts` (Eingabezeile aus MathLive in der Rangfolge des Geräts, weggelassenes Mal vor ÷), `display.ts` (exakt, dezimal mit zehn Stellen, gemischt, ENG, Grad-Minuten-Sekunden, Primfaktoren). Der Parser der Aufgaben wird bewusst nicht benutzt, weil dort andere Regeln gelten.
+- **`ui/calculator/keys.ts`** beschreibt die Tasten mit SHIFT- und ALPHA-Belegung, `CalculatorScreen.tsx` den Ablauf. Was fehlt, ist als `later` eingetragen und meldet sich beim Drücken. Das Aussehen ist das der App, nicht das des Geräts.
+- Geöffnet wird er als Overlay (`nav.openCalculator`): Hauptmenü, Rechnerweg nach dem Lösen, Klausur-Simulation. Im Schmierblatt vor dem Lösen gibt es ihn nicht.
+- Speicher und Einstellungen liegen in `localStorage` (`app/services/calc-memory.ts`). `qa/calc.py` drückt echte Tastenfolgen und vergleicht die Anzeige.

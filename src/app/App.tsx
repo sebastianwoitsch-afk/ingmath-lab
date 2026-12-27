@@ -20,6 +20,7 @@ import { practiceItems } from './services/exercises';
 import { CityScreen } from '../ui/city/CityScreen';
 import { Home } from '../ui/home/Home';
 import { LabsScreen } from '../ui/labs/LabsScreen';
+import { CalculatorScreen } from '../ui/calculator/CalculatorScreen';
 import { LabView } from '../ui/labs/LabView';
 import { PlacementRunner } from '../ui/placement/PlacementRunner';
 import { LawSession } from '../ui/laws/LawSession';
@@ -42,7 +43,7 @@ import { useKnowledgeNav } from '../ui/knowledge/nav';
 
 type Tab = 'train' | 'city' | 'dash' | 'know' | 'labs' | 'more';
 type Overlay =
-  { kind: 'law'; id: LawId } | { kind: 'derive'; id: LawId } | { kind: 'lab'; id: LabId } | { kind: 'entry'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'area'; id: ModuleId } | { kind: 'sheet'; id: string; section?: string };
+  { kind: 'law'; id: LawId } | { kind: 'derive'; id: LawId } | { kind: 'lab'; id: LabId } | { kind: 'entry'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'area'; id: ModuleId } | { kind: 'sheet'; id: string; section?: string } | { kind: 'calc' };
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d={d} />
@@ -106,6 +107,7 @@ function OverlayView({ o, onClose, onReplace }: { o: Overlay; onClose: () => voi
     const law = registry.law(o.id);
     return law ? <DerivationPad key={o.id} law={law} onClose={onClose} /> : null;
   }
+  if (o.kind === 'calc') return <CalculatorScreen onClose={onClose} />;
   const model = registry.lab(o.id);
   return model ? <LabView key={o.id} model={model} keypad={registry.module(model.moduleId)!.keypad} onBack={onClose} /> : null;
 }
@@ -174,6 +176,7 @@ function Shell() {
       openArea: (id: ModuleId) => setOverlays((o) => [...o, { kind: 'area', id }]),
       openSheet: (id: string, section?: string) => setOverlays((o) => [...o, { kind: 'sheet', id, ...(section ? { section } : {}) }]),
       explainFormula: (latex: string, keyLabel?: string) => setSheet({ latex, ...(keyLabel ? { keyLabel } : {}) }),
+      openCalculator: () => setOverlays((o) => [...o, { kind: 'calc' }]),
       covered: overlays.length > 0 || !!sheet,
     }),
     [states, settings, overlays.length, sheet],
@@ -334,9 +337,10 @@ function MainMenu({ onKnowledge }: { onKnowledge: () => void }) {
       testId: `menu-group-${g.id}`,
       items: g.sheets.map((s) => ({ icon: s.icon, label: s.title, hint: `ca. ${s.minutes} Min.`, onSelect: () => nav.openSheet(s.id), testId: `menu-sheet-${s.id}` })),
     })),
+    { icon: '🧮', label: 'Rechner', hint: 'bedient sich wie der fx-87DE X', onSelect: () => nav.openCalculator(), testId: 'menu-calculator' },
     { icon: '📚', label: 'Alle Karten in Wissen', onSelect: onKnowledge },
   ];
-  return <ThreeDotMenu title="Themenkarten" items={items} />;
+  return <ThreeDotMenu title="Rechner und Themenkarten" items={items} />;
 }
 
 export function App() {

@@ -11,6 +11,7 @@ Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom
 - **58 Themenkarten:** Erklärung von Grund auf, mit Zeichnungen, Beispielen aus Alltag und Technik und Mini-Übung.
 - **Sachaufgaben und Verfahrenswahl:** vom Text zur Gleichung, und erst entscheiden, dann rechnen.
 - **Weitere Modi:** Bug-Hunt, Blitz-Diagnose, Zielform, Lückentext, Klausur-Simulation, Löser für eigene Aufgaben.
+- **Rechner:** Nachbau der Bedienung des fx-87DE X für Berechnungen, mit exakten Brüchen, Wurzeln und π.
 - **Nachschlagen:** Formelsammlung mit Herleitungen, Tafeln, Lexikon, 26 Labs mit Reglern.
 - **Rechenstadt:** freiwilliges Aufbauspiel, das vom Üben lebt.
 - **Daten:** bleiben auf dem Gerät, mit automatischer Sicherung in eine Datei (Chrome, Edge).

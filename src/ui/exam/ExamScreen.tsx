@@ -135,6 +135,11 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
           {phase === 'run' && item ? `Aufgabe ${index + 1} von ${items.length} · ${registry.skill(item.skillId)?.title ?? ''}` : 'ohne Hinweise · mit fx-87DE X'}
         </div>
       </div>
+      {phase === 'run' && settings.calculator !== 'off' && (
+        <button type="button" onClick={() => nav.openCalculator()} aria-label="Rechner öffnen" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl active:bg-surface2">
+          🧮
+        </button>
+      )}
       {phase === 'run' && (
         <span className={`rounded-lg px-2 py-1 font-mono text-sm ${deadline - now < 5 * 60_000 ? 'bg-bad/15 text-bad' : 'bg-surface2'}`} aria-label="Restzeit" data-testid="exam-timer">
           {fmtTime(deadline - now)}

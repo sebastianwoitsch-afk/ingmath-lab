@@ -337,3 +337,17 @@ math-field:focus-within {
     animation: none;
   }
 }
+
+/* Rechner: Zweitbelegung klein über der Taste, Eingabe ohne eigenen Rahmen */
+.calc-key .math-static {
+  font-size: 0.8em;
+  line-height: 1;
+  overflow: visible;
+}
+.calc-key .math-static > .ML__latex {
+  font-size: 1em;
+}
+.calc-field math-field {
+  min-height: 52px;
+  background: transparent;
+}

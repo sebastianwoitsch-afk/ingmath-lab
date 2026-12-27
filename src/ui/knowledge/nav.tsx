@@ -15,6 +15,8 @@ export interface KnowledgeNav {
   openSheet(id: string, section?: string): void;
   /** Symbolblatt für eine Formel oder eine Taste. */
   explainFormula(latex: string, keyLabel?: string): void;
+  /** Taschenrechner (Nachbau des fx-87DE X). */
+  openCalculator(): void;
   /** Liegt gerade eine Ebene (Karte, Lexikon, Symbolblatt …) über der Sitzung? Blitz hält dann die Zeit an. */
   readonly covered: boolean;
 }
@@ -30,6 +32,7 @@ const Ctx = createContext<KnowledgeNav>({
   openArea: noop,
   openSheet: noop,
   explainFormula: noop,
+  openCalculator: noop,
   covered: false,
 });
 
