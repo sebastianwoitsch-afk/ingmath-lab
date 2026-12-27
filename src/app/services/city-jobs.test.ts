@@ -165,3 +165,14 @@ describe('Großprojekt und Klausurtermin', () => {
     expect(registry.skill(suggestSkills(s, pr, () => 1, at, 99)[0]!)!.moduleId).not.toBe('ns');
   });
 });
+
+it('jeder Aufgabentyp kann die Fehler, die er ankündigt, auch wirklich hervorlocken', () => {
+  const never: string[] = [];
+  for (const m of registry.modules())
+    for (const g of m.generators.filter((x) => x.modes.includes('scratchpad')))
+      for (const bug of g.provokes) {
+        const possible = g.difficulties.some((d) => Array.from({ length: 25 }, (_, s) => s + 1).some((s) => couldSlip(g.generate({ rng: createRng(s * 97 + d), mode: 'scratchpad', difficulty: d, policy: g.policy?.(d) ?? m.numberPolicy(d), focusBug: bug }), bug)));
+        if (!possible) never.push(`${g.id}: ${bug}`);
+      }
+  expect(never).toEqual([]);
+}, 120_000);

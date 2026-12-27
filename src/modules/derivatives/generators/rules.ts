@@ -250,7 +250,7 @@ export const higherAskGen: Spec = {
       return askCore({
         instruction: `Ein Schlitten legt nach t Sekunden ${m(`s(t)=${poly([a, b, 0, 0], 't')}`)} mm zurück. Wie groß sind Tempo und Beschleunigung nach ${unit(t, 'Sekunde')}? Die Beschleunigung ist die Ableitung des Tempos.`,
         find: [
-          { name: 'v', value: 3 * a * t * t + 2 * b * t, wrong: [[a * t ** 3 + b * t * t, 'Das ist der Weg. Leite einmal ab.']] },
+          { name: 'v', value: 3 * a * t * t + 2 * b * t, wrong: [[a * t ** 3 + b * t * t, 'Das ist der Weg. Leite einmal ab.'], [3 * a * t ** 3 + 2 * b * t * t, 'Die Hochzahl muss beim Ableiten noch um 1 kleiner werden.', dfBug('exponent-kept')]] },
           { name: 'a', value: 6 * a * t + 2 * b, wrong: [[3 * a * t * t + 2 * b * t, 'Das ist das Tempo. Leite noch einmal ab.'], [6 * a * t, `Auch ${m(`${2 * b}t`)} hat eine Ableitung.`]] },
         ],
         hints: ['Einmal ableiten ergibt das Tempo, noch einmal die Beschleunigung.', `${m(`s'(t)=${poly([3 * a, 2 * b, 0], 't')}`)} und ${m(`s''(t)=${poly([6 * a, 2 * b], 't')}`)}.`],

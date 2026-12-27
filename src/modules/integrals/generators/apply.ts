@@ -185,7 +185,7 @@ export const arcSetup: Spec = {
 
 const END = B('endless');
 export const improperGen: Spec = {
-  id: itGen('improper-value'), title: 'Fläche bis ins Unendliche', skills: [itSkill('improper')], difficulties: ALL, provokes: [END], ...VALUES,
+  id: itGen('improper-value'), title: 'Fläche bis ins Unendliche', skills: [itSkill('improper')], difficulties: ALL, provokes: [B('not-divided'), B('bounds-swapped')], ...VALUES,
   makeCore(rng, d) {
     const a = rng.int(1, 6);
     const k = rng.int(1, 9);
