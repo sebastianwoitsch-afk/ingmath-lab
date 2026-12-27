@@ -12,6 +12,11 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'df/extrema': [wiki('Extremwert', 'Extremwert'), wiki('Wendepunkt', 'Wendepunkt')],
+  'df/curve': [wiki('Kurvendiskussion', 'Kurvendiskussion')],
+  'df/optimize': [wiki('Extremwertprobleme (Differentialrechnung)', 'Differentialrechnung')],
+  'df/taylor': [wiki('Taylorreihe', 'Taylor-Reihe')],
+  'df/smooth': [wiki('Differenzierbarkeit', 'Differenzierbare_Funktion')],
   'df/rate': [wiki('Differenzenquotient', 'Differenzenquotient')],
   'df/rules': [wiki('Ableitungsregeln (Differentialrechnung)', 'Differentialrechnung')],
   'df/product-chain': [wiki('Produktregel', 'Produktregel'), wiki('Kettenregel', 'Kettenregel')],

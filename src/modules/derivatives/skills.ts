@@ -1,5 +1,6 @@
 /** Micro-Skill-Graph „Differenzialrechnung“. */
 import type { SkillNode } from '@core/learning/types';
+import { CURVE_SKILLS } from './curves/skills';
 import { DF, dfBug as b, dfLab, dfSkill as s } from './ids';
 
 const node = (n: Omit<SkillNode, 'moduleId' | 'tier'>): SkillNode => ({ moduleId: DF, tier: 1, ...n });
@@ -16,4 +17,5 @@ export const DF_SKILLS: readonly SkillNode[] = [
   node({ id: s('combined'), title: 'Regeln verbinden, höhere Ableitungen', canDo: '\\(x\\cdot e^{-x}\\) zweimal ableiten', prerequisites: [s('product'), s('chain')], typicalBugs: [b('inner-missing'), b('product-termwise')] }),
   node({ id: s('tangent'), title: 'Tangente und Normale', canDo: 'die Tangente an \\(x^2\\) bei \\(x=3\\) aufstellen', prerequisites: [s('sum')], typicalBugs: [b('value-as-slope'), b('normal-slope')], labs: [SECANT] }),
   node({ id: s('hospital'), title: 'Regel von de l’Hospital', canDo: '\\(\\frac{\\sin x}{x}\\) für \\(x\\to 0\\) bestimmen', prerequisites: [s('elementary')], typicalBugs: [b('hospital-quotient'), b('hospital-unchecked')], track: 'engineering' }),
+  ...CURVE_SKILLS,
 ];

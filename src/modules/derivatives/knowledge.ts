@@ -2,6 +2,7 @@
 import { parseLatex } from '@core/cas/adapter/latex-parser';
 import type { Law } from '@core/knowledge/types';
 import { asLatex, type DomainSpec, type Latex, type NumberSet } from '@core/math/types';
+import { CURVE_LAWS } from './curves/knowledge';
 import { DF, dfBug as B, dfLab, dfLaw as L, dfRule as R, dfSkill as S } from './ids';
 
 const tex = (s: TemplateStringsArray): Latex => asLatex(String.raw(s));
@@ -373,4 +374,5 @@ export const DF_LAWS: readonly Law[] = [
     pitfalls: [B('hospital-quotient'), B('hospital-unchecked')],
     skills: [S('hospital')],
   }),
+  ...CURVE_LAWS,
 ];

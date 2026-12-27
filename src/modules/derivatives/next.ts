@@ -1,6 +1,7 @@
 /** „So geht es weiter“: wozu das Ergebnis gut ist und wie man damit weiterrechnet. */
 import type { NextTexts } from '@core/learning/generator/next';
 
+import { CURVE_NEXT } from './curves/texts';
 const r = String.raw;
 
 export const DF_NEXT: NextTexts = {
@@ -29,4 +30,5 @@ export const DF_NEXT: NextTexts = {
   'tangent-approx': r`So schätzt man in der Technik Messfehler ab: Abweichung mal Steigung. Ist das Ergebnis klein genug, brauchst du keine genauere Rechnung.`,
   'hospital-limit': r`Kontrolle: Setz eine Zahl ganz nah an der Stelle ein, bei 0 zum Beispiel 0,01 und bei ∞ eine Million. Der Bruch muss fast dein Ergebnis zeigen. In einer Formel darfst du die Lücke jetzt mit diesem Wert schließen.`,
   'hospital-check': r`Mach das Einsetzen zur Gewohnheit. Oft bist du damit schon fertig, und bei 0/0 weißt du, dass sich das Ableiten lohnt.`,
+  ...CURVE_NEXT,
 };

@@ -693,3 +693,12 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Rechenweg:** `rules/index.ts` hat drei Reihenfolgen: `DF_STRATEGY` (Grundregeln einzeln), `DF_ADVANCED` (Polynome in einem Zug), `DF_HIGHER` (räumt vor der zweiten Ableitung auf). Die Aufräumregeln greifen nur bei höchstens einer Variablen.
 - **Fehlermuster:** Regel-Fehler sind falsche Ableitungsregeln (`DeriveHook`). Der ganze Strich wird mit genau einer falschen Regel ausgerechnet, so fällt der Fehler auch auf, wenn jemand mehrere Schritte zusammenfasst.
 - **Bergviertel:** `PEAKS` in `landmarks.ts`, Schemata in `core/city/scheme-derive.ts` (`slope-table` ist geschenkt). Die Karte ist dafür nach unten gewachsen. Die Viertelansicht hat oben mehr Platz, damit hohe Leitgebäude nicht abgeschnitten werden.
+
+### Nachtrag 2.0.0-p39: Kurven untersuchen (Lieferung 7)
+
+- **Ordner `modules/derivatives/curves`:** neun Skills (`extrema` bis `smooth`), 21 Aufgabentypen in `shape.ts`, `study.ts` und `approx.ts`, Karten AB15–AB25, 11 Fehlermuster mit je einer Jagdaufgabe, Texte und Lexikon. Das Modul `df` hängt sie an seine eigenen Listen an, es bleibt ein Bereich und ein Viertel.
+- **Antworten als Werte oder Auswahl:** Gleichungen wie f′ = 0 löst der Bereich Gleichungen schon Zeile für Zeile. Hier geht es darum, was die Lösungen bedeuten. Die Fehlermuster haben deshalb keine Umformungszeilen (`mutate` leer), sie hängen an falschen Werten und Antworten.
+- **`curves.test.ts`** rechnet die Antworten unabhängig nach: numerisch ableiten, abtasten, mit den Nachbarn vergleichen.
+- **Graphen zuordnen:** `trio` mischt Farben und setzt die Namen als Punkte an Stellen, an denen die Kurve allein liegt. Beschriftungen von Kurven (`label`) zeichnet der Plotter nicht.
+- **Lab `df.taylor`** und Schemata in `core/city/scheme-curves.ts`.
+- **Jagd:** `exerciseForItem` würfelt bis zu 120-mal, bis der gesuchte Fehler in der Aufgabe möglich ist (seit p38).

@@ -1,4 +1,6 @@
 /** „Wofür brauchst du das?“ je Skill. */
+import { CURVE_USES } from './curves/texts';
+
 export const DF_USES: Readonly<Record<string, string>> = {
   'df.rate': 'Geschwindigkeit, Durchfluss, Aufheizrate: Fast alles, was „pro Sekunde“ heißt, ist eine Änderungsrate.',
   'df.power': 'Die Grundregel für alle Polynome, Flächen und Volumen.',
@@ -10,4 +12,5 @@ export const DF_USES: Readonly<Record<string, string>> = {
   'df.combined': 'Beschleunigung ist die zweite Ableitung des Wegs. Gedämpfte Schwingungen brauchen alle Regeln zugleich.',
   'df.tangent': 'Kurven durch Geraden ersetzen: Fehlerrechnung, Sensorkennlinien, Newton-Verfahren.',
   'df.hospital': 'Klärt Ausdrücke wie 0/0, die beim Einsetzen in Formeln auftauchen, etwa im Grenzfall ohne Dämpfung.',
+  ...CURVE_USES,
 };

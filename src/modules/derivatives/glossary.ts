@@ -1,5 +1,6 @@
 /** Lexikon: Differenzialrechnung. */
 import { glossary } from '@core/knowledge/glossary';
+import { CURVE_GLOSSARY } from './curves/glossary';
 import { DF } from './ids';
 
 export const DF_GLOSSARY = glossary(DF, [
@@ -14,4 +15,5 @@ export const DF_GLOSSARY = glossary(DF, [
   { id: 'chain-rule', kind: 'term', name: 'Kettenregel', aliases: ['innere Ableitung', 'äußere Ableitung', 'nachdifferenzieren'], meaning: 'Bei einer Funktion in einer Funktion: außen ableiten, innen stehen lassen, dann mal innere Ableitung.', example: '\\((3x+1)^5\\) wird zu \\(15(3x+1)^4\\)', related: ['product-rule'], skills: ['df.chain', 'df.combined'], cards: ['AB9', 'AB10'] },
   { id: 'second-derivative', kind: 'term', name: 'Zweite Ableitung', aliases: ['höhere Ableitung', 'Beschleunigung', 'f zwei Strich'], meaning: 'Die Ableitung der Ableitung. Sie sagt, wie sich die Steigung ändert, also wie die Kurve gekrümmt ist.', example: 'Weg, Tempo, Beschleunigung: \\(t^3\\), \\(3t^2\\), \\(6t\\)', related: ['derivative'], skills: ['df.combined'], cards: ['AB11'] },
   { id: 'hospital', kind: 'term', name: 'Regel von de l’Hospital', aliases: ['L’Hôpital', 'Hospital'], meaning: 'Bei 0/0 oder ∞/∞ darfst du Zähler und Nenner getrennt ableiten und dann neu einsetzen.', example: '\\(\\frac{\\sin x}{x}\\) hat für \\(x\\to 0\\) den Grenzwert 1.', related: ['derivative'], skills: ['df.hospital'], cards: ['AB14'] },
+  ...CURVE_GLOSSARY,
 ]);

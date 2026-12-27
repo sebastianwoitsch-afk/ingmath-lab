@@ -230,6 +230,17 @@ export const CREATURES: readonly Creature[] = [
   c('df', 'df/normal-slope', 'Halbdreher', '⊥', 'Tangente 6, also Normale −6', 'Umdrehen und umpolen: −1/6.'),
   c('df', 'df/hospital-quotient', 'Regelmischer', '0/0', 'Bei 0/0 die Quotientenregel genommen', 'Zähler und Nenner getrennt ableiten.'),
   c('df', 'df/hospital-unchecked', 'Blindableiter', 'lim', '(x + 2)/(x + 1) bei 0 ist 1', 'Erst einsetzen, dann entscheiden.'),
+  c('df', 'df/extremum-unchecked', 'Flachlandjubler', 'f′=0', 'x³ ist bei 0 waagerecht, also ein Gipfel', 'Waagerecht genügt nicht, die Steigung muss die Seite wechseln.'),
+  c('df', 'df/extremum-flipped', 'Gipfeltauscher', 'f″', 'f″ = 6, also Hochpunkt', 'Plus lächelt, unten im Lächeln liegt das Tal.'),
+  c('df', 'df/extremum-height', 'Nullhöhler', 'y=0', 'Der Tiefpunkt von x² + 5 liegt auf der Höhe 0', 'Wie hoch, sagt nur f.'),
+  c('df', 'df/inflection-first', 'Lenkerverdreher', 'S', 'Wendepunkt von x³ − 6x² bei 4', 'f′ gehört zum Gipfel, f″ zur Wende.'),
+  c('df', 'df/graph-height', 'Profilverwechsler', 'f↔f′', 'f liegt unter der Achse, also fällt f', 'Hoch oder tief ist egal, bergauf oder bergab zählt.'),
+  c('df', 'df/boundary-ignored', 'Randvergesser', '[ ]', 'x² ist zwischen −1 und 3 höchstens 0', 'Erst die flachen Stellen, dann beide Ränder.'),
+  c('df', 'df/peak-one-condition', 'Halbzuhörer', '1 : 2', 'Hochpunkt (0 | 4) heißt nur f(0) = 4', 'Ein Gipfel sagt zweierlei: wie hoch und waagerecht.'),
+  c('df', 'df/taylor-factorial', 'Fakultätsschlucker', 'n!', 'eˣ ≈ 1 + x + x²', 'Ableitung durch Fakultät.'),
+  c('df', 'df/taylor-center', 'Nullpunktkleber', 'x−a', 'Bei 3 entwickelt, aber 0 eingesetzt', 'Wo du entwickelst, setzt du auch ein.'),
+  c('df', 'df/taylor-last-term', 'Restverwechsler', '…', 'sin x ≈ x hat den Fehler x', 'Schuld ist das Erste, was draußen bleibt.'),
+  c('df', 'df/continuous-smooth', 'Knickleugner', '∨', '|x| ist stetig, also überall ableitbar', 'Kein Sprung heißt noch nicht kein Knick.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

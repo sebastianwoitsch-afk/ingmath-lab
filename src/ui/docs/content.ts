@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p39 · Kurven untersuchen', 'Neun neue Skills im Bergviertel: Hoch- und Tiefpunkte, Wendepunkte, Graphen zuordnen, Kurvendiskussion, Extremwert- und Steckbriefaufgaben, Taylorpolynom mit Restfehler und knickfreie Übergänge. Dazu fünf Themenkarten, das Lab „Näher heran mit Taylor“, sechs Rechenschemata und 11 Nebelwesen. Alle neuen Skills beginnen als Test.'],
           ['p38 · Ableiten', 'Neuer Bereich Differenzialrechnung mit 10 Skills: von der mittleren Steigung über alle Ableitungsregeln bis zu Tangente und de l’Hospital. Du leitest Zeile für Zeile ab, \\((x^2)\'\\) heißt „Ableitung von“, und halb fertige Zwischenschritte zählen. Dazu vier Themenkarten, ein Lab, fünf Rechenschemata, 16 Nebelwesen und das Bergviertel. Alle neuen Skills beginnen als Test.'],
           ['p37 · Folgen und Reihen', 'Ein neuer Bereich mit 10 Skills: Folgen, Grenzwerte, Summen, auch unendlich lange, Induktion und Potenzreihen. Dazu vier Themenkarten, das Lab „Der springende Ball“, fünf Rechenschemata, 12 Nebelwesen und in der Rechenstadt das Terrassenviertel. Alle neuen Skills beginnen als Test, du schaltest sie unter Lerninhalte selbst frei.'],
           ['p36 · So geht es weiter, überall', 'Der Kasten „So geht es weiter“ steht jetzt nach jeder Aufgabe im Schmierblatt, in allen Bereichen. Bei quadratischen Termen und Gleichungen rechnet er mit deinen Zahlen weiter. In Prüfungen bleibt er weg.'],
@@ -303,13 +304,13 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 59 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 65 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 212 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 223 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },
@@ -388,7 +389,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📄',
     title: 'Themenkarten',
     blocks: [
-      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 46.' },
+      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 51.' },
       { h: 'So ist jede Karte aufgebaut' },
       {
         steps: [
@@ -440,7 +441,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Zahlensysteme', 'Bits und Stellenwerte'],
           ['Funktionen', 'Transformationen, Umkehrfunktion, Wachstum, Sinus, Rationale Funktionen, ε-δ'],
           ['Folgen und Reihen', 'Der springende Ball'],
-          ['Differenzialrechnung', 'Aus der Sekante wird die Tangente'],
+          ['Differenzialrechnung', 'Aus der Sekante wird die Tangente · Näher heran mit Taylor'],
         ],
       },
     ],

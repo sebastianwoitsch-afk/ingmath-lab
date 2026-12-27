@@ -20,4 +20,24 @@ export const DF_PICTURES: PictureMap = {
     pic('tangent', 'Für b gehst du', 'Tangente an x² bei 3', plot(['x^2', { f: '6x-9', tone: 'second' }], [-1, 5], [-10, 16], { points: [pt(3, 9, '3 | 9'), pt(0, -9, 'b = −9')] }), 'Sie berührt die Kurve bei 3 und schneidet die y-Achse bei −9.'),
     pic('hospital', 'Nah bei 0', 'sin x und seine Tangente bei 0', plot(['\\sin(x)', { f: 'x', tone: 'second' }], [-2, 2], [-2, 2], { points: [pt(0, 0)] }), 'Ganz nah bei 0 sind beide nicht zu unterscheiden. Darum ist der Bruch dort 1.'),
   ],
+  'df/extrema': [
+    pic('extrema', 'Aus der Tabelle siehst du', 'Gipfel und Tal von x³ − 3x', plot(['x^3-3x'], [-3, 3], [-4, 4], { points: [pt(-1, 2, '−1 | 2'), pt(1, -2, '1 | −2')], lines: [{ from: [-1.8, 2], to: [-0.2, 2], dashed: true }, { from: [0.2, -2], to: [1.8, -2], dashed: true }] }), 'An beiden Punkten ist die Tangente waagerecht. Links ist die Kurve dort eine Kuppe, rechts eine Schale.'),
+    pic('curvature', 'ist 0 bei', 'Der Wendepunkt von x³ − 6x²', plot(['x^3-6x^2'], [-2, 6.5], [-36, 8], { points: [pt(2, -16, '2 | −16')] }), 'Links vom Punkt fährst du eine Rechtskurve, danach eine Linkskurve. Genau dort geht es am steilsten bergab.'),
+  ],
+  'df/curve': [
+    pic('match', 'Was f macht', 'Eine Funktion und ihre Ableitung', plot([{ f: 'x^3-3x', label: 'f' }, { f: '3x^2-3', tone: 'second', label: 'f′' }], [-3, 3], [-4, 4], { points: [pt(-1, 2), pt(1, -2), pt(-1, 0), pt(1, 0)] }), 'Blau ist f, violett ist f′. Unter jedem Gipfel und über jedem Tal von f schneidet f′ die x-Achse.'),
+    pic('study', 'Das ist bei ungefähr 0,82', 'So sieht x⁴ − 4x² aus', plot(['x^4-4x^2'], [-3, 3], [-5, 5], { points: [pt(-2, 0), pt(0, 0), pt(2, 0), pt(-1.4142, -4), pt(1.4142, -4)] }), 'Drei Nullstellen, zwei Täler, dazwischen ein kleiner Gipfel. Links und rechts sind Spiegelbilder.'),
+  ],
+  'df/optimize': [
+    pic('optimize', 'Dann ist', 'Die Fläche hängt von x ab', plot(['20x-2x^2'], [0, 10], [0, 60], { points: [pt(5, 50, '5 | 50')] }), 'Zu schmal oder zu breit: Beides bringt wenig. Ganz oben ist die Kurve waagerecht.'),
+    pic('fit', 'Die Parabel heißt', 'Die Parabel aus dem Steckbrief', plot(['-x^2+4'], [-3, 3], [-2, 5], { points: [pt(0, 4, '0 | 4'), pt(2, 0, '2')] }), 'Zwei Eigenschaften waren gegeben: der Hochpunkt und die Nullstelle.'),
+  ],
+  'df/taylor': [
+    pic('build', 'Allgemein, für jede', 'cos x und seine Taylorpolynome', plot(['\\cos(x)', { f: '1-\\frac{x^2}{2}', tone: 'second', label: 'Grad 2' }, { f: '1-\\frac{x^2}{2}+\\frac{x^4}{24}', tone: 'third', label: 'Grad 4' }], [-4, 4], [-2, 2], { points: [pt(0, 1)] }), 'Blau ist cos x. Grad 2 (violett) passt bis ungefähr 1, Grad 4 (orange) schon bis ungefähr 2. Danach laufen beide davon.'),
+    pic('error', 'Beispiel', 'sin x und die Gerade y = x', plot(['\\sin(x)', { f: 'x', tone: 'second' }], [-2, 2], [-2, 2], { points: [pt(0, 0)] }), 'Blau ist sin x, violett die Gerade. In der Nähe von 0 liegen beide aufeinander. Weiter außen wächst der Abstand mit der dritten Potenz.'),
+  ],
+  'df/smooth': [
+    pic('abs', 'Rechts 1, links', 'Der Betrag von x', plot(['|x|'], [-3, 3], [-1, 3], { points: [pt(0, 0)] }), 'Kein Sprung, aber eine Ecke. An der Ecke gibt es keine Tangente.'),
+    pic('join', 'Die Gerade heißt', 'Glatt weiter als Gerade', plot([{ f: 'x^2+1', to: 3 }, { f: '6x-8', tone: 'second', from: 3 }], [0, 5], [0, 20], { points: [pt(3, 10, '3 | 10')] }), 'Bei 3 haben beide Stücke die Höhe 10 und die Steigung 6. Die Gerade ist die Tangente.'),
+  ],
 };

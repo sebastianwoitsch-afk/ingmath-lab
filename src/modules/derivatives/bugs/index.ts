@@ -8,6 +8,7 @@ import { add, div, isOp, key, mul, neg, num, numR, op, pow, variables } from '@c
 import { derivative, deriveVar, expArg, numOf, type DeriveHook } from '@core/math/derive';
 import * as Q from '@core/math/rational';
 import { asLatex, type ExprNode, type Rational } from '@core/math/types';
+import { CURVE_BUG_PATTERNS } from '../curves/bugs';
 import { dfBug, dfSkill } from '../ids';
 import { clean } from '../rules/tidy';
 
@@ -124,4 +125,4 @@ const PATTERNS: readonly BugPattern[] = [
   pattern('hospital-quotient', 'L’Hospital mit der Quotientenregel gerechnet', 'Bei l’Hospital leitest du Zähler und Nenner getrennt ab. Es geht ja nicht um die Ableitung des Bruchs, sondern um seinen Grenzwert.', "\\lim\\frac{u}{v}=\\lim\\frac{u'v-uv'}{v^2}", "\\lim\\frac{u}{v}=\\lim\\frac{u'}{v'}", 'hospital'),
   pattern('hospital-unchecked', 'L’Hospital ohne 0/0 benutzt', 'Die Regel gilt nur, wenn beim Einsetzen 0/0 oder ∞/∞ herauskommt. Setz deshalb immer zuerst ein.', '\\lim_{x\\to 0}\\frac{x+2}{x+1}=1', '\\lim_{x\\to 0}\\frac{x+2}{x+1}=2', 'hospital'),
 ];
-export const DF_BUG_PATTERNS: readonly BugPattern[] = PATTERNS.map((p) => (p.id === dfBug('inner-missing') ? { ...p, mutate: (ast) => [...p.mutate(ast), ...innerDropped(ast)] } : p));
+export const DF_BUG_PATTERNS: readonly BugPattern[] = [...PATTERNS, ...CURVE_BUG_PATTERNS].map((p) => (p.id === dfBug('inner-missing') ? { ...p, mutate: (ast) => [...p.mutate(ast), ...innerDropped(ast)] } : p));

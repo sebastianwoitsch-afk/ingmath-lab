@@ -17,7 +17,7 @@ import { sequencesModule } from '@modules/sequences';
 import { derivativesModule } from '@modules/derivatives';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p38';
+export const APP_VERSION = '2.0.0-p39';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept

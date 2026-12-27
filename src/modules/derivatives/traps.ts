@@ -1,5 +1,6 @@
 /** Jagdaufgaben: je Fehler eine kurze Frage, bei der genau er lockt. */
 import { defineTrap, type TrapSpec } from '@core/learning/generator/trap';
+import { CURVE_TRAPS } from './curves/traps';
 import { frac } from './generators/common';
 import { DF, dfBug, dfGen, dfSkill } from './ids';
 
@@ -24,4 +25,4 @@ const TRAPS: readonly TrapSpec[] = [
   trap('hospital-quotient', 'hospital', (r) => { const [a, b] = [r.int(2, 9), r.int(2, 9)]; return { ask: `\\(\\lim_{x\\to 0}\\frac{\\sin(${a}x)}{${b}x}\\) hat die Form 0/0. Welcher Term kommt als Nächstes?`, right: `\\frac{${a}\\cos(${a}x)}{${b}}`, wrong: `\\frac{${a}\\cos(${a}x)\\cdot ${b}x-\\sin(${a}x)\\cdot ${b}}{${b * b}x^2}`, also: [[`\\frac{${a}\\cos(${a}x)}{${b}x}`, 'Der Nenner wird auch abgeleitet.']], slip: 'Das ist die Quotientenregel. Hier geht es um den Grenzwert, nicht um die Ableitung des Bruchs.', why: 'Zähler und Nenner getrennt ableiten.' }; }),
   trap('hospital-unchecked', 'hospital', (r) => { const [b, k] = [r.int(1, 5), r.int(2, 9)]; return { ask: `Bestimme \\(\\lim_{x\\to 0}\\frac{x+${b * k}}{x+${b}}\\).`, from: `\\frac{${b * k}}{${b}}`, right: `${k}`, wrong: '1', also: [['0', 'Setz 0 einfach ein.']], slip: 'Beim Einsetzen kommt gar nicht 0/0 heraus. Dann darfst du nicht ableiten.', why: `Einsetzen genügt: ${b * k} : ${b} = ${k}.` }; }),
 ];
-export const DF_TRAPS = TRAPS.map((t) => defineTrap(DF, t));
+export const DF_TRAPS = [...TRAPS, ...CURVE_TRAPS].map((t) => defineTrap(DF, t));
