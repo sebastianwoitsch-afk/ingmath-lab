@@ -1,12 +1,13 @@
 /** Kopfzeile einer Sitzung: Titel, Fortschritt, Menü. */
+import type { ReactNode } from 'react';
 import { ThreeDotMenu, type MenuItem } from '../nav/ThreeDotMenu';
 
 /** Bis zu so vielen Aufgaben passen Punkte neben den Titel, darüber steht eine Zahl. */
 const MAX_DOTS = 8;
 
-export function SessionHeader({ title, sub, index, count, menu, onExit }: { title: string; sub: string | undefined; index: number; count: number; menu: readonly MenuItem[]; onExit: () => void }) {
+export function SessionHeader({ title, sub, index, count, menu, action, onExit }: { title: string; sub: string | undefined; index: number; count: number; menu: readonly MenuItem[]; action?: ReactNode; onExit: () => void }) {
   return (
-    <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2">
+    <header className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
       <button type="button" onClick={onExit} aria-label="Sitzung beenden" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
         ✕
       </button>
@@ -25,6 +26,7 @@ export function SessionHeader({ title, sub, index, count, menu, onExit }: { titl
           {Math.min(index + 1, count)}/{count}
         </span>
       )}
+      {action}
       <ThreeDotMenu items={[...menu]} title="Zu dieser Aufgabe" />
     </header>
   );

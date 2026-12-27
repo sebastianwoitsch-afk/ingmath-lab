@@ -5,6 +5,7 @@
 import { generatorsFor, learnGraph } from '../../app/services/tracks';
 import type { Settings } from '@core/persistence/schema';
 import { useMemo, useRef, useState } from 'react';
+import { NotesButton } from '../notes/NotesButton';
 import type { SkillId } from '@core/ids';
 import { closestLevel, pickForLevel } from '@core/learning/level';
 import { createPlacement } from '@core/learning/placement/placement';
@@ -106,6 +107,7 @@ export function PlacementRunner({ onExit }: { onExit: () => void }) {
           {phase === 'test' && skill ? `${registry.skill(skill)?.title ?? ''} · Aufgabe ${placement.current.asked + 1} von höchstens ${MAX_QUESTIONS}` : 'ohne Hinweise · ca. 10–15 Minuten'}
         </div>
       </div>
+      {phase === 'test' && exercise && <NotesButton pad={{ kind: 'task', exercise, check: false }} />}
     </header>
   );
 

@@ -735,3 +735,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Plotter:** `PlotSpec.field` zeichnet ein Richtungsfeld.
 - **Gartenviertel:** `GARDENS` in `landmarks.ts`, Schemata in `core/city/scheme-odes.ts` (`half-the-gap` ist geschenkt). Die Karte ist um eine Reihe länger.
 - **`odes.test.ts`** rechnet alle Aufgaben mit Runge-Kutta nach.
+
+### Nachtrag 2.0.0-p44: Freies Schmierblatt
+
+- **`app/services/notes.ts`** speichert je Aufgabe ein Blatt (`localStorage`, die 30 neuesten) und prüft auf Wunsch mit `checkNotes`. Das Ergebnis geht nirgends in die Auswertung ein.
+- **Bezug:** `contextOf` nimmt den Ausgangsterm nur, wenn er in der Aufgabe steht (`startShown`). Bei Tabellen, Auswahl und eigenem Ansatz bleiben die Formeln aus dem Aufgabentext, sonst würde das Blatt die Lösung verraten. Rechenschemata: die Form mit den eingetragenen Zahlen (`schemeContext`).
+- **Reihenfolge der Prüfung:** Zahlenrechnung, Vieta mit zwei eigenen Buchstaben, Wert eines Buchstabens (Probe, Paar, pq-Formel), bekannte Werte einsetzen, Vergleich mit Aufgabe und früheren Zeilen (`checkEquivalence`, `detectBugs`). Rot nur, was sicher falsch ist, eine fremde Nebenrechnung ist höchstens gelb.
+- **`notes.test.ts`** schickt die Lösungswege aller Bereiche hindurch (keine Zeile darf rot sein) und die Fehlersuch-Aufgaben (keine falsche Zeile darf grün sein).
+- **Oberfläche:** `ui/notes`, geöffnet als Overlay über `nav.openNotes`. `TaskBox` zeigt nur, was auch in der Aufgabe steht. `qa/notes.py` bedient alles im Browser.

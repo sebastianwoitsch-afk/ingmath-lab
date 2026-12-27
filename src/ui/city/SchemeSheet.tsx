@@ -3,6 +3,7 @@ import { NextUse } from '../scratchpad/NextUse';
 import { TABLE_N, TABLE_P } from '@core/cas/prob/tables';
 import { answerOk, schemeById, parseNumber, show, type Raw, type Scheme } from '@core/city';
 import { useState } from 'react';
+import { NotesButton } from '../notes/NotesButton';
 import { BinomialTable } from '../knowledge/BinomialTable';
 import { PhiTable } from '../knowledge/PhiTable';
 import { RichText } from '../math/MathStatic';
@@ -57,10 +58,13 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
 
   return (
     <div data-testid="scheme-runner">
-      <p className="text-sm">
-        <span className="text-muted">Form: </span>
-        <RichText text={s.form} />
-      </p>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <p className="min-w-0">
+          <span className="text-muted">Form: </span>
+          <RichText text={s.form} />
+        </p>
+        <NotesButton pad={{ kind: 'scheme', id: s.id, values: ready ?? raw }} />
+      </div>
       {!ready ? (
         <form
           onSubmit={(e) => {

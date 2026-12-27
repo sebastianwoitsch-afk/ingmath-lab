@@ -241,9 +241,11 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
         {!done && (
           <div className="mt-3">
             <MathField ref={field} ariaLabel={active ? `Wert für ${t.rowHeads[active[0]]} ${t.colHeads[active[1]]}` : 'Wert'} onEnter={submit} />
-            <button type="button" className="mt-2 text-sm text-accent" onClick={revealAll}>
-              {limit.reveal}
-            </button>
+            {!hideHints && (
+              <button type="button" className="mt-2 text-sm text-accent" onClick={revealAll}>
+                {limit.reveal}
+              </button>
+            )}
           </div>
         )}
         {done && (

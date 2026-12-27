@@ -38,6 +38,7 @@ import { practiceUse } from '../../app/services/why';
 import { Button } from '../primitives';
 import type { MenuItem } from '../nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../knowledge/nav';
+import { NotesButton } from '../notes/NotesButton';
 import { isSheetSeen, sectionForSkill, sheetForSkill, sheetsAround, withSheetSeen } from '../../app/services/sheets';
 
 
@@ -427,6 +428,8 @@ export function SessionRunner({
         index={index}
         count={items.length}
         menu={menuItems}
+        // Im Blitz geht es um Tempo, dort gibt es kein Blatt
+        action={exercise && exercise.mode !== 'blitz' && !needsIntro && !lesson && !quick && !pendingLaw ? <NotesButton pad={{ kind: 'task', exercise, check: !strict }} /> : undefined}
         onExit={askExit}
       />
     );

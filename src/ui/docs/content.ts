@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p44 · Freies Schmierblatt', 'Über 📝 oben neben ⋮ öffnest du zu jeder Aufgabe ein freies Blatt, auch zu Tabellen, Auswahlfragen und Rechenschemata. Die Aufgabe steht oben, darunter schreibst du eigene Zeilen. Nichts davon zählt. Auf Wunsch sagt dir eine Prüfung, was nicht stimmt.'],
           ['p43 · Differenzialgleichungen', 'Neuer Bereich mit 8 Skills: einordnen, Probe, Trennung der Variablen, Anfangswert, homogene Gleichung, Variation der Konstanten, Störansatz und Abkühlen, Bremsen, Laden. Du löst Zeile für Zeile, mit dy und dx, C(x), \\(y_h\\) und \\(y_p\\). Jede Zeile wird daran geprüft, welche Steigung sie an jedem Punkt verlangt. Dazu vier Themenkarten, das Lab „Richtungsfeld“, 14 Denkfehler, sieben Rechenschemata und das Gartenviertel.'],
           ['p42 · Hilfe am Jahrmarkt', 'Der Jahrmarkt erklärt jetzt, wie du eine Bude beurteilst: mit einem Beispiel, einer Rechnung Schritt für Schritt samt Tipps und einer Begründung nach dem Auflösen.'],
           ['p41 · Rechner', 'Ein Taschenrechner, der sich wie der fx-87DE X bedient: gleiche Tastenplätze, SHIFT und ALPHA, exakte Brüche, Wurzeln und π, S⇔D, STO, CALC und SETUP. Du öffnest ihn über ⋮ oben rechts, nach einer gelösten Aufgabe beim Rechnerweg und in der Klausur-Simulation.'],
@@ -190,6 +191,8 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '✏️',
     title: 'Schmierblatt im Detail',
     blocks: [
+      { p: 'Es gibt zwei Blätter. Im Schmierblatt der Aufgabe wird jede Zeile geprüft, und das Ergebnis zählt. Das freie Schmierblatt (📝 oben neben ⋮) ist für Nebenrechnungen: Zeilen in beliebiger Reihenfolge, dazu Notizen in Worten über „Aa Text“. Ein Tipp auf eine Zeile öffnet sie zum Ändern, Verschieben oder Löschen, ein Tipp auf die Formel der Aufgabe setzt sie ein. Jede Aufgabe hat ihr eigenes Blatt, es bleibt auf diesem Gerät gespeichert.' },
+      { p: 'Mit „Prüfung an“ sagt das freie Blatt zu jeder Zeile, was es erkennt: falsch gerechnet, Umformung falsch (mit dem Denkfehler, wenn er bekannt ist), Widerspruch zu einer anderen Zeile, Scheinlösung. Beim Satz des Vieta prüft es Summe, Produkt, dein Zahlenpaar und die Klammern. Grün heißt „stimmt“, Rot „stimmt nicht“. Gelb heißt „schau noch mal hin“, das kann auch eine erlaubte Nebenrechnung sein. In Klausur-Simulation, Einstufung und Abnahmen gibt es das Blatt ohne Prüfung, im Blitz gar nicht.' },
       { p: 'Unter der Startzeile gibst du die nächste Umformung ein und tippst „Prüfen“. Die App vergleicht deine Zeile mit der vorherigen:' },
       {
         table: [

@@ -14,6 +14,7 @@ import { exerciseFromPlan } from '../../app/services/exercises';
 import type { ExerciseOutcome } from '../../app/services/progress';
 import { useBackLayer } from '../nav/backstack';
 import { useKnowledgeNav } from '../knowledge/nav';
+import { NotesButton } from '../notes/NotesButton';
 import { Bar, Button, Card, Chip, rTone } from '../primitives';
 import { ConfirmDialog } from '../primitives/ConfirmDialog';
 import { Scratchpad } from '../scratchpad/Scratchpad';
@@ -125,16 +126,17 @@ export function ExamScreen({ onExit }: { onExit: () => void }) {
   const onDone = (o: ExerciseOutcome) => record(o.solved && o.maxHintLevel === 0);
 
   const header = (
-    <header className="flex shrink-0 items-center gap-3 border-b border-line px-3 py-2">
+    <header className="flex shrink-0 items-center gap-1 border-b border-line px-3 py-2">
       <button type="button" onClick={() => (phase === 'run' ? setConfirm(true) : onExit())} aria-label="Klausur beenden" className="flex h-11 w-11 items-center justify-center rounded-xl text-xl text-muted">
         ✕
       </button>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">Klausur-Simulation</div>
+        <div className="truncate text-sm font-semibold">{phase === 'run' && item ? `Aufgabe ${index + 1}/${items.length}` : 'Klausur-Simulation'}</div>
         <div className="truncate text-xs text-muted">
-          {phase === 'run' && item ? `Aufgabe ${index + 1} von ${items.length} · ${registry.skill(item.skillId)?.title ?? ''}` : 'ohne Hinweise · mit fx-87DE X'}
+          {phase === 'run' && item ? (registry.skill(item.skillId)?.title ?? '') : 'ohne Hinweise · mit fx-87DE X'}
         </div>
       </div>
+      {phase === 'run' && exercise && <NotesButton pad={{ kind: 'task', exercise: neutral(exercise), check: false }} />}
       {phase === 'run' && settings.calculator !== 'off' && (
         <button type="button" onClick={() => nav.openCalculator()} aria-label="Rechner öffnen" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl active:bg-surface2">
           🧮

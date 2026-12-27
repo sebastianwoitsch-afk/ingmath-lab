@@ -1,5 +1,6 @@
 /** Navigation zu Wissenskarten, Herleitungen und Labs – von überall aus (auch mitten in einer Sitzung). */
 import { createContext, useContext } from 'react';
+import type { NotesPad } from '../notes/NotesScreen';
 import type { LabId, LawId, ModuleId, SkillId } from '@core/ids';
 
 export interface KnowledgeNav {
@@ -17,6 +18,8 @@ export interface KnowledgeNav {
   explainFormula(latex: string, keyLabel?: string): void;
   /** Taschenrechner (Nachbau des fx-87DE X). */
   openCalculator(): void;
+  /** Freies Schmierblatt zu einer Aufgabe oder einem Rechenschema. */
+  openNotes(pad: NotesPad): void;
   /** Liegt gerade eine Ebene (Karte, Lexikon, Symbolblatt …) über der Sitzung? Blitz hält dann die Zeit an. */
   readonly covered: boolean;
 }
@@ -33,6 +36,7 @@ const Ctx = createContext<KnowledgeNav>({
   openSheet: noop,
   explainFormula: noop,
   openCalculator: noop,
+  openNotes: noop,
   covered: false,
 });
 
