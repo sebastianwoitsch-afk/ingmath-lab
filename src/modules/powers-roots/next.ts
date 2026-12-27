@@ -30,7 +30,7 @@ export const PR_NEXT: NextTexts = {
   'power-or-stay': r`Bei einer Summe nimmst du die binomische Formel oder rechnest erst die Klammer aus. Bei einem Produkt darfst du die Hochzahl verteilen und danach kürzen.`,
   'zero-exponent': r`Damit kannst du jede Potenzreihe nach unten fortsetzen. Bei Wachstum heißt \(a\cdot q^0=a\): Zum Zeitpunkt null steht genau der Startwert da.`,
   'rationalize-factor': r`Jetzt nimmst du Zähler und Nenner mit demselben Term mal. Unten entsteht \(a^2-b^2\), die Wurzel ist weg, und du kannst kürzen. Genauso teilst du später durch komplexe Zahlen.`,
-  'word-growth': r`Setz dein Ergebnis in die Geschichte ein: Kommt nach dieser Zeit wirklich der genannte Wert heraus? Mit derselben Gleichung beantwortest du auch, wie viel es nach doppelter Zeit ist.`,
+  'word-growth': r`Das Muster erkennst du wieder: Steht das Gesuchte unten, ziehst du die Wurzel. Steht es oben in der Hochzahl, nimmst du den Logarithmus. Mit derselben Gleichung rechnest du auch andere Zeiten oder Größen aus.`,
   'word-growth-pick': r`Mit dieser Gleichung rechnest du weiter: erst den Startwert wegteilen, dann die Wurzel ziehen, wenn der Faktor gesucht ist, oder den Logarithmus nehmen, wenn die Zeit gesucht ist.`,
   'choose-power': r`Der kurze Term lässt sich gut weiterverwenden, zum Einsetzen, Ableiten oder Kürzen. Merk dir vor allem die Frage davor: Gleiche Basis, gleiche Hochzahl oder Potenz einer Potenz?`,
   'choose-power-pick': r`Schau bei der nächsten Aufgabe zuerst auf Basis und Hochzahl, bevor du rechnest. Das Merkmal, das du gerade erkannt hast, sagt dir schon, welches Gesetz du nimmst.`,

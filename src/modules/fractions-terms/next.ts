@@ -25,7 +25,7 @@ export const FR_NEXT: NextTexts = {
   'partial-quadratic': r`Der Teil mit \(Bx\) führt beim Integrieren auf einen Logarithmus, der mit C auf den Arkustangens. In der Regelungstechnik werden daraus Kosinus und Sinus, also eine Schwingung.`,
   'partial-improper': r`Der ganze Teil ist ein Polynom und leicht zu integrieren, der Rest sind einfache Brüche. Nebenbei kennst du die Asymptote: Weit draußen verläuft der Graph wie der ganze Teil.`,
   'partial-special-choice': r`Danach nimmst du mit dem Hauptnenner mal und vergleichst die Zahlen vor x², vor x und ohne x. Daraus werden drei kleine Gleichungen für A, B und C.`,
-  'word-fractions': r`Mach die Probe in der Geschichte: Nimm den Anteil von deinem Ergebnis, dann muss die Zahl aus dem Text herauskommen. Mit dem Ganzen kannst du jetzt jeden anderen Anteil ausrechnen.`,
+  'word-fractions': r`Mit dem Ganzen kannst du jetzt jeden anderen Anteil ausrechnen, zum Beispiel, wie viel noch fehlt oder was 10 % davon wären. Kommen mehrere Anteile nacheinander, nimmst du ihre Faktoren mal.`,
   'word-fractions-pick': r`Jetzt löst du nach dem Ganzen auf, also teilst du durch den Anteil. Das Ergebnis muss größer sein als der Teil aus dem Text, wenn der Anteil unter 100 % liegt.`,
   'choose-factor': r`Als Produkt kannst du die Nullstellen ablesen und in Brüchen kürzen. Die Reihenfolge bleibt immer gleich: erst ausklammern, dann binomische Formel prüfen, dann die zwei Zahlen suchen.`,
   'choose-factor-pick': r`Geh bei der nächsten Aufgabe in dieser Reihenfolge vor: Gibt es einen gemeinsamen Faktor? Sind es zwei Quadrate mit Minus? Sonst such zwei Zahlen mit Produkt und Summe.`,
