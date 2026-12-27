@@ -22,6 +22,11 @@ import { CHOOSE_QUADRATIC } from './choose/quadratic';
 import { APPLIED_GLOSSARY } from './glossary';
 import { APPLIED_LAWS } from './laws';
 import { CHOOSE_SHEET } from './sheets/choose';
+import type { NextTexts } from '@core/learning/generator/next';
+import { EQ_NEXT } from '../equations/next';
+import { FR_NEXT } from '../fractions-terms/next';
+import { PR_NEXT } from '../powers-roots/next';
+import { ST_NEXT } from '../stochastics/next';
 import { WORD_SHEET } from './sheets/word';
 import { APPLIED_SKILLS, APPLIED_USES } from './skills';
 import type { Spec } from './story';
@@ -37,12 +42,13 @@ interface Extra {
   readonly sheets?: ModulePlugin['sheets'];
   readonly glossary?: ModulePlugin['glossary'];
   readonly dependsOn: readonly ModuleId[];
+  readonly next: NextTexts;
 }
 const EXTRAS: Readonly<Record<string, Extra>> = {
-  [FR]: { specs: [...WORD_FRACTIONS, ...CHOOSE_FACTOR], bugs: FR_EXTRA_BUGS, dependsOn: [GR, EQ] },
-  [EQ]: { specs: [...WORD_LINEAR, ...WORD_SYSTEM, ...WORD_QUADRATIC, ...CHOOSE_QUADRATIC, ...CHOOSE_EQUATION], bugs: EQ_EXTRA_BUGS, sheets: [WORD_SHEET, CHOOSE_SHEET], glossary: APPLIED_GLOSSARY, dependsOn: [FR, PR, GR] },
-  [PR]: { specs: [...WORD_GROWTH, ...CHOOSE_POWER], bugs: PR_EXTRA_BUGS, dependsOn: [EQ, FR, GR] },
-  [ST]: { specs: CHOOSE_MODEL, dependsOn: [] },
+  [FR]: { specs: [...WORD_FRACTIONS, ...CHOOSE_FACTOR], bugs: FR_EXTRA_BUGS, dependsOn: [GR, EQ], next: FR_NEXT },
+  [EQ]: { specs: [...WORD_LINEAR, ...WORD_SYSTEM, ...WORD_QUADRATIC, ...CHOOSE_QUADRATIC, ...CHOOSE_EQUATION], bugs: EQ_EXTRA_BUGS, sheets: [WORD_SHEET, CHOOSE_SHEET], glossary: APPLIED_GLOSSARY, dependsOn: [FR, PR, GR], next: EQ_NEXT },
+  [PR]: { specs: [...WORD_GROWTH, ...CHOOSE_POWER], bugs: PR_EXTRA_BUGS, dependsOn: [EQ, FR, GR], next: PR_NEXT },
+  [ST]: { specs: CHOOSE_MODEL, dependsOn: [], next: ST_NEXT },
 };
 
 /** Rechnerweg: Gleichungen und Terme lassen sich prüfen, reine Entscheidungen nicht. */
@@ -56,7 +62,7 @@ export function withApplied(plugin: ModulePlugin): ModulePlugin {
   const x = EXTRAS[m];
   if (!x) return plugin;
   const lookup = (id: Parameters<typeof coreTargetFormLookup>[0]) => coreTargetFormLookup(id) ?? frLookup(id) ?? prLookup(id);
-  const env = { lawPool: plugin.rules, bugPatterns: () => [], lookup };
+  const env = { lawPool: plugin.rules, bugPatterns: () => [], lookup, next: x.next };
   const own = <T extends { readonly moduleId: ModuleId }>(xs: readonly T[]): T[] => xs.filter((y) => y.moduleId === m);
   return {
     ...plugin,

@@ -64,6 +64,47 @@ describe('So geht es weiter (p35)', () => {
   });
 });
 
+describe('So geht es weiter, überall (p36)', () => {
+  it('jeder Aufgabentyp im Schmierblatt hat einen Text, jeder Text gehört zu einem Typ', () => {
+    const missing: string[] = [];
+    const texts = new Map<string, string[]>();
+    for (const m of registry.modules()) for (const g of m.generators) {
+      if (!g.modes.includes('scratchpad')) continue;
+      for (const d of g.difficulties) for (let s = 1; s <= 6; s++) {
+        const next = make(g.id, d, s).next as string | undefined;
+        if (!next || next.length < 60) missing.push(`${g.id} ${d}`);
+        else {
+          expect(next.replace(/\\\(.*?\\\)/g, ''), g.id).not.toMatch(/\\|\*\*|NaN|undefined|\{,\}|(?:^|[\s(])-\d/);
+          expect(next.split('\\(').length, g.id).toBe(next.split('\\)').length);
+          texts.set(next, [...(texts.get(next) ?? []), g.id]);
+        }
+      }
+    }
+    expect([...new Set(missing)]).toEqual([]);
+    // Zahlenrechnungen in den Texten stimmen
+    let n = 0;
+    for (const [t, ids] of texts) for (const [, l] of t.matchAll(/\\\((.+?)\\\)/g)) {
+      if (!/=/.test(l!) || /[a-zA-Z]/.test(l!.replace(/\\(frac|cdot|sqrt|left|right|log|ln|lg|sin|cos|pi|circ)/g, '')) || /approx|\\[,lo]g?e?q?\b/.test(l!.replace(/\\log/g, ''))) continue;
+      const v = l!.split('=').map((x) => evalFloat(parseLatex(x), {}));
+      n++;
+      for (const x of v) expect(x, `${ids[0]}: ${l}`).toBeCloseTo(v[0]!, 6);
+    }
+    expect(n).toBeGreaterThan(15);
+  }, 240_000);
+  it('quadratische Texte rechnen richtig', () => {
+    let n = 0;
+    for (const id of ['eq.pq', 'eq.pure', 'eq.complete-square', 'fr.vieta']) each(id, (e) => {
+      for (const [, l] of e.next.matchAll(/\\\((x\^2.*?|-?\d*x\^2.*?)\\\)/g)) {
+        if (!l.includes('=') || l.endsWith('=0') || /[a-wyz]/.test(l.replace(/left|right|cdot/g, ''))) continue;
+        n++;
+        const [a, b] = l.split('=').map((t: string) => parseLatex(t));
+        for (const x of [2.3, -1.7]) expect(evalFloat(b!, { x }), l).toBeCloseTo(evalFloat(a!, { x })!, 6);
+      }
+    });
+    expect(n).toBeGreaterThan(200);
+  });
+});
+
 describe('Aufgaben nachgerechnet', () => {
   it('Brüche vergleichen', () => {
     each('fr.compare', (e, d) => {

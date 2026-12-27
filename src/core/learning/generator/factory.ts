@@ -8,6 +8,7 @@ import type { BugPatternId, GeneratorId, LawId, ModuleId, SkillId } from '../../
 import type { DomainSpec } from '../../math/types';
 import type { DifficultyLevel, ExerciseGenerator, GeneratorContext, NumberPolicy, Rng, ShortcutSpec, TaskCore, TrainingMode } from '../types';
 import { buildExercise } from './build';
+import { nextFor, nextOf, type NextText, type NextTexts } from './next';
 import { proseCore } from './prose';
 
 export interface GeneratorSpec {
@@ -33,7 +34,7 @@ export interface GeneratorSpec {
   readonly shortcut?: ShortcutSpec;
   readonly tip?: LawId;
   /** „So geht es weiter“, wenn die Aufgabe selbst keinen Text mitbringt. */
-  readonly next?: string;
+  readonly next?: NextText;
 }
 
 export interface GeneratorEnv {
@@ -41,7 +42,14 @@ export interface GeneratorEnv {
   readonly lawPool: readonly RewriteRule[];
   readonly bugPatterns: () => readonly BugPattern[];
   readonly lookup: (id: TargetFormId) => TargetFormChecker | undefined;
+  /** „So geht es weiter“ je Aufgabentyp des Moduls. */
+  readonly next?: NextTexts;
 }
+
+const withNext = (core: TaskCore, text: NextText | undefined): TaskCore => {
+  const next = core.next ?? nextOf(text, core);
+  return next ? { ...core, next } : core;
+};
 
 export class GenerationError extends Error {}
 
@@ -74,7 +82,7 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
       const ask = question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
         const drawn = ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
-        const made = proseCore(spec.next && !drawn.next ? { ...drawn, next: spec.next } : drawn);
+        const made = proseCore(withNext(drawn, spec.next ?? nextFor(env.next, spec.id)));
         // Ab Stufe 4 gehört die Wahl des Verfahrens zur Aufgabe
         const { plain, ...told } = made;
         const core = plain && ctx.difficulty >= 4 ? { ...told, instruction: plain } : made;

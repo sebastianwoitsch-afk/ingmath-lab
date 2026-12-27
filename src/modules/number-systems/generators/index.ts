@@ -1,4 +1,5 @@
 /** Generatoren Zahlensysteme: Werte bis 255 (Dual), 511 (Oktal), 4095 (Hex) – Zweierpotenzen bis 2^11 als Merkwerte. */
+import { NS_NEXT } from '../next';
 import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
@@ -552,7 +553,7 @@ export const binaryFractionChoiceGen: Spec = {
   },
 };
 
-const env = { lawPool: NS_RULES, bugPatterns: () => [...NS_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: nsLookup };
+const env = { next: NS_NEXT, lawPool: NS_RULES, bugPatterns: () => [...NS_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: nsLookup };
 
 export const NS_GENERATORS: readonly ExerciseGenerator[] = [placeValueGen, binToDecGen, decToBinGen, hexGen, octalGen, groupsGen, twosGen, binaryAddGen, binaryCarryTableGen, binaryFractionGen, binaryDoublingGen, binaryFractionChoiceGen].map((spec) =>
   defineGenerator({ ...spec, moduleId: NS }, env),

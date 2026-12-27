@@ -1,3 +1,4 @@
+import { PR_NEXT } from '../next';
 import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import { defineGenerator } from '@core/learning/generator/factory';
@@ -18,7 +19,7 @@ export { prNumberPolicy } from './common';
 export const prLookup = (id: Parameters<typeof coreTargetFormLookup>[0]) => coreTargetFormLookup(id) ?? PR_TARGET_FORMS.find((t) => t.id === id);
 
 const env = {
-  lawPool: PR_RULES,
+  next: PR_NEXT, lawPool: PR_RULES,
   bugPatterns: () => [...CORE_BUG_PATTERNS, ...PR_BUG_PATTERNS],
   lookup: prLookup,
 };

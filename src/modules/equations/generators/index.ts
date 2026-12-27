@@ -1,3 +1,4 @@
+import { EQ_NEXT } from '../next';
 import { CORE_BUG_PATTERNS, CORE_SET_PATTERNS } from '@core/cas/bugs/library';
 import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
@@ -12,7 +13,7 @@ import { EQ_STEP_GENERATORS } from './steps';
 
 export { eqLookup, eqNumberPolicy } from './common';
 
-const env = { lawPool: EQ_RULES, bugPatterns: () => [...EQ_BUG_PATTERNS, ...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS], lookup: eqLookup };
+const env = { next: EQ_NEXT, lawPool: EQ_RULES, bugPatterns: () => [...EQ_BUG_PATTERNS, ...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS], lookup: eqLookup };
 
 export const EQ_GENERATORS: readonly ExerciseGenerator[] = [
   linearGen,

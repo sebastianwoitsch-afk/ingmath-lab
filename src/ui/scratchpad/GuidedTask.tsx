@@ -157,6 +157,7 @@ export function GuidedTask({ exercise, onDone, hideHints = false }: ExerciseProp
             task={g.after}
             show={exercise.reference.at(-1)!.term.latex}
             nextLabel="Weiter"
+            next={hideHints ? undefined : exercise.next}
             onWrong={(i) => answer('after', g.after!, i, false)}
             onRight={(i) => answer('after', g.after!, i, true)}
             onNext={() => finish(padSolved)}

@@ -1,3 +1,4 @@
+import { FR_NEXT } from '../next';
 import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
@@ -15,7 +16,7 @@ import { partialAnsatzGen, partialDoubleGen, partialFractionsGen, partialImprope
 
 export { frLookup, frNumberPolicy } from './common';
 
-const env = { lawPool: FR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...FR_BUG_PATTERNS], lookup: frLookup };
+const env = { next: FR_NEXT, lawPool: FR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...FR_BUG_PATTERNS], lookup: frLookup };
 
 export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   reduceGen,

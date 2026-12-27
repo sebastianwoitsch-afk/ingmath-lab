@@ -120,7 +120,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             <p className="mt-2 text-sm text-muted">
               <RichText text={c.explanation} terms />
             </p>
-            <NextUse text={exercise.next} />
+            <NextUse text={hideHints ? undefined : exercise.next} />
             <TipCard lawId={registry.generator(exercise.generatorId)?.tip} />
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>
               Weiter

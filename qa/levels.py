@@ -31,7 +31,7 @@ async def main():
                 await show(page, e); r = await page.evaluate(LOOK)
                 if r['w'] > 361 or r['over'] or r['err'] or r['raw']: check(False, name + ' Anzeige', r); await page.screenshot(path=f"{OUT}/x_{name.replace('/', '_')}.png")
                 t = e.get('table') or {}
-                if t.get('solution'):
+                if t.get('solution') and not e.get('guide'):
                     await fill(page, e); r = await page.evaluate(LOOK)
                     done = await page.get_by_role('button', name='Weiter', exact=True).count()
                     if not done or r['w'] > 361 or r['over'] or r['err'] or r['raw']: check(False, name + ' Abschluss', [done, r]); await page.screenshot(path=f"{OUT}/y_{name.replace('/', '_')}.png", full_page=True)

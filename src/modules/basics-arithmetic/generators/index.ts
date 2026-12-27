@@ -1,3 +1,4 @@
+import { GR_NEXT } from '../next';
 import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
 import { defineGenerator } from '@core/learning/generator/factory';
@@ -13,7 +14,7 @@ import { TRICK_GENERATORS } from './tricks';
 
 export { grNumberPolicy } from './common';
 
-const env = { lawPool: GR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...GR_BUG_PATTERNS], lookup: coreTargetFormLookup };
+const env = { next: GR_NEXT, lawPool: GR_RULES, bugPatterns: () => [...CORE_BUG_PATTERNS, ...GR_BUG_PATTERNS], lookup: coreTargetFormLookup };
 
 export const GR_GENERATORS: readonly ExerciseGenerator[] = [
   signedAddGen,

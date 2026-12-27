@@ -1,6 +1,7 @@
 /** Eine Frage innerhalb einer geführten Aufgabe: antippen, Rückmeldung lesen, weiter. */
 import { useEffect, useRef, useState } from 'react';
 import type { ChoiceTask } from '@core/learning/types';
+import { NextUse } from './NextUse';
 import { MathStatic, RichText } from '../math/MathStatic';
 import { Button } from '../primitives';
 
@@ -12,9 +13,11 @@ interface Props {
   readonly onNext: () => void;
   /** Aufgabe, um die es geht (Verfahrenswahl). */
   readonly show?: string;
+  /** „So geht es weiter“ nach der letzten Frage. */
+  readonly next?: string | undefined;
 }
 
-export function ChoiceStep({ task, nextLabel, onWrong, onRight, onNext, show }: Props) {
+export function ChoiceStep({ task, nextLabel, onWrong, onRight, onNext, show, next }: Props) {
   const [wrong, setWrong] = useState<readonly number[]>([]);
   const [picked, setPicked] = useState<number>();
   const [last, setLast] = useState<number>();
@@ -72,6 +75,7 @@ export function ChoiceStep({ task, nextLabel, onWrong, onRight, onNext, show }: 
           <RichText text={said.feedback} terms />
         </p>
       )}
+      {done && <NextUse text={next} />}
       {done && (
         <Button data-swipe="next" className="mt-3 w-full" onClick={onNext}>
           {nextLabel}

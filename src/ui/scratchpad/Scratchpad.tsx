@@ -441,7 +441,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
         {solved || revealed ? (
           <div className="anim-pop mt-4 rounded-2xl border border-ok/40 bg-ok/10 p-4">
             <div className="font-semibold text-ok">{solved ? solvedText : 'Lösung angesehen.'}</div>
-            <NextUse text={exercise.next} />
+            <NextUse text={hideHints || ('guide' in exercise && exercise.guide?.after) ? undefined : exercise.next} />
             {solved &&
               !hideHints &&
               settings.showShortcuts !== false &&

@@ -1,4 +1,5 @@
 /** Generatoren Modul Funktionen (Stand Schritt 3). */
+import { FN_NEXT } from '../next';
 import { defineGenerator } from '@core/learning/generator/factory';
 import type { ExerciseGenerator } from '@core/learning/types';
 import { CORE_BUG_PATTERNS } from '@core/cas/bugs/library';
@@ -18,5 +19,5 @@ import { COMPOSITION_GENERATORS } from './composition';
 export { fnLookup, fnNumberPolicy };
 
 export const FN_GENERATORS: readonly ExerciseGenerator[] = [...BASIC_GENERATORS, ...QUADRATIC_GENERATORS, ...GROWTH_GENERATORS, ...TRIG_GENERATORS, ...ANALYSIS_GENERATORS, ...COMPOSITION_GENERATORS, ...FN_STEP_GENERATORS].map((spec) =>
-  defineGenerator({ ...spec, moduleId: FN }, { lawPool: FN_RULES, bugPatterns: () => [...FN_BUG_PATTERNS, ...EQ_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: fnLookup }),
+  defineGenerator({ ...spec, moduleId: FN }, { next: FN_NEXT, lawPool: FN_RULES, bugPatterns: () => [...FN_BUG_PATTERNS, ...EQ_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: fnLookup }),
 );

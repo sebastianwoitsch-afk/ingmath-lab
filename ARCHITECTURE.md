@@ -672,3 +672,10 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 ### Nachtrag 2.0.0-p35: So geht es weiter
 
 - `TaskCore.next` (oder `GeneratorSpec.next` für einen ganzen Aufgabentyp) sagt nach dem Lösen, was das Ergebnis bringt. `ui/scratchpad/NextUse.tsx` zeigt es in Tabelle, Auswahl und Schmierblatt, `Scheme.useOf` im Rechenschema. Pflicht für alle Skills mit `trick`, geprüft in `review-p33`.
+
+### Nachtrag 2.0.0-p36: „So geht es weiter“ für alle Aufgabentypen
+
+- Texte je Modul in `modules/*/next.ts`, Schlüssel ist der hintere Teil der Aufgabentyp-Kennung. `GeneratorEnv.next` reicht sie an `defineGenerator`; ein Text der Aufgabe (`TaskCore.next`) geht vor.
+- Statt Text ist eine Funktion erlaubt. `quadraticNext` (`core/learning/generator/next.ts`) baut aus der Startzeile Produktform, Scheitelstelle und Vieta-Kontrolle, wenn die Nullstellen ganz sind.
+- Geführte Aufgaben zeigen den Kasten erst nach der letzten Frage, Einstufung und Prüfungen gar nicht.
+- `review-p33.test.ts` verlangt für jeden Schmierblatt-Typ einen Text. Neue Typen brauchen also immer einen Eintrag.

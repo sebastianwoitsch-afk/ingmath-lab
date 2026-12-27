@@ -1,3 +1,4 @@
+import { ST_NEXT } from '../next';
 import { ST_STEP_GENERATORS } from './steps';
 import { CORE_BUG_PATTERNS, CORE_VALUE_PATTERNS } from '@core/cas/bugs/library';
 import { coreTargetFormLookup } from '@core/cas/target-forms';
@@ -20,7 +21,7 @@ export { stNumberPolicy } from './common';
 
 export const stLookup = (id: TargetFormId): TargetFormChecker | undefined => coreTargetFormLookup(id) ?? ST_TARGET_FORMS.find((t) => t.id === id);
 
-const env = { lawPool: ST_RULES, bugPatterns: () => [...ST_BUG_PATTERNS, ...CORE_BUG_PATTERNS, ...CORE_VALUE_PATTERNS], lookup: stLookup };
+const env = { next: ST_NEXT, lawPool: ST_RULES, bugPatterns: () => [...ST_BUG_PATTERNS, ...CORE_BUG_PATTERNS, ...CORE_VALUE_PATTERNS], lookup: stLookup };
 
 export const ST_GENERATORS: readonly ExerciseGenerator[] = [
   eventsGen,

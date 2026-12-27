@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p36 · So geht es weiter, überall', 'Der Kasten „So geht es weiter“ steht jetzt nach jeder Aufgabe im Schmierblatt, in allen sieben Bereichen. Bei quadratischen Termen und Gleichungen rechnet er mit deinen Zahlen weiter. In Prüfungen bleibt er weg.'],
           ['p35 · So geht es weiter', 'Nach jeder Aufgabe zu einer Rechenhilfe steht jetzt, was dir das Ergebnis bringt und wie du damit weiterrechnest. Dasselbe findest du bei den passenden Rechenschemata und unten auf den Wissenskarten.'],
           ['p34 · Schild für Rechenhilfen', 'Häuser der Rechenhilfen stehen auf goldenem Boden und haben ein Schild mit Glühbirne, vom freien Grundstück bis zur höchsten Stufe.'],
           ['p33 · Rechenhilfen zum Üben', 'Sechs neue Häuser in der Rechenstadt: Brüche vergleichen, Mitte und Abstand, Faktorisieren mit Zahl vor x², Pythagoras-Zahlen, Schnell malnehmen und Mittelwert im Kopf. Dazu drei Rechenschemata, sechs Wissenskarten (A10 bis A15) und neue Abschnitte auf fünf Themenkarten. Bei „Wahr oder falsch?“ steht jetzt die Situation dabei, wenn die Aussage davon abhängt.'],
