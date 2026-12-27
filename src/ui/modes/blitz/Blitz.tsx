@@ -5,13 +5,22 @@ import { useApp } from '../../../app/context';
 import { signal } from '../../feedback/signal';
 import type { BlitzExercise, BlitzOption } from '@core/learning/types';
 import { registry } from '../../../app/registry';
-import { blitzPrompt } from '../../../app/services/blitz-text';
+import { blitzPrompt, startPoint } from '../../../app/services/blitz-text';
 import { asLatex } from '@core/math/types';
 import { MathStatic, RichText } from '../../math/MathStatic';
 import { Button } from '../../primitives';
 import { OutcomeTracker, type ExerciseProps } from '../../session/types';
 import { useKnowledgeNav } from '../../knowledge/nav';
 import { TRICK_SECONDS } from '@modules/fractions-terms/generators/mental';
+
+/** Gleichung und Folgezeile untereinander: Nebeneinander passen sie auf keinem Handy. */
+const Stacked = ({ a, b }: { a: string; b: string }) => (
+  <div className="space-y-1">
+    <MathStatic latex={a} className="!text-xl" />
+    <div className="text-muted" aria-hidden>↓</div>
+    <MathStatic latex={b} className="!text-xl" />
+  </div>
+);
 
 export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
   const { settings } = useApp();
@@ -82,8 +91,9 @@ export function Blitz({ exercise, onDone }: ExerciseProps<BlitzExercise>) {
 
       <div className="mt-3 rounded-2xl border border-line bg-surface p-4 text-center">
         {q.kind === 'which-equivalent' && <MathStatic latex={q.stem.latex} className="!text-2xl" />}
-        {q.kind === 'which-law' && <MathStatic latex={`${q.from.latex}\\;\\longrightarrow\\;${q.to.latex}`} className="!text-xl" />}
-        {q.kind === 'true-false' && <MathStatic latex={q.claim.latex} className="!text-2xl" />}
+        {q.kind === 'which-law' && (exercise.domain.ode ? <Stacked a={q.from.latex} b={q.to.latex} /> : <MathStatic latex={`${q.from.latex}\\;\\longrightarrow\\;${q.to.latex}`} className="!text-xl" />)}
+        {q.kind === 'true-false' && (exercise.domain.ode && q.equivalence ? <Stacked a={q.equivalence.left.latex} b={q.equivalence.right.latex} /> : <MathStatic latex={q.claim.latex} className="!text-2xl" />)}
+        {q.kind !== 'which-law' && startPoint(exercise.domain) && <p className="mt-2 text-sm text-muted">Startpunkt: <MathStatic latex={startPoint(exercise.domain)!} /></p>}
       </div>
 
       <div className="mt-4 grid gap-2">

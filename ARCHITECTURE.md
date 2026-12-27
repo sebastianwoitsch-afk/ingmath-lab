@@ -724,3 +724,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 ### Nachtrag 2.0.0-p42: Rechenhilfe am Jahrmarkt
 
 - `core/city/fair-help.ts` baut zu jeder Bude die Schritte (`fairSteps`), Zähltipps (`hitTip`), die Zusammenfassung ohne Urteil (`fairSummary`) und die passende Themenkarte. Gerechnet wird mit Häufigkeiten: so viele Runden wie gleich wahrscheinliche Ergebnisse. Neue Gewinnarten brauchen einen Eintrag in `HITS`, ein Test prüft das.
+
+### Nachtrag 2.0.0-p43: Differenzialgleichungen 1. Ordnung (Lieferung 9)
+
+- **Vergleich über das Richtungsfeld (`core/math/ode.ts`):** Aufgaben tragen `domain.ode = { rhs, at?, vary? }`. Jede Zeile legt an jedem Punkt eine Steigung fest: Mit y′ wird danach aufgelöst, sonst wird F(x, y) = 0 entlang der Kurve abgeleitet, C oder der unbestimmte Teil eines Integrals wird vorher passend zum Punkt gewählt. `compareOde` vergleicht die Steigungen, bei einzelnen Kurven auf der Kurve, bei Zeilen nur mit C die Zahl. `checkEquivalence` zweigt am Anfang dorthin ab. Damit funktionieren eigene Wege, Fehlersuche und Fehlerjagd ohne Sonderfälle.
+- **Schreibweisen:** `plainDifferentials` im Parser macht aus dy/dx ein y′ und aus „1/y dy = x dx“ die Zeile mit Integralen. `odeText` ersetzt C(x) und C′(x) durch y · Faktor. `y_h` und `y_p` sind eigene Zeilen.
+- **Modul `modules/odes` (Kürzel `dg`):** 8 Skills, 17 Aufgabentypen und 14 Jagdaufgaben, 10 Wissenskarten DE1–DE10, vier Themenkarten, 14 Fehlermuster, Lab `dg.field`. Zielformen `dg/general` (mit C) und `dg/particular` (ohne C). Der Lösungsweg entsteht aus echten Regeln, die Strategie kennt über `domain.ode` die allgemeine Lösung für Anfangswert und Störansatz.
+- **Probe:** `probe` liefert bei `domain.ode` verlangte und tatsächliche Steigung an zwei Punkten (`field`).
+- **Themenkarten:** Kommt in Rechenzeilen y′, T′, v′ … vor, prüft `verify-sheet` sie als Lösungsweg. „→ y(0)=5“ legt den Anfangswert fest.
+- **Plotter:** `PlotSpec.field` zeichnet ein Richtungsfeld.
+- **Gartenviertel:** `GARDENS` in `landmarks.ts`, Schemata in `core/city/scheme-odes.ts` (`half-the-gap` ist geschenkt). Die Karte ist um eine Reihe länger.
+- **`odes.test.ts`** rechnet alle Aufgaben mit Runge-Kutta nach.

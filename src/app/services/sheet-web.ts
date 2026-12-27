@@ -12,6 +12,10 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'dg/idea': [wiki('Gewöhnliche Differentialgleichung', 'Gew%C3%B6hnliche_Differentialgleichung')],
+  'dg/separate': [wiki('Trennung der Veränderlichen', 'Trennung_der_Ver%C3%A4nderlichen'), wiki('Anfangswertproblem', 'Anfangswertproblem')],
+  'dg/disturbed': [wiki('Variation der Konstanten', 'Variation_der_Konstanten'), wiki('Lineare gewöhnliche Differentialgleichung', 'Lineare_gew%C3%B6hnliche_Differentialgleichung')],
+  'dg/cooling': [wiki('Halbwertszeit', 'Halbwertszeit'), wiki('Zeitkonstante', 'Zeitkonstante')],
   'it/anti': [wiki('Stammfunktion', 'Stammfunktion')],
   'it/definite': [wiki('Integralrechnung', 'Integralrechnung'), wiki('Hauptsatz (Fundamentalsatz der Analysis)', 'Fundamentalsatz_der_Analysis')],
   'it/between': [wiki('Integralrechnung', 'Integralrechnung')],

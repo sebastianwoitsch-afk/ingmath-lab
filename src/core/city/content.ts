@@ -100,6 +100,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Das große Sammelbecken', 'Der Kanal zum Hafen', 'Die Leitung unter der Stadt'],
     orders: ['Der Tank für den Sommer', 'Die undichte Leitung', 'Das neue Wehr', 'Der Springbrunnen am Markt', 'Die Wasseruhren der Stadt', 'Der Deich vor dem Sturm'],
   },
+  {
+    id: 'dg',
+    name: 'Gartenviertel',
+    landmarks: ['Palmenoase', 'Philosophengarten', 'Orangenhof', 'Heckenlabyrinth', 'Palmenhaus', 'Klimakuppel'],
+    projects: ['Der große Stadtpark', 'Das beheizte Gewächshaus', 'Die Allee zum Fluss'],
+    orders: ['Der Teepavillon', 'Die Efeuwand', 'Der Seerosenteich', 'Das Eishaus im Schatten', 'Der Komposthaufen', 'Die Heizung für die Orchideen'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

@@ -6,7 +6,8 @@
 import { parseLatex } from '../cas/adapter/latex-parser';
 import { checkEquivalence } from '../cas/equivalence';
 import { evalFloat } from '../math/evaluate';
-import { isOp, variables } from '../math/ast';
+import { add as add2, div, isOp, neg, num, substitute, sym, variables } from '../math/ast';
+import { compareOde } from '../math/ode';
 import type { DomainSpec, ExprNode } from '../math/types';
 import { verifyPicture } from './picture/verify';
 import { splitEquation } from './verify';
@@ -71,6 +72,26 @@ function checkNumber([expr, value]: SheetNumber, add: (m: string) => void): void
   if (!roundsTo(x, value)) add(`${expr} ist ${x}, angegeben ist ${value}`);
 }
 
+/** y', T', v' …: Die Zeilen sind ein Lösungsweg einer Differenzialgleichung. */
+const primeOf = (n: ExprNode): string | undefined => (n.kind !== 'op' ? undefined : n.op === 'Derive' && n.args[0]?.kind === 'sym' ? n.args[0].name : n.args.map(primeOf).find(Boolean));
+const isPrimeLine = (n: ExprNode): boolean => !!primeOf(n);
+function checkOdeSteps(title: string, steps: readonly SheetStep[], raw: readonly ExprNode[], add: (m: string) => void): void {
+  const name = raw.map(primeOf).find(Boolean)!;
+  const time = !raw.some((n) => variables(n).has('x'));
+  const asts: ExprNode[] = raw.map((n) => substitute(n, { ...(name === 'y' ? {} : { [name]: sym('y') }), ...(time ? { t: sym('x') } : {}) }));
+  const start = asts.find((n) => primeOf(n) && isOp(n, 'Equal'))! as unknown as { args: readonly [ExprNode, ExprNode] };
+  const at = steps.map((s) => /^[a-zA-Z]\(([^()]+)\)=(.+)$/.exec(s.latex)).find(Boolean);
+  // k·y' + r = 0 nach y' auflösen
+  const F = (p: number): ExprNode => { const put = (n: ExprNode): ExprNode => (n.kind !== 'op' ? n : n.op === 'Derive' && n.args[0]!.kind === 'sym' ? num(p) : { ...n, args: n.args.map(put) }); return put(add2(start.args[0]!, neg(start.args[1]!))); };
+  const ode = { rhs: div(neg(F(0)), add2(F(1), neg(F(0)))), ...(at ? { at: { x: parseLatex(at[1]!), y: parseLatex(at[2]!) } } : {}) };
+  let prev: ExprNode | undefined;
+  steps.forEach((s, k) => {
+    if (s.rel === 'skip') return;
+    if (prev) { const r = compareOde(prev, asts[k]!, ode).relation; if (r !== 'equivalent') add(`${title}: Zeile ${k + 1} folgt nicht (${r}): ${s.latex}`); }
+    prev = asts[k];
+  });
+}
+
 function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain | undefined, add: (m: string) => void): void {
   const asts: ExprNode[] = [];
   for (const s of steps) {
@@ -80,6 +101,7 @@ function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain |
       return add(`${title}: Zeile nicht lesbar: ${s.latex}`);
     }
   }
+  if (asts.some(isPrimeLine)) return checkOdeSteps(title, steps, asts, add);
   steps.forEach((s, k) => {
     const node = asts[k]!;
     if (s.approx) {

@@ -7,6 +7,7 @@ import { hasDerive } from '../math/derive';
 import { evalFloat } from '../math/evaluate';
 import { comparable } from '../math/functions';
 import { normalize } from '../math/normalize';
+import { odeText } from '../math/ode';
 import { plainPrimes } from './adapter/latex-parser';
 import { asLatex, type DomainSpec, type ExprNode } from '../math/types';
 import { lineKindOf } from './adapter/mathjson';
@@ -123,7 +124,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         };
       }
       // „f'(x) = …“ vor dem Ergebnis ist erlaubt: Verglichen wird die rechte Seite
-      const typed = [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.domain.upTo ? asLatex(req.current.replace(ANTI_NAME, '')) : req.current;
+      const typed = req.domain.ode ? asLatex(odeText(req.current, req.domain.ode)) : [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.domain.upTo ? asLatex(req.current.replace(ANTI_NAME, '')) : req.current;
       const parsed = deps.adapter.parse(typed);
       if (!parsed.ok) {
         return {
@@ -138,7 +139,8 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
       const prev = req.previous.ast;
       const cur = parsed.term.ast;
       const targetForm = checkTargetForms(cur, req.targetForms, lookup);
-      const progress = towardsGoal(progressOf(prev, cur), prev, targetForm);
+      // Auf dem Weg zur Lösung einer Differenzialgleichung sagt die Länge der Zeile nichts
+      const progress = req.domain.ode ? { ...progressOf(prev, cur), direction: 'neutral' as const } : towardsGoal(progressOf(prev, cur), prev, targetForm);
 
       if (equals(prev, cur)) {
         return { ...base, verdict: 'unchanged', targetForm, progress, elapsedMs: now() - t0 };

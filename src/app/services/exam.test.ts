@@ -14,7 +14,7 @@ describe('Klausur-Simulation', () => {
     expect(plan).toHaveLength(10);
     expect(new Set(plan.map((p) => p.skillId)).size).toBe(10);
     const areas = new Set(plan.map((p) => registry.skill(p.skillId)!.moduleId));
-    expect(areas.size).toBe(mods.length);
+    expect(areas.size).toBe(Math.min(mods.length, 10));
     for (const p of plan) expect(() => exerciseFromPlan(p)).not.toThrow();
   });
 

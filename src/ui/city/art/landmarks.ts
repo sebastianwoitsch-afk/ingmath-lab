@@ -801,7 +801,92 @@ const WATERS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS };
+/** Gartenviertel: Palmenoase, Philosophengarten, Orangenhof, Heckenlabyrinth, Palmenhaus, Klimakuppel. */
+const HEDGE = '#4f8f4a';
+const lawn = (i: Iso, r = 26): Iso => i.poly([[-r, -r, 0], [r, -r, 0], [r, r, 0], [-r, r, 0]], '#8cc46e');
+const palm = (i: Iso, x: number, y: number, h: number): void => {
+  i.line([[x, y, 0], [x + 1, y, h * 0.6], [x + 0.5, y, h]], '#9a6b3c', 2.2);
+  for (const [dx, dy] of [[8, 0], [-8, 0], [0, 8], [0, -8], [6, -6], [-6, 6]] as const) i.line([[x + 0.5, y, h], [x + dx * 0.6, y + dy * 0.6, h + 3], [x + dx, y + dy, h - 3]], '#4f9a4a', 2.4);
+};
+const GARDENS: readonly Draw[] = [
+  (i) => {
+    // Oase: Wasserstelle mit Palmen und Zelt
+    i.poly([[-26, -26, 0], [26, -26, 0], [26, 26, 0], [-26, 26, 0]], '#e6cd97');
+    i.disc([2, 4, 0.2], 17, 9, WATER);
+    i.line([[-5, 3, 0.4], [6, 3, 0.4]], '#bfe3f5', 1.2, 0.8);
+    palm(i, -16, -10, 34);
+    palm(i, 14, -16, 27);
+    i.hip(-22, 8, 0, 14, 12, 14, '#c86f4a', 0);
+    palm(i, 20, 10, 22);
+  },
+  (i) => {
+    // Philosophengarten: Säulengang um einen Rasen
+    lawn(i);
+    i.box(-24, -24, 0, 48, 7, 3, STONE);
+    for (let k = 0; k < 6; k++) i.tube(-21 + k * 8.4, -20.5, 3, 1.7, 17, '#efe8d8');
+    i.box(-25, -25, 20, 50, 9, 3, '#e6dfcf');
+    i.gable(-25, -25, 23, 50, 9, 7, '#c2674a', '#efe8d8');
+    i.tree(-14, 6, 1);
+    i.tree(16, 0, 0.8);
+    i.tube(2, 12, 0, 6, 3, '#d6ccb8');
+    i.disc([2, 12, 3], 4.6, 2.4, WATER);
+  },
+  (i) => {
+    // Orangenhof: Mauern mit Bögen, Bäume in Reihen, Wasserrinne
+    lawn(i, 24);
+    i.box(-24, -24, 0, 48, 4, 16, '#ead9b8');
+    for (const x of [-20, -8, 4, 14]) i.onLeft(x, -20, 0, 7, 11, '#c9a06a');
+    i.box(-24, -20, 0, 4, 44, 16, '#ead9b8');
+    i.poly([[-2, -18, 0.3], [2, -18, 0.3], [2, 24, 0.3], [-2, 24, 0.3]], WATER);
+    for (const [x, y] of [[-12, -8], [12, -8], [-12, 8], [12, 8]] as const) {
+      i.tree(x, y, 0.8);
+      i.disc([x - 2, y + 2, 13], 1.1, 1.1, '#f08a2c');
+      i.disc([x + 2.5, y, 15], 1.1, 1.1, '#f08a2c');
+    }
+    i.dome(-18, -18, 16, 6, '#5aa9b8');
+  },
+  (i) => {
+    // Heckenlabyrinth mit Pavillon
+    lawn(i);
+    i.box(-24, -24, 0, 48, 4, 8, HEDGE);
+    i.box(-24, -20, 0, 4, 44, 8, HEDGE);
+    i.box(-14, -13, 0, 30, 3.4, 8, HEDGE);
+    i.box(-14, -9.6, 0, 3.4, 26, 8, HEDGE);
+    for (const [x, y] of [[-5, -4], [5, -4], [-5, 6], [5, 6]] as const) i.line([[x, y, 0], [x, y, 14]], '#f4ead2', 2);
+    i.hip(-7, -6, 14, 14, 14, 11, '#3f5474');
+    i.box(20, -20, 0, 4, 34, 8, HEDGE);
+    i.box(-10.6, 13, 0, 24, 3.4, 8, HEDGE);
+    i.box(-20, 20, 0, 34, 4, 8, HEDGE);
+  },
+  (i) => {
+    // Palmenhaus: Glas und Eisen mit großer Mittelkuppel
+    i.box(-26, -11, 0, 52, 22, 4, BRICK);
+    i.box(-25, -10, 4, 50, 20, 13, GLASS);
+    windows(i, -25, -10, 50, 20, 17, 1, 9, 4, '#e9f7ff');
+    i.gable(-25, -10, 17, 50, 20, 8, '#8fbcd4', GLASS);
+    i.box(-10, -13, 4, 20, 26, 20, '#b8dbe9');
+    windows(i, -10, -13, 20, 26, 24, 2, 4, 4, '#e9f7ff');
+    i.dome(0, 0, 24, 13, '#9cc9dd');
+    i.flag(0, 0, 38, 8, '#4f8f4a');
+    i.onLeft(-4, 13, 4, 8, 11, '#4a342c');
+  },
+  (i) => {
+    // Klimakuppel: zwei Glaskuppeln mit Bäumen, Technik daneben
+    lawn(i);
+    i.tube(-6, -4, 0, 20, 4, '#dfe8ee');
+    i.tree(-12, -4, 0.8);
+    i.tree(-1, 1, 0.9);
+    i.dome(-6, -4, 4, 19, '#a9d8c4');
+    i.line([[-25, -4, 4], [-16, -4, 20], [-6, -4, 23], [4, -4, 20], [13, -4, 4]], '#e9f7ff', 1, 0.8);
+    i.line([[-6, -23, 4], [-6, -14, 20], [-6, -4, 23], [-6, 6, 20], [-6, 15, 4]], '#e9f7ff', 1, 0.8);
+    i.tube(17, 14, 0, 9, 3, '#dfe8ee');
+    i.dome(17, 14, 3, 8.6, '#8fbcd4');
+    i.box(12, -22, 0, 12, 8, 7, '#c3d0d8');
+    i.poly([[12, -22, 7], [24, -22, 7], [24, -14, 11], [12, -14, 11]], '#33566b');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

@@ -261,6 +261,20 @@ export const CREATURES: readonly Creature[] = [
   c('it', 'it/rotation-square', 'Scheibenschummler', 'πr', 'V = π · ∫√x dx', 'Eine Scheibe ist ein Kreis: Radius ins Quadrat.'),
   c('it', 'it/arc-square', 'Wurzelschluderer', '√1+', 'L = ∫√(1 + f′) dx', 'Pythagoras braucht Quadrate.'),
   c('it', 'it/endless', 'Endloswurm', '∞', '1/x² ab 1 hat eine unendliche Fläche', 'Lang ist nicht groß, wenn es schnell genug schmal wird.'),
+  c('dg', 'dg/order-power', 'Strichverzähler', '(y′)²', '(y′)² + y = 0 hat Ordnung 2', 'Striche zählen, nicht Hochzahlen.'),
+  c('dg', 'dg/x-nonlinear', 'Iksschreck', 'x²', 'y′ + x²y = 0 ist nicht linear', 'x darf alles. Nur y muss brav bleiben.'),
+  c('dg', 'dg/check-half', 'Halbprüfer', 'y′?', 'y = e³ˣ, also y′ = e³ˣ', 'Erst ableiten, dann beides einsetzen.'),
+  c('dg', 'dg/not-separated', 'Wäschemischer', 'x·y', 'y′ = xy, also y = x²/2 · y + C', 'Erst sortieren: y zu dy, x zu dx.'),
+  c('dg', 'dg/constant-late', 'Zuspätkommer', '+C', 'y = e^(x²/2) + C', 'C entsteht in der Hochzahl und wird zum Faktor.'),
+  c('dg', 'dg/constant-missing', 'Einkurvenkauz', 'C?', '∫ 1/y dy = ∫ x dx, also ln|y| = x²/2', 'Beim Integrieren gleich das + C hinschreiben.'),
+  c('dg', 'dg/sign-lost', 'Seitenwechsler', '−a', 'y′ + 2y = 0, also y = C · e²ˣ', 'Plus in der Gleichung, Minus in der Hochzahl.'),
+  c('dg', 'dg/start-is-c', 'Startkleber', 'y₀', '80 = C · e⁰ + 20, also C = 80', 'Erst einsetzen, dann C ausrechnen.'),
+  c('dg', 'dg/variation-stop', 'Strichvergesser', 'C′', 'C′(x) = 6e²ˣ, also C(x) = 6e²ˣ', 'Den Strich wirst du durch Integrieren los.'),
+  c('dg', 'dg/c-not-divided', 'Resteliegenlasser', ':eˣ', 'y · eˣ = e²ˣ + C, also y = eˣ + C', 'Auch das C wird geteilt.'),
+  c('dg', 'dg/stationary', 'Endwertraffer', 's/a', 'y′ + 2y = 6, also y_p = 6', 'Noch durch die Zahl vor y teilen.'),
+  c('dg', 'dg/resonance', 'Doppelgänger', '·x', 'y′ + 2y = e⁻²ˣ mit y_p = A · e⁻²ˣ', 'Steckt der Ansatz schon in der Lösung, nimm ihn mal x.'),
+  c('dg', 'dg/room-forgotten', 'Frostbeule', '0°', 'Kaffee wird auf Dauer 0 °C kalt', 'Nur der Unterschied zum Zimmer klingt ab.'),
+  c('dg', 'dg/straight-line', 'Geradeausläufer', '/', '80, 50, dann 20 °C', 'Heiß geht schnell, lauwarm geht langsam.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

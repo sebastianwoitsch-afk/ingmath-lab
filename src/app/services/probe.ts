@@ -5,6 +5,7 @@
  *  - Gleichung, noch nicht gelöst: Lösungen der aktuellen Zeile in der Ausgangsgleichung prüfen
  * Gerechnet wird exakt (Rationals); geht das nicht, mit Gleitkomma und „≈“.
  */
+import { ODE_POINTS, odeLine, odePart, pointsOn, slopeAt, slopeOnCurve } from '@core/math/ode';
 import { isOp, isRelation, isStatement, numR, substitute, variables } from '@core/math/ast';
 import { evalExact, evalFloat } from '@core/math/evaluate';
 import { toLatex } from '@core/math/latex';
@@ -42,7 +43,7 @@ export interface TestRow {
 
 export type ProbeResult =
   | { readonly kind: 'solutions'; readonly variable: string; readonly rows: readonly CandidateRow[]; readonly remaining?: ExprNode }
-  | { readonly kind: 'terms'; readonly rows: readonly TestRow[]; readonly inverse?: boolean; /** Stammfunktion: verglichen werden die Ableitungen */ readonly derived?: boolean }
+  | { readonly kind: 'terms'; readonly rows: readonly TestRow[]; readonly inverse?: boolean; /** Stammfunktion: verglichen werden die Ableitungen */ readonly derived?: boolean; /** Differenzialgleichung: verlangte Steigung gegen Steigung der Zeile */ readonly field?: boolean }
   | { readonly kind: 'unavailable'; readonly reason: string };
 
 const TOL = 1e-9;
@@ -121,6 +122,7 @@ const TEST_VALUES: readonly Rational[] = [Q.rat(2), Q.rat(3), Q.rat(-1), Q.rat(1
 
 export function probe(origin0: ExprNode, current0: ExprNode, domain: DomainSpec): ProbeResult {
   // Funktionen der Aufgabe einsetzen: f(x) = 0 wird zur Gleichung im Term von f
+  if (domain.ode) return odeProbe(origin0, current0);
   const origin = comparable(origin0, domain);
   const current = comparable(current0, domain);
   // Umkehrfunktion: f(f⁻¹(t)) = t an zwei Testwerten
@@ -185,6 +187,24 @@ export function probeQuota(rows: readonly { moduleId: string; probeEligible?: bo
 }
 
 /** Probe für eine Umkehrfunktion g: f(g(t)) muss t ergeben (an zwei Testwerten aus dem Definitionsbereich von g). */
+/** Setzt die Zeile in die Differenzialgleichung ein: An zwei Stellen müssen verlangte und tatsächliche Steigung gleich sein. */
+function odeProbe(origin: ExprNode, current: ExprNode): ProbeResult {
+  const part = odePart(current);
+  const [a, b] = [odeLine(origin), odeLine(current)];
+  if (part === 'y_h') return { kind: 'unavailable', reason: 'y_h löst die Gleichung ohne Störglied. Die Probe geht wieder, sobald y dasteht.' };
+  if (b.kind !== 'field' && b.kind !== 'curve') return { kind: 'unavailable', reason: 'Die Probe braucht eine Zeile mit y.' };
+  const at = b.kind === 'curve' ? pointsOn(b).map(([x, y]) => [x, y] as const) : ODE_POINTS;
+  const n = (v: number): ProbeValue => ({ latex: String(Number(v.toFixed(3))).replace('.', '{,}'), number: v, exact: false });
+  const rows: TestRow[] = [];
+  for (const [x, y] of at) {
+    if (rows.length === 2) break;
+    const [s, t] = [slopeAt(a, x, y), b.kind === 'curve' ? slopeOnCurve(b, x, y) : slopeAt(b, x, y)];
+    if (s === undefined || t === undefined) continue;
+    rows.push({ at: `(${n(x).latex}\\mid ${n(y).latex})`, origin: n(s), current: n(t), equal: Math.abs(s - t) <= 1e-6 * Math.max(1, Math.abs(s)) });
+  }
+  return rows.length ? { kind: 'terms', rows, field: true } : { kind: 'unavailable', reason: 'Kein passender Testpunkt gefunden.' };
+}
+
 function inverseProbe(f: FunctionDef, g: ExprNode): ProbeResult {
   const v = [...variables(g)][0] ?? 'x';
   const rows: TestRow[] = [];

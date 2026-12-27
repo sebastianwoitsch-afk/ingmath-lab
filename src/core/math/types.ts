@@ -123,6 +123,8 @@ export interface DomainSpec {
   readonly upTo?: VarName;
   /** Substitution der Aufgabe, z. B. u = x². */
   readonly sub?: { readonly name: VarName; readonly by: ExprNode };
+  /** Differenzialgleichung: Zeilen gelten als gleich, wenn ihre Richtungsfelder übereinstimmen (core/math/ode.ts). */
+  readonly ode?: import('./ode').OdeSpec;
   /** Funktionen der Aufgabe: f(x) = Term. f(3), f(x − 2), f⁻¹(x) werden vor der Prüfung eingesetzt. */
   readonly functions?: Readonly<Record<string, FunctionDef>>;
 }

@@ -17,6 +17,7 @@ import { calculatorRecipe } from '../../app/services/calculator';
 import { CalculatorSheet } from '../calculator/CalculatorSheet';
 import { isSkillLearning } from '../../app/services/tracks';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
+import { odeText } from '@core/math/ode';
 import { isStatement } from '@core/math/ast';
 import { toLatex } from '@core/math/latex';
 import { signal, signalFor } from '../feedback/signal';
@@ -183,7 +184,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
     } else if (evaluation.setLine === 'L') {
       if (evaluation.verdict === 'equivalent') next = { ...st, solved: true };
     } else if (isAcceptedVerdict(evaluation.verdict)) {
-      const parsed = adapter.parse(asLatex(exercise.domain.bindings ? normalizeDecimalComma(latex) : latex));
+      const parsed = adapter.parse(asLatex(exercise.domain.bindings ? normalizeDecimalComma(latex) : odeText(latex, exercise.domain.ode)));
       if (parsed.ok) next = { ...next, lastValid: parsed.term };
       if (evaluation.targetForm.satisfied) next = exercise.askSolutionSet ? { ...next, phase: 'set' } : { ...next, solved: true };
     }
@@ -451,7 +452,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
                 const offer = shortcutOffer(generator, exercise.start.ast, exercise.targetForms, userLines, lookupTargetForm);
                 return offer && <ShortcutCard offer={offer} start={exercise.start} />;
               })()}
-            {!hideHints && exercise.start.kind !== 'expression' && <VisualPanel statement={exercise.start.ast} variable={exercise.domain.variables.find((v) => v.role === 'unknown')?.name} />}
+            {!hideHints && exercise.start.kind !== 'expression' && !exercise.domain.ode && <VisualPanel statement={exercise.start.ast} variable={exercise.domain.variables.find((v) => v.role === 'unknown')?.name} />}
             {!hideHints &&
               settings.calculator !== 'off' &&
               (() => {

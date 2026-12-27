@@ -55,6 +55,8 @@ export interface PlotSpec {
   /** Fläche zwischen Kurve Nr. `curve` und der x-Achse. */
   readonly areas?: readonly { readonly curve: number; readonly from: number; readonly to: number; /** statt zur x-Achse bis zu dieser Kurve */ readonly against?: number }[];
   readonly lines?: readonly PlotLine[];
+  /** Richtungsfeld: kleine Striche mit der Steigung f(x, y). */
+  readonly field?: Latex;
   /** Säulen der Breite 1 (oder w) um x (Verteilungen, Treppen). */
   readonly bars?: readonly { readonly x: number; readonly h: number; readonly w?: number; readonly on?: boolean; readonly tone?: 'main' | 'ghost'; readonly label?: string }[];
   /** Säulen sind eine vollständige Verteilung (Summe 1, wird geprüft). */
@@ -64,6 +66,14 @@ export interface PlotSpec {
   readonly yStep?: number;
   /** y-Achse ohne Zahlen (Dichten). */
   readonly bareY?: boolean;
+}
+
+/** Striche des Richtungsfelds: Mittelpunkt und Steigung auf einem gleichmäßigen Raster. */
+export function fieldMarks(spec: PlotSpec, cols = 14, rows = 10): { readonly x: number; readonly y: number; readonly m: number }[] {
+  if (!spec.field) return [];
+  const f = parseLatex(spec.field);
+  const [w, h] = [(spec.x[1] - spec.x[0]) / cols, (spec.y[1] - spec.y[0]) / rows];
+  return Array.from({ length: cols * rows }, (_, i) => ({ x: spec.x[0] + ((i % cols) + 0.5) * w, y: spec.y[0] + (Math.floor(i / cols) + 0.5) * h })).flatMap(({ x, y }) => { const m = evalFloat(f, { x, y }); return m === undefined || !Number.isFinite(m) ? [] : [{ x, y, m }]; });
 }
 
 export type Segment = readonly (readonly [number, number])[];

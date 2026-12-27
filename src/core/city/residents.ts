@@ -1,4 +1,4 @@
-/** Bewohner: 27 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+/** Bewohner: 33 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
 import { addStock, decorById } from './design';
 import { cityHour, isResting } from './income';
 import { RESIDENT_SHARE } from './prices';
@@ -118,6 +118,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('it-cora', 2, 'Cora Konstante', 'Schleusenwärterin', 'Bevor du fragst, wie viel dazugekommen ist: Wie viel war denn vorher schon drin?',
     w('Einen Teich als Reservebecken.', 4, 'pond', 'Im Teich war schon Wasser, bevor jemand welches hineingelassen hat. Cora hat ihm deshalb ein Schild gegeben. Darauf steht nur „+ C“.'),
     w('Ein paar Bäume am Kanal, gegen den Wind.', 6, 'tree', 'Ein Schiffer wollte ohne Anfangsstand durch die Schleuse. Cora ließ ihn warten, bis er den Pegel abgelesen hatte. Er kam mit trockenen Füßen an.')),
+  r('dg-flora', 0, 'Flora Feld', 'Gärtnerin', 'Ich sage keinem Efeu, wo er hinwachsen soll. Ich zeige ihm an jeder Stelle nur die Richtung.',
+    w('Ein Blumenbeet, das mir verrät, woher der Wind kommt.', 2, 'flowers', 'Die Blumen neigen sich alle ein bisschen. Wer an irgendeiner Stelle ein Blatt fallen lässt, kann seinen ganzen Weg vorhersagen.'),
+    w('Einen Wegweiser an jeder Kreuzung. Einer reicht aber für den Anfang.', 4, 'signpost', 'Flora fragt Besucher nie, wohin sie wollen. Sie fragt, wo sie losgegangen sind. Der Rest ergibt sich.')),
+  r('dg-theodor', 1, 'Theodor Tau', 'Teemeister im Pavillon', 'Nach einem Tau ist er trinkbar, nach fünf Tau ist er eine Beleidigung.',
+    w('Eine Bank am Pavillon. Guter Tee braucht Geduld.', 3, 'bench', 'Theodor schenkt immer sechs Tassen gleichzeitig ein und trinkt sie nacheinander. So kennt er jeden Punkt der Abkühlkurve persönlich.'),
+    w('Eine Laterne, damit ich abends das Thermometer ablesen kann.', 5, 'lantern', 'Ein Gast fragte, wann der Tee ganz abgekühlt sei. „Nie“, sagte Theodor. „Aber irgendwann merkt es keiner mehr.“')),
+  r('dg-wilma', 2, 'Wilma Wechselwarm', 'Heizerin im Gewächshaus', 'Von allein wird es hier immer nur kälter. Was dagegen hilft, heißt bei uns Störglied und wiegt zwanzig Kilo der Sack.',
+    w('Eine Hecke gegen den kalten Wind.', 4, 'hedge', 'Seit die Hecke steht, braucht Wilma halb so viele Kohlen für dieselbe Wärme. Die Orchideen haben nichts bemerkt, und genau so soll es sein.'),
+    w('Einen kleinen Teich im Gewächshaus. Wasser hält die Wärme.', 6, 'pond', 'Fällt die Heizung aus, sinkt die Temperatur jetzt viel gemütlicher. Wilma nennt den Teich ihre Zeitkonstante. Die Frösche nennen ihn Zuhause.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

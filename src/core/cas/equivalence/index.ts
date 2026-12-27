@@ -3,7 +3,9 @@ import type { DomainSpec, ExprNode } from '../../math/types';
 import { checkExpressionEquivalence } from './expression';
 import type { EquivalenceOptions, EquivalenceOutcome } from './outcome';
 import { checkStatementEquivalence } from './statement';
+import { evalFloat } from '../../math/evaluate';
 import { comparable } from '../../math/functions';
+import { compareOde, type OdeSpec } from '../../math/ode';
 import { branches, expandStatement, hasPlusMinus } from '../../math/plusminus';
 
 export type { EquivalenceOptions, EquivalenceOutcome, EquivalenceRelation } from './outcome';
@@ -16,7 +18,31 @@ export function bindValues(e0: ExprNode, domain: DomainSpec): ExprNode {
   return substitute(e, Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.term ?? numR(v.value)])));
 }
 
+const show = (v: number): string => String(Number(v.toFixed(2))).replace('.', ',').replace('-', '−');
+/** Zeilen einer Differenzialgleichung: verglichen werden die Steigungen, die sie verlangen. */
+function checkOde(a: ExprNode, b: ExprNode, ode: OdeSpec): EquivalenceOutcome {
+  const r = compareOde(a, b, ode);
+  const out = (relation: EquivalenceOutcome['relation'], note?: string): EquivalenceOutcome => ({ relation, evidence: { method: 'numeric', samples: r.samples, confidence: 0.99 }, lostPoints: [], ...(note ? { note } : {}) });
+  switch (r.relation) {
+    case 'equivalent':
+      return out('equivalent');
+    case 'one-solution':
+      return out('lost-solutions', 'Diese Kurve löst die Gleichung, aber sie ist nur eine von vielen. Es fehlt die Konstante C.');
+    case 'wrong-start':
+      return out('not-equivalent', `Diese Kurve löst die Gleichung, geht aber nicht durch den Anfangspunkt (${show(evalFloat(ode.at!.x, {})!)} | ${show(evalFloat(ode.at!.y, {})!)}).`);
+    case 'no-general':
+      return out('not-equivalent', ode.at ? 'Schreib zuerst die allgemeine Lösung mit C hin. Erst dann steht fest, welche Zahl C ist.' : 'Hier ist kein Anfangswert gegeben, also bleibt C eine beliebige Zahl.');
+    case 'unreadable':
+      return out('undecided', 'Diese Zeile kann die App nicht prüfen. Schreib sie als Gleichung mit y′, mit Integralen oder mit y und C.');
+    case 'different': {
+      const w = r.witness;
+      return out('not-equivalent', w ? `Probe im Punkt (${show(w[0])} | ${show(w[1])}): Die Zeile davor verlangt dort die Steigung ${show(w[2])}, deine Zeile ergibt ${show(w[3])}.` : undefined);
+    }
+  }
+}
+
 export function checkEquivalence(rawA: ExprNode, rawB: ExprNode, opts: EquivalenceOptions): EquivalenceOutcome {
+  if (opts.domain.ode) return checkOde(rawA, rawB, opts.domain.ode);
   let a = bindValues(rawA, opts.domain);
   let b = bindValues(rawB, opts.domain);
   const relA = isStatement(a);

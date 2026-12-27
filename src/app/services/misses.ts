@@ -7,6 +7,7 @@ import { closestLevel } from '@core/learning/level';
 import type { MissNote } from '@core/learning/miss';
 import type { BlitzExercise, Exercise, PlannedItem, PlanReason, ScratchpadExercise, TargetChallengeExercise } from '@core/learning/types';
 import { toLatex, withDecimalDisplay } from '@core/math/latex';
+import { odeText } from '@core/math/ode';
 import { asLatex, type Latex, type MathTerm } from '@core/math/types';
 import type { Settings } from '@core/persistence/schema';
 import { adapter, registry } from '../registry';
@@ -28,7 +29,7 @@ const withBug = (bug: BugPatternId | undefined): { bug?: BugPatternId } => (bug 
 
 function fromLines(e: ScratchpadExercise | TargetChallengeExercise, o: ExerciseOutcome, style: Settings['intervalStyle']): Body {
   const read = (latex: string): MathTerm | undefined => {
-    const r = adapter.parse(asLatex(e.domain.bindings ? normalizeDecimalComma(latex) : latex));
+    const r = adapter.parse(asLatex(e.domain.bindings ? normalizeDecimalComma(latex) : odeText(latex, e.domain.ode)));
     return r.ok ? r.term : undefined;
   };
   // Kommt D oder L in der Aufgabe selbst vor (Federkonstante D), ist „D = …“ eine gewöhnliche Zeile

@@ -1,6 +1,6 @@
 /** Funktionsgraph als SVG: Gitter, Achsen, Kurven, markierte Punkte, Asymptoten (gestrichelt). */
 import { useId, useMemo } from 'react';
-import { sampleSpec, tickStep, type PlotSpec } from '@core/cas/plot';
+import { fieldMarks, sampleSpec, tickStep, type PlotSpec } from '@core/cas/plot';
 import { Bars, PlotLines, labelAt } from './PlotMarks';
 
 const TONE: Record<string, string> = {
@@ -92,6 +92,12 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
             return <polygon key={`ar${i}-${k}`} points={pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')} fill="var(--c-accent)" opacity={0.28} />;
           }),
         )}
+        {fieldMarks(spec).map(({ x, y, m }) => {
+          // gleiche Strichlänge auf dem Bildschirm, egal wie die Achsen gestreckt sind
+          const [dx, dy] = [W / (x1 - x0), (-m * H) / (y1 - y0)];
+          const k = 7.5 / Math.hypot(dx, dy);
+          return <line key={`${x}|${y}`} x1={sx(x) - dx * k} x2={sx(x) + dx * k} y1={sy(y) - dy * k} y2={sy(y) + dy * k} stroke="var(--c-muted)" strokeWidth={1.3} strokeLinecap="round" opacity={0.75} />;
+        })}
         <Bars spec={spec} sx={sx} sy={sy} />
         {sampled.map(({ curve, segments }, ci) =>
           segments.map((seg, si) => (

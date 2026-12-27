@@ -12,6 +12,7 @@ import type { StepEvaluation } from '@core/cas/types';
 import type { GapFillExercise } from '@core/learning/types';
 import { key } from '@core/math/ast';
 import { normalize } from '@core/math/normalize';
+import { odeText } from '@core/math/ode';
 import { asLatex, type MathTerm } from '@core/math/types';
 import { adapter, engine, registry } from '../../../app/registry';
 import { useApp } from '../../../app/context';
@@ -74,7 +75,7 @@ export function GapFill({ exercise, onDone }: ExerciseProps<GapFillExercise>) {
     }
     if (!isAcceptedVerdict(ev.verdict)) return;
     const valued = !!exercise.domain.bindings;
-    const parsed = adapter.parse(asLatex(valued ? normalizeDecimalComma(latex) : latex));
+    const parsed = adapter.parse(asLatex(valued ? normalizeDecimalComma(latex) : odeText(latex, exercise.domain.ode)));
     if (!parsed.ok) return;
     // Sachaufgaben: alle Zeilen haben denselben Wert – die Lücke verlangt aber genau diesen Schritt
     if (valued && active !== last && shapeKey(valueHead(parsed.term.ast)) !== shapeKey(exercise.lines[active]!.ast)) {

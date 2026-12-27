@@ -1,4 +1,5 @@
 /** Bug-Hunt: genau eine Zeile ist falsch – finden, verstehen, korrigieren. */
+import { startPoint } from '../../../app/services/blitz-text';
 import { FunctionPlot } from '../../math/FunctionPlot';
 import { useMemo, useRef, useState } from 'react';
 import { signal } from '../../feedback/signal';
@@ -85,6 +86,7 @@ export function BugHunt({ exercise, onDone }: ExerciseProps<BugHuntExercise>) {
             )}
           </p>
         )}
+        {startPoint(exercise.domain) && <p className="mt-3 text-sm text-muted">Gesucht ist die Lösung mit <MathStatic latex={startPoint(exercise.domain)!} />.</p>}
         <p className="mt-3 text-[15px]">
           {phase === 'find' ? 'In genau einer Zeile steckt ein typischer Fehler. Tippe die erste falsche Zeile an.' : phase === 'fix' ? 'Gefunden! Schreibe die Zeile richtig.' : 'Auflösung'}
         </p>

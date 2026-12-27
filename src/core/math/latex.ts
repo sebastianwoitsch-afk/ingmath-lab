@@ -53,7 +53,7 @@ function negativeLead(n: ExprNode): ExprNode | undefined {
 function implicitOk(l: ExprNode, r: ExprNode): boolean {
   const leftOk = isNum(l) ? l.value.den === 1 && Math.abs(l.value.num) !== 1 : isSym(l) || l.kind === 'const' || (isOp(l, 'Power') && !isNum(l.args[0]!));
   const rightStartsWithLetter =
-    isSym(r) || r.kind === 'const' || isOp(r, 'Sqrt') || isOp(r, 'Root') || (isOp(r, 'Power') && (isSym(r.args[0]!) || r.args[0]!.kind === 'const'));
+    isSym(r) || r.kind === 'const' || (isOp(r, 'Derive') && isSym(r.args[0]!)) || isOp(r, 'Sqrt') || isOp(r, 'Root') || (isOp(r, 'Power') && (isSym(r.args[0]!) || r.args[0]!.kind === 'const'));
   if (isSym(l) && isSym(r) && (l.name.length > 1 || r.name.length > 1)) return false;
   return leftOk && rightStartsWithLetter;
 }
@@ -167,7 +167,8 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
         u = u.args[0]!;
         primes += "'";
       }
-      return { s: `${paren(print(u).s)}${primes}`, prec: P.pow };
+      // y' ist die gesuchte Funktion, da stören Klammern
+      return { s: u.kind === 'sym' && /^y(_|$)/.test(u.name) ? (u.name === 'y' ? `y${primes}` : `y${primes}_{${u.name.slice(2)}}`) : `${paren(print(u).s)}${primes}`, prec: P.pow };
     }
     case 'Integral':
     case 'DefInt': {

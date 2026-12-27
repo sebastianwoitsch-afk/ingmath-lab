@@ -773,6 +773,24 @@ export const plainPrimes = (src: string): string =>
     .replace(/\^\{([^{}']*)('+)\s*\}/g, (_, e: string, p: string) => (e.trim() ? `^{${e}}${p}` : p))
     .replace(/\^'/g, "'");
 
+const D = String.raw`(?:\\mathrm\{d\}|\\operatorname\{d\}|\\differentialD|d)\s*`;
+const DY_DX = new RegExp(String.raw`\\[dt]?frac\{\s*${D}y\s*\}\{\s*${D}x\s*\}`, 'g');
+/** dy/N und g dy/N (mit einfachem Zähler) */
+const OVER = new RegExp(String.raw`\\[dt]?frac\{([^{}]*?)${D}([xy])\s*\}(\{(?:[^{}]|\{[^{}]*\})*\})`, 'g');
+const SPLIT = new RegExp(String.raw`^(.*)(?<!\\[a-zA-Z]*)${D}([xy])\s*=\s*(.*)(?<!\\[a-zA-Z]*)${D}([xy])\s*$`);
+/**
+ * Differenziale: dy/dx heißt y'. Eine Zeile „1/y dy = x dx“ sagt dasselbe wie die mit Integralzeichen davor.
+ */
+export function plainDifferentials(src: string): string {
+  if (!/d/.test(src) || !/[xy]/.test(src)) return src;
+  const s = src.replace(DY_DX, "y'");
+  if (!/=/.test(s) && !/\\int/.test(s)) return s;
+  const flat = s.replace(OVER, (_, up: string, v: string, low: string) => `\\frac{${up.trim() || 1}}${low}\\,d${v}`);
+  if (/\\int/.test(flat)) return flat;
+  const m = SPLIT.exec(flat);
+  return m && m[2] !== m[4] ? `\\int ${m[1]!.trim() || 1}\\,d${m[2]}=\\int ${m[3]!.trim() || 1}\\,d${m[4]}` : flat;
+}
+
 export function parseLatex(src: string): ExprNode {
-  return new Parser(tokenize(plainPrimes(src))).parse();
+  return new Parser(tokenize(plainDifferentials(plainPrimes(src)))).parse();
 }
