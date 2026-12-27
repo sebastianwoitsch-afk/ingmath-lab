@@ -685,3 +685,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Modul `modules/sequences` (Kürzel `sq`):** zehn Skills, 24 Aufgabentypen, 15 Wissenskarten FR1–FR15, vier Themenkarten, 12 Fehlermuster mit je einer Jagdaufgabe, Lab `sq.ball`. Es gibt keine Umformungsregeln: Gerechnet wird mit Werten (`askCore`) und Auswahl (`choiceCore`), die Fehlermuster hängen an typischen Fehlwerten (`wrong`, `bug`), `mutate` liefert nichts.
 - Kein alter Skill hängt von `sq` ab. Steht in der Kursreihenfolge hinter den Funktionen.
 - **Terrassenviertel:** `DISTRICTS`, `TERRACES` in `landmarks.ts`, drei Bewohner, Schemata in `core/city/scheme-series.ts` (`climb` ist geschenkt). Auf der Karte liegen Viertel mit y ≥ 400 vor der Mauer; Altstadt und Terrassenviertel teilen sich diese Reihe.
+
+### Nachtrag 2.0.0-p38: Ableiten (Lieferung 6)
+
+- **Ableitungsstrich:** `UnaryOp` kennt `Derive(u)` = (u)'. `core/math/derive.ts` rechnet ihn aus. Zum Prüfen ersetzt `expandFunctions` jeden Strich durch die fertige Ableitung, danach vergleicht die App zwei gewöhnliche Terme. So zählt auch eine halb abgeleitete Zeile. `f'(x)=` und `y'=` vor einer Zeile werden überlesen, wenn die Aufgabe einen Strich enthält.
+- **Modul `modules/derivatives` (Kürzel `df`):** zehn Skills, 25 Aufgabentypen, 14 Wissenskarten AB1–AB14, vier Themenkarten, 16 Fehlermuster mit je einer Jagdaufgabe, Lab `df.secant`. Lieferung 7 baut in demselben Bereich weiter.
+- **Rechenweg:** `rules/index.ts` hat drei Reihenfolgen: `DF_STRATEGY` (Grundregeln einzeln), `DF_ADVANCED` (Polynome in einem Zug), `DF_HIGHER` (räumt vor der zweiten Ableitung auf). Die Aufräumregeln greifen nur bei höchstens einer Variablen.
+- **Fehlermuster:** Regel-Fehler sind falsche Ableitungsregeln (`DeriveHook`). Der ganze Strich wird mit genau einer falschen Regel ausgerechnet, so fällt der Fehler auch auf, wenn jemand mehrere Schritte zusammenfasst.
+- **Bergviertel:** `PEAKS` in `landmarks.ts`, Schemata in `core/city/scheme-derive.ts` (`slope-table` ist geschenkt). Die Karte ist dafür nach unten gewachsen. Die Viertelansicht hat oben mehr Platz, damit hohe Leitgebäude nicht abgeschnitten werden.

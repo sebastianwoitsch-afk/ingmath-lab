@@ -1,4 +1,4 @@
-/** Leitgebäude der acht Viertel (je Zeitalter eines) und die sechs Rathäuser. */
+/** Leitgebäude der neun Viertel (je Zeitalter eines) und die sechs Rathäuser. */
 import { Iso, shade, type Shape } from './iso';
 
 type Draw = (i: Iso) => void;
@@ -572,6 +572,91 @@ const TERRACES: readonly Draw[] = [
   },
 ];
 
+/** Berg aus zwei Gipfeln mit heller Sonnenseite; `snow` = weiße Kappe. */
+const mountain = (i: Iso, h: number, c: string, snow = true): void => {
+  const top: readonly [number, number, number] = [-6, -8, h];
+  const side: readonly [number, number, number] = [12, -14, h * 0.62];
+  i.poly([[24, -22, 0], [24, 8, 0], side], shade(c, -0.28));
+  i.poly([[-4, 14, 0], [24, 8, 0], side], shade(c, -0.05));
+  i.poly([[18, 14, 0], [10, -22, 0], top], shade(c, -0.24));
+  i.poly([[-24, 18, 0], [18, 14, 0], top], c);
+  i.poly([[-24, 18, 0], [-24, -16, 0], top], shade(c, 0.14));
+  if (!snow) return;
+  const low = (p: readonly [number, number, number], k: number): readonly [number, number, number] => [top[0] + (p[0] - top[0]) * k, top[1] + (p[1] - top[1]) * k, top[2] * (1 - k)];
+  i.poly([low([-24, 18, 0], 0.3), low([-8, 17, 0], 0.22), low([4, 15, 0], 0.32), low([18, 14, 0], 0.24), top], '#f4f8fb');
+};
+
+/** Bergviertel: steil, steiler, und immer führt etwas hinauf. */
+const PEAKS: readonly Draw[] = [
+  (i) => {
+    mountain(i, 46, '#b89468', false);
+    i.box(4, 8, 0, 13, 11, 10, '#d4a566');
+    i.onLeft(8, 19, 0, 5, 7, '#7d5430');
+    i.box(-11, -13, 41, 9, 9, 6, '#c98f52');
+    i.line([[-6, -8, 47], [-6, -8, 55]], '#7d5430', 1.6);
+    i.disc([-6, -8, 56], 3, 3.6, '#ff9d2e');
+    i.disc([-6, -8, 57], 1.6, 2.2, '#ffe08a');
+  },
+  (i) => {
+    mountain(i, 40, '#a9a08e', false);
+    i.box(-17, -16, 34, 22, 15, 2, '#efe5cf');
+    i.box(-13, -13, 36, 14, 9, 8, '#e9dfca');
+    columns(i, -15, -3, 18, 36, 9, 5);
+    i.gable(-17, -16, 45, 22, 15, 6, '#c9683f', '#efe5cf');
+    for (let k = 0; k < 6; k++) i.box(2 + k * 0.6, 2 + k * 3, 22 - k * 4.4, 9, 3, 2, '#efe5cf');
+  },
+  (i) => {
+    mountain(i, 42, '#c2a878', false);
+    i.tube(-6, -8, 36, 9, 11, '#ebd3a2');
+    i.dome(-6, -8, 47, 9.6, '#2f9c95');
+    i.line([[-6, -8, 53], [6, -14, 64]], '#7d5430', 2.2);
+    i.box(4, 8, 0, 14, 10, 9, '#ebd3a2');
+    i.dome(11, 13, 9, 6, '#d08a34');
+    i.onLeft(8, 18, 0, 5, 7, '#2f7f8a');
+  },
+  (i) => {
+    mountain(i, 44, '#8d9a86');
+    i.box(6, 6, 0, 15, 12, 10, '#f0e2c2');
+    i.gable(6, 6, 10, 15, 12, 8, '#4f6485', '#f0e2c2');
+    i.onLeft(11, 18, 0, 5, 7, '#6b4630');
+    i.tube(-16, 8, 8, 5, 30, '#ecdcb9', 4);
+    i.box(-21.5, 2.5, 38, 11, 11, 2, '#d8c49b');
+    i.tube(-16, 8, 40, 4, 6, '#f3e6c8');
+    i.dome(-16, 8, 46, 4.6, '#3f5474');
+    i.flag(-16, 8, 52, 9, '#e0556b');
+  },
+  (i) => {
+    mountain(i, 48, '#7f8a80');
+    i.line([[2, 24, 0], [-6, -6, 40]], '#4a4f55', 1.4);
+    i.line([[7, 24, 0], [-2, -6, 40]], '#4a4f55', 1.4);
+    for (let k = 0; k <= 9; k++) i.line([[1 - k * 0.85, 24 - k * 3.2, k * 4.3], [8 - k * 0.9, 24 - k * 3.2, k * 4.3]], '#6b4a2f', 1.2);
+    i.at(-2, 11, 18, () => {
+      i.box(-5, -4, 0, 11, 8, 8, '#2f6f4a');
+      for (const x of [-4, -0.6, 2.8]) i.onLeft(x, 4, 3, 2.6, 3.4, '#ffe9b0');
+      i.tube(3, -1, 8, 1.6, 6, '#33302a');
+      smoke(i, 3, -1, 13);
+    });
+    i.box(11, 8, 0, 13, 13, 11, BRICK);
+    i.gable(11, 8, 11, 13, 13, 7, '#5d5a5c', BRICK);
+    i.onLeft(15, 21, 0, 5, 7, '#4a342c');
+  },
+  (i) => {
+    mountain(i, 50, '#8b98a3');
+    i.box(4, 6, 0, 18, 14, 9, GLASS);
+    windows(i, 4, 6, 18, 14, 9, 1, 5, 4, '#e9f7ff');
+    i.box(3, 5, 9, 20, 16, 2, '#f2f6f8');
+    i.box(-12, -14, 44, 12, 9, 7, '#dfe8ee');
+    i.box(-13, -15, 51, 14, 11, 1.6, '#f2566b');
+    i.line([[13, 13, 24], [-6, -8, 54]], '#3a3f46', 1.1);
+    i.line([[13, 13, 11], [13, 13, 24]], '#9aa6b0', 1.8);
+    for (const [t, c] of [[0.25, '#f2566b'], [0.62, '#38bdf8']] as const) i.at(13 - 19 * t, 13 - 21 * t, 24 + 30 * t - 9, () => {
+      i.line([[0, 0, 5], [0, 0, 9]], '#3a3f46', 1);
+      i.box(-3, -2.5, 0, 6, 5, 5, c);
+      i.onLeft(-2, 2.5, 2, 4, 2.4, '#e9f7ff');
+    });
+  },
+];
+
 const HALLS: readonly Draw[] = [
   (i) => {
     i.box(-22, -22, 0, 44, 44, 8, SAND);
@@ -645,7 +730,7 @@ const HALLS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES };
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

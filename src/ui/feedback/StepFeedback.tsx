@@ -69,12 +69,12 @@ export function StepFeedback({ evaluation, final, showProgress = true }: { evalu
         {rules.map((r) =>
           r.law ? (
             <button key={r.id} type="button" onClick={() => nav.openLaw(r.law!.id)} aria-label={`Wissenskarte ${r.law.title}`}>
-              <Chip tone="accent">
+              <Chip tone="accent" wrap>
                 {r.law.code} {r.name} ⓘ
               </Chip>
             </button>
           ) : (
-            <Chip key={r.id} tone="accent">
+            <Chip key={r.id} tone="accent" wrap>
               {r.name}
             </Chip>
           ),

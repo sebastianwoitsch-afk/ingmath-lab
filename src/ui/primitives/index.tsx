@@ -22,7 +22,8 @@ export function Button({ tone = 'primary', className = '', ...rest }: ButtonHTML
   );
 }
 
-export function Chip({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'ok' | 'bad' | 'warn' | 'accent' | 'violet' }) {
+/** `wrap`: langer Text darf umbrechen statt aus der Karte zu laufen. */
+export function Chip({ children, tone = 'muted', wrap = false }: { children: ReactNode; wrap?: boolean; tone?: 'muted' | 'ok' | 'bad' | 'warn' | 'accent' | 'violet' }) {
   const map = {
     muted: 'border-line text-muted',
     ok: 'border-ok/40 text-ok',
@@ -31,7 +32,7 @@ export function Chip({ children, tone = 'muted' }: { children: ReactNode; tone?:
     accent: 'border-accent/40 text-accent',
     violet: 'border-violet/40 text-violet',
   } as const;
-  return <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${map[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 ${wrap ? 'rounded-2xl text-left' : 'shrink-0 whitespace-nowrap rounded-full'} border px-2.5 py-0.5 text-xs font-medium ${map[tone]}`}>{children}</span>;
 }
 
 export function Bar({ value, tone = 'accent' }: { value: number; tone?: 'accent' | 'ok' | 'warn' | 'bad' }) {

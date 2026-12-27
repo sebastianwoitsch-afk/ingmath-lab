@@ -3,7 +3,9 @@
  */
 import { equals, isStatement, variables } from '../math/ast';
 import { complexity } from '../math/complexity';
+import { hasDerive } from '../math/derive';
 import { normalize } from '../math/normalize';
+import { plainPrimes } from './adapter/latex-parser';
 import { asLatex, type DomainSpec, type ExprNode } from '../math/types';
 import { lineKindOf } from './adapter/mathjson';
 import { detectBugs } from './bugs/detect';
@@ -48,6 +50,8 @@ function appliedRules(prev: ExprNode, cur: ExprNode, rules: readonly RewriteRule
   return rules.filter((r) => r.apply(prev).some((app) => equals(normalize(app.result), target))).map((r) => r.id);
 }
 
+/** f'(x)= , g''(x)= , y'= am Zeilenanfang */
+const DERIVED_NAME = /^\s*[fghy]\s*'+\s*(?:(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\))?\s*=/;
 /** Zahl direkt vor einem Zahlenbruch: 2\frac{1}{2} */
 const MIXED_NUMBER = /(?<![\d.,}^])(\d+)\s*(\\frac\{\d+\}\{\d+\})/g;
 const MIXED_NOTE = 'Du meinst eine gemischte Zahl. Ohne Zeichen steht hier aber ein Mal: \\(2\\frac{1}{2}\\) wird als \\(2\\cdot\\frac{1}{2}\\) gelesen. Schreib \\(\\frac{5}{2}\\) oder \\(2+\\frac{1}{2}\\).';
@@ -104,7 +108,9 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
           elapsedMs: now() - t0,
         };
       }
-      const parsed = deps.adapter.parse(req.current);
+      // „f'(x) = …“ vor dem Ergebnis ist erlaubt: Verglichen wird die rechte Seite
+      const typed = [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.current;
+      const parsed = deps.adapter.parse(typed);
       if (!parsed.ok) {
         return {
           ...base,

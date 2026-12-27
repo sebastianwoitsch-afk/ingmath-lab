@@ -319,7 +319,18 @@ class Parser {
     return this.power();
   }
 
+  /** Term mit Ableitungsstrichen dahinter: (x²)' , (x²)''. */
   private power(): ExprNode {
+    let e = this.powerCore();
+    while (this.is('ch', "'")) {
+      this.i++;
+      if (e.kind === 'sym' && FUNCTION_NAMES.has(e.name)) throw new LatexParseError('f′(x) steht nur links vom Gleichheitszeichen. Schreib rechts den Term selbst');
+      e = op('Derive', e);
+    }
+    return e;
+  }
+
+  private powerCore(): ExprNode {
     let base = this.primary();
     for (;;) {
       if (this.is('ch', '!')) {
@@ -710,6 +721,14 @@ export function parseRvExpr(src: string): RvExpr | undefined {
   }
 }
 
+/** Ableitungsstriche vereinheitlichen: Die Tastatur schreibt ^{\\prime} oder zieht den Strich in die Hochzahl (x^{2\\prime}). */
+export const plainPrimes = (src: string): string =>
+  src
+    .replace(/\\doubleprime/g, "''")
+    .replace(/\\prime/g, "'")
+    .replace(/\^\{([^{}']*)('+)\s*\}/g, (_, e: string, p: string) => (e.trim() ? `^{${e}}${p}` : p))
+    .replace(/\^'/g, "'");
+
 export function parseLatex(src: string): ExprNode {
-  return new Parser(tokenize(src)).parse();
+  return new Parser(tokenize(plainPrimes(src))).parse();
 }

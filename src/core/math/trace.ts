@@ -4,6 +4,7 @@
  *   (a+b)^2, a=2, b=3  →  (2+3)^2  →  5^2  →  25
  */
 import { isNum, numR, substitute, walk } from './ast';
+import { resolveDerive } from './derive';
 import { evalExact, evaluate } from './evaluate';
 import { toLatex } from './latex';
 import { asLatex, type Assignment, type ExprNode, type Latex, type Rational } from './types';
@@ -40,7 +41,8 @@ function maxAbsIn(n: ExprNode): number {
   return m;
 }
 
-export function traceEvaluation(expr: ExprNode, env: Assignment, maxSteps = 25): Trace | undefined {
+export function traceEvaluation(raw: ExprNode, env: Assignment, maxSteps = 25): Trace | undefined {
+  const expr = resolveDerive(raw);
   const final = evaluate(expr, env);
   if (!final) return undefined;
   const nodeEnv: Record<string, ExprNode> = {};

@@ -2,7 +2,7 @@
 import re as _re
 _c = open('/home/claude/ingmath-lab/qa/levels.py').read(); exec(_c[:_c.index('\nasync def main')])
 OUT = '/tmp/schemes'; os.makedirs(OUT, exist_ok=True)
-NEW = {'climb': {'kind': 'immer derselbe Faktor'}, 'sum-pairs': {}, 'endless': {}, 'race': {}, 'reach': {}, 'cross': {}, 'split': {}, 'mean': {}, 'middle': {}, 'triple': {'r': 'je mehr, desto mehr'}, 'stairs': {'from': 'm²', 'to': 'dm²'}, 'factors': {}, 'order': {}, 'peel': {}, 'ratio': {}, 'radical': {}, 'expect': {}, 'inverse': {'f': 'eˣ'}, 'domain': {}, 'moves': {}, 'testplan': {'s': 'p hat sich verändert', 'p': '0,4', 'n': '50'}}
+NEW = {'slope-table': {}, 'two-strips': {'kind': 'Bruch u : v'}, 'touch-line': {}, 'onion': {'f': 'Kosinus von …'}, 'zero-zero': {}, 'climb': {'kind': 'immer derselbe Faktor'}, 'sum-pairs': {}, 'endless': {}, 'race': {}, 'reach': {}, 'cross': {}, 'split': {}, 'mean': {}, 'middle': {}, 'triple': {'r': 'je mehr, desto mehr'}, 'stairs': {'from': 'm²', 'to': 'dm²'}, 'factors': {}, 'order': {}, 'peel': {}, 'ratio': {}, 'radical': {}, 'expect': {}, 'inverse': {'f': 'eˣ'}, 'domain': {}, 'moves': {}, 'testplan': {'s': 'p hat sich verändert', 'p': '0,4', 'n': '50'}}
 async def main():
     async with async_playwright() as p:
         for theme in ('dark', 'light'):
@@ -10,7 +10,7 @@ async def main():
             async def look(name):
                 r = await page.evaluate(LOOK); check(r['w'] <= 360 and not r['over'] and not r['err'] and not r['raw'], f'{theme} {name}', r); await page.screenshot(path=f'{OUT}/{theme}-{name}.png')
             await page.get_by_role('button', name='Wissen', exact=True).last.click(); await page.wait_for_timeout(300); await page.get_by_role('tab', name='Rechenschemata').click(); await page.wait_for_timeout(300)
-            check(await page.locator('[data-testid^="free-scheme-"]').count() == 54, '54 Schemata frei'); await look('00-liste')
+            check(await page.locator('[data-testid^="free-scheme-"]').count() == 59, '59 Schemata frei'); await look('00-liste')
             await page.get_by_label('Rechenschemata durchsuchen').fill('dreisatz'); await page.wait_for_timeout(150); check(await page.locator('[data-testid^="free-scheme-"]').count() == 1, 'Suche Dreisatz'); await page.get_by_label('Rechenschemata durchsuchen').fill('')
             for name, picks in NEW.items():
                 await page.get_by_test_id(f'free-scheme-{name}').click(); await page.wait_for_timeout(200); run = page.get_by_test_id('scheme-runner')

@@ -8,9 +8,10 @@ import { FRACTION_PICTURES } from '@modules/fractions-terms/sheets/pictures';
 import { FUNCTION_PICTURES } from '@modules/functions/sheets/pictures';
 import { NS_PICTURES } from '@modules/number-systems/sheets/pictures';
 import { POWER_PICTURES } from '@modules/powers-roots/sheets/pictures';
+import { DF_PICTURES } from '@modules/derivatives/sheets/pictures';
 import { SQ_PICTURES } from '@modules/sequences/sheets/pictures';
 import { STOCHASTICS_PICTURES } from '@modules/stochastics/sheets/pictures';
 
-export const PICTURES: PictureMap = { ...GR_PICTURES, ...POWER_PICTURES, ...FRACTION_PICTURES, ...EQUATION_PICTURES, ...APPLIED_PICTURES, ...STOCHASTICS_PICTURES, ...NS_PICTURES, ...FUNCTION_PICTURES, ...SQ_PICTURES };
+export const PICTURES: PictureMap = { ...GR_PICTURES, ...POWER_PICTURES, ...FRACTION_PICTURES, ...EQUATION_PICTURES, ...APPLIED_PICTURES, ...STOCHASTICS_PICTURES, ...NS_PICTURES, ...FUNCTION_PICTURES, ...SQ_PICTURES, ...DF_PICTURES };
 
 export const illustrated = (plugin: ModulePlugin): ModulePlugin => ({ ...plugin, sheets: withPictures(plugin.sheets ?? [], PICTURES) });

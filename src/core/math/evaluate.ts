@@ -6,6 +6,7 @@
 import { trigRational } from './trig';
 import { binomial, binomialFloat, factorial, factorialFloat } from './combinatorics';
 import * as Q from './rational';
+import { hasDerive, resolveDerive } from './derive';
 import { phiFloat, phiValue } from './normal';
 import type { ExprNode, Rational, VarName } from './types';
 
@@ -89,6 +90,10 @@ export function evalExact(n: ExprNode, env: Readonly<Record<VarName, Rational>>)
     case 'const':
       return INEXACT;
     case 'op': {
+      if (n.op === 'Derive') {
+        const r = resolveDerive(n);
+        return hasDerive(r) ? UNDEF : evalExact(r, env);
+      }
       const args = n.args.map((a) => evalExact(a, env));
       if (args.includes(UNDEF)) return UNDEF;
       const exactArgs = args.filter((a): a is Rational => typeof a !== 'string');
@@ -185,6 +190,10 @@ export function evalFloat(n: ExprNode, env: Readonly<Record<VarName, number>>): 
     case 'const':
       return n.name === 'Pi' ? Math.PI : Math.E;
     case 'op': {
+      if (n.op === 'Derive') {
+        const r = resolveDerive(n);
+        return hasDerive(r) ? undefined : evalFloat(r, env);
+      }
       const xs = n.args.map((a) => evalFloat(a, env));
       if (xs.some((x) => x === undefined)) return undefined;
       const v = xs as number[];

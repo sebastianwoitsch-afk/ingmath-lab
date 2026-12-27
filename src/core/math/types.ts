@@ -25,11 +25,12 @@ export type BinaryOp = 'Divide' | 'Power' | 'Root' | 'Binomial' | 'InBase' | 'Lo
 /** Funktion als Objekt: Apply(f, a) = f(a), ApplyInverse(f, a) = f⁻¹(a); args[0] ist der Funktionsname (kein Variablenname). */
 export const FUNCTION_NAMES: ReadonlySet<string> = new Set(['f', 'g', 'h']);
 /**
+ * Derive(u) = (u)', die Ableitung; zum Vergleichen wird sie ausgerechnet (core/math/derive.ts).
  * Phi = Verteilungsfunktion der Standardnormalverteilung (Tafelwerte, 4 Stellen).
  * PlusMinus(b) = „± b“, MinusPlus(b) = „∓ b“ (als Summand: a ± b = Add(a, PlusMinus(b))).
  * Eine Zeile mit ± steht für zwei Zeilen; alle ± nehmen dasselbe Vorzeichen, ∓ das andere (core/math/plusminus.ts).
  */
-export type UnaryOp = 'Negate' | 'Sqrt' | 'Abs' | 'Ln' | 'Exp' | 'Sin' | 'Cos' | 'Tan' | 'Factorial' | 'Phi' | 'PlusMinus' | 'MinusPlus' | 'Sinh' | 'Cosh' | 'Tanh' | 'Arcsin' | 'Arccos' | 'Arctan';
+export type UnaryOp = 'Negate' | 'Sqrt' | 'Abs' | 'Ln' | 'Exp' | 'Sin' | 'Cos' | 'Tan' | 'Factorial' | 'Phi' | 'PlusMinus' | 'MinusPlus' | 'Sinh' | 'Cosh' | 'Tanh' | 'Arcsin' | 'Arccos' | 'Arctan' | 'Derive';
 export type RelationOp = 'Equal' | 'NotEqual' | 'Less' | 'LessEqual' | 'Greater' | 'GreaterEqual';
 /** Aussagenverknüpfung: „x = 2 oder x = −3“, „−1 < x < 4“ (als And zweier Relationen). */
 export type LogicOp = 'Or' | 'And';

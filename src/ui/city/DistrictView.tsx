@@ -72,7 +72,7 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-2">
         <figure className="relative overflow-hidden rounded-2xl" style={{ background: 'var(--city-land)' }}>
-          <svg viewBox="0 0 340 116" className="block w-full" aria-hidden>
+          <svg viewBox="0 -26 340 142" className="block w-full" aria-hidden>
             <path d="M170 6L330 62L170 118L10 62Z" fill="var(--city-plate)" />
             <g transform="translate(170 66) scale(1.25)">
               <Art shapes={landmarkShapes(id, city.age)} />

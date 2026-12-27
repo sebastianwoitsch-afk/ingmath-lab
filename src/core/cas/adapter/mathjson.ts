@@ -105,6 +105,11 @@ export function fromMathJson(j: Json): ExprNode {
       }
       return op('Divide', a!, b!);
     }
+    case 'Derivative':
+    case 'Prime': {
+      const times = args[1]?.kind === 'num' ? args[1].value.num : 1;
+      return Array.from({ length: times }).reduce<ExprNode>((e) => op('Derive', e), args[0]!);
+    }
     case 'Half':
       return op('Divide', args[0]!, num(2));
     case 'PlusMinus':

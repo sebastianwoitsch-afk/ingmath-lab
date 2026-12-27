@@ -12,6 +12,10 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'df/rate': [wiki('Differenzenquotient', 'Differenzenquotient')],
+  'df/rules': [wiki('Ableitungsregeln (Differentialrechnung)', 'Differentialrechnung')],
+  'df/product-chain': [wiki('Produktregel', 'Produktregel'), wiki('Kettenregel', 'Kettenregel')],
+  'df/tangent': [wiki('Tangente', 'Tangente'), wiki('Regel von de L’Hospital', 'Regel_von_L%E2%80%99Hospital')],
   'sq/sequences': [wiki('Folge', 'Folge_(Mathematik)'), wiki('Geometrische Folge', 'Geometrische_Folge')],
   'sq/limits': [wiki('Grenzwert einer Folge', 'Grenzwert_(Folge)')],
   'sq/series': [wiki('Geometrische Reihe', 'Geometrische_Reihe'), wiki('Vollständige Induktion', 'Vollst%C3%A4ndige_Induktion')],

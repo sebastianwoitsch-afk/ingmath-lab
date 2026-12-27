@@ -111,7 +111,7 @@ export function exerciseForItem(item: PlannedItem): Exercise {
   let e = exerciseFromPlan(item);
   if (!bug || (item.mode !== 'scratchpad' && item.mode !== 'bug-hunt')) return e;
   // Nicht jede Zufallsaufgabe enthält die Falle, und manche Fehler passen in keinen kurzen Bug-Hunt
-  for (let i = 0; i < (item.mode === 'bug-hunt' ? 5 : 40) && !couldSlip(e, bug); i++) e = exerciseFromPlan(item);
+  for (let i = 0; i < (item.mode === 'bug-hunt' ? 5 : 120) && !couldSlip(e, bug); i++) e = exerciseFromPlan(item);
   if (item.mode === 'bug-hunt' && !couldSlip(e, bug) && registry.generator(item.generatorId)?.modes.includes('scratchpad')) return exerciseForItem({ ...item, mode: 'scratchpad' });
   // Manche Fehler lauern nur auf bestimmten Stufen: dann die nächstgelegene Stufe nehmen, auf der es klappt
   const others = couldSlip(e, bug) ? [] : [...(registry.generator(item.generatorId)?.difficulties ?? [])].filter((d) => d !== item.difficulty).sort((a, b) => Math.abs(a - item.difficulty) - Math.abs(b - item.difficulty));

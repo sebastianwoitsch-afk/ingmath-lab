@@ -86,6 +86,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Die große Freitreppe', 'Der Kaskadenbrunnen', 'Der Weinkeller im Hang'],
     orders: ['Die nächste Stufe', 'Der Ball auf der Treppe', 'Die halbe Reihe Reben', 'Das Wasser von Becken zu Becken', 'Die Dominomauer', 'Der Weg, der nie endet'],
   },
+  {
+    id: 'df',
+    name: 'Bergviertel',
+    landmarks: ['Bergwacht', 'Gipfeltempel', 'Sternwarte am Hang', 'Aussichtsturm', 'Zahnradbahn', 'Gondelstation'],
+    projects: ['Die Passstraße', 'Der Tunnel durch den Grat', 'Die Wetterstation am Gipfel'],
+    orders: ['Der Wegweiser am steilsten Stück', 'Die Rampe zum Steinbruch', 'Das Seil über die Schlucht', 'Die Kehren am Nordhang', 'Der gleichmäßige Aufstieg', 'Die Lawinenmauer'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

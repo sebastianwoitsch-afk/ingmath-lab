@@ -11,8 +11,9 @@ import * as Q from './rational';
 import type { ExprNode, Rational } from './types';
 
 function foldNumeric(n: ExprNode): ExprNode {
+  // (7)' = 0 ist ein eigener Schritt, keine stille Rechnung.
   // Zahlen mit Basis (1011_2) behalten ihre Schreibweise – die Basis ist Teil der Aufgabe
-  if (n.kind !== 'op' || n.op === 'InBase' || !n.args.every(isNum)) return n;
+  if (n.kind !== 'op' || n.op === 'InBase' || n.op === 'Derive' || !n.args.every(isNum)) return n;
   const v = evalExact(n, {});
   return typeof v === 'string' ? n : numR(v);
 }

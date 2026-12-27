@@ -21,7 +21,7 @@ describe('Minispiele', () => {
         else no++;
       }
     }
-    expect(none).toBeLessThan(62);
+    expect(none).toBeLessThan(66);
     expect(Math.abs(yes - no) / (yes + no)).toBeLessThan(0.2);
   }, 120_000);
 

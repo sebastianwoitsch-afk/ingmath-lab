@@ -159,6 +159,16 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
       const baseStr = base.prec <= P.pow || (isNum(a) && (a.value.den !== 1 || a.value.num < 0)) ? paren(base.s) : base.s;
       return { s: `${baseStr}^{${print(b).s}}`, prec: P.pow };
     }
+    case 'Derive': {
+      // (u)'' statt ((u)')'
+      let u = a;
+      let primes = "'";
+      while (isOp(u, 'Derive')) {
+        u = u.args[0]!;
+        primes += "'";
+      }
+      return { s: `${paren(print(u).s)}${primes}`, prec: P.pow };
+    }
     case 'Sqrt':
       return { s: `\\sqrt{${print(a).s}}`, prec: P.atom };
     case 'Apply':

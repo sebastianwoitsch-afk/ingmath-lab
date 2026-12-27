@@ -1,4 +1,4 @@
-/** Bewohner: 24 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+/** Bewohner: 27 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
 import { addStock, decorById } from './design';
 import { cityHour, isResting } from './income';
 import { RESIDENT_SHARE } from './prices';
@@ -100,6 +100,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('sq-sigrid', 2, 'Sigrid Summe', 'Kellermeisterin', 'Hundert Fässer zählen? Ich nehme das erste und das letzte, dann das zweite und das vorletzte. Nach einer Minute bin ich fertig.',
     w('Blumen in Reihen: eine, zwei, drei, bis zehn. Ich weiß, wie viele das sind.', 3, 'flowers', 'Es sind fünfundfünfzig. Der Gärtner zählte nach und kam auf vierundfünfzig. Er hatte die erste Reihe vergessen.'),
     w('Einen Brunnen, bei dem das Wasser von Schale zu Schale läuft.', 6, 'fountain', 'In jeder Schale bleibt ein Teil zurück. Sigrid sitzt davor und zählt im Kopf mit, bis nichts mehr ankommt. Fertig wird sie damit nicht, aber sie weiß, was herauskommt.')),
+  r('df-gustl', 0, 'Gustl Gradient', 'Bergführer', 'Ich frage nie, wie hoch der Berg ist. Ich frage, wie steil es genau hier ist.',
+    w('Eine Bank an der steilsten Stelle. Da setzen sich nämlich alle hin.', 2, 'bench', 'Gustl hat den Berg in hundert Schritten vermessen, dann in tausend, dann in zehntausend. „Beim nächsten Mal“, sagt er, „nehme ich einfach die Ableitung.“'),
+    w('Einen Wegweiser: „Ab hier geht es bergab.“', 4, 'signpost', 'Das Schild steht genau dort, wo der Weg für einen Augenblick eben ist. Gustl nennt das den ehrlichsten Punkt des Berges.')),
+  r('df-tessa', 1, 'Tessa Tangente', 'Seilbahnbauerin', 'Meine Seile berühren den Berg nur an einer einzigen Stelle. Mehr braucht es nicht, um zu wissen, wo es langgeht.',
+    w('Eine Laterne an der Bergstation, man sieht die Hand vor Augen nicht.', 3, 'lantern', 'Tessas erstes Seil hing nach der Höhe des Gipfels statt nach seiner Neigung. Es zeigte sehr überzeugend in den Himmel.'),
+    w('Ein paar Bäume, damit man das Tempo der Gondel sieht.', 5, 'tree', 'Seit die Bäume stehen, winken die Leute aus der Gondel. Tessa winkt zurück, immer genau senkrecht zum Hang.')),
+  r('df-konrad', 2, 'Konrad Kette', 'Lokführer der Zahnradbahn', 'Dreht sich das kleine Rad dreimal und das große davon fünfmal, sind das fünfzehn. Wer das vergisst, bleibt am Hang stehen.',
+    w('Eine Hecke an den Gleisen, damit die Ziegen nicht mitfahren.', 3, 'hedge', 'Die Ziegen steigen jetzt am Bahnhof ein. Konrad kontrolliert bei ihnen die Fahrkarten, bisher hatte keine eine.'),
+    w('Einen Teich neben dem Lokschuppen. Dampf braucht Wasser.', 6, 'pond', 'Abends sitzt Konrad am Teich und wirft einen Stein hinein. Jeder Ring wird größer, und jeder schiebt den nächsten an. „Schau“, sagt er, „noch eine Kette.“')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

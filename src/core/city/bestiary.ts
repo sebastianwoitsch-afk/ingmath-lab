@@ -214,6 +214,22 @@ export const CREATURES: readonly Creature[] = [
   c('sq', 'sq/ratio-flipped', 'Quotientenkopfsteher', '⇅', 'Bei 1/2ⁿ ist der Quotient 2', 'Oben das nächste Glied, unten das jetzige.'),
   c('sq', 'sq/induction-start', 'Dominoträumer', 'n+1', 'Der Schritt klappt, also stimmt die Formel', 'Fällt der erste Stein nicht, fällt gar keiner.'),
   c('sq', 'sq/radius-inverted', 'Radiusumdreher', '1/R', '3ⁿ · xⁿ hat den Radius 3', 'Große Vorzahlen, kleiner Radius: Kehrwert nehmen.'),
+  c('df', 'df/rate-no-divide', 'Teilenvergesser', 'Δ', 'Von 1 auf 9 in zwei Schritten: Steigung 8', 'Höhe durch Weite, nicht nur die Höhe.'),
+  c('df', 'df/rate-is-value', 'Tachoverwechsler', 'f′', 'x² ist bei 3 so steil wie 9', 'f sagt, wie hoch. f′ sagt, wie steil.'),
+  c('df', 'df/exponent-kept', 'Hochzahlhocker', 'x⁵', '(x⁵)′ = 5x⁵', 'Nach vorn holen und oben eins weniger.'),
+  c('df', 'df/exponent-not-multiplied', 'Hochzahldieb', 'x⁴', '(x⁵)′ = x⁴', 'Die Hochzahl verschwindet nicht, sie kommt nach vorn.'),
+  c('df', 'df/negative-exponent', 'Minuskletterer', '−1', '(x⁻²)′ = −2x⁻¹', 'Eins weniger als −2 ist −3.'),
+  c('df', 'df/constant-kept', 'Zahlensammler', '+7', '(x² + 7)′ = 2x + 7', 'Was sich nie ändert, hat die Steigung 0.'),
+  c('df', 'df/exp-as-power', 'Hochzahlholer', 'eˣ', '(eˣ)′ = x · eˣ⁻¹', 'Steht x oben, bleibt eˣ, wie es ist.'),
+  c('df', 'df/cos-sign', 'Kosinusstrahler', 'cos', '(cos x)′ = sin x', 'Der Kosinus startet oben und fällt: minus Sinus.'),
+  c('df', 'df/product-termwise', 'Einstreifer', 'u′v′', '(x² · eˣ)′ = 2x · eˣ', 'Zwei Faktoren, zwei Streifen.'),
+  c('df', 'df/quotient-termwise', 'Bruchspalter', 'u/v', '(x/(x² + 1))′ = 1/(2x)', 'Oben und unten einzeln gibt es nur beim Grenzwert.'),
+  c('df', 'df/quotient-order', 'Zählerdreher', '−uv', '(u/v)′ = (uv′ − u′v)/v²', 'Der abgeleitete Zähler kommt zuerst.'),
+  c('df', 'df/inner-missing', 'Schalenfresser', '(( ))', '((3x + 1)⁵)′ = 5(3x + 1)⁴', 'Mal innere Ableitung, hier mal 3.'),
+  c('df', 'df/value-as-slope', 'Höhenrauscher', 'm=9', 'Tangente an x² bei 3 hat die Steigung 9', 'Die Höhe kommt aus f, die Richtung aus f′.'),
+  c('df', 'df/normal-slope', 'Halbdreher', '⊥', 'Tangente 6, also Normale −6', 'Umdrehen und umpolen: −1/6.'),
+  c('df', 'df/hospital-quotient', 'Regelmischer', '0/0', 'Bei 0/0 die Quotientenregel genommen', 'Zähler und Nenner getrennt ableiten.'),
+  c('df', 'df/hospital-unchecked', 'Blindableiter', 'lim', '(x + 2)/(x + 1) bei 0 ist 1', 'Erst einsetzen, dann entscheiden.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

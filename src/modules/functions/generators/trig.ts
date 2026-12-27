@@ -602,7 +602,7 @@ export const doubleAngleGen: Spec = {
       { q: '\\frac{\\sin(2x)}{2\\cos x}', right: '\\sin x', wrong: ['\\tan(2x)', '\\frac{\\tan x}{2}'] },
       { q: '2\\cos^{2}x-1', right: '\\cos(2x)', wrong: ['2\\cos(2x)', '\\sin^{2}x'] },
       { q: '\\left(\\sin x+\\cos x\\right)^{2}', right: '1+\\sin(2x)', wrong: ['1', '\\sin(2x)+\\cos(2x)'] },
-      { q: '\\frac{\\sin(2x)}{\\sin x}', right: '2\\cos x', wrong: ['2', '\\sin x'] },
+      { q: '\\frac{\\sin(2x)}{\\sin x}', right: '2\\cos x', wrong: ['2', '\\sin x'], bug: 'angle-cancelled' },
       { q: '\\frac{1-\\cos(2x)}{2}', right: '\\sin^{2}x', wrong: ['\\sin x', '\\cos^{2}x'] },
     ];
     if (d >= 4) {
