@@ -4,12 +4,14 @@ import type { TaskCore } from '@core/learning/types';
 import { grGen, grSkill } from '../ids';
 import { ALL, ask, m, round, type Spec, until, VALUES } from './common';
 
+const withNext = (next: string, a: Parameters<typeof ask>[0]): TaskCore => ({ ...ask(a), next });
 const COMMA = 'Die Ziffern stimmen, das Komma nicht.';
 
 export const timesElevenGen: Spec = {
   id: grGen('times-eleven'),
   title: 'Mal 11',
   skills: [grSkill('quick-times')],
+  next: 'Mit demselben Trick rechnest du 1,1 mal eine Zahl, und das ist nichts anderes als 10 % Aufschlag: Aus 43 € werden 47,30 €. Mal 110 geht auch, da kommt nur eine Null dazu.',
   difficulties: ALL,
   provokes: [],
   ...VALUES,
@@ -62,6 +64,7 @@ export const timesTeensGen: Spec = {
   id: grGen('times-teens'),
   title: 'Zahlen zwischen 10 und 20 malnehmen',
   skills: [grSkill('quick-times')],
+  next: 'Das hilft bei Flächen: Ein Raum mit 1,3 m mal 1,4 m hat 1,82 m². Du rechnest 13 mal 14 und setzt danach das Komma. Mit 130 mal 14 klappt es genauso.',
   difficulties: ALL,
   provokes: [],
   ...VALUES,
@@ -123,12 +126,14 @@ export const meanGen: Spec = {
     const f = d === 4 ? 100 : 1;
     const xs = dev.map((v) => round(G + v / f));
     const [s, mean] = [round(sum(dev) / f), round(G + sum(dev) / f / n)];
+    const off = Math.max(...xs.map((v) => Math.abs(v - mean)));
+    const far = xs.filter((v) => Math.abs(v - mean) > off - 1e-9);
     const ds = dev.map((v) => v / f);
     const way = `Abweichungen von ${dec(G)}: ${m(`${plus(ds)}=${dec(s)}`)}. Geteilt durch ${n} sind das ${m(dec(round(s / n)))}`;
     if (d === 5) {
       const miss = xs.at(-1)!;
       const known = ds.slice(0, -1);
-      return ask({
+      return withNext(`Alle fünf Werte ergeben jetzt zusammen ${m(`5\\cdot ${dec(mean)}=${dec(5 * mean)}`)}. So rechnest du aus, was du noch brauchst, um einen bestimmten Schnitt zu erreichen, etwa bei Noten oder beim Verbrauch.`, {
         instruction: `Vier Messwerte sind ${list(xs.slice(0, -1))}. Wie groß muss der fünfte sein, damit der Mittelwert genau ${m(dec(mean))} ist?`,
         find: [{ name: '\\text{fünfter Wert}', value: miss, wrong: [[mean, 'So stimmt es nur, wenn die ersten vier im Schnitt schon genau passen.'], [round(mean - (miss - mean)), 'Falsche Richtung: Liegen die anderen zu tief, muss der letzte zu hoch liegen.']] }],
         hints: ['Alle Abweichungen vom Mittelwert ergeben zusammen 0.', `Die vier Abweichungen von ${dec(mean)} ergeben ${m(`${plus(known.map((v) => round(G + v - mean)))}=${dec(round(mean - miss))}`)}.`],
@@ -136,7 +141,7 @@ export const meanGen: Spec = {
       });
     }
     const what = d === 4 ? `Fünf Messungen in Millimetern: ${list(xs)}.` : `Die Werte sind ${list(xs)}.`;
-    return ask({
+    return withNext(`Mit dem Mittelwert rechnest du weiter, denn er ist dein bester Schätzwert. Mal Anzahl ergibt er wieder die Summe aller Werte: ${m(`${n}\\cdot ${dec(mean)}=${dec(round(n * mean))}`)}. Am weitesten daneben ${far.length > 1 ? 'liegen' : 'liegt'} ${far.map((v) => m(dec(v))).join(' und ')}, dort würdest du zuerst nachmessen.`, {
       instruction: d === 1 ? `${what} Nimm ${G} als geschätzte Mitte. Was ergeben die Abweichungen zusammen, und wie groß ist der Mittelwert?` : `${what} Berechne den Mittelwert im Kopf. Such dir dafür eine runde Zahl als Mitte.`,
       find: [
         ...(d === 1 ? [{ name: '\\text{Abweichungen}', value: s, wrong: [[-s, 'Größer als die Mitte zählt plus, kleiner zählt minus.'] as const] }] : []),
@@ -160,7 +165,7 @@ export const meanLifeGen: Spec = {
       const [n, old] = [rng.pick([4, 5, 9]), rng.int(20, 60)];
       const up = rng.pick([-3, -2, 2, 3]);
       const x = old + up * (n + 1);
-      return ask({
+      return withNext('So führst du eine Messreihe fort, ohne alles neu zusammenzuzählen. Alten Mittelwert und Anzahl merken reicht, jeder neue Wert verschiebt ihn nur ein Stück.', {
         instruction: `Der Mittelwert von ${n} Messwerten ist ${old}. Dann kommt noch der Wert ${x} dazu. Wie groß ist der neue Mittelwert?`,
         find: [{ name: '\\text{Mittelwert}', value: old + up, wrong: [[round((old + x) / 2), `Der alte Mittelwert steht für ${n} Werte, der neue Wert nur für einen.`], [round(old + (x - old) / n, 3), `Jetzt sind es ${n + 1} Werte.`]] }],
         hints: ['Nimm den alten Mittelwert als geschätzte Mitte. Die alten Werte weichen davon zusammen um 0 ab.', `Nur der neue Wert weicht ab, um ${x - old}. Verteil das auf ${n + 1} Werte.`],
@@ -177,7 +182,7 @@ export const meanLifeGen: Spec = {
     const [N, S] = [sum(k), k.reduce((t, c, i) => t + c * dev[i]!, 0)];
     const mean = round(G + S / N);
     const [a, b, c] = dev.map((v) => G + v) as [number, number, number];
-    return ask({
+    return withNext(`Mittelwert mal Anzahl ergibt das Ganze: ${m(`${N}\\cdot ${dec(mean)}=${dec(round(N * mean))}`)} ${d === 2 ? 'Minuten für alle Fahrten' : 'Gramm für alle Teile'}. So planst du auch voraus, zum Beispiel für ${10 * N} ${d === 2 ? 'Fahrten' : 'Teile'}: ${m(dec(round(10 * N * mean)))}.`, {
       instruction: d === 2 ? `Du stoppst ${N} Fahrten in Minuten: ${k[0]}-mal ${a}, ${k[1]}-mal ${b} und ${k[2]}-mal ${c}. Wie lange dauert eine Fahrt im Mittel?` : `${N} Bauteile werden gewogen: ${k[0]} wiegen je ${a} g, ${k[1]} je ${b} g und ${k[2]} je ${c} g. Wie schwer ist ein Teil im Mittel?`,
       find: [{ name: '\\text{Mittelwert}', value: mean, wrong: [[round((a + b + c) / 3), 'Du hast jeden Wert nur einmal gezählt. Häufige Werte zählen öfter.'], [round(G + S / 3), `Es sind ${N} Werte, nicht 3.`], [round(G - S / N), 'Die Abweichung hat das falsche Vorzeichen.']] }],
       hints: [`Nimm ${G} als Mitte. Dann zählen nur die Werte, die davon abweichen.`, `${m(`${k[0]}\\cdot\\left(${dev[0]}\\right)+${k[2]}\\cdot ${dev[2]}=${S}`)}, verteilt auf ${N}.`],

@@ -90,6 +90,7 @@ function buildInner(core: TaskCore, ctx: BuildContext): BuildResult {
     ...(core.requireDomain ? { requireDomain: true } : {}),
     ...(core.askSolutionSet ? { askSolutionSet: true } : {}),
     ...(core.plot ? { plot: core.plot } : {}),
+    ...(core.next ? { next: core.next } : {}),
     ...(core.plain ? { plain: core.plain } : {}),
   };
 
@@ -128,6 +129,7 @@ function buildTable(core: TaskCore, ctx: BuildContext): BuildResult {
       instruction: core.instruction,
       domain: core.domain,
       ...(core.plot ? { plot: core.plot } : {}),
+      ...(core.next ? { next: core.next } : {}),
       mode: 'scratchpad',
       start: toTerm(core.start),
       targetForms: [],
@@ -155,6 +157,7 @@ function buildChoice(core: TaskCore, ctx: BuildContext): BuildResult {
       instruction: core.instruction,
       domain: core.domain,
       ...(core.plot ? { plot: core.plot } : {}),
+      ...(core.next ? { next: core.next } : {}),
       mode: 'scratchpad',
       start: toTerm(core.start),
       targetForms: [],

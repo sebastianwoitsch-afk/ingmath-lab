@@ -138,7 +138,7 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
                   const kind = plotKind(city, world, s.id);
                   const title = registry.skill(s.id)!.title;
                   return (
-                    <button key={plot.id} type="button" onClick={() => tap(plot.id)} data-house={s.id} data-plot={plot.id} data-kind={kind} aria-label={`${title}: ${KIND_LABEL[kind]}${city.houses[s.id] ? ` Stufe ${city.houses[s.id]!.level}` : ''}`} className={`flex min-w-0 flex-col items-center rounded-xl pb-1 active:bg-black/10 ${from === plot.id ? 'bg-accent/30 ring-2 ring-accent' : edit ? 'outline-dashed outline-1 -outline-offset-2 outline-[var(--city-ink)]/30' : ''}`}>
+                    <button key={plot.id} type="button" onClick={() => tap(plot.id)} data-house={s.id} data-plot={plot.id} data-kind={kind} aria-label={`${title}${world.skill(s.id)?.trick ? ', Rechenhilfe' : ''}: ${KIND_LABEL[kind]}${city.houses[s.id] ? ` Stufe ${city.houses[s.id]!.level}` : ''}`} className={`flex min-w-0 flex-col items-center rounded-xl pb-1 active:bg-black/10 ${from === plot.id ? 'bg-accent/30 ring-2 ring-accent' : edit ? 'outline-dashed outline-1 -outline-offset-2 outline-[var(--city-ink)]/30' : ''}`}>
                       <svg viewBox="-38 -43 76 69" className="w-full max-w-28 overflow-visible" aria-hidden>
                         <MistDefs />
                         <PlotArt city={city} world={world} id={s.id} now={now} calm={calm} />
@@ -172,7 +172,7 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
           );
         })}
         {slot && <DecorSheet slot={slot} city={city} world={world} now={now} onClose={() => setSlot(undefined)} />}
-        <p className="mt-3 px-1 text-xs text-muted">Zelt: nur geschnuppert, zählt nicht. Bauplatz: in der täglichen Übung, Hütte noch nicht gebaut. Punkte unter dem Haus zeigen die Stufe.</p>
+        <p className="mt-3 px-1 text-xs text-muted">Zelt: nur geschnuppert, zählt nicht. Bauplatz: in der täglichen Übung, Hütte noch nicht gebaut. Punkte unter dem Haus zeigen die Stufe.{skills.some((s) => s.trick) && ' 💡 auf goldenem Boden: Hier übst du eine Rechenhilfe, also einen Trick, der dir Arbeit spart.'}</p>
       </div>
     </div>
   );

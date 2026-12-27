@@ -48,6 +48,7 @@ export const bracketTimesBracketGen: Spec = {
 
 export const temptingOrderGen: Spec = {
   id: frGen('tempting-order'),
+  next: 'Schau vor jedem Trick kurz auf die Rechenzeichen. Runde Zahlen locken, aber zusammenfassen darfst du nur, was auch zusammengehört.',
   title: 'Verlockende Reihenfolge',
   skills: [frSkill('mental-tricks')],
   difficulties: [1, 3],

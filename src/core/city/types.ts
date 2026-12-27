@@ -260,6 +260,8 @@ export interface CitySkill {
   readonly prerequisites: readonly SkillId[];
   readonly district: string;
   readonly lane: string;
+  /** Haus einer Rechenhilfe, trägt ein eigenes Schild. */
+  readonly trick?: true;
 }
 
 /** Alles, was die Regeln über Inhalte und Lernstand wissen müssen. */

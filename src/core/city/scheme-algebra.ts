@@ -81,6 +81,13 @@ export const ALGEBRA: readonly Scheme[] = [
       if (!asFraction(d)) return `Keine glatten Zahlen: x ≈ ${show(m + d)} und x ≈ ${show(m - d)}. Genau: ${show(m)} ± √${show(D)}`;
       return `Nullstellen ${show(m + d)} und ${show(m - d)}, also \\(${m - d === 0 || m + d === 0 ? `x${m + d === 0 ? f(m - d) : f(m + d)}` : f(m + d) + f(m - d)}\\)`;
     },
+    useOf(v) {
+      const { m, D, d } = middle(v);
+      if (D < 0) return 'Setzt du den Term gleich 0, gibt es keine reelle Lösung. Die Parabel schneidet die x-Achse nicht.';
+      return D === 0
+        ? `Der Term ist ein vollständiges Quadrat. Gleich 0 gesetzt hat er nur die eine Lösung x = ${show(m)}, dort berührt die Parabel die x-Achse.`
+        : `Setzt du den Term gleich 0, sind ${show(m + d)} und ${show(m - d)} die Lösungen, dort schneidet die Parabel die x-Achse. ${asFraction(d) ? 'Mit den Klammern kannst du den Term außerdem in einem Bruch kürzen.' : 'Das ist dasselbe Ergebnis wie mit der pq-Formel.'}`;
+    },
   },
   {
     id: 'flip',

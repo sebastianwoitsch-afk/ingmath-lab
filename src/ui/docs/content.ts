@@ -55,6 +55,8 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p35 · So geht es weiter', 'Nach jeder Aufgabe zu einer Rechenhilfe steht jetzt, was dir das Ergebnis bringt und wie du damit weiterrechnest. Dasselbe findest du bei den passenden Rechenschemata und unten auf den Wissenskarten.'],
+          ['p34 · Schild für Rechenhilfen', 'Häuser der Rechenhilfen stehen auf goldenem Boden und haben ein Schild mit Glühbirne, vom freien Grundstück bis zur höchsten Stufe.'],
           ['p33 · Rechenhilfen zum Üben', 'Sechs neue Häuser in der Rechenstadt: Brüche vergleichen, Mitte und Abstand, Faktorisieren mit Zahl vor x², Pythagoras-Zahlen, Schnell malnehmen und Mittelwert im Kopf. Dazu drei Rechenschemata, sechs Wissenskarten (A10 bis A15) und neue Abschnitte auf fünf Themenkarten. Bei „Wahr oder falsch?“ steht jetzt die Situation dabei, wenn die Aussage davon abhängt.'],
           ['p32 · Mitte und Abstand', 'Die zwei Zahlen bei \\(x^2+px+q\\) kannst du jetzt ausrechnen statt raten: als Rechenschema, als Wissenskarte A9, auf der Themenkarte Faktorisieren und im zweiten Hinweis.'],
           ['p31 · Schemata', 'Unter Wissen gibt es den Reiter „Rechenschemata“: alle 45 frei mit deinen eigenen Zahlen. Zwölf sind neu, zum Beispiel Dreisatz-Tafel, Einheiten-Treppe, Formel schälen und Definitionsbereich-Check. Manche Fragen beantwortest du jetzt durch Antippen.'],
@@ -322,6 +324,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         list: [
           'Expedition: drei Stationen mit je 3 Aufgaben aus deiner täglichen Übung, höchstens zwei Expeditionen pro Woche. Die Ausrüstung bestimmt, was in den Truhen liegt, und das siehst du vorher. Für eine Truhe brauchst du 2 richtige Aufgaben, sonst wiederholst du nur diese Station.',
           'Museum: 24 Fundstücke aus der Geschichte des Rechnens. Ein volles Set bringt eine Figur in die Stadt. Dort steht auch die Stadtchronik mit den Seiten, die du für 3 von 3 richtigen findest.',
+          'Rechenhilfen: Ein Schild mit Glühbirne auf goldenem Boden zeigt Häuser, in denen du einen Trick übst, zum Beispiel „Mitte und Abstand“ oder „Rechenvorteile“. Gebaut und geübt wird dort wie überall.',
           'Gestalten: Im Viertel tauschst du Häuser und stellst Schmuck auf, am Haus änderst du unter „Aussehen“ Wand und Dach. Das ist reine Zierde.',
           'Bewohner: 21 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
           'Bank: Du legst Münzen für 1 bis 28 Tage an, höchstens so viele, wie deine Stadt in 48 Stunden verdient. Zur Wahl stehen fester Zins und Zinseszins. Kündigen geht jederzeit, dann ohne Zinsen.',

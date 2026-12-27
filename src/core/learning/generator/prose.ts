@@ -48,4 +48,5 @@ export const proseCore = (core: TaskCore): TaskCore => ({
   ...(core.table ? { table: table(core.table) } : {}),
   ...(core.choice ? { choice: choice(core.choice) } : {}),
   ...(core.guide ? { guide: guide(core.guide) } : {}),
+  ...(core.next ? { next: prose(core.next) } : {}),
 });

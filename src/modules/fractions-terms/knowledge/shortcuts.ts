@@ -66,7 +66,7 @@ export const SHORTCUT_LAWS: readonly Law[] = [
     mnemonics: [{ text: 'Mitte zum Quadrat, minus die letzte Zahl, daraus die Wurzel.', type: 'satz' }],
     pitfalls: [frBug('vieta-sign')],
     mistakes: ['Die Zahlen 6 und −2 sind die Nullstellen. In den Klammern stehen sie mit umgedrehtem Vorzeichen: (x − 6)(x + 2).'],
-    outlook: ['Schreibst du m = −p/2, steht da genau die pq-Formel.'],
+    outlook: ['Mit den zwei Zahlen schreibst du die Klammern hin, Vorzeichen umgedreht: Aus 6 und −2 wird (x − 6)(x + 2).', 'Damit ist x² − 4x − 12 = 0 gelöst: x = 6 oder x = −2. Dort schneidet die Parabel die x-Achse.', 'In Bruchtermen kürzt du danach gleiche Klammern, und bei Partialbrüchen brauchst du genau diese Zerlegung.', 'Schreibst du m = −p/2, steht da genau die pq-Formel.'],
     rules: [],
     skills: [frSkill('factor-middle'), frSkill('factor-vieta')],
     replaces: {
@@ -101,6 +101,7 @@ export const SHORTCUT_LAWS: readonly Law[] = [
     mnemonics: [{ text: 'Jeder Zähler steigt über Kreuz und bleibt seinem Bruch treu.', type: 'satz' }],
     pitfalls: [],
     mistakes: ['Die Produkte dem falschen Bruch zuordnen. Schreib sie am besten über den Zähler, aus dem sie kommen.', 'Bei zwei negativen Brüchen vergessen, dass der größere näher an der Null liegt.'],
+    outlook: ['Angebote, Trefferquoten und Übersetzungen vergleichen.', 'Der Unterschied der Produkte durch das Produkt der Nenner sagt dir, um wie viel der eine Bruch größer ist: hier 1/63.'],
     rules: [],
     skills: [frSkill('fraction-compare')],
     replaces: {
@@ -135,7 +136,7 @@ export const SHORTCUT_LAWS: readonly Law[] = [
     mnemonics: [{ text: 'Produkt aus erster und letzter Zahl, Summe ist die Mitte.', type: 'satz' }],
     pitfalls: [frBug('vieta-sign')],
     mistakes: ['Zwei Zahlen mit Produkt c statt a · c suchen.', 'Beim letzten Paar mit Minus das Vorzeichen in der Klammer nicht umdrehen.'],
-    outlook: ['Aus (2x + 1)(x + 3) = 0 liest du sofort x = −1/2 und x = −3 ab.'],
+    outlook: ['Aus (2x + 1)(x + 3) = 0 liest du sofort x = −1/2 und x = −3 ab.', 'In Bruchtermen kürzt du danach gleiche Klammern.'],
     rules: [],
     skills: [frSkill('factor-leading')],
     replaces: {

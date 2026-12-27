@@ -25,6 +25,7 @@ const pickTen = (rng: Rng, lo: number, hi: number): number => 10 * rng.int(lo, h
 
 export const squareFiveGen: Spec = {
   id: frGen('mental-square-five'),
+  next: 'So bekommst du Quadratflächen im Kopf. Rückwärts erkennst du damit Wurzeln: Steht unter der Wurzel 1225, siehst du 3 mal 4 und die 25, also ist es 35.',
   title: 'Quadrat mit Endziffer 5',
   skills: SKILLS,
   modes: [...MODES],
@@ -65,6 +66,7 @@ export const squareFiveGen: Spec = {
 
 export const nearSquareGen: Spec = {
   id: frGen('mental-near-square'),
+  next: 'Quadrate brauchst du in vielen Formeln, zum Beispiel für Kreisflächen oder Bremswege. Der Weg über die runde Zahl zeigt dir auch gleich, ob das Ergebnis ungefähr stimmt.',
   title: 'Quadrat über die Nachbarzahl',
   skills: SKILLS,
   modes: [...MODES],
@@ -107,6 +109,7 @@ export const nearSquareGen: Spec = {
 
 export const conjugateGen: Spec = {
   id: frGen('mental-conjugate'),
+  next: 'Dahinter steckt die dritte binomische Formel. Rückwärts hilft sie beim Zerlegen: 2491 ist 2500 − 9, also 47 · 53.',
   title: 'Produkt um eine Mitte',
   skills: SKILLS,
   modes: [...MODES],
@@ -147,6 +150,7 @@ export const conjugateGen: Spec = {
 
 export const times25Gen: Spec = {
   id: frGen('mental-times-25'),
+  next: 'Genauso rechnest du mit 0,25 und 2,5, es verschiebt sich nur das Komma. Teilen durch 25 ist mal 4 und dann durch 100.',
   title: 'Mal 25 und mal 125',
   skills: SKILLS,
   modes: [...MODES],
@@ -191,6 +195,7 @@ export const times25Gen: Spec = {
 
 export const timesNear100Gen: Spec = {
   id: frGen('mental-near-100'),
+  next: 'So überschlägst du Preise: 7 Artikel zu 9,99 € sind 70 € minus 7 Cent, also 69,93 €.',
   title: 'Mal 99, 101, 999 …',
   skills: SKILLS,
   modes: [...MODES],
@@ -231,6 +236,7 @@ export const timesNear100Gen: Spec = {
 
 export const percentSwapGen: Spec = {
   id: frGen('mental-percent-swap'),
+  next: 'Such dir immer die bequemere Richtung aus. 16 % von 25 sind ein Viertel von 16, also 4. Das hilft bei Rabatt, Trinkgeld und Ausschuss.',
   title: 'Prozent tauschen',
   skills: SKILLS,
   modes: [...MODES],

@@ -1,4 +1,5 @@
 /** Ein Rechenschema: Zahlen eintragen, dann Feld für Feld rechnen; jeder Schritt wird nachgeprüft. */
+import { NextUse } from '../scratchpad/NextUse';
 import { TABLE_N, TABLE_P } from '@core/cas/prob/tables';
 import { answerOk, schemeById, parseNumber, show, type Raw, type Scheme } from '@core/city';
 import { useState } from 'react';
@@ -173,6 +174,7 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
           ) : (
             <div className="anim-pop mt-3 rounded-2xl border border-ok/40 bg-ok/10 p-3 text-[15px] font-semibold" data-testid="scheme-result">
               <RichText text={s.result(ready, done)} />
+              <NextUse text={s.useOf?.(ready)} />
             </div>
           )}
         </>

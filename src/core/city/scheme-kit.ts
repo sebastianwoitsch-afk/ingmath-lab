@@ -49,6 +49,8 @@ export interface Scheme {
   /** Nächster Schritt oder `undefined`, wenn alles gerechnet ist. */
   next(v: Raw, done: readonly string[]): SchemeStep | undefined;
   result(v: Raw, done: readonly string[]): string;
+  /** Was das Ergebnis bringt und wie man damit weiterrechnet. */
+  useOf?(v: Raw): string | undefined;
 }
 
 /** „3/4“, „−2,5“, „12“ → Zahl. */

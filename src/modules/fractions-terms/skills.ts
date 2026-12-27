@@ -18,6 +18,7 @@ export const FR_SKILLS = [
   },
   {
     id: s('mental-tricks'),
+    trick: true,
     moduleId: FR,
     tier: 1,
     title: 'Rechenvorteile',
@@ -27,6 +28,7 @@ export const FR_SKILLS = [
   },
   {
     id: s('fraction-compare'),
+    trick: true,
     moduleId: FR,
     tier: 1,
     title: 'Brüche vergleichen',
@@ -112,6 +114,7 @@ export const FR_SKILLS = [
   },
   {
     id: s('factor-middle'),
+    trick: true,
     moduleId: FR,
     tier: 1,
     title: 'Mitte und Abstand',
@@ -121,6 +124,7 @@ export const FR_SKILLS = [
   },
   {
     id: s('factor-leading'),
+    trick: true,
     moduleId: FR,
     tier: 1,
     title: 'Faktorisieren mit Zahl vor x²',

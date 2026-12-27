@@ -39,6 +39,19 @@ export const MistDefs = () => (
   </defs>
 );
 
+/** Goldener Boden unter dem Haus einer Rechenhilfe. */
+const TrickGround = () => <path d="M0 -17L36 1L0 19L-36 1Z" fill="#f6c445" fillOpacity={0.38} stroke="#ffe08a" strokeWidth={1.6} strokeLinejoin="round" />;
+
+/** Schild mit Glühbirne vorn am Grundstück einer Rechenhilfe. */
+export const TrickSign = () => (
+  <g data-testid="trick-sign">
+    <path d="M0 0V16" stroke="#6b4630" strokeWidth={2.4} strokeLinecap="round" />
+    <circle cy={-6} r={9} fill="#ffd34d" stroke="#5a430c" strokeWidth={1.4} />
+    <path d="M-2.2 -2.6C-2.2 -4.4 -4.3 -5.2 -4.3 -7.9A4.3 4.3 0 0 1 4.3 -7.9C4.3 -5.2 2.2 -4.4 2.2 -2.6Z" fill="#fffbe6" stroke="#5a430c" strokeWidth={1.1} strokeLinejoin="round" />
+    <path d="M-1.9 -0.8H1.9" stroke="#5a430c" strokeWidth={1.5} strokeLinecap="round" />
+  </g>
+);
+
 export function PlotArt({ city, world, id, now, calm }: { city: CityState; world: CityWorld; id: string; now: number; calm: boolean }) {
   const kind = plotKind(city, world, id);
   const look = { wall: wallById(city.looks?.[id]?.wall)?.color, roof: roofById(city.looks?.[id]?.roof)?.color };
@@ -47,8 +60,10 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
   const site = city.sites?.[id] !== undefined;
   const guest = creaturesInTown(city, world).find((x) => x.at === id);
   const disturbed = kind === 'house' && weather !== 'fog' && chainOf(city, world, id, now).state === 'fog';
+  const trick = world.skill(id)?.trick;
   return (
     <>
+      {trick && <TrickGround />}
       {kind === 'house' && <Art shapes={houseShapes(level, city.age, look)} />}
       {kind === 'resting' && (
         <g opacity={0.5} style={{ filter: 'grayscale(1)' }}>
@@ -57,6 +72,11 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
       )}
       {kind === 'tent' && <Art shapes={tentShapes()} />}
       {(kind === 'empty' || kind === 'ready') && <Art shapes={plotShapes(kind === 'ready')} />}
+      {trick && (
+        <g transform="translate(-27 5)">
+          <TrickSign />
+        </g>
+      )}
       {site && (
         <g stroke="#8a5a2b" strokeWidth={1.8} strokeLinecap="round" fill="none">
           <path d="M-22 12V-24M22 12V-24M0 20V-30M-24 -4H24M-24 -18H24M-22 -4L0 -18M0 -4L22 -18" />

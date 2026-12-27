@@ -664,3 +664,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Schemata:** `scheme-tricks.ts` (Kreuzvergleich, Mitte aufteilen, Mittelwert-Wippe), zusammen 49.
 - **Karten:** A10 bis A15, alle als Identität geprüft. `app/review-p33.test.ts` rechnet jede Aufgabe unabhängig nach.
 - **Wahr oder falsch:** `core/knowledge/claim-context.ts` liefert zu Aussagen, die nur in einer bestimmten Lage gelten, einen Satz dazu (Gesetze-Training, Minispiel, Wissenskarte, Mini-Lektion). Karte und Fehler haben immer beide eine Situation oder keiner.
+
+### Nachtrag 2.0.0-p34: Schild für Rechenhilfen
+
+- `SkillNode.trick` kennzeichnet sieben Rechenhilfen. `PlotArt` zeichnet dafür goldenen Boden und ein Schild (`TrickSign`), unabhängig von Zeitalter, Stufe, Wand und Dach.
+
+### Nachtrag 2.0.0-p35: So geht es weiter
+
+- `TaskCore.next` (oder `GeneratorSpec.next` für einen ganzen Aufgabentyp) sagt nach dem Lösen, was das Ergebnis bringt. `ui/scratchpad/NextUse.tsx` zeigt es in Tabelle, Auswahl und Schmierblatt, `Scheme.useOf` im Rechenschema. Pflicht für alle Skills mit `trick`, geprüft in `review-p33`.

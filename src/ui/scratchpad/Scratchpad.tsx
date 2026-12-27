@@ -2,6 +2,7 @@
  * Papierloses Schmierblatt: Zeile für Zeile umformen, jede Zeile wird
  * gegen die letzte korrekte Zeile geprüft. Dient auch der Zielform-Challenge.
  */
+import { NextUse } from './NextUse';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadDraft, saveDraft } from '../../app/services/resume';
 import { divisibilityHintIn } from '../../app/services/divisibility';
@@ -440,6 +441,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
         {solved || revealed ? (
           <div className="anim-pop mt-4 rounded-2xl border border-ok/40 bg-ok/10 p-4">
             <div className="font-semibold text-ok">{solved ? solvedText : 'Lösung angesehen.'}</div>
+            <NextUse text={exercise.next} />
             {solved &&
               !hideHints &&
               settings.showShortcuts !== false &&

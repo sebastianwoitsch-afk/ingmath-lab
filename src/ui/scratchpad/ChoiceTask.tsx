@@ -3,6 +3,7 @@
  * antippen. Eine falsche Wahl wird gesperrt und erklärt (mit Fehlerbild); die richtige zeigt
  * die Begründung und die Regel. Tipp: eine falsche Option samt Begründung ausblenden.
  */
+import { NextUse } from './NextUse';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useRef, useState } from 'react';
@@ -119,6 +120,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             <p className="mt-2 text-sm text-muted">
               <RichText text={c.explanation} terms />
             </p>
+            <NextUse text={exercise.next} />
             <TipCard lawId={registry.generator(exercise.generatorId)?.tip} />
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>
               Weiter

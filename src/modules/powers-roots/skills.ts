@@ -106,6 +106,7 @@ export const PR_SKILLS = [
   },
   {
     id: s('pythagoras'),
+    trick: true,
     moduleId: PR,
     tier: 1,
     title: 'Pythagoras-Zahlen',

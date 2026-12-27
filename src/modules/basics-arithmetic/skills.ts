@@ -15,6 +15,6 @@ export const GR_SKILLS: readonly SkillNode[] = [
   node({ id: s('rule-of-three'), title: 'Dreisatz', canDo: 'erkennen, ob „je mehr, desto mehr“ oder „je mehr, desto weniger“ gilt, und über die Einheit rechnen', prerequisites: [s('decimals')], typicalBugs: [b('inverse-proportion')] }),
   node({ id: s('powers-of-ten'), title: 'Zehnerpotenzen und Vorsätze', canDo: '\\(0{,}00025\\,\\text{m}\\) als \\(2{,}5\\cdot 10^{-4}\\,\\text{m}\\) und in Mikrometern schreiben', prerequisites: [s('decimals')], typicalBugs: [b('power-ten-sign'), b('prefix-step'), b('unit-direction')] }),
   node({ id: s('units'), title: 'Einheiten umrechnen', canDo: 'Längen, Flächen, Volumen, Zeiten und Geschwindigkeiten umrechnen', prerequisites: [s('decimals')], typicalBugs: [b('unit-square'), b('unit-direction'), b('prefix-step'), b('minutes-decimal'), b('speed-direction')] }),
-  node({ id: s('quick-times'), title: 'Schnell malnehmen', canDo: '\\(11\\cdot 43=473\\) und \\(13\\cdot 14=182\\) im Kopf', prerequisites: [], typicalBugs: [] }),
-  node({ id: s('mean'), title: 'Mittelwert im Kopf', canDo: 'eine runde Mitte schätzen und nur die Abweichungen mitteln', prerequisites: [s('signed'), s('decimals')], typicalBugs: [] }),
+  node({ id: s('quick-times'), trick: true, title: 'Schnell malnehmen', canDo: '\\(11\\cdot 43=473\\) und \\(13\\cdot 14=182\\) im Kopf', prerequisites: [], typicalBugs: [] }),
+  node({ id: s('mean'), trick: true, title: 'Mittelwert im Kopf', canDo: 'eine runde Mitte schätzen und nur die Abweichungen mitteln', prerequisites: [s('signed'), s('decimals')], typicalBugs: [] }),
 ];

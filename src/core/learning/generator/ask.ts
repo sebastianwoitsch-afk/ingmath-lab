@@ -32,6 +32,8 @@ export interface AskSpec {
   readonly solution: string;
   /** Werte als Dezimalzahl statt als Bruch zeigen. */
   readonly decimal?: boolean;
+  /** Was das Ergebnis bringt und wie es weitergeht. */
+  readonly next?: string;
   /** Tafel zum Aufklappen. */
   readonly panel?: TableTask['panel'];
 }
@@ -67,6 +69,7 @@ export function askCore(t: AskSpec): TaskCore {
     start: sym('W'),
     instruction: t.instruction,
     targetForms: [],
+    ...(t.next ? { next: t.next } : {}),
     domain: { variables: [], ...(t.decimal ? { params: { decimals: 1 } } : {}) },
     table: {
       corner: asLatex(''),

@@ -32,6 +32,8 @@ export interface GeneratorSpec {
   /** Kürzerer Weg für „Es geht kürzer“ (Abschnitt 4 des Detailkonzepts). */
   readonly shortcut?: ShortcutSpec;
   readonly tip?: LawId;
+  /** „So geht es weiter“, wenn die Aufgabe selbst keinen Text mitbringt. */
+  readonly next?: string;
 }
 
 export interface GeneratorEnv {
@@ -71,7 +73,8 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
       const question = ctx.mode === 'scratchpad' && !ctx.focusBug ? spec.asks?.[ctx.difficulty] : undefined;
       const ask = question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-        const made = proseCore(ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode));
+        const drawn = ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
+        const made = proseCore(spec.next && !drawn.next ? { ...drawn, next: spec.next } : drawn);
         // Ab Stufe 4 gehört die Wahl des Verfahrens zur Aufgabe
         const { plain, ...told } = made;
         const core = plain && ctx.difficulty >= 4 ? { ...told, instruction: plain } : made;

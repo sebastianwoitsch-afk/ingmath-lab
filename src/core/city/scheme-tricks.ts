@@ -65,6 +65,10 @@ export const TRICKS: readonly Scheme[] = [
       const { a, b, c, d, L, R } = cross(v);
       return `${show(a)}/${show(b)} ${L > R ? 'ist größer als' : L < R ? 'ist kleiner als' : 'ist gleich'} ${show(c)}/${show(d)}`;
     },
+    useOf(v) {
+      const { b, d, L, R } = cross(v);
+      return L === R ? 'Beide Brüche haben denselben Wert. Du darfst den einen durch den anderen ersetzen, nimm den mit den kleineren Zahlen.' : `Um wie viel? Teil den Unterschied der Produkte durch das Produkt der Nenner: ${show(Math.abs(L - R))} : ${show(b * d)}, das sind rund ${show(Math.round((1000 * Math.abs(L - R)) / (b * d)) / 10)} Prozentpunkte.`;
+    },
   },
   {
     id: 'split',
@@ -119,6 +123,12 @@ export const TRICKS: readonly Scheme[] = [
       const [p, q, r, s] = [a / g, up / g, g, (lo * g) / a];
       return p === r && q === s ? `\\(${bracket(p, q)}^2\\)` : `\\(${bracket(r, s)}${bracket(p, q)}\\)`;
     },
+    useOf(v) {
+      const { a, D, up, lo, fits } = lead(v);
+      if (D < 0) return 'Setzt du den Term gleich 0, gibt es keine reelle Lösung.';
+      if (!fits) return undefined;
+      return up === lo ? `Der Term wird nur bei x = ${show(-up / a)} gleich 0, dort berührt die Parabel die x-Achse.` : `Setz jede Klammer gleich 0: Die Lösungen sind x = ${show(-up / a)} und x = ${show(-lo / a)}. In einem Bruch kannst du jetzt gleiche Klammern kürzen.`;
+    },
   },
   {
     id: 'mean',
@@ -156,6 +166,12 @@ export const TRICKS: readonly Scheme[] = [
     result: (v) => {
       const { avg, S, G } = mean(v);
       return `Der Mittelwert ist ${show(avg)}. ${S === 0 ? 'Deine Schätzung war genau richtig.' : `Deine Schätzung ${show(G)} lag ${S > 0 ? 'etwas zu tief' : 'etwas zu hoch'}.`}`;
+    },
+    useOf(v) {
+      const { ws, n, avg } = mean(v);
+      const off = Math.max(...ws.map((w) => Math.abs(w - avg)));
+      const far = [...new Set(ws.filter((w) => Math.abs(w - avg) > off - 1e-9))];
+      return `Mit dem Mittelwert rechnest du weiter, er ist dein bester Schätzwert. Mal Anzahl ergibt er die Summe aller Werte: ${show(avg)} · ${n} = ${show(ws.reduce((a, b) => a + b, 0))}. ${off < 1e-9 ? 'Alle Werte sind gleich.' : `Am weitesten daneben ${far.length > 1 ? 'liegen' : 'liegt'} ${far.map(show).join(' und ')}, dort würdest du zuerst nachmessen.`}`;
     },
   },
 ];

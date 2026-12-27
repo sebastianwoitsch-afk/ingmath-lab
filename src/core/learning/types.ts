@@ -36,6 +36,8 @@ export interface SkillNode {
   readonly labs?: readonly LabId[];
   /** Ergänzung für das Ingenieurstudium – über „Nur Abiturstoff“ ausblendbar. */
   readonly track?: 'engineering';
+  /** Rechenhilfe: ein Trick statt neuer Stoff. In der Stadt hängt ein Schild mit Glühbirne am Haus. */
+  readonly trick?: true;
 }
 
 /* ───────────────────────── Aufgaben ───────────────────────── */
@@ -69,6 +71,8 @@ interface ExerciseBase {
   readonly plot?: PlotSpec;
   /** Aufgabentext ohne Hinweis auf das Verfahren (Klausur-Simulation; ab Stufe 4 steht er schon in `instruction`). */
   readonly plain?: string;
+  /** Was das Ergebnis bringt und wie man damit weiterrechnet; steht nach dem Lösen unter „So geht es weiter“. */
+  readonly next?: string;
 }
 
 export interface ScratchpadExercise extends ExerciseBase {
@@ -274,6 +278,8 @@ export interface TaskCore {
   readonly plain?: string;
   /** Fragen vor und nach dem Rechnen (nur Modus Schmierblatt). */
   readonly guide?: GuideTask;
+  /** Siehe ExerciseBase.next. */
+  readonly next?: string;
 }
 
 /** Kopfrechen-Garantie: harte Grenzen, die jede erzeugte Aufgabe erfüllen muss. */

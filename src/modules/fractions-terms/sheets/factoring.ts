@@ -62,6 +62,8 @@ export const FACTORING_SHEET = sheet({
       steps('Abstand ausrechnen', [r`(2+d)(2-d)=-12`, r`4-d^2=-12 # drittes Binom`, r`d^2=16`, r`d=4\lor d=-4`]),
       p(r`Von der 2 gehst du 4 nach rechts und 4 nach links: 6 und −2. Also gilt \(x^2-4x-12=(x-6)(x+2)\).`),
       p(r`Das lohnt sich bei großen Zahlen. Bei \(x^2-10x-119\) ist die Mitte 5 und \(d^2=25+119=144\), also \(d=12\). Die Nullstellen sind 17 und −7. Kommt für \(d^2\) keine Quadratzahl heraus, kannst du aufhören zu suchen: Ganze Zahlen gibt es dann nicht.`),
+      h('Was bringt dir das?'),
+      ol(r`**Klammern hinschreiben:** Vorzeichen der Nullstellen umdrehen. Aus 6 und −2 wird \((x-6)(x+2)\).`, r`**Gleichung lösen:** \(x^2-4x-12=0\) heißt jetzt \((x-6)(x+2)=0\). Ein Produkt ist nur 0, wenn eine Klammer 0 ist, also \(x=6\) oder \(x=-2\).`, r`**Zeichnen:** Dort schneidet die Parabel die x-Achse, und genau in der Mitte, bei 2, sitzt ihr Scheitel.`, r`**Kürzen:** In \(\frac{x^2-4x-12}{x-6}\) fällt die Klammer \((x-6)\) weg, es bleibt \(x+2\).`),
       show(r`d^2=m^2-q\quad\text{mit}\quad m=-\frac{p}{2}`, L('middle-distance')),
     ], S('factor-middle')),
     sec('leading', 'Wenn vor x² eine Zahl stehen bleibt', [

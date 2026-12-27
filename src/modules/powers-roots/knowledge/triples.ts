@@ -28,6 +28,7 @@ export const TRIPLE_LAWS: readonly Law[] = [
     howTo: ['Teile beide bekannten Seiten durch ihren gemeinsamen Teiler.', 'Passt das Ergebnis zu 3-4-5, 5-12-13, 8-15-17 oder 7-24-25?', 'Dann fehlt nur die dritte Zahl. Nimm sie wieder mit dem Teiler mal.', 'Prüf vorher: Ist die längste Seite schon gegeben, suchst du eine kurze.'],
     mnemonics: [{ text: 'Drei, vier, fünf: So prüft der Maurer die Ecke.', type: 'bild', caveat: 'nur wenn die 5 die Diagonale ist; mit den kurzen Seiten 3 und 5 geht es nicht glatt auf' }],
     pitfalls: [bugPatternId('core', 'root-of-sum')],
+    outlook: ['Mit der dritten Seite kennst du auch Fläche und Umfang.', 'Stehen zwei Kräfte senkrecht aufeinander, ist die lange Seite die Gesamtkraft. Danach suchst du mit dem Tangens ihre Richtung.', 'Genauso rechnest du den Betrag von Vektoren und komplexen Zahlen aus.'],
     rules: [],
     skills: [prSkill('pythagoras')],
     visual: LAB.square,

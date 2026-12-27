@@ -112,6 +112,7 @@ export function HouseSheet({ id, city, world, now, calm, onJob, onHouse, onCreat
         </svg>
         <div className="min-w-0 text-sm" style={{ color: 'var(--city-ink)' }}>
           <div className="font-semibold">{level ? `${LEVEL_NAME[level]} · Stufe ${level}` : kind === 'tent' ? 'Zelt' : kind === 'ready' ? 'Bauplatz' : 'Freies Grundstück'}</div>
+          {world.skill(id)?.trick && <div className="text-xs font-medium">💡 Rechenhilfe</div>}
           {kind === 'house' && (
             <div>
               {RESIDENTS[level]} · {dec(houseIncome(city, world, id, now))} Münzen je Stunde

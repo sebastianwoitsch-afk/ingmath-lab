@@ -19,7 +19,7 @@ function citySkills() {
   if (!cached) {
     const skills = registry.topologicalSkills().map((id) => {
       const s = registry.skill(id)!;
-      return { id, prerequisites: s.prerequisites, district: s.moduleId as string, lane: sheetForSkill(id)?.id ?? (s.moduleId as string) };
+      return { id, prerequisites: s.prerequisites, district: s.moduleId as string, lane: sheetForSkill(id)?.id ?? (s.moduleId as string), ...(s.trick ? { trick: true as const } : {}) };
     });
     cached = { skills, byId: new Map(skills.map((s) => [s.id as string, s])) };
   }

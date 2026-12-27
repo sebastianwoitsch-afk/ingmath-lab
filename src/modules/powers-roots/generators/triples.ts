@@ -38,6 +38,7 @@ export const tripleSideGen: Spec = {
         ],
         hints: ['Breite, Höhe und Diagonale bilden ein rechtwinkliges Dreieck. Die Diagonale ist die längste Seite.', `${times}.`],
         solution: `${times}. Die Höhe ist ${h} cm, die Fläche ${tx(`${w}\\cdot ${h}=${w * h}`)} cm².`,
+        next: `Mit Breite und Höhe kennst du das ganze Blech. Der Rand ist ${tx(`2\\cdot ${w}+2\\cdot ${h}=${2 * (w + h)}`)} cm lang, zum Beispiel für eine Schweißnaht außen herum.`,
       });
     }
     if (d === 3) {
@@ -47,17 +48,19 @@ export const tripleSideGen: Spec = {
         find: [{ name: '\\text{Länge}', value: b, wrong: [[c - a, 'Abziehen musst du die Quadrate, nicht die Längen.', SPLIT], [c * c - a * a, 'Das ist erst das Quadrat. Zieh noch die Wurzel.']] }],
         hints: ['Die längste Seite steht schon da. Such das Zahlenmuster, in das beide Zahlen passen.', `${times}.`],
         solution: `${times}, also ${b}. Probe: ${tx(`${a}^2+${b}^2=${a * a + b * b}=${c}^2`)}.`,
+        next: `Jetzt kennst du alle drei Seiten. Daraus folgen die Fläche des Dreiecks, ${tx(`${a}\\cdot ${b}:2=${(a * b) / 2}`)}, und der Umfang, ${tx(`${a}+${b}+${c}=${a + b + c}`)}.`,
       });
     }
     const s = d === 4 ? 10 : 1;
     const [A, B, C] = [a / s, b / s, c / s];
-    const [q, unit] = rng.pick([[`Eine Rampe geht ${dec(A)} m hoch und ${dec(B)} m weit. Wie lang ist sie?`, 'm'], [`Zwei Kräfte stehen senkrecht aufeinander: ${dec(A)} kN und ${dec(B)} kN. Wie groß ist die Gesamtkraft in kN?`, 'kN'], [`Ein rechtwinkliges Dreieck hat die kurzen Seiten ${dec(A)} cm und ${dec(B)} cm. Wie lang ist die längste Seite?`, 'cm']] as const);
+    const [q, unit] = rng.pick([[`Eine Rampe geht ${dec(Math.min(A, B))} m hoch und ${dec(Math.max(A, B))} m weit. Wie lang ist sie?`, 'm'], [`Zwei Kräfte stehen senkrecht aufeinander: ${dec(A)} kN und ${dec(B)} kN. Wie groß ist die Gesamtkraft in kN?`, 'kN'], [`Ein rechtwinkliges Dreieck hat die kurzen Seiten ${dec(A)} cm und ${dec(B)} cm. Wie lang ist die längste Seite?`, 'cm']] as const);
     return askCore({
       decimal: true,
       instruction: q,
       find: [{ name: '\\text{Ergebnis}', value: C, wrong: [[A + B, 'Die Längen selbst darfst du nicht zusammenzählen, nur ihre Quadrate. Schräg ist kürzer.', SPLIT], [C * C, 'Das ist erst das Quadrat. Zieh noch die Wurzel.'], ...(s > 1 ? [[c, 'Das Komma fehlt noch.'] as const] : [])] }],
       hints: [s > 1 ? 'Lass das Komma erst weg und such das Zahlenmuster.' : 'Lassen sich beide Zahlen durch dieselbe Zahl teilen? Dann siehst du das Muster.', `${times}${s > 1 ? ', danach das Komma setzen' : ''}.`],
       solution: `${times}. Das Ergebnis ist ${dec(C)} ${unit}.`,
+      next: unit === 'kN' ? `Beide Kräfte wirken zusammen wie eine einzige mit ${dec(C)} kN. Danach fragst du meist nach ihrer Richtung. Für den Winkel zur zweiten Kraft gilt ${tx(`\\tan\\alpha=\\frac{${a}}{${b}}`)}.` : unit === 'm' ? `So viel Material brauchst du für die Schräge. Die Steigung liest du aus den kurzen Seiten ab: ${tx(`\\frac{${Math.min(a, b)}}{${Math.max(a, b)}}`)}, das sind rund ${Math.round((100 * Math.min(a, b)) / Math.max(a, b))} %.` : `Jetzt kennst du alle drei Seiten. Die Fläche des Dreiecks ist ${tx(`${dec(A)}\\cdot ${dec(B)}:2=${dec((A * B) / 2)}`)} cm².`,
     });
   },
 };
@@ -82,6 +85,7 @@ export const tripleCheckGen: Spec = {
         ...near.map((s) => ({ text: text(s), correct: false, feedback: `Rechne nach: ${s[0]}² + ${s[1]}² ist ${s[0] ** 2 + s[1] ** 2}, aber ${s[2]}² ist ${s[2] ** 2}.` })),
       ]),
       explanation: `Teile alle drei Zahlen durch dieselbe Zahl. Kommt ${name(t)} heraus, ist der Winkel genau rechtwinklig. So prüfen Handwerker mit 3, 4 und 5 Metern eine Ecke.`,
+      next: 'Passt die Diagonale, kannst du weiterbauen. Ist sie zu lang, steht der Winkel zu weit offen. Ist sie zu kurz, ist er zu eng. Dann schiebst du eine Ecke, bis das Maß stimmt.',
     });
   },
 };

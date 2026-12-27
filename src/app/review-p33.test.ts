@@ -41,6 +41,29 @@ describe('Neue Häuser', () => {
   });
 });
 
+it('genau die Rechenhilfen tragen das Schild (p34)', () => {
+  const world = cityWorld(DEFAULT_SETTINGS, new Map());
+  expect(world.skills.filter((s) => s.trick).map((s) => s.id as string).sort()).toEqual([...NEW, 'fr.mental-tricks'].sort());
+});
+
+describe('So geht es weiter (p35)', () => {
+  it('jede Aufgabe einer Rechenhilfe sagt, was das Ergebnis bringt, und jede Gleichung darin stimmt', () => {
+    const seen: string[] = [];
+    for (const id of [...NEW, 'fr.mental-tricks']) for (const g of registry.generatorsFor(id as never, 'scratchpad')) for (const d of g.difficulties) for (let s = 1; s <= 40; s++) {
+      const e = make(g.id, d, s);
+      expect(e.next, `${g.id} ${d}`).toBeTruthy();
+      expect(e.next).not.toMatch(/NaN|undefined|\+-|--|(^|[\s(])1x/);
+      for (const [, l] of e.next.matchAll(/\\\((.+?)\\\)/g)) {
+        if (!l.includes('=') || /pm|tan|^x=|=0$/.test(l)) continue;
+        const parts = l.replace(/:2=/, '\\cdot 0{,}5=').split('=').map((t: string) => parseLatex(t));
+        for (const x of [2.3, -1.7]) for (const q of parts) expect(evalFloat(q, { x }), l).toBeCloseTo(evalFloat(parts[0]!, { x })!, 6);
+        seen.push(l);
+      }
+    }
+    expect(seen.length).toBeGreaterThan(800);
+  });
+});
+
 describe('Aufgaben nachgerechnet', () => {
   it('Brüche vergleichen', () => {
     each('fr.compare', (e, d) => {
@@ -144,6 +167,7 @@ describe('Schemata', () => {
       done.push(a);
     }
     const r = s.result(v, done);
+    expect(s.useOf!(v) ?? '').not.toMatch(/NaN|undefined|Infinity/);
     expect(r).not.toMatch(/NaN|undefined|\+-|--/);
     return { r, n: done.length };
   };

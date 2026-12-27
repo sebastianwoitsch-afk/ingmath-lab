@@ -2,6 +2,7 @@
  * Tabellenaufgabe (Vierfeldertafel, Verteilungstabelle): Zelle antippen, Wert eingeben,
  * jede Zelle wird einzeln exakt geprüft. Hinweise nennen die Summe, aus der die Zelle folgt.
  */
+import { NextUse } from './NextUse';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useMemo, useRef, useState } from 'react';
@@ -253,6 +254,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
                 <RichText text={t.solution} terms />
               </p>
             )}
+            <NextUse text={exercise.next} />
             <TipCard lawId={registry.generator(exercise.generatorId)?.tip} />
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>
               Weiter
