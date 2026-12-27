@@ -1,0 +1,35 @@
+/** „So geht es weiter“: wozu das Ergebnis gut ist und wie man damit weiterrechnet. */
+import type { NextTexts } from '@core/learning/generator/next';
+
+const r = String.raw;
+export const IT_NEXT: NextTexts = {
+  'power-anti': r`Leite dein Ergebnis ab: Kommt die Aufgabe wieder heraus, stimmt es. Mit der Stammfunktion kannst du jetzt Mengen und Flächen ausrechnen, indem du zwei Grenzen einsetzt.`,
+  'power-point': r`Das C ist fast immer etwas Handfestes: der Füllstand am Anfang, der Kilometerstand beim Losfahren. Ein einziger bekannter Wert genügt, um es zu bestimmen.`,
+  'elementary-anti': r`Probe durch Ableiten: Bei sin und cos siehst du sofort, ob das Vorzeichen stimmt. Mit Grenzen wird daraus zum Beispiel die Ladung, die durch ein Kabel geflossen ist.`,
+  'elementary-choice': r`Du musst dir die Tabelle nicht doppelt merken. Es ist die Ableitungstabelle von rechts nach links gelesen.`,
+  'definite-value': r`Diese Zahl ist der gesamte Zuwachs zwischen den beiden Grenzen: Liter, Meter oder Joule. Teilst du sie durch die Breite, hast du den Mittelwert. Der Taschenrechner fx-87DE X kann keine Integrale, aber F(b) − F(a) tippst du in einer Zeile.`,
+  'definite-rules': r`Mit diesen Regeln zerlegst du lange Rechnungen in Stücke, etwa eine Autofahrt in Stadt und Landstraße. Jedes Stück darf seine eigene Formel haben.`,
+  'definite-bound': r`So beantwortest du Fragen wie „Wann ist der Tank voll?“ oder „Wie weit reicht der Akku?“. Aus dem Integral wird eine Gleichung für die obere Grenze.`,
+  'area-value': r`Überleg vorher, was gefragt ist. Bilanz am Ende: Integral. Farbe zum Ausmalen oder gefahrene Kilometer: Fläche, also an den Nullstellen teilen.`,
+  'area-meaning': r`Schau auf die Einheit: Höhe mal Breite der Achsen. Liter je Minute mal Minuten ergibt Liter. So weißt du bei jedem Diagramm, was die Fläche bedeutet.`,
+  'between-area': r`Kontrolle: Bei einer Parabel und einer Geraden ist die Fläche immer zwei Drittel des Kastens darum herum. Mit der Dicke malgenommen bekommst du das Volumen eines Bauteils mit diesem Querschnitt.`,
+  'between-setup': r`Der Ansatz ist die halbe Miete. Danach fasst du oben minus unten zusammen und integrierst ein einziges Polynom.`,
+  'linear-anti': r`Leite zur Probe ab: Die Zahl vor dem x kommt durch die Kettenregel wieder heraus und muss sich wegkürzen. So integrierst du auch jede Schwingung wie sin(3x).`,
+  'linear-value': r`Eine Klammer wie 3x schiebt den Graphen auf ein Drittel der Breite zusammen. Deshalb bleibt auch nur ein Drittel der Fläche. Daran erinnerst du dich, wenn du beim Teilen unsicher bist.`,
+  'substitution-anti': r`Die Substitution ist die Kettenregel rückwärts. Setz zur Probe ein paar Zahlen ein oder leite ab. Bei Grenzen rechnest du sie am besten gleich mit um.`,
+  'substitution-bounds': r`Mit neuen Grenzen musst du u nicht wieder ersetzen. Das spart die letzte Zeile und einen häufigen Fehler.`,
+  'substitution-choice': r`Hast du u gefunden, schreib gleich du daneben. Dann siehst du, ob nur eine Zahl fehlt oder ob ein x übrig bleibt. Bleibt eins übrig, passt eher die partielle Integration.`,
+  'parts-anti': r`Klammere zum Schluss den gemeinsamen Faktor aus und leite zur Probe ab: Zwei der drei Summanden heben sich weg. So rechnest du später Schwerpunkte und Fourier-Koeffizienten aus.`,
+  'parts-choice': r`Merk dir die Reihenfolge: ln vor Potenz vor sin, cos und e-Funktion. Was zuerst kommt, wird abgeleitet.`,
+  'parts-value': r`Oft ist die eckige Klammer an beiden Rändern 0, etwa bei einem eingespannten Balken. Dann bleibt nur das zweite Integral übrig, und genau das nutzt man in der Festigkeitslehre.`,
+  'partial-anti': r`Fass die Logarithmen zu einem Bruch zusammen, wenn du weiterrechnest: \(\ln|a|-\ln|b|=\ln\left|\frac{a}{b}\right|\). Solche Terme beschreiben, wie Wachstum in eine Sättigung läuft.`,
+  'partial-numbers': r`Kontrolle: Setz x = 0 in beide Seiten ein. Danach ist jeder Bruch ein einfacher Logarithmus.`,
+  'mean-value': r`Mit dem Mittelwert rechnest du weiter, als wäre alles gleichmäßig: mittlere Leistung mal Zeit ergibt die Energie. Er liegt immer zwischen dem kleinsten und dem größten Wert.`,
+  'mean-work': r`Durch die Zeit geteilt wird aus der Arbeit eine Leistung. Damit wählst du zum Beispiel den passenden Motor aus.`,
+  'rotation-volume': r`Mal Dichte ergibt das die Masse des Drehteils. Bei einem Gefäß ist es das Fassungsvermögen: 1000 cm³ sind ein Liter.`,
+  'rotation-setup': r`Quadriere zuerst und multipliziere aus. Dann ist es ein ganz normales Integral, und π steht einfach davor.`,
+  'arc-length': r`So viel Material brauchst du: Kabel, Rohr oder Zaun. Rechne immer etwas dazu. Kontrolle: Die Kurve ist länger als die gerade Strecke zwischen den Enden, aber meist nur wenig.`,
+  'arc-setup': r`Oft lässt sich die Wurzel nicht von Hand integrieren. Dann nimmt man eine Näherung mit vielen kurzen geraden Stücken, so macht es auch jedes CAD-Programm.`,
+  'improper-value': r`Solche Flächen sind Gesamtmengen, die nie ganz fertig werden: die Ladung beim Entladen eines Kondensators oder alle Wahrscheinlichkeiten zusammen, dann kommt 1 heraus.`,
+  'improper-exists': r`Prüf das, bevor du rechnest. Bei 1/x ist gerade Schluss: Alles, was schneller fällt, hat eine endliche Fläche. Dieselbe Grenze kennst du von den Reihen.`,
+};

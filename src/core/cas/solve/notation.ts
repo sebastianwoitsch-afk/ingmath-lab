@@ -31,6 +31,8 @@ export class SetNotationError extends Error {}
  */
 export function looksLikeSet(latex: string, names: readonly string[] = []): boolean {
   const s = clean(latex);
+  // Eckige Klammer mit Grenzen: [F(x)]_a^b ist kein Intervall
+  if (/\][_^]/.test(s)) return false;
   const label = /^(?:\\mathbb\{[LDW]\}|([LDW]))(?:_\{?\w+\}?)?=/.exec(s);
   return (!!label && !(label[1] && names.includes(label[1]))) || /^(\\\{|\\emptyset|\\varnothing|\\mathbb\{R\}|\]|\[)/.test(s) || /\\cup|\\infty/.test(s);
 }

@@ -1,6 +1,8 @@
 /** Nebelwesen: Jedes hat ein Fehlermuster, eine Jagdaufgabe und wird – wo möglich – in einer Zeile erkannt. */
 import { describe, expect, it } from 'vitest';
 import { CREATURES } from '@core/city';
+import { evalFloat } from '@core/math/evaluate';
+import { comparable } from '@core/math/functions';
 import { createRng } from '@core/learning/generator/rng';
 import { trapTexts } from '@core/learning/generator/trap';
 import type { ScratchpadExercise } from '@core/learning/types';
@@ -10,11 +12,14 @@ import { detectBugs } from '@core/cas/bugs/detect';
 import { createLiteAdapter } from '@core/cas/adapter/lite';
 import type { ModuleId } from '@core/ids';
 import { asLatex } from '@core/math/types';
+import { parseLatex } from '@core/cas/adapter/latex-parser';
 import { P } from '../test/parse';
 import { registry } from './registry';
 
-const num = (latex: string, x = 7): number | undefined => {
+const num = (latex: string, x = 7, anti = false): number | undefined => {
   try {
+    // Stammfunktionen stimmen, wenn ihre Ableitungen gleich sind
+    if (anti) return evalFloat(comparable(parseLatex(latex), { variables: [], upTo: 'x' }), { x: x / 9 });
     // letzter Teil einer Gleichungskette zählt, x wird eingesetzt
     const v = evaluate(P(latex.split('=').at(-1)!.replaceAll('{,}', '.')), { x: { num: x, den: 3 } } as never);
     return v ? (v.exact ? v.value.num / v.value.den : (v.value as unknown as number)) : undefined;
@@ -65,17 +70,18 @@ describe('Nebelwesen', () => {
           const e = t.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 3, policy: m.numberPolicy(3) }) as ScratchpadExercise;
           if (e.choice!.options.filter((o) => o.bug === t.provokes[0]).length < 1) bad.push(`${t.id}: Falle fehlt`);
           if (!x.from) continue;
-          const want = num(x.from);
+          const anti = x.from.startsWith('\\int ');
+          const want = num(x.from, 7, anti);
           if (want === undefined) {
             bad.push(`${t.id}: ${x.from} nicht auswertbar`);
             continue;
           }
           checked++;
-          if (Math.abs((num(x.right) ?? NaN) - want) > 1e-9 || num(x.right) === undefined) bad.push(`${t.id}#${seed}: richtig? ${x.from} → ${x.right} (${num(x.right)} statt ${want})`);
+          if (Math.abs((num(x.right, 7, anti) ?? NaN) - want) > 1e-9 * Math.max(1, Math.abs(want)) || num(x.right, 7, anti) === undefined) bad.push(`${t.id}#${seed}: richtig? ${x.from} → ${x.right} (${num(x.right)} statt ${want})`);
           for (const l of texts.slice(1)) {
-            const v = num(l);
-            const w = num(l, -7);
-            if (v !== undefined && Math.abs(v - want) < 1e-9 && w !== undefined && Math.abs(w - num(x.from, -7)!) < 1e-9) bad.push(`${t.id}#${seed}: ${l} ist auch richtig`);
+            const v = num(l, 7, anti);
+            const w = num(l, anti ? 11 : -7, anti);
+            if (v !== undefined && Math.abs(v - want) < 1e-9 && w !== undefined && Math.abs(w - num(x.from, anti ? 11 : -7, anti)!) < 1e-9) bad.push(`${t.id}#${seed}: ${l} ist auch richtig`);
           }
         }
     expect([...new Set(bad)].slice(0, 20)).toEqual([]);

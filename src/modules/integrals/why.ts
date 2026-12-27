@@ -1,0 +1,20 @@
+/** „Warum dieser Schritt?“ je Regel. */
+export const IT_WHY: Readonly<Record<string, string>> = {
+  'it/sum': 'Laufen zwei Schläuche in einen Tank, kannst du jede Menge einzeln ausrechnen und am Ende zusammenzählen.',
+  'it/factor': 'Fließt dreimal so viel, ist am Ende auch dreimal so viel da. Die Zahl darf vor das Integral.',
+  'it/as-power': 'Als Potenz geschrieben passt die Potenzregel auch auf Brüche und Wurzeln.',
+  'it/power': 'Beim Ableiten kommt die Hochzahl nach vorn und wird kleiner. Rückwärts wird sie größer, und du teilst durch die neue Hochzahl.',
+  'it/table': 'Diese Stammfunktionen stehen fest. Es ist die Ableitungstabelle, von rechts nach links gelesen.',
+  'it/linear': 'Beim Ableiten brächte die Klammer ihren Faktor a mit. Damit er sich weghebt, teilst du vorher durch a.',
+  'it/direct': 'Bei einer Summe lohnt es sich nicht, jede kleine Regel einzeln aufzuschreiben.',
+  'it/substitute': 'Steht die Ableitung des Inneren schon als Faktor da, verschwindet sie zusammen mit dx in du. Übrig bleibt ein einfaches Integral.',
+  'it/back': 'Gefragt war nach x. Also bekommt u am Ende wieder seinen Inhalt.',
+  'it/parts': 'Das ist die Produktregel rückwärts. Der schwierige Rest wird leichter, weil u beim Ableiten einfacher wird.',
+  'it/partial': 'Den großen Bruch kann man nicht direkt integrieren. In kleine Brüche zerlegt gibt jeder einen Logarithmus.',
+  'it/expand': 'Ohne Klammer siehst du jeden Summanden einzeln und kannst leichter zur Probe ableiten.',
+  'it/numbers': 'Zahlen gehören zusammengerechnet, dann ist die Probe durch Ableiten schnell gemacht.',
+  'it/bracket': 'Die Stammfunktion ist der Zählerstand. Die eckige Klammer merkt sich, zwischen welchen Stellen du ihn abliest.',
+  'it/insert': 'Zählerstand am Ende minus Zählerstand am Anfang, wie beim Stromzähler.',
+  'it/value': 'Jetzt ist es nur noch eine Zahlenrechnung.',
+  'it/spread': 'Ein Minus vor der Klammer dreht jedes Vorzeichen darin.',
+};

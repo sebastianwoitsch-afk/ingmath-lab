@@ -30,7 +30,7 @@ async def main():
             await fresh(page, rows=rows); await stadt(page); await page.get_by_role('button', name='Stadt gründen').click(); await page.wait_for_timeout(900); await scenes(page)
             seen = (await city(page))['seen']
             await fresh(page, city={'coins': 100000, 'seen': seen}); await stadt(page); await scenes(page)
-            check('9 von 65' in await page.get_by_test_id('open-archive').inner_text(), 'Kachel zählt 7 von 46')
+            check('10 von 72' in await page.get_by_test_id('open-archive').inner_text(), 'Kachel zählt 7 von 46')
             await tap(page, 'open-archive'); await scenes(page); await shot(page, f'{theme}-01-archiv'); await width_ok(page, 'Archiv')
             await tap(page, 'archive-filter-fn'); check(await page.locator('[data-testid^="archive-"]:not([data-testid^="archive-filter"])').count() == 8, 'Filter Verkehr zeigt 8'); await shot(page, f'{theme}-02-filter')
             await tap(page, 'archive-filter-all'); r = page.get_by_test_id('archive-bell'); await r.scroll_into_view_if_needed(); await shot(page, f'{theme}-03-teuerstes'); await r.get_by_role('button').click(); await page.wait_for_timeout(300)

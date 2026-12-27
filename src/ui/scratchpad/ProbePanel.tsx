@@ -55,7 +55,7 @@ export function ProbePanel({ result, originLatex, onStrike, onClose }: { result:
       {result.kind === 'terms' && (
         <>
           <p className="mb-2 text-muted">
-            {result.inverse ? 'Umkehrprobe: f angewandt auf deine Umkehrfunktion muss den Testwert zurückgeben.' : `Ausgangsterm und deine Zeile an ${result.rows.length === 1 ? 'einer Stelle' : 'zwei Testwerten'} verglichen:`}
+            {result.derived ? 'Probe durch Ableiten: Deine Zeile zurück abgeleitet muss den Term unter dem Integral ergeben.' : result.inverse ? 'Umkehrprobe: f angewandt auf deine Umkehrfunktion muss den Testwert zurückgeben.' : `Ausgangsterm und deine Zeile an ${result.rows.length === 1 ? 'einer Stelle' : 'zwei Testwerten'} verglichen:`}
           </p>
           <ul className="space-y-1.5">
             {result.rows.map((r, i) => (
@@ -63,7 +63,7 @@ export function ProbePanel({ result, originLatex, onStrike, onClose }: { result:
                 <span className={`mr-2 font-bold ${r.equal ? 'text-ok' : 'text-bad'}`}>{r.equal ? '✓' : '✗'}</span>
                 {r.at && <MathStatic latex={r.at} className="mr-2" />}
                 <span className="text-muted">
-                  {result.inverse ? 'soll' : 'vorher'} <MathStatic latex={r.origin.latex} />, {result.inverse ? 'f(f⁻¹)' : 'jetzt'} <MathStatic latex={r.current.latex} />
+                  {result.derived ? 'unter dem Integral' : result.inverse ? 'soll' : 'vorher'} <MathStatic latex={r.origin.latex} />, {result.derived ? 'deine Zeile abgeleitet' : result.inverse ? 'f(f⁻¹)' : 'jetzt'} <MathStatic latex={r.current.latex} />
                 </span>
               </li>
             ))}

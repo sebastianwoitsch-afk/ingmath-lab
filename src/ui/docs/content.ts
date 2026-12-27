@@ -25,7 +25,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '🧭',
     title: 'Überblick',
     blocks: [
-      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Reihen, Ableitungen und Stochastik. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
+      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Ableitungen, Integralen und Stochastik. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
       {
         list: [
           'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p40 · Integrieren', 'Neuer Bereich Integralrechnung mit 13 Skills: Stammfunktion, Hauptsatz, Flächen, Substitution, partielle Integration, Partialbrüche, Mittelwert, Rotationskörper, Kurvenlänge und Flächen bis ins Unendliche. Du integrierst Zeile für Zeile, auch halb fertig, mit u und du. Die Probe unter der Zeile leitet dein Ergebnis zurück ab. Dazu sieben Themenkarten, das Lab mit den schmalen Streifen und das Wasserviertel.'],
           ['p39 · Kurven untersuchen', 'Neun neue Skills im Bergviertel: Hoch- und Tiefpunkte, Wendepunkte, Graphen zuordnen, Kurvendiskussion, Extremwert- und Steckbriefaufgaben, Taylorpolynom mit Restfehler und knickfreie Übergänge. Dazu fünf Themenkarten, das Lab „Näher heran mit Taylor“, sechs Rechenschemata und 11 Nebelwesen. Alle neuen Skills beginnen als Test.'],
           ['p38 · Ableiten', 'Neuer Bereich Differenzialrechnung mit 10 Skills: von der mittleren Steigung über alle Ableitungsregeln bis zu Tangente und de l’Hospital. Du leitest Zeile für Zeile ab, \\((x^2)\'\\) heißt „Ableitung von“, und halb fertige Zwischenschritte zählen. Dazu vier Themenkarten, ein Lab, fünf Rechenschemata, 16 Nebelwesen und das Bergviertel. Alle neuen Skills beginnen als Test.'],
           ['p37 · Folgen und Reihen', 'Ein neuer Bereich mit 10 Skills: Folgen, Grenzwerte, Summen, auch unendlich lange, Induktion und Potenzreihen. Dazu vier Themenkarten, das Lab „Der springende Ball“, fünf Rechenschemata, 12 Nebelwesen und in der Rechenstadt das Terrassenviertel. Alle neuen Skills beginnen als Test, du schaltest sie unter Lerninhalte selbst frei.'],
@@ -304,13 +305,13 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 65 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 72 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 223 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 243 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },
@@ -330,7 +331,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Museum: 24 Fundstücke aus der Geschichte des Rechnens. Ein volles Set bringt eine Figur in die Stadt. Dort steht auch die Stadtchronik mit den Seiten, die du für 3 von 3 richtigen findest.',
           'Rechenhilfen: Ein Schild mit Glühbirne auf goldenem Boden zeigt Häuser, in denen du einen Trick übst, zum Beispiel „Mitte und Abstand“ oder „Rechenvorteile“. Gebaut und geübt wird dort wie überall.',
           'Gestalten: Im Viertel tauschst du Häuser und stellst Schmuck auf, am Haus änderst du unter „Aussehen“ Wand und Dach. Das ist reine Zierde.',
-          'Bewohner: 27 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
+          'Bewohner: 30 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
           'Bank: Du legst Münzen für 1 bis 28 Tage an, höchstens so viele, wie deine Stadt in 48 Stunden verdient. Zur Wahl stehen fester Zins und Zinseszins. Kündigen geht jederzeit, dann ohne Zinsen.',
           'Jahrmarkt: Jeden Tag beurteilst du drei Buden: ungünstig, fair oder günstig. Ein richtiges Urteil bringt eine halbe Stadtstunde. Setzen ist freiwillig und auf 2 Stadtstunden am Tag begrenzt, für alle Buden zusammen.',
           'Kontor: Ein Handelsschiff liegt von Montag bis Mittwoch da, das nächste von Donnerstag bis Sonntag. Es bringt drei Angebote: Hinweis-Scheine, Versicherungsscheine und Schmuck. Eines ist besonders günstig, eines zu teuer. Je Sorte passen 5 Scheine ins Lager.',
@@ -389,7 +390,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📄',
     title: 'Themenkarten',
     blocks: [
-      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 51.' },
+      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 58.' },
       { h: 'So ist jede Karte aufgebaut' },
       {
         steps: [
@@ -442,6 +443,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Funktionen', 'Transformationen, Umkehrfunktion, Wachstum, Sinus, Rationale Funktionen, ε-δ'],
           ['Folgen und Reihen', 'Der springende Ball'],
           ['Differenzialrechnung', 'Aus der Sekante wird die Tangente · Näher heran mit Taylor'],
+          ['Integralrechnung', 'Fläche aus immer schmaleren Streifen'],
         ],
       },
     ],

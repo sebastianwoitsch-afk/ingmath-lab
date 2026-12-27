@@ -93,6 +93,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Die Passstraße', 'Der Tunnel durch den Grat', 'Die Wetterstation am Gipfel'],
     orders: ['Der Wegweiser am steilsten Stück', 'Die Rampe zum Steinbruch', 'Das Seil über die Schlucht', 'Die Kehren am Nordhang', 'Der gleichmäßige Aufstieg', 'Die Lawinenmauer'],
   },
+  {
+    id: 'it',
+    name: 'Wasserviertel',
+    landmarks: ['Zisterne', 'Aquädukt', 'Badehaus', 'Schleuse', 'Wasserwerk', 'Gezeitenkraftwerk'],
+    projects: ['Das große Sammelbecken', 'Der Kanal zum Hafen', 'Die Leitung unter der Stadt'],
+    orders: ['Der Tank für den Sommer', 'Die undichte Leitung', 'Das neue Wehr', 'Der Springbrunnen am Markt', 'Die Wasseruhren der Stadt', 'Der Deich vor dem Sturm'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

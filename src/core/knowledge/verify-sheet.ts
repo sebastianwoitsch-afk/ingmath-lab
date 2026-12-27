@@ -18,7 +18,14 @@ export interface SheetIssue {
   readonly message: string;
 }
 
+/** Steht irgendwo ein ∫ ohne Grenzen, gilt die Zeile nur bis auf + C: seine Variable. */
+const antiVar = (n: ExprNode): string | undefined => {
+  if (n.kind !== 'op') return undefined;
+  const v = n.op === 'Integral' ? n.args[1]! : undefined;
+  return v?.kind === 'sym' ? v.name : n.args.map(antiVar).find(Boolean);
+};
 const domainOf = (nodes: readonly ExprNode[], d: SheetDomain = {}): DomainSpec => ({
+  ...((v) => (v ? { upTo: v } : {}))(nodes.map(antiVar).find(Boolean)),
   variables: [...new Set(nodes.flatMap((n) => [...variables(n)]))].map((name) => ({ name, set: d[name] ?? 'R', role: 'unknown' as const })),
 });
 

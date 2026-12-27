@@ -53,10 +53,10 @@ export interface PlotSpec {
   /** x-Achse in Schritten von π/2 beschriften (Trigonometrie). */
   readonly piAxis?: boolean;
   /** Fläche zwischen Kurve Nr. `curve` und der x-Achse. */
-  readonly areas?: readonly { readonly curve: number; readonly from: number; readonly to: number }[];
+  readonly areas?: readonly { readonly curve: number; readonly from: number; readonly to: number; /** statt zur x-Achse bis zu dieser Kurve */ readonly against?: number }[];
   readonly lines?: readonly PlotLine[];
-  /** Säulen der Breite 1 um x (Verteilungen, Treppen). */
-  readonly bars?: readonly { readonly x: number; readonly h: number; readonly on?: boolean; readonly tone?: 'main' | 'ghost'; readonly label?: string }[];
+  /** Säulen der Breite 1 (oder w) um x (Verteilungen, Treppen). */
+  readonly bars?: readonly { readonly x: number; readonly h: number; readonly w?: number; readonly on?: boolean; readonly tone?: 'main' | 'ghost'; readonly label?: string }[];
   /** Säulen sind eine vollständige Verteilung (Summe 1, wird geprüft). */
   readonly barSum?: boolean;
   /** Teilung der x-Achse, wenn die übliche zu grob ist. */

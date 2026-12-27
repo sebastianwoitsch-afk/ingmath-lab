@@ -11,7 +11,7 @@ import { toLatex } from '@core/math/latex';
 import * as Q from '@core/math/rational';
 import type { DomainSpec, ExprNode, Rational } from '@core/math/types';
 import { unknownOf } from '@core/cas/equivalence/statement';
-import { expandFunctions } from '@core/math/functions';
+import { comparable } from '@core/math/functions';
 import type { FunctionDef } from '@core/math/types';
 import { solutionSet } from '@core/cas/solve/solve';
 
@@ -42,7 +42,7 @@ export interface TestRow {
 
 export type ProbeResult =
   | { readonly kind: 'solutions'; readonly variable: string; readonly rows: readonly CandidateRow[]; readonly remaining?: ExprNode }
-  | { readonly kind: 'terms'; readonly rows: readonly TestRow[]; readonly inverse?: boolean }
+  | { readonly kind: 'terms'; readonly rows: readonly TestRow[]; readonly inverse?: boolean; /** Stammfunktion: verglichen werden die Ableitungen */ readonly derived?: boolean }
   | { readonly kind: 'unavailable'; readonly reason: string };
 
 const TOL = 1e-9;
@@ -121,8 +121,8 @@ const TEST_VALUES: readonly Rational[] = [Q.rat(2), Q.rat(3), Q.rat(-1), Q.rat(1
 
 export function probe(origin0: ExprNode, current0: ExprNode, domain: DomainSpec): ProbeResult {
   // Funktionen der Aufgabe einsetzen: f(x) = 0 wird zur Gleichung im Term von f
-  const origin = expandFunctions(origin0, domain.functions);
-  const current = expandFunctions(current0, domain.functions);
+  const origin = comparable(origin0, domain);
+  const current = comparable(current0, domain);
   // Umkehrfunktion: f(f⁻¹(t)) = t an zwei Testwerten
   const f = domain.functions?.f;
   if (domain.params?.probe === 'inverse' && f && !isStatement(current)) return inverseProbe(f, current);
@@ -167,7 +167,7 @@ export function probe(origin0: ExprNode, current0: ExprNode, domain: DomainSpec)
     if (names.length === 0) break;
   }
   if (rows.length === 0) return { kind: 'unavailable', reason: 'Kein Testwert im Definitionsbereich gefunden.' };
-  return { kind: 'terms', rows };
+  return { kind: 'terms', rows, ...(domain.upTo ? { derived: true } : {}) };
 }
 
 /** Probe-Quote je Modul: Anteil gelöster Gleichungen, bei denen vor der letzten Zeile die Probe kam. */

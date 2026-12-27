@@ -22,6 +22,8 @@ export type VarName = string;
 export type NaryOp = 'Add' | 'Multiply';
 /** Root(x, n) = n-te Wurzel, Binomial(n, k) = n über k, InBase(z, b) = Zahl z in Basis b geschrieben (1011_2), Log(x, b) = Logarithmus von x zur Basis b. */
 export type BinaryOp = 'Divide' | 'Power' | 'Root' | 'Binomial' | 'InBase' | 'Log' | 'Apply' | 'ApplyInverse';
+/** Integral(w, v) = ∫ w dv, DefInt(w, v, a, b) = ∫ₐᵇ w dv, EvalAt(F, v, a, b) = [F]ₐᵇ (core/math/integrate.ts). */
+export type IntegralOp = 'Integral' | 'DefInt' | 'EvalAt';
 /** Funktion als Objekt: Apply(f, a) = f(a), ApplyInverse(f, a) = f⁻¹(a); args[0] ist der Funktionsname (kein Variablenname). */
 export const FUNCTION_NAMES: ReadonlySet<string> = new Set(['f', 'g', 'h']);
 /**
@@ -39,7 +41,7 @@ export type LogicOp = 'Or' | 'And';
  * sie hat keine Lösungsmenge; ausgewertet wird sie nur von der Wertzeilen-Prüfung.
  */
 export type ApproxOp = 'Approx';
-export type Operator = NaryOp | BinaryOp | UnaryOp | RelationOp | LogicOp | ApproxOp;
+export type Operator = NaryOp | BinaryOp | UnaryOp | IntegralOp | RelationOp | LogicOp | ApproxOp;
 
 export type NamedConstant = 'Pi' | 'ExponentialE';
 
@@ -117,6 +119,10 @@ export interface DomainSpec {
   readonly quantity?: 'probability' | 'count' | 'number';
   /** Aufgabenparameter für modulspezifische Strategien (z. B. Ziel-Basis beim Umrechnen). */
   readonly params?: Readonly<Record<string, number | string>>;
+  /** Stammfunktionen: Zeilen gelten als gleich, wenn ihre Ableitungen nach dieser Variablen gleich sind. */
+  readonly upTo?: VarName;
+  /** Substitution der Aufgabe, z. B. u = x². */
+  readonly sub?: { readonly name: VarName; readonly by: ExprNode };
   /** Funktionen der Aufgabe: f(x) = Term. f(3), f(x − 2), f⁻¹(x) werden vor der Prüfung eingesetzt. */
   readonly functions?: Readonly<Record<string, FunctionDef>>;
 }

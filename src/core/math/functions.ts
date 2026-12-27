@@ -1,10 +1,14 @@
 /** Funktionen als Objekte: f(a) und f⁻¹(a) mit den Definitionen der Aufgabe einsetzen. */
 import { substitute } from './ast';
 import { resolveDerive } from './derive';
-import type { ExprNode, FunctionDef } from './types';
+import { upToConstant } from './integrate';
+import type { DomainSpec, ExprNode, FunctionDef } from './types';
 
 /** Funktionen einsetzen und Ableitungsstriche ausrechnen. */
 export const expandFunctions = (n: ExprNode, defs: Readonly<Record<string, FunctionDef>> | undefined): ExprNode => resolveDerive(expand(n, defs));
+
+/** So wie `expandFunctions`; bei Stammfunktionen werden zusätzlich die Ableitungen verglichen. */
+export const comparable = (n: ExprNode, domain: DomainSpec): ExprNode => resolveDerive(upToConstant(expand(n, domain.functions), domain));
 
 function expand(n: ExprNode, defs: Readonly<Record<string, FunctionDef>> | undefined): ExprNode {
   if (!defs || n.kind !== 'op') return n;

@@ -21,10 +21,12 @@ export function Bars({ spec, sx, sy }: Props) {
     <>
       {spec.bars?.map((b, i) => {
         const ghost = b.tone === 'ghost';
+        // schmale Streifen ohne Lücke
+        const [w, gap] = [(b.w ?? 1) / 2, b.w ? 0 : 0.8];
         const color = ghost ? 'var(--c-muted)' : 'var(--c-accent)';
         return (
           <g key={i}>
-            <rect x={sx(b.x - 0.5) + 0.8} y={sy(b.h)} width={sx(b.x + 0.5) - sx(b.x - 0.5) - 1.6} height={sy(0) - sy(b.h)} fill={color} fillOpacity={b.on ? 0.9 : ghost ? 0.3 : 0.18} stroke={color} strokeWidth={0.8} />
+            <rect x={sx(b.x - w) + gap} y={sy(Math.max(b.h, 0))} width={sx(b.x + w) - sx(b.x - w) - 2 * gap} height={Math.abs(sy(0) - sy(b.h))} fill={b.h < 0 ? 'var(--c-bad)' : color} fillOpacity={b.on ? 0.9 : ghost ? 0.3 : 0.18} stroke={color} strokeWidth={0.8} />
             {b.label && (
               <text x={sx(b.x)} y={sy(b.h) - 5} fontSize={11} textAnchor="middle" fill="var(--c-text)">
                 {b.label}

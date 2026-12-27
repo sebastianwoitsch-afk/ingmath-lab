@@ -4,6 +4,8 @@
 import { equals, isStatement, variables } from '../math/ast';
 import { complexity } from '../math/complexity';
 import { hasDerive } from '../math/derive';
+import { evalFloat } from '../math/evaluate';
+import { comparable } from '../math/functions';
 import { normalize } from '../math/normalize';
 import { plainPrimes } from './adapter/latex-parser';
 import { asLatex, type DomainSpec, type ExprNode } from '../math/types';
@@ -51,6 +53,18 @@ function appliedRules(prev: ExprNode, cur: ExprNode, rules: readonly RewriteRule
 }
 
 /** f'(x)= , g''(x)= , y'= am Zeilenanfang */
+/** „F(x) = …“ vor einer Stammfunktion ist erlaubt. */
+const ANTI_NAME = /^\s*F\s*(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\)\s*=/;
+/** Falsche Stammfunktion: an einer Stelle zeigen, was beim Zurück-Ableiten herauskommt. */
+function backwards(prev: ExprNode, cur: ExprNode, domain: DomainSpec): string | undefined {
+  const [a, b] = [comparable(prev, domain), comparable(cur, domain)];
+  const show = (y: number): string => String(Number(y.toFixed(2))).replace('.', ',').replace('-', '−');
+  for (const x of [1, 2, 3, 0.5, 5]) {
+    const [p, q] = [evalFloat(a, { [domain.upTo!]: x }), evalFloat(b, { [domain.upTo!]: x })];
+    if (p !== undefined && q !== undefined && Math.abs(p - q) > 0.005) return `Probe durch Ableiten: Bei ${domain.upTo} = ${show(x)} müsste ${show(p)} herauskommen, deine Zeile ergibt ${show(q)}.`;
+  }
+  return undefined;
+}
 const DERIVED_NAME = /^\s*[fghy]\s*'+\s*(?:(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\))?\s*=/;
 /** Zahl direkt vor einem Zahlenbruch: 2\frac{1}{2} */
 const MIXED_NUMBER = /(?<![\d.,}^])(\d+)\s*(\\frac\{\d+\}\{\d+\})/g;
@@ -109,7 +123,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         };
       }
       // „f'(x) = …“ vor dem Ergebnis ist erlaubt: Verglichen wird die rechte Seite
-      const typed = [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.current;
+      const typed = [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.domain.upTo ? asLatex(req.current.replace(ANTI_NAME, '')) : req.current;
       const parsed = deps.adapter.parse(typed);
       if (!parsed.ok) {
         return {
@@ -149,7 +163,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
       const mixed = eq.relation === 'not-equivalent' && req.current.search(MIXED_NUMBER) >= 0 ? deps.adapter.parse(asLatex(req.current.replace(MIXED_NUMBER, '($1+$2)'))) : undefined;
       const meantMixed = !!mixed?.ok && checkEquivalence(prev, mixed.term.ast, { domain: req.domain }).relation === 'equivalent';
       const rounded = eq.relation === 'not-equivalent' && !!eq.sets && onlyRounded(eq.sets.before, eq.sets.after);
-      const extra = { ...(rounded ? { note: ROUNDED_NOTE } : meantMixed ? { note: MIXED_NOTE } : fromNothing ? { note: `Die Zeile darüber hat keine Lösung, die neue schon. ${eq.note ?? ''}`.trim() } : eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
+      const extra = { ...(rounded ? { note: ROUNDED_NOTE } : meantMixed ? { note: MIXED_NOTE } : fromNothing ? { note: `Die Zeile darüber hat keine Lösung, die neue schon. ${eq.note ?? ''}`.trim() } : req.domain.upTo && eq.relation === 'not-equivalent' ? ((n) => (n ? { note: n } : {}))(backwards(prev, cur, req.domain)) : eq.note && eq.relation !== 'equivalent' ? { note: eq.note } : {}), ...(eq.sets ? { sets: eq.sets } : {}) };
       const domainNote =
         eq.relation === 'equivalent-restricted'
           ? { lostPoints: eq.lostPoints, message: eq.note ?? 'Gilt nur eingeschränkt.' }
@@ -159,7 +173,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         const bugMatches = detectBugs(prev, cur, parsed.term.kind, req.bugPatterns, req.domain);
         const hasVars = variables(prev).size + variables(cur).size > 0;
         const counterexample =
-          hasVars && parsed.term.kind === 'expression' && req.previous.kind === 'expression'
+          hasVars && !req.domain.upTo && parsed.term.kind === 'expression' && req.previous.kind === 'expression'
             ? findCounterexample(prev, cur, req.domain)
             : undefined;
         return {

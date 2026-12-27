@@ -5,6 +5,7 @@
  */
 import { isNum, numR, substitute, walk } from './ast';
 import { resolveDerive } from './derive';
+import { hasIntegral } from './integrate';
 import { evalExact, evaluate } from './evaluate';
 import { toLatex } from './latex';
 import { asLatex, type Assignment, type ExprNode, type Latex, type Rational } from './types';
@@ -45,6 +46,7 @@ export function traceEvaluation(raw: ExprNode, env: Assignment, maxSteps = 25): 
   const expr = resolveDerive(raw);
   const final = evaluate(expr, env);
   if (!final) return undefined;
+  if (hasIntegral(expr)) return undefined;
   const nodeEnv: Record<string, ExprNode> = {};
   for (const [k, v] of Object.entries(env)) nodeEnv[k] = numR(v);
 

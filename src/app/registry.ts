@@ -15,9 +15,10 @@ import { stochasticsModule } from '@modules/stochastics';
 import { functionsModule } from '@modules/functions';
 import { sequencesModule } from '@modules/sequences';
 import { derivativesModule } from '@modules/derivatives';
+import { integralsModule } from '@modules/integrals';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p39';
+export const APP_VERSION = '2.0.0-p40';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept
@@ -30,6 +31,7 @@ registry.register(illustrated(numberSystemsModule));
 registry.register(illustrated(functionsModule));
 registry.register(illustrated(sequencesModule));
 registry.register(illustrated(derivativesModule));
+registry.register(illustrated(integralsModule));
 
 const issues = registry.validate();
 if (issues.length) {

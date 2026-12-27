@@ -132,7 +132,7 @@ export const ALGEBRA: readonly Scheme[] = [
     works: 'der Partialbruchzerlegung mit zwei verschiedenen Nullstellen im Nenner',
     drawback: 'bei doppelten Nullstellen reicht sie nicht für alle Zähler',
     faster: 'A und B ergeben zusammen immer p. Kennst du A, ist B = p − A.',
-    skills: ['fr.partial-fractions'],
+    skills: ['fr.partial-fractions', 'it.partial'],
     form: '\\(\\frac{p\\cdot x+q}{(x-r)(x-s)}=\\frac{A}{x-r}+\\frac{B}{x-s}\\)',
     inputs: [
       { key: 'p', label: '\\(p\\) (Zahl vor x im Zähler)', example: '5', empty: '0' },

@@ -169,6 +169,14 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
       }
       return { s: `${paren(print(u).s)}${primes}`, prec: P.pow };
     }
+    case 'Integral':
+    case 'DefInt': {
+      const range = o === 'DefInt' ? `_{${print(args[2]!).s}}^{${print(args[3]!).s}}` : '';
+      const body = isNum(a) && a.value.num === 1 && a.value.den === 1 ? '1' : wrap(print(a), P.neg);
+      return { s: `\\int${range || ' '}${body}\\,d${wrap(print(b), P.atom)}`, prec: P.frac };
+    }
+    case 'EvalAt':
+      return { s: `\\left[${print(a).s}\\right]_{${print(args[2]!).s}}^{${print(args[3]!).s}}`, prec: P.atom };
     case 'Sqrt':
       return { s: `\\sqrt{${print(a).s}}`, prec: P.atom };
     case 'Apply':

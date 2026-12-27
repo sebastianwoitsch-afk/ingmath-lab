@@ -1,4 +1,4 @@
-/** Leitgebäude der neun Viertel (je Zeitalter eines) und die sechs Rathäuser. */
+/** Leitgebäude der zehn Viertel (je Zeitalter eines) und die sechs Rathäuser. */
 import { Iso, shade, type Shape } from './iso';
 
 type Draw = (i: Iso) => void;
@@ -730,7 +730,78 @@ const HALLS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS };
+/** Wasserviertel: Zisterne, Aquädukt, Badehaus, Schleuse, Wasserwerk, Gezeitenkraftwerk. */
+const WATERS: readonly Draw[] = [
+  (i) => {
+    // Zisterne: gemauertes Becken mit Stufen
+    i.box(-22, -22, 0, 44, 44, 9, SAND);
+    i.poly([[-16, -16, 9], [16, -16, 9], [16, 16, 9], [-16, 16, 9]], shade(SAND, -0.25));
+    i.poly([[-13, -13, 9], [13, -13, 9], [13, 13, 9], [-13, 13, 9]], WATER);
+    i.line([[-8, -2, 9], [2, -2, 9]], '#bfe3f5', 1.2, 0.8);
+    i.line([[-2, 6, 9], [8, 6, 9]], '#bfe3f5', 1.2, 0.8);
+    for (let k = 0; k < 3; k++) i.poly([[-5, 22 - k * 3, k * 3 + 3], [5, 22 - k * 3, k * 3 + 3], [5, 19 - k * 3, k * 3 + 3], [-5, 19 - k * 3, k * 3 + 3]], '#e9c791');
+    i.box(-20, -20, 9, 7, 7, 13, '#cfa268');
+    i.box(13, -20, 9, 7, 7, 13, '#cfa268');
+    i.line([[-17, -17, 22], [16, -17, 22]], WOOD, 2);
+  },
+  (i) => {
+    // Aquädukt: zwei Bogenreihen, oben läuft das Wasser
+    pond(i, 20);
+    arch(i, STONE, 3, 18);
+    i.poly([[-22, -4, 20], [22, -4, 20], [22, 5, 20], [-22, 5, 20]], shade(STONE, 0.15));
+    for (let k = 0; k < 6; k++) i.box(-22 + k * 7.6, -2, 20, 3, 6, 11, '#ddd5c4');
+    i.box(-23, -4, 31, 46, 9, 4, '#e6dfcf');
+    i.poly([[-22, -2, 35], [22, -2, 35], [22, 3, 35], [-22, 3, 35]], WATER);
+    i.line([[23, 5, 33], [25, 7, 20], [25, 8, 3]], '#8fd0ee', 2.4, 0.85);
+  },
+  (i) => {
+    // Badehaus mit Kuppeln und Dampf
+    i.box(-20, -16, 0, 40, 32, 15, '#eadfc6');
+    for (const x of [-15, -4, 7]) i.onLeft(x, 16, 0, 8, 11, '#2f7f8a');
+    for (const y of [-11, 1]) i.onRight(20, y, 3, 7, 8, '#2b7480');
+    i.box(-21, -17, 15, 42, 34, 2, '#f4ead2');
+    i.dome(-9, 0, 17, 9, '#5aa9b8');
+    i.dome(10, 0, 17, 7, '#5aa9b8');
+    smoke(i, 6, -8, 24);
+  },
+  (i) => {
+    // Schleuse: Kammer zwischen zwei Toren, links hoher, rechts niedriger Wasserstand
+    i.poly([[-28, -9, 9], [-2, -9, 9], [-2, 9, 9], [-28, 9, 9]], WATER);
+    i.poly([[-2, -9, 2], [28, -9, 2], [28, 9, 2], [-2, 9, 2]], shade(WATER, -0.15));
+    i.box(-28, -14, 0, 56, 5, 13, '#c4b9a4');
+    i.box(-3, -9, 0, 3, 18, 15, WOOD);
+    boat(i, 14, 0, '#efe6d6');
+    i.box(-28, 9, 0, 56, 5, 13, '#d6ccb8');
+    i.line([[-2, 9, 16], [-2, 20, 18]], '#7d5430', 2);
+    i.box(-24, 9, 13, 10, 8, 9, '#ecdcb9');
+    i.gable(-24, 9, 22, 10, 8, 6, '#a24f38', '#ecdcb9');
+  },
+  (i) => {
+    // Wasserwerk: Backsteinhalle und Hochbehälter
+    i.box(-22, -6, 0, 30, 22, 17, BRICK);
+    windows(i, -22, -6, 30, 22, 17, 1, 4, 3, '#f0d79a');
+    i.gable(-22, -6, 17, 30, 22, 9, '#5d5a5c', BRICK);
+    for (const [x, y] of [[11, -14], [19, -14], [11, -6], [19, -6]] as const) i.line([[x, y, 0], [x, y, 30]], '#5d6b75', 2);
+    i.tube(15, -10, 30, 10, 14, '#8fb3c4');
+    i.dome(15, -10, 44, 10, '#5d8496');
+    i.line([[15, -10, 30], [15, -4, 8], [8, 2, 8]], '#4a7f9c', 2.4);
+    pond(i, 0.1);
+  },
+  (i) => {
+    // Gezeitenkraftwerk: Damm mit Turbinenöffnungen und gläsernem Leitstand
+    i.poly([[-28, -20, 0], [28, -20, 0], [28, 22, 0], [-28, 22, 0]], WATER);
+    i.box(-26, -4, 0, 52, 9, 16, '#dfe8ee');
+    for (const x of [-22, -10, 2, 14]) { i.onLeft(x, 5, 2, 8, 9, '#33566b'); i.line([[x + 1, 6, 3], [x + 7, 6, 9]], '#a9daf3', 1.6); }
+    i.box(-8, -6, 16, 16, 12, 14, GLASS);
+    windows(i, -8, -6, 16, 12, 30, 2, 3, 2, '#e9f7ff');
+    i.box(-9, -7, 30, 18, 14, 2, '#f2f7fa');
+    i.line([[0, 0, 32], [0, 0, 44]], '#c3d0d8', 1.6);
+    i.disc([0, 0, 44], 2, 2, '#38bdf8');
+    for (const x of [-18, -6, 6, 18]) i.line([[x - 3, 14, 0], [x + 3, 14, 0]], '#e2f4fc', 1.3, 0.9);
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

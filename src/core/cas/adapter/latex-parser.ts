@@ -18,6 +18,7 @@
 import { add, div, isNum, mul, neg, num, numR, op, pow, root, sqrt, sym } from '../../math/ast';
 import { fromDecimalString, rat } from '../../math/rational';
 import { and as evAnd, ev, not as evNot, or as evOr, probName, rvName, type Bound, type EventExpr, type ProbExpr, type RvExpr } from '../prob/event-expr';
+import { deriveVar } from '../../math/derive';
 import { evalExact } from '../../math/evaluate';
 import type { Rational } from '../../math/types';
 import type { ExprNode, Operator } from '../../math/types';
@@ -185,6 +186,8 @@ function tokenize(src: string): Tok[] {
 
 class Parser {
   private i = 0;
+  /** Verschachtelungstiefe offener Integrale: Nur darin beendet dx einen Term. */
+  private integrals = 0;
   constructor(private readonly toks: Tok[]) {}
 
   private peek(o = 0): Tok | undefined {
@@ -272,13 +275,53 @@ class Parser {
     return terms.length === 1 ? terms[0]! : add(...terms);
   }
 
+  /** Steht hier das Ende eines Integrals (dx, \\mathrm{d}x)? Liefert die Anzahl der Zeichen davor. */
+  private differential(): number {
+    if (!this.integrals) return 0;
+    const letter = (o: number): boolean => this.peek(o)?.t === 'letter';
+    if (this.is('letter', 'd') && letter(1)) return 1;
+    if (this.is('cmd', '\\differentialD') && letter(1)) return 1;
+    if ((this.is('cmd', '\\mathrm') || this.is('cmd', '\\operatorname')) && this.is('ch', '{', 1) && this.is('letter', 'd', 2) && this.is('ch', '}', 3) && letter(4)) return 4;
+    return 0;
+  }
+
+  /** ∫ w dx, ∫ₐᵇ w dx */
+  private integral(): ExprNode {
+    let [lo, hi]: (ExprNode | undefined)[] = [];
+    while (this.is('ch', '_') || this.is('ch', '^')) {
+      const low = this.is('ch', '_');
+      this.i++;
+      if (low) lo = this.argument();
+      else hi = this.argument();
+    }
+    if (!lo !== !hi) throw new LatexParseError('Dem Integral fehlt eine Grenze');
+    this.integrals++;
+    const w = this.differential() ? num(1) : this.sum();
+    const skip = this.differential();
+    this.integrals--;
+    if (!skip) throw new LatexParseError('Am Ende des Integrals fehlt dx');
+    this.i += skip;
+    const v = sym(this.next().v);
+    return lo && hi ? op('DefInt', w, v, lo, hi) : op('Integral', w, v);
+  }
+
+  /** Hinter einer eckigen Klammer mit Grenzen steht [F]ₐᵇ, sonst ist sie eine gewöhnliche Klammer. */
+  private bracket(open: string, close: string): ExprNode {
+    const f = this.closeGroup(open, close);
+    if (!this.is('ch', '_')) return f;
+    this.i++;
+    const lo = this.argument();
+    this.expect('ch', '^');
+    return op('EvalAt', f, sym(deriveVar(f)), lo, this.argument());
+  }
+
   private startsPrimary(): boolean {
     const k = this.peek();
-    if (!k) return false;
+    if (!k || this.differential()) return false;
     if (k.t === 'num' || k.t === 'letter' || k.t === 'based') return true;
     if (k.t === 'ch') return k.v === '(' || k.v === '{' || k.v === '[';
     return (
-      k.v === '\\frac' || k.v === '\\dfrac' || k.v === '\\tfrac' || k.v === '\\sqrt' || k.v === '\\pi' || k.v.startsWith('\\left') || BINOM.has(k.v) ||
+      k.v === '\\frac' || k.v === '\\dfrac' || k.v === '\\tfrac' || k.v === '\\sqrt' || k.v === '\\pi' || k.v.startsWith('\\left') || BINOM.has(k.v) || k.v === '\\int' ||
       k.v in FUNCS || k.v === '\\lg' || k.v === '\\log' || GREEK.has(k.v.slice(1)) || k.v === '\\exponentialE' || k.v === '\\mathrm' || k.v === '\\operatorname'
     );
   }
@@ -466,7 +509,7 @@ class Parser {
       }
       case 'ch':
         if (k.v === '(') return this.closeGroup('(', ')');
-        if (k.v === '[') return this.closeGroup('[', ']');
+        if (k.v === '[') return this.bracket('[', ']');
         if (k.v === '{') return this.closeGroup('{', '}');
         if (k.v === '|') {
           const e = this.relation();
@@ -622,7 +665,8 @@ class Parser {
 
   private command(c: string): ExprNode {
     if (c === '\\left(') return this.closeGroup(c, '\\right)');
-    if (c === '\\left[') return this.closeGroup(c, '\\right]');
+    if (c === '\\left[') return this.bracket(c, '\\right]');
+    if (c === '\\int') return this.integral();
     if (c === '\\left\\{') return this.closeGroup(c, '\\right\\}');
     if (c === '\\left|' || c === '\\left\\|') {
       const e = this.relation();

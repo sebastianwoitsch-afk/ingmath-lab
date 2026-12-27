@@ -39,7 +39,7 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
   const ys: number[] = [];
   const t = spec.yStep ?? tickStep(y0, y1);
   for (let v = Math.ceil(y0 / t) * t; v <= y1 + 1e-9; v += t) ys.push(v);
-  const ax = x0 <= 0 && x1 >= 0 && !spec.bars ? sx(0) : undefined;
+  const ax = x0 <= 0 && x1 >= 0 && !(spec.bars && spec.bareY !== false) ? sx(0) : undefined;
   const ay = y0 <= 0 && y1 >= 0 ? sy(0) : undefined;
 
   // Stehen die y-Zahlen am linken Rand, brauchen sie Platz (auch „−2,5“)
@@ -59,7 +59,7 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
       {ay !== undefined && <line x1={0} x2={W} y1={ay} y2={ay} stroke="var(--c-muted)" strokeWidth={1.1} />}
       {ax !== undefined && <line x1={ax} x2={ax} y1={0} y2={H} stroke="var(--c-muted)" strokeWidth={1.1} />}
       {xs
-        .filter((g) => (g.v !== 0 || spec.bars) && !named(g.v))
+        .filter((g) => (g.v !== 0 || (spec.bars && spec.bareY !== false)) && !named(g.v))
         .map((g) => (
           <text key={`tx${g.v}`} x={sx(g.v)} y={(ay ?? H) + 11} fontSize={8.5} textAnchor="middle" fill="var(--c-muted)">
             {g.t}
@@ -87,7 +87,8 @@ export function FunctionPlot({ spec, height = 220, label }: { spec: PlotSpec; he
           (sampled[a.curve]?.segments ?? []).map((seg, k) => {
             const inside = seg.filter(([x]) => x >= a.from && x <= a.to);
             if (inside.length < 2) return null;
-            const pts = [[inside[0]![0], 0] as const, ...inside, [inside.at(-1)![0], 0] as const];
+            const other = a.against === undefined ? undefined : sampled[a.against]?.segments.flat().filter(([x]) => x >= a.from && x <= a.to);
+            const pts = other?.length ? [...inside, ...[...other].reverse()] : [[inside[0]![0], 0] as const, ...inside, [inside.at(-1)![0], 0] as const];
             return <polygon key={`ar${i}-${k}`} points={pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' ')} fill="var(--c-accent)" opacity={0.28} />;
           }),
         )}

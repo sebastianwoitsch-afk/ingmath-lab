@@ -51,12 +51,18 @@ function go(n: ExprNode, x: string, hook?: DeriveHook): ExprNode {
   const [a, b] = n.args as [ExprNode, ExprNode];
   const inner = (outer: ExprNode, u: ExprNode): ExprNode => (u.kind === 'sym' ? outer : mul(outer, d(u)));
   switch (n.op) {
+    case 'Integral':
+      // Ableiten macht das Integrieren rückgängig; bei ∫ w du kommt u′ als Faktor dazu
+      return b.kind === 'sym' ? (b.name === x ? a : num(0)) : mul(a, d(b));
+    case 'Abs':
+      return mul(d(a), div(n, a));
     case 'Add':
       return add(...n.args.map(d));
     case 'Negate':
       return neg(d(a));
     case 'Multiply':
-      return add(...n.args.map((f, i) => product([d(f), ...n.args.filter((_, j) => j !== i)])));
+      // Faktoren ohne x sind Vorzahlen und bleiben stehen
+      return add(...n.args.flatMap((f, i) => (hook || variables(f).has(x) ? [product([d(f), ...n.args.filter((_, j) => j !== i)])] : [])));
     case 'Divide':
       return variables(b).has(x) ? div(add(mul(d(a), b), neg(mul(a, d(b)))), pow(b, num(2))) : div(d(a), b);
     case 'Power': {

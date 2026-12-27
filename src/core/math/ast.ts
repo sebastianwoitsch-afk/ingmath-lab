@@ -76,11 +76,19 @@ export function* walk(n: ExprNode, path: SubtermPath = []): Generator<readonly [
 
 const isApply = (n: ExprNode): boolean => n.kind === 'op' && (n.op === 'Apply' || n.op === 'ApplyInverse');
 
+const binds = (n: OpNode): boolean => n.op === 'DefInt' || n.op === 'EvalAt';
+const boundName = (n: OpNode): string => (n.args[1]?.kind === 'sym' ? n.args[1].name : '');
+
 export function variables(n: ExprNode): Set<VarName> {
   const out = new Set<VarName>();
   const visit = (x: ExprNode) => {
     if (x.kind === 'sym') out.add(x.name);
-    else if (x.kind === 'op') (isApply(x) ? x.args.slice(1) : x.args).forEach(visit);
+    else if (x.kind === 'op' && binds(x)) {
+      // Die Integrationsvariable ist gebunden: ∫₀³ x² dx hängt nicht von x ab
+      const v = boundName(x);
+      variables(x.args[0]!).forEach((name) => name !== v && out.add(name));
+      x.args.slice(2).forEach(visit);
+    } else if (x.kind === 'op') (isApply(x) ? x.args.slice(1) : x.args).forEach(visit);
   };
   visit(n);
   return out;
@@ -89,6 +97,11 @@ export function variables(n: ExprNode): Set<VarName> {
 export function substitute(n: ExprNode, env: Readonly<Record<VarName, ExprNode>>): ExprNode {
   if (n.kind === 'sym') return env[n.name] ?? n;
   if (n.kind !== 'op') return n;
+  if (binds(n)) {
+    const v = boundName(n);
+    const inner = Object.fromEntries(Object.entries(env).filter(([name]) => name !== v));
+    return { ...n, args: n.args.map((a, i) => (i === 0 ? substitute(a, inner) : i === 1 ? a : substitute(a, env))) };
+  }
   // Funktionsname in f(a) bleibt stehen
   return { ...n, args: n.args.map((a, i) => (i === 0 && isApply(n) ? a : substitute(a, env))) };
 }

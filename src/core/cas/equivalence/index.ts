@@ -3,14 +3,14 @@ import type { DomainSpec, ExprNode } from '../../math/types';
 import { checkExpressionEquivalence } from './expression';
 import type { EquivalenceOptions, EquivalenceOutcome } from './outcome';
 import { checkStatementEquivalence } from './statement';
-import { expandFunctions } from '../../math/functions';
+import { comparable } from '../../math/functions';
 import { branches, expandStatement, hasPlusMinus } from '../../math/plusminus';
 
 export type { EquivalenceOptions, EquivalenceOutcome, EquivalenceRelation } from './outcome';
 
 /** Gebundene Größen (P(E) …) durch ihren Wert ersetzen – danach ist der Term eine reine Zahl. */
 export function bindValues(e0: ExprNode, domain: DomainSpec): ExprNode {
-  const e = expandFunctions(e0, domain.functions);
+  const e = comparable(e0, domain);
   const b = domain.bindings;
   if (!b) return e;
   return substitute(e, Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.term ?? numR(v.value)])));

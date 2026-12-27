@@ -16,7 +16,7 @@ import { trigExact } from '@core/math/trig';
 import { registry } from '../app/registry';
 
 /** Regeln, die absichtlich nur folgern (Verdikt ⚠ bzw. Probe nötig) oder Rollen tauschen. */
-const NOT_EQUIVALENCE = new Set(['eq/square-both', 'eq/multiply-denominators', 'core/probe', 'fn/swap-xy']);
+const NOT_EQUIVALENCE = new Set(['eq/square-both', 'eq/multiply-denominators', 'core/probe', 'fn/swap-xy', 'it/substitute', 'it/back']);
 
 describe('Mathematik-Prüfung', () => {
   it('alle Wissenskarten sind korrekt (Aussage, Bedingung, Herleitung)', () => {

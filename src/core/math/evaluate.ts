@@ -7,6 +7,7 @@ import { trigRational } from './trig';
 import { binomial, binomialFloat, factorial, factorialFloat } from './combinatorics';
 import * as Q from './rational';
 import { hasDerive, resolveDerive } from './derive';
+import { antiderivative, boundsOf, quadrature } from './integrate';
 import { phiFloat, phiValue } from './normal';
 import type { ExprNode, Rational, VarName } from './types';
 
@@ -81,6 +82,16 @@ function powerExact(b: Rational, e: Rational): ExactResult {
   return exactOrNot(() => Q.powInt(r, e.num));
 }
 
+const natural = (n: ExprNode): boolean => n.kind === 'num' && n.value.den === 1 && n.value.num >= 0;
+const nameOf = (n: ExprNode): string => (n.kind === 'sym' ? n.name : '');
+/** Summe aus Zahl mal x-Potenz mit natürlicher Hochzahl. */
+const isPolynomial = (n: ExprNode): boolean => {
+  if (n.kind !== 'op') return n.kind !== 'const';
+  if (n.op === 'Add' || n.op === 'Multiply' || n.op === 'Negate') return n.args.every(isPolynomial);
+  if (n.op === 'Divide') return isPolynomial(n.args[0]!) && n.args[1]!.kind === 'num';
+  return n.op === 'Power' && isPolynomial(n.args[0]!) && natural(n.args[1]!);
+};
+
 export function evalExact(n: ExprNode, env: Readonly<Record<VarName, Rational>>): ExactResult {
   switch (n.kind) {
     case 'num':
@@ -93,6 +104,14 @@ export function evalExact(n: ExprNode, env: Readonly<Record<VarName, Rational>>)
       if (n.op === 'Derive') {
         const r = resolveDerive(n);
         return hasDerive(r) ? UNDEF : evalExact(r, env);
+      }
+      if (n.op === 'Integral') return UNDEF;
+      if (n.op === 'EvalAt') return evalExact(boundsOf(n.args[0]!, nameOf(n.args[1]!), n.args[2]!, n.args[3]!), env);
+      if (n.op === 'DefInt') {
+        // exakt nur bei Polynomen, sonst numerisch (evalFloat)
+        const v = nameOf(n.args[1]!);
+        const F = isPolynomial(n.args[0]!) ? antiderivative(n.args[0]!, v) : undefined;
+        return F ? evalExact(boundsOf(F, v, n.args[2]!, n.args[3]!), env) : INEXACT;
       }
       const args = n.args.map((a) => evalExact(a, env));
       if (args.includes(UNDEF)) return UNDEF;
@@ -193,6 +212,13 @@ export function evalFloat(n: ExprNode, env: Readonly<Record<VarName, number>>): 
       if (n.op === 'Derive') {
         const r = resolveDerive(n);
         return hasDerive(r) ? undefined : evalFloat(r, env);
+      }
+      if (n.op === 'Integral') return undefined;
+      if (n.op === 'EvalAt') return evalFloat(boundsOf(n.args[0]!, nameOf(n.args[1]!), n.args[2]!, n.args[3]!), env);
+      if (n.op === 'DefInt') {
+        const [w, v, lo, hi] = n.args as [ExprNode, ExprNode, ExprNode, ExprNode];
+        const [p, q] = [evalFloat(lo, env), evalFloat(hi, env)];
+        return p === undefined || q === undefined ? undefined : quadrature((x) => evalFloat(w, { ...env, [nameOf(v)]: x }), p, q);
       }
       const xs = n.args.map((a) => evalFloat(a, env));
       if (xs.some((x) => x === undefined)) return undefined;

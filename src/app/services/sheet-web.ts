@@ -12,6 +12,13 @@ const wiki = (title: string, page: string): WebLink => ({ title, url: `https://d
 const book = (title: string, page: string): WebLink => ({ title, url: `https://de.wikibooks.org/wiki/${page}` });
 
 export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
+  'it/anti': [wiki('Stammfunktion', 'Stammfunktion')],
+  'it/definite': [wiki('Integralrechnung', 'Integralrechnung'), wiki('Hauptsatz (Fundamentalsatz der Analysis)', 'Fundamentalsatz_der_Analysis')],
+  'it/between': [wiki('Integralrechnung', 'Integralrechnung')],
+  'it/substitution': [wiki('Integration durch Substitution', 'Integration_durch_Substitution')],
+  'it/parts': [wiki('Partielle Integration', 'Partielle_Integration'), wiki('Partialbruchzerlegung', 'Partialbruchzerlegung')],
+  'it/solids': [wiki('Rotationskörper', 'Rotationsk%C3%B6rper'), wiki('Länge einer Kurve', 'L%C3%A4nge_(Mathematik)')],
+  'it/improper': [wiki('Uneigentliches Integral', 'Uneigentliches_Integral')],
   'df/extrema': [wiki('Extremwert', 'Extremwert'), wiki('Wendepunkt', 'Wendepunkt')],
   'df/curve': [wiki('Kurvendiskussion', 'Kurvendiskussion')],
   'df/optimize': [wiki('Extremwertprobleme (Differentialrechnung)', 'Differentialrechnung')],

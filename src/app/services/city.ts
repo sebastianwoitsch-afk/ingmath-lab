@@ -116,7 +116,7 @@ export function exerciseForItem(item: PlannedItem): Exercise {
   // Manche Fehler lauern nur auf bestimmten Stufen: dann die nächstgelegene Stufe nehmen, auf der es klappt
   const others = couldSlip(e, bug) ? [] : [...(registry.generator(item.generatorId)?.difficulties ?? [])].filter((d) => d !== item.difficulty).sort((a, b) => Math.abs(a - item.difficulty) - Math.abs(b - item.difficulty));
   for (const difficulty of others)
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 60; i++) {
       const other = exerciseFromPlan({ ...item, difficulty });
       if (couldSlip(other, bug)) return other;
     }

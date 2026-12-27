@@ -702,3 +702,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Graphen zuordnen:** `trio` mischt Farben und setzt die Namen als Punkte an Stellen, an denen die Kurve allein liegt. Beschriftungen von Kurven (`label`) zeichnet der Plotter nicht.
 - **Lab `df.taylor`** und Schemata in `core/city/scheme-curves.ts`.
 - **Jagd:** `exerciseForItem` würfelt bis zu 120-mal, bis der gesuchte Fehler in der Aufgabe möglich ist (seit p38).
+
+### Nachtrag 2.0.0-p40: Integrieren (Lieferung 8)
+
+- **Integrale als Rechenzeichen:** `Integral(w, v)`, `DefInt(w, v, a, b)` und `EvalAt(F, v, a, b)` in `core/math/integrate.ts`, dort auch `antiderivative` (mit Haken für Fehlermuster) und die Quadratur zum Vergleichen. Die Integrationsvariable ist gebunden: `variables` und `substitute` lassen sie bei Grenzen in Ruhe. Lesen (`\\int`, Grenzen, `dx`, `[F]_a^b`) und Schreiben liegen in Parser und `latex.ts`.
+- **Gleich bis auf + C:** Aufgaben tragen `domain.upTo: 'x'`. `comparable` ersetzt dann jede Zeile durch ihre Ableitung, aus ∫ w dv wird wieder w · v′. So zählt jede halb fertige Zeile. Bei Substitution steht `domain.sub = { name: 'u', by: g(x) }` dabei, dann gelten auch Zeilen mit u und du. Die Probe im Schmierblatt vergleicht die Ableitungen (`derived`).
+- **Modul `modules/integrals` (Kürzel `it`):** 13 Skills, 29 Aufgabentypen, 17 Wissenskarten IR1–IR17, sieben Themenkarten, 20 Fehlermuster mit je einer Jagdaufgabe, Lab `it.strips`. Zielformen `it/antiderivative` (kein ∫, kein u, mit Konstante) und `it/value`.
+- **Aufräumen:** `rules/neat.ts` zerlegt einen Summanden in Zahl und Potenzen (`factorsOf`) und baut ihn wieder zusammen. Substitution und Fehlermuster benutzen dieselbe Zerlegung.
+- **Themenkarten:** `verify-sheet` prüft Zeilen mit ∫ ohne Grenzen bis auf + C. Zeilen, die zwischen x und u wechseln, tragen `→` und werden nicht geprüft.
+- **Plotter:** Säulen dürfen schmal und negativ sein (`w`), Flächen dürfen bis zu einer zweiten Kurve reichen (`against`).
+- **Wasserviertel:** `WATERS` in `landmarks.ts`, Schemata in `core/city/scheme-integrate.ts` (`meter-reading` ist geschenkt). Das Bergviertel ist auf der Karte nach links gerückt, rechts daneben liegt das Wasserviertel.
+- **`integrals.test.ts`** rechnet alle Antworten mit der Mittelpunktsregel und mit Differenzenquotienten nach.

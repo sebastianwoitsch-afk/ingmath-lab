@@ -109,6 +109,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('df-konrad', 2, 'Konrad Kette', 'Lokführer der Zahnradbahn', 'Dreht sich das kleine Rad dreimal und das große davon fünfmal, sind das fünfzehn. Wer das vergisst, bleibt am Hang stehen.',
     w('Eine Hecke an den Gleisen, damit die Ziegen nicht mitfahren.', 3, 'hedge', 'Die Ziegen steigen jetzt am Bahnhof ein. Konrad kontrolliert bei ihnen die Fahrkarten, bisher hatte keine eine.'),
     w('Einen Teich neben dem Lokschuppen. Dampf braucht Wasser.', 6, 'pond', 'Abends sitzt Konrad am Teich und wirft einen Stein hinein. Jeder Ring wird größer, und jeder schiebt den nächsten an. „Schau“, sagt er, „noch eine Kette.“')),
+  r('it-ines', 0, 'Ines Integral', 'Wassermeisterin', 'Wie schnell es läuft, sieht jeder. Ich weiß, wie viel am Ende da ist.',
+    w('Einen Brunnen vor dem Wasserwerk. Zum Vorführen.', 2, 'fountain', 'Ines hat ausgerechnet, wie viel Wasser der Brunnen im Jahr bewegt. Es ist immer dasselbe Wasser, aber die Zahl gefällt ihr trotzdem.'),
+    w('Eine Bank am Becken. Zuschauen gehört zur Arbeit.', 4, 'bench', 'Auf der Bank kann man sehen, wie der Zufluss kleiner wird und das Wasser trotzdem weiter steigt. Daran haben schon viele herumgegrübelt.')),
+  r('it-stanis', 1, 'Stanis Streifen', 'Fliesenleger im Badehaus', 'Krumme Ecken gibt es nicht. Es gibt nur zu breite Fliesen.',
+    w('Ein Blumenbeet mit geschwungenem Rand. Als Übungsfläche.', 3, 'flowers', 'Stanis hat das Beet mit hundert schmalen Brettchen ausgelegt. Von Weitem sieht niemand mehr, dass der Rand aus Ecken besteht.'),
+    w('Eine Laterne für die späten Fugen.', 5, 'lantern', 'Nachts zählt Stanis die Streifen noch einmal nach. Je schmaler sie werden, desto weniger ändert sich die Summe. Dann kann er schlafen.')),
+  r('it-cora', 2, 'Cora Konstante', 'Schleusenwärterin', 'Bevor du fragst, wie viel dazugekommen ist: Wie viel war denn vorher schon drin?',
+    w('Einen Teich als Reservebecken.', 4, 'pond', 'Im Teich war schon Wasser, bevor jemand welches hineingelassen hat. Cora hat ihm deshalb ein Schild gegeben. Darauf steht nur „+ C“.'),
+    w('Ein paar Bäume am Kanal, gegen den Wind.', 6, 'tree', 'Ein Schiffer wollte ohne Anfangsstand durch die Schleuse. Cora ließ ihn warten, bis er den Pegel abgelesen hatte. Er kam mit trockenen Füßen an.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);
