@@ -720,3 +720,7 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **`ui/calculator/keys.ts`** beschreibt die Tasten mit SHIFT- und ALPHA-Belegung, `CalculatorScreen.tsx` den Ablauf. Was fehlt, ist als `later` eingetragen und meldet sich beim Drücken. Das Aussehen ist das der App, nicht das des Geräts.
 - Geöffnet wird er als Overlay (`nav.openCalculator`): Hauptmenü, Rechnerweg nach dem Lösen, Klausur-Simulation. Im Schmierblatt vor dem Lösen gibt es ihn nicht.
 - Speicher und Einstellungen liegen in `localStorage` (`app/services/calc-memory.ts`). `qa/calc.py` drückt echte Tastenfolgen und vergleicht die Anzeige.
+
+### Nachtrag 2.0.0-p42: Rechenhilfe am Jahrmarkt
+
+- `core/city/fair-help.ts` baut zu jeder Bude die Schritte (`fairSteps`), Zähltipps (`hitTip`), die Zusammenfassung ohne Urteil (`fairSummary`) und die passende Themenkarte. Gerechnet wird mit Häufigkeiten: so viele Runden wie gleich wahrscheinliche Ergebnisse. Neue Gewinnarten brauchen einen Eintrag in `HITS`, ein Test prüft das.

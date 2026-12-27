@@ -21,6 +21,7 @@ export * from './museum';
 export * from './design';
 export * from './bank';
 export * from './fair';
+export * from './fair-help';
 export * from './ship';
 export * from './residents';
 export { hash } from './seed';

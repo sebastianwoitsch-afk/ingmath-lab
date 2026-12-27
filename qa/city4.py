@@ -1,4 +1,5 @@
 """Lieferung 4a (360 px): Bank, Jahrmarkt, Handelsschiff, Scheine, Bewohner, Großprojekt, Klausurtermin, Rückkehr. Bilder nach /tmp/city4."""
+import re
 import asyncio, os
 _c = open('/home/claude/ingmath-lab/qa/city3.py').read(); exec(_c[:_c.index('\nasync def main')])
 OUT = '/tmp/city4'; os.makedirs(OUT, exist_ok=True)
@@ -29,6 +30,21 @@ async def main():
             # Jahrmarkt über die Karte
             await page.locator('main').evaluate('e => e.scrollTo(0,0)'); await tap(page, 'map-fair'); await scenes(page); await shot(page, f'{theme}-06-jahrmarkt'); await width_ok(page, 'Jahrmarkt')
             booths = page.get_by_test_id('booth')
+            # Rechenhilfe: Schritte bis zum Ende, Themenkarte liegt obenauf, danach geht es an derselben Stelle weiter
+            for i in range(3):
+                x = booths.nth(i); await x.get_by_test_id('open-coach').click()
+                for _ in range(8):
+                    if await x.get_by_test_id('coach-end').count(): break
+                    await x.get_by_test_id('coach-value').fill('999'); await x.get_by_test_id('coach-check').click(); await x.get_by_test_id('coach-check').click()
+                    tip = await x.get_by_test_id('coach-tip').inner_text()
+                    if i == 0 and _ == 0: await x.scroll_into_view_if_needed(); await shot(page, f'{theme}-06b-hilfe')
+                    for n in reversed(re.findall(r'\d+(?:,\d+)?', tip)):
+                        await x.get_by_test_id('coach-value').fill(n); before = await x.locator('[data-testid=fair-coach] li').count(); await x.get_by_test_id('coach-check').click(); await page.wait_for_timeout(60)
+                        if await x.locator('[data-testid=fair-coach] li').count() > before: break
+                check(await x.get_by_test_id('coach-end').count() == 1, f'Rechenhilfe Bude {i + 1} bis zum Ende')
+            await booths.nth(0).get_by_test_id('coach-end').scroll_into_view_if_needed(); await shot(page, f'{theme}-06c-ende'); await width_ok(page, 'Rechenhilfe')
+            await booths.nth(0).get_by_text('Zum Nachlesen').click(); await page.wait_for_timeout(500); await shot(page, f'{theme}-06d-karte'); await back(page); await page.wait_for_timeout(300)
+            check(await booths.nth(0).get_by_test_id('coach-end').is_visible(), 'nach der Themenkarte zurück an der Bude')
             for i, (v, s) in enumerate([('bad', '1'), ('fair', '0'), ('good', '1')]):
                 x = booths.nth(i); await x.get_by_test_id(f'judge-{v}').click(); await page.wait_for_timeout(250)
                 if i == 0: await shot(page, f'{theme}-07-einsatz')

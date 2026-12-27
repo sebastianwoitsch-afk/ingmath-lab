@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p42 · Hilfe am Jahrmarkt', 'Der Jahrmarkt erklärt jetzt, wie du eine Bude beurteilst: mit einem Beispiel, einer Rechnung Schritt für Schritt samt Tipps und einer Begründung nach dem Auflösen.'],
           ['p41 · Rechner', 'Ein Taschenrechner, der sich wie der fx-87DE X bedient: gleiche Tastenplätze, SHIFT und ALPHA, exakte Brüche, Wurzeln und π, S⇔D, STO, CALC und SETUP. Du öffnest ihn über ⋮ oben rechts, nach einer gelösten Aufgabe beim Rechnerweg und in der Klausur-Simulation.'],
           ['p40 · Integrieren', 'Neuer Bereich Integralrechnung mit 13 Skills: Stammfunktion, Hauptsatz, Flächen, Substitution, partielle Integration, Partialbrüche, Mittelwert, Rotationskörper, Kurvenlänge und Flächen bis ins Unendliche. Du integrierst Zeile für Zeile, auch halb fertig, mit u und du. Die Probe unter der Zeile leitet dein Ergebnis zurück ab. Dazu sieben Themenkarten, das Lab mit den schmalen Streifen und das Wasserviertel.'],
           ['p39 · Kurven untersuchen', 'Neun neue Skills im Bergviertel: Hoch- und Tiefpunkte, Wendepunkte, Graphen zuordnen, Kurvendiskussion, Extremwert- und Steckbriefaufgaben, Taylorpolynom mit Restfehler und knickfreie Übergänge. Dazu fünf Themenkarten, das Lab „Näher heran mit Taylor“, sechs Rechenschemata und 11 Nebelwesen. Alle neuen Skills beginnen als Test.'],
@@ -334,7 +335,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Gestalten: Im Viertel tauschst du Häuser und stellst Schmuck auf, am Haus änderst du unter „Aussehen“ Wand und Dach. Das ist reine Zierde.',
           'Bewohner: 30 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
           'Bank: Du legst Münzen für 1 bis 28 Tage an, höchstens so viele, wie deine Stadt in 48 Stunden verdient. Zur Wahl stehen fester Zins und Zinseszins. Kündigen geht jederzeit, dann ohne Zinsen.',
-          'Jahrmarkt: Jeden Tag beurteilst du drei Buden: ungünstig, fair oder günstig. Ein richtiges Urteil bringt eine halbe Stadtstunde. Setzen ist freiwillig und auf 2 Stadtstunden am Tag begrenzt, für alle Buden zusammen.',
+          'Jahrmarkt: Jeden Tag beurteilst du drei Buden: ungünstig, fair oder günstig. Ein richtiges Urteil bringt eine halbe Stadtstunde. Setzen ist freiwillig und auf 2 Stadtstunden am Tag begrenzt, für alle Buden zusammen. Der Rechenweg steht oben auf dem Jahrmarkt unter „So findest du das Urteil“, und bei jeder Bude hilft „Schritt für Schritt rechnen“. Zum Nachlesen: Themenkarte „Erwartungswert und Streuung“ in der Stochastik.',
           'Kontor: Ein Handelsschiff liegt von Montag bis Mittwoch da, das nächste von Donnerstag bis Sonntag. Es bringt drei Angebote: Hinweis-Scheine, Versicherungsscheine und Schmuck. Eines ist besonders günstig, eines zu teuer. Je Sorte passen 5 Scheine ins Lager.',
           'Zwischendurch: „Wahr oder falsch“ und „Paare finden“ zahlen je Runde höchstens den halben Lohn der Stufe 1. Jede falsche Antwort hebt eine richtige auf. Für Lernstand, Nebel und Übungstage zählen die Spiele nicht.',
         ],

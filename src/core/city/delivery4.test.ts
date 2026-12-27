@@ -50,6 +50,22 @@ describe('Bank', () => {
 });
 
 describe('Jahrmarkt', () => {
+  it('Rechenhilfe: Schritte stimmen, jeder Tipp nennt die Zahl, das Urteil wird nicht verraten', () => {
+    for (const b of C.BOOTHS) {
+      const steps = C.fairSteps(b);
+      const den = b.wins[0]!.den;
+      expect(steps[0]!.want, b.id).toBe(den);
+      expect(steps.at(-1)!.want, b.id).toBeCloseTo(C.expected(b) * den);
+      for (const s of steps) {
+        const n = String(s.want).replace('.', ',');
+        expect(new RegExp(`(?<!\\d)${n}(?!\\d)`).test(s.tip!), `${b.id}: ${s.tip}`).toBe(true);
+        expect(s.tip).not.toContain('undefined');
+      }
+      expect(C.fairSummary(b)).not.toMatch(/günstig|fair/);
+      expect(C.fairBack(b) < den ? 'bad' : C.fairBack(b) > den ? 'good' : 'fair').toBe(C.verdictOf(b));
+    }
+  });
+
   it('Beispiele aus dem Konzept stimmen', () => {
     const by = (id: string) => C.BOOTHS.find((b) => b.id === id)!;
     expect(C.expected(by('wheel8-0'))).toBeCloseTo(0.875);
