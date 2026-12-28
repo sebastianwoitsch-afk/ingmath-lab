@@ -5,7 +5,8 @@ import type { ExerciseGenerator } from '@core/learning/types';
 import { FR_BUG_PATTERNS } from '../bugs';
 import { oppositeGen } from './opposite';
 import { bracketTimesBracketGen, reduceOrStayGen, subtractFractionGen, temptingOrderGen } from './stay';
-import { FR } from '../ids';
+import { FR, frGen, frSkill } from '../ids';
+import { NUMBER_POOLS, NUMBER_TRICKS, spotGenerators } from '../../applied/spot';
 import { FR_RULES } from '../rules';
 import { binomialGen, distributeGen, factorBinomialGen, factorCommonGen, rationalAddGen, rationalReduceGen, vietaGen } from './algebra';
 import { frLookup } from './common';
@@ -43,4 +44,5 @@ export const FR_GENERATORS: readonly ExerciseGenerator[] = [
   ...MENTAL_GENERATORS,
   temptingOrderGen,
   ...TRICK_GENERATORS,
+  ...spotGenerators(frGen, frSkill('trick-spot'), NUMBER_TRICKS, NUMBER_POOLS),
 ].map((spec) => defineGenerator({ ...spec, moduleId: FR }, env));

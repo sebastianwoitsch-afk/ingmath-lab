@@ -219,4 +219,5 @@ export const FR_GLOSSARY = glossary(FR, [
     skills: ['fr.mental-tricks'],
     cards: ['BI1', 'BI2', 'BI3'],
   },
+  { id: 'trick-spot', kind: 'term', name: 'Trick-Blick', aliases: ['Trick erkennen'], meaning: 'Vor dem Rechnen kurz auf die Zahlen schauen und fragen, ob ein Trick passt. Jeder Trick hat ein Zeichen, an dem du ihn erkennst.', example: 'Bei \\(47\\cdot 53\\) liegen beide Zahlen gleich weit von 50 entfernt.', skills: ['fr.trick-spot'], cards: ['A10'] },
 ]);

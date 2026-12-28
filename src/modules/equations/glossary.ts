@@ -310,4 +310,5 @@ export const EQ_GLOSSARY = glossary(EQ, [
     skills: ['eq.ineq-rational'],
     cards: ['U7'],
   },
+  { id: 'coefficient-sum', kind: 'term', name: 'Koeffizientensumme', aliases: ['Summe der Vorzahlen'], meaning: 'Alle Vorzahlen zusammengezählt, auch die Zahl ohne x. Kommt 0 heraus, ist 1 eine Lösung.', example: '\\(2x^2+3x-5\\): \\(2+3-5=0\\)', skills: ['eq.sum-zero'], cards: ['A2'] },
 ]);

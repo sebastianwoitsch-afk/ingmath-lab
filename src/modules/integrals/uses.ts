@@ -13,4 +13,6 @@ export const IT_USES: Readonly<Record<string, string>> = {
   'it.rotation': 'Alles, was von der Drehbank kommt: Bolzen, Trichter, Flaschen, Riemenscheiben.',
   'it.arc': 'Kabel zwischen Masten, Rohrbögen, Achterbahnschienen: Bestellt wird nach der Länge der Kurve.',
   'it.improper': 'Entladen, Abklingen und Wahrscheinlichkeiten hören nie ganz auf und haben trotzdem eine feste Summe.',
+  'it.odd-zero': 'Schwerpunkte und Schwingungen: Bei symmetrischen Bauteilen fällt oft die halbe Rechnung weg.',
+  'it.trick-spot': 'In der Klausur kostet das Suchen nach dem Ansatz die meiste Zeit. Diesen Blick kannst du üben.',
 };

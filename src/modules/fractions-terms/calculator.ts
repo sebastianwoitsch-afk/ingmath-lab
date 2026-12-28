@@ -38,4 +38,6 @@ export const FR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'fr.mental-times-25': 'value',
   'fr.mental-near-100': 'value',
   'fr.mental-percent-swap': 'value',
+  'fr.spot-trick': 'none',
+  'fr.spot-task': 'none',
 };

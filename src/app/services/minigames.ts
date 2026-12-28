@@ -94,7 +94,7 @@ export function claims(skills: readonly SkillId[], count: number, seed: number, 
   const order = rng.shuffle(skills);
   const out: Claim[] = [];
   const used = new Set<string>();
-  for (let i = 0; i < count * 3 && out.length < count && order.length; i++) {
+  for (let i = 0; i < count * 10 && out.length < count && order.length; i++) {
     const id = order[i % order.length]!;
     const lawFirst = i % 3 === 2;
     const c = lawFirst ? (lawClaim(id, rng, used) ?? taskClaim(id, rng, content)) : (taskClaim(id, rng, content) ?? lawClaim(id, rng, used));
@@ -157,7 +157,7 @@ export function pairs(skills: readonly SkillId[], count: number, seed: number, c
   const rng = createRng(seed);
   const order = rng.shuffle(skills);
   const out: PairTerm[] = [];
-  for (let i = 0; i < count * 4 && out.length < count && order.length; i++) {
+  for (let i = 0; i < count * 20 && out.length < count && order.length; i++) {
     const id = order[i % order.length]!;
     const p = i % 3 === 2 ? (lawPair(id, rng) ?? taskPair(id, rng, content)) : (taskPair(id, rng, content) ?? lawPair(id, rng));
     if (p && !out.some((q) => clash(p, q))) out.push(p);

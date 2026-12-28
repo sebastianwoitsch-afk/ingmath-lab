@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p45 · Kontrollen und eigene Merksätze', 'Acht neue Häuser: Einheitenprobe, Kann das stimmen?, Neunerprobe, Vorzahlen ergeben 0, Wurzel-Leiter, Ungerades fällt weg und zweimal der Trick-Blick. Dazu eine Vorwarnung vor deinem letzten Fehler, eigene Eselsbrücken, der Merkzettel und „In die Aufgabe“ auf dem freien Schmierblatt. Die neuen Skills beginnen als Test.'],
           ['p44 · Freies Schmierblatt', 'Über 📝 oben neben ⋮ öffnest du zu jeder Aufgabe ein freies Blatt, auch zu Tabellen, Auswahlfragen und Rechenschemata. Die Aufgabe steht oben, darunter schreibst du eigene Zeilen. Nichts davon zählt. Auf Wunsch sagt dir eine Prüfung, was nicht stimmt.'],
           ['p43 · Differenzialgleichungen', 'Neuer Bereich mit 8 Skills: einordnen, Probe, Trennung der Variablen, Anfangswert, homogene Gleichung, Variation der Konstanten, Störansatz und Abkühlen, Bremsen, Laden. Du löst Zeile für Zeile, mit dy und dx, C(x), \\(y_h\\) und \\(y_p\\). Jede Zeile wird daran geprüft, welche Steigung sie an jedem Punkt verlangt. Dazu vier Themenkarten, das Lab „Richtungsfeld“, 14 Denkfehler, sieben Rechenschemata und das Gartenviertel.'],
           ['p42 · Hilfe am Jahrmarkt', 'Der Jahrmarkt erklärt jetzt, wie du eine Bude beurteilst: mit einem Beispiel, einer Rechnung Schritt für Schritt samt Tipps und einer Begründung nach dem Auflösen.'],
@@ -191,7 +192,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '✏️',
     title: 'Schmierblatt im Detail',
     blocks: [
-      { p: 'Es gibt zwei Blätter. Im Schmierblatt der Aufgabe wird jede Zeile geprüft, und das Ergebnis zählt. Das freie Schmierblatt (📝 oben neben ⋮) ist für Nebenrechnungen: Zeilen in beliebiger Reihenfolge, dazu Notizen in Worten über „Aa Text“. Ein Tipp auf eine Zeile öffnet sie zum Ändern, Verschieben oder Löschen, ein Tipp auf die Formel der Aufgabe setzt sie ein. Jede Aufgabe hat ihr eigenes Blatt, es bleibt auf diesem Gerät gespeichert.' },
+      { p: 'Es gibt zwei Blätter. Im Schmierblatt der Aufgabe wird jede Zeile geprüft, und das Ergebnis zählt. Das freie Schmierblatt (📝 oben neben ⋮) ist für Nebenrechnungen: Zeilen in beliebiger Reihenfolge, dazu Notizen in Worten über „Aa Text“. Ein Tipp auf eine Zeile öffnet sie zum Ändern, Verschieben oder Löschen, ein Tipp auf die Formel der Aufgabe setzt sie ein. Mit „In die Aufgabe“ landet eine geöffnete Zeile direkt im Eingabefeld der Aufgabe, bei Tabellen nur der Wert hinter dem Gleichheitszeichen. Jede Aufgabe hat ihr eigenes Blatt, es bleibt auf diesem Gerät gespeichert.' },
       { p: 'Mit „Prüfung an“ sagt das freie Blatt zu jeder Zeile, was es erkennt: falsch gerechnet, Umformung falsch (mit dem Denkfehler, wenn er bekannt ist), Widerspruch zu einer anderen Zeile, Scheinlösung. Beim Satz des Vieta prüft es Summe, Produkt, dein Zahlenpaar und die Klammern. Grün heißt „stimmt“, Rot „stimmt nicht“. Gelb heißt „schau noch mal hin“, das kann auch eine erlaubte Nebenrechnung sein. In Klausur-Simulation, Einstufung und Abnahmen gibt es das Blatt ohne Prüfung, im Blitz gar nicht.' },
       { p: 'Unter der Startzeile gibst du die nächste Umformung ein und tippst „Prüfen“. Die App vergleicht deine Zeile mit der vorherigen:' },
       {
@@ -268,13 +269,17 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Warum?', 'In Musterlösung, Lückentext, Löser und beim ersten Tipp steht zu jedem Schritt ein Satz, warum er jetzt dran ist.'],
           ['Fehler-Check', 'Passiert ein typischer Fehler zum ersten Mal in einer Sitzung: falsche Regel mit Gegenbeispiel, richtige Regel – und auf Wunsch sofort eine ähnliche Aufgabe.'],
           ['Zweiter Versuch', 'Eine misslungene Aufgabe kommt am Ende der Sitzung in ähnlicher Form wieder.'],
+          ['Vorwarnung', 'Ist dir derselbe Denkfehler bei einem Skill in 14 Tagen zweimal passiert, steht das vor der nächsten passenden Aufgabe. Antippen zeigt die richtige Regel. Nach drei glatten Aufgaben verschwindet der Hinweis, in Prüfungen gibt es ihn nicht.'],
+          ['Eigene Eselsbrücke', 'Auf jeder Wissenskarte schreibst du deinen eigenen Merksatz. Er erscheint, sobald du bei einer passenden Aufgabe einen Tipp brauchst.'],
+          ['Merkzettel', 'Die Stecknadel 📌 auf Karten und Rechenschemata heftet sie an. Unter Wissen → Merkzettel stehen alle auf einer Seite, zum Sortieren, Abfragen und Drucken.'],
+          ['Trick-Blick', 'Zwei Häuser, in denen du nur erkennst, welcher Trick passt. Gerechnet wird nicht. Jeder Trick hat ein Zeichen, das steht auf den Themenkarten.'],
           ['Fehlerheft', 'Im Dashboard steht je Aufgabentyp die letzte misslungene Aufgabe, bis du eine ähnliche geschafft hast.'],
           ['Mini-Lektion', 'Kommt derselbe Fehler in 14 Tagen dreimal vor, gibt es eine kurze Lektion mit drei Kontrastaufgaben.'],
           ['So geht\'s schneller', 'Nach Tabellen- und Auswahlaufgaben: der kurze Weg aus den Abkürzungskarten (z. B. Scheitel über \\(-\\tfrac{b}{2a}\\)).'],
           ['Tafeln', 'In passenden Aufgaben lassen sich Tafeln aufklappen: Einheiten, Quadratzahlen, Primzahlen, Binomial, Φ oder Einheitskreis; Antippen übernimmt den Wert.'],
         ],
       },
-      { p: 'Fachbegriffe, „Warum?“, Fehler-Check und kürzere Wege schaltest du unter Mehr einzeln ab.' },
+      { p: 'Fachbegriffe, „Warum?“, Fehler-Check, Vorwarnung und kürzere Wege schaltest du unter Mehr einzeln ab.' },
     ],
   },
   {
@@ -317,7 +322,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 257 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 259 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },

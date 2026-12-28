@@ -14,6 +14,7 @@ import { MathStatic } from '../math/MathStatic';
 import { Chip, SectionTitle } from '../primitives';
 import { KIND_LABEL } from './LawCard';
 import { useKnowledgeNav } from './nav';
+import { Cheatsheet } from './Cheatsheet';
 import { Lexicon } from './Lexicon';
 import { SchemesView } from './SchemesView';
 import { sheetGroups } from '../../app/services/sheets';
@@ -46,15 +47,16 @@ const haystack = (l: Law): string =>
     .toLowerCase();
 
 export function KnowledgeScreen() {
-  const [view, setView] = useState<'cards' | 'schemes' | 'lexicon'>('cards');
+  const [view, setView] = useState<'cards' | 'schemes' | 'lexicon' | 'pins'>('cards');
   return (
     <div className="px-4 pb-6">
-      <div role="tablist" aria-label="Ansicht" className="mt-3 grid grid-cols-[1fr_1.7fr_1fr] gap-1 rounded-xl bg-surface2 p-1">
+      <div role="tablist" aria-label="Ansicht" className="mt-3 grid grid-cols-[1fr_1.9fr_1.1fr_1.4fr] gap-0.5 rounded-xl bg-surface2 p-1">
         {(
           [
             ['cards', 'Karten'],
             ['schemes', 'Rechenschemata'],
             ['lexicon', 'Lexikon'],
+            ['pins', 'Merkzettel'],
           ] as const
         ).map(([v, label]) => (
           <button
@@ -63,13 +65,13 @@ export function KnowledgeScreen() {
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`min-h-10 rounded-lg text-sm ${view === v ? 'bg-surface font-semibold text-accent shadow' : 'text-muted'}`}
+            className={`min-h-10 min-w-0 rounded-lg text-[13px] ${view === v ? 'bg-surface font-semibold text-accent shadow' : 'text-muted'}`}
           >
             {label}
           </button>
         ))}
       </div>
-      {view === 'cards' ? <Cards /> : view === 'schemes' ? <SchemesView /> : <Lexicon />}
+      {view === 'cards' ? <Cards /> : view === 'schemes' ? <SchemesView /> : view === 'pins' ? <Cheatsheet /> : <Lexicon />}
     </div>
   );
 }

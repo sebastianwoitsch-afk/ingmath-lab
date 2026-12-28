@@ -12,4 +12,7 @@ export const GR_USES: Readonly<Record<string, string>> = {
   'gr.units': 'Die häufigste Fehlerquelle in Klausuren: Millimeter und Meter in einer Formel gemischt.',
   'gr.quick-times': 'Stückzahlen, Flächen und Stundenlöhne überschlagen, ohne zum Rechner zu greifen.',
   'gr.mean': 'Messreihen auswerten: Fünfmal messen, Mittelwert bilden, fertig.',
+  'gr.nines': 'Lange Malaufgaben ohne Rechner prüfen. Genau so arbeiten auch Prüfziffern, etwa in der IBAN.',
+  'gr.plausible': 'In der Klausur merken, dass ein Ergebnis nicht stimmen kann, solange noch Zeit zum Verbessern ist.',
+  'gr.unit-check': 'Falsch umgestellte Formeln entdecken, bevor du Zahlen einsetzt: bei Kräften, Drücken und Leistungen.',
 };

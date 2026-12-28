@@ -10,7 +10,7 @@ export const DEFINITE_SHEET = sheet({
   title: 'Integral mit Grenzen: Wie viel kommt zusammen?',
   icon: '📊',
   minutes: 14,
-  skills: [S('definite'), S('area')],
+  skills: [S('definite'), S('area'), S('odd-zero')],
   lead: r`Wie viel Wasser ist zwischen der zweiten und der fünften Minute geflossen? Wie groß ist eine Fläche mit krummem Rand? Beides ist dieselbe Rechnung. Du zerlegst in schmale Streifen und zählst zusammen. Und dann lernst du die Abkürzung, die dir das Zusammenzählen erspart.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -56,6 +56,13 @@ export const DEFINITE_SHEET = sheet({
       table(['Gefragt ist', 'Du nimmst'], ['Wie viel ist am Ende da?', 'das Integral'], ['Wie weit bin ich vom Start weg?', 'das Integral'], ['Wie viele Kilometer bin ich gefahren?', 'die Fläche'], ['Wie viel Farbe brauche ich?', 'die Fläche']),
       tip(r`Ist der Bereich symmetrisch um 0 und hat die Funktion nur ungerade Hochzahlen, darfst du sofort 0 hinschreiben.`),
     ], S('area')),
+    sec('odd-zero', 'Gleiche Grenzen: Die Hälfte streichen', [
+      p(r`Du gräbst links ein Loch und schüttest mit der Erde rechts einen gleich großen Haufen auf. Insgesamt hat sich nichts geändert. Genau das passiert bei \(x^3\) von −2 bis 2: Links liegt die Kurve genauso weit unten wie rechts oben.`),
+      p(r`Das gilt für alle **ungeraden** Hochzahlen und für \(\sin x\). Bei **geraden** Hochzahlen und bei \(\cos x\) sind beide Hälften gleich, du rechnest eine und verdoppelst.`),
+      show(r`\int_{-a}^{a}\text{ungerade}\,dx=0`, L('odd-zero')),
+      steps(r`\(x^3+3x^2\) von −2 bis 2`, [r`\int_{-2}^{2}(x^3+3x^2)\,dx`, r`2\cdot\int_0^2 3x^2\,dx # x³ fällt weg`, r`2\cdot 8`, r`16`]),
+      warn(r`Prüf immer beides: die Grenzen und die Funktion. Von 0 bis 2 fällt nichts weg.`),
+    ], S('odd-zero')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`\int_1^3 2x\,dx=3^2`, r`\int_1^32x\,dx=3^2`, r`Das wäre die Fläche ab 0. Das Stück von 0 bis 1 gehört nicht dazu.`, r`\int_1^32x\,dx=3^2-1^2`),
       wrong(r`A=\int_{-1}^{1}x^3\,dx`, r`0=\frac{1}{2}`, r`Das Integral ist 0, die Fläche nicht. Teile an der Nullstelle.`, r`\frac{1}{4}+\frac{1}{4}=\frac{1}{2}`),

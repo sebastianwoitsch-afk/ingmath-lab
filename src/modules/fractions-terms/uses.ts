@@ -18,4 +18,5 @@ export const FR_USES: Readonly<Record<string, string>> = {
   'fr.partial-fractions': 'Integrale gebrochenrationaler Funktionen und Laplace-Rücktransformation in der Regelungstechnik.',
   'fr.partial-fractions-double': 'Dasselbe bei doppelten Polen – typisch für aperiodische Grenzfälle in der Schwingungslehre.',
   'fr.partial-fractions-special': 'Schwingende Systeme haben Nenner wie s² + ω²: Der Ansatz Bs + C liefert Sinus- und Kosinusanteile.',
+  'fr.trick-spot': 'Ein Trick hilft nur, wenn er dir im richtigen Moment einfällt. Genau das übst du hier.',
 };

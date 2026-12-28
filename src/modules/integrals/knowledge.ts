@@ -55,7 +55,7 @@ export const IT_LAWS: readonly Law[] = [
   }),
   law({
     id: L('strips'), kind: 'definition', code: 'IR5', title: 'Integral als Summe schmaler Streifen',
-    statement: tex`\int_a^b f(x)\,dx\approx f(x_1)\cdot\Delta x+f(x_2)\cdot\Delta x+\dots`, check: 'none', conditions: NONE,
+    statement: tex`\int_a^b f(x)\,dx\approx f(x_1)\cdot\Delta x+f(x_2)\cdot\Delta x+\ldots`, check: 'none', conditions: NONE,
     conditionsText: 'je schmaler die Streifen, desto genauer; Streifen unter der Achse zählen negativ',
     derivedFrom: [],
     derivation: { idea: 'x² von 0 bis 3 mit drei Streifen, Höhe jeweils in der Mitte gemessen.', kind: 'argument', steps: steps([tex`0{,}5^2\cdot 1+1{,}5^2\cdot 1+2{,}5^2\cdot 1`, 'drei Streifen, jeder 1 breit'], [tex`0{,}25+2{,}25+6{,}25`, 'die drei Flächen'], [tex`8{,}75`, 'schon nah an 9, dem genauen Wert']) },
@@ -182,5 +182,16 @@ export const IT_LAWS: readonly Law[] = [
     howTo: ['Feste Grenze b statt ∞.', 'Integral ausrechnen.', 'b wachsen lassen und schauen, was bleibt.'],
     mnemonics: [{ text: 'Jeden Tag die halbe Tafel Schokolade: unendlich viele Tage, aber nur eine Tafel.', type: 'bild' }],
     pitfalls: [B('endless')], skills: [S('improper')],
+  }),
+  law({
+    id: L('odd-zero'), kind: 'shortcut', code: 'A19', title: 'Symmetrischer Bereich: Ungerades fällt weg',
+    statement: tex`f(-x)=-f(x)\ \Rightarrow\ \int_{-a}^{a}f(x)\,dx=0`, check: 'none', conditions: NONE,
+    conditionsText: 'nur wenn die Grenzen gleich weit links und rechts von 0 liegen und dazwischen keine Lücke ist',
+    derivedFrom: [L('main')],
+    derivation: { idea: 'Bei ungeraden Hochzahlen liegt links genau das Spiegelbild von rechts, nur mit anderem Vorzeichen. Beispiel x³ + 3x² von −2 bis 2:', kind: 'argument', steps: steps([tex`\int_{-2}^{2}x^3\,dx+\int_{-2}^{2}3x^2\,dx`, 'aufteilen'], [tex`0+2\cdot\int_0^2 3x^2\,dx`, 'Ungerades hebt sich auf, Gerades kommt doppelt'], [tex`16`, 'eine Hälfte ist 8, doppelt also 16']) },
+    howTo: ['Grenzen prüfen: gleich weit von 0?', 'Alle Glieder mit ungerader Hochzahl streichen. Auch sin x ist ungerade.', 'Den Rest von 0 bis a integrieren und verdoppeln. Eine einzelne Zahl zählt als gerade.'],
+    mnemonics: [{ text: 'Gleiche Grenzen? Ungerades raus, Gerades doppelt.', type: 'satz' }],
+    pitfalls: [], mistakes: ['Auch bei der Fläche 0 schreiben. Die Fläche ist nicht 0, nur das Integral.'], skills: [S('odd-zero'), S('trick-spot')],
+    replaces: { lawIds: [L('main')], when: 'Die Grenzen sind −a und a.', shortWay: [tex`2\cdot[x^3]_0^2`, tex`16`], longWay: [tex`\left[\frac{x^4}{4}+x^3\right]_{-2}^{2}`, tex`(4+8)-(4-8)`, tex`12+4`, tex`16`] },
   }),
 ];

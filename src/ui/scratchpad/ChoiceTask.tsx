@@ -12,6 +12,7 @@ import { useApp } from '../../app/context';
 import { signal } from '../feedback/signal';
 import { RichText } from '../math/MathStatic';
 import { registry } from '../../app/registry';
+import { OwnNoteHint } from '../knowledge/Personal';
 import { TipCard } from '../session/TipCard';
 import { Button } from '../primitives';
 import { OutcomeTracker, type ExerciseProps } from '../session/types';
@@ -128,6 +129,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
           </div>
         )}
         {!done && gate.offer}
+        {!done && !hideHints && hidden.length > 0 && <OwnNoteHint skills={exercise.skills} />}
         {!done && !hideHints && limit.max > 1 && (
           <button type="button" className="mt-3 text-sm text-accent" onClick={hint}>
             💡 Tipp: eine falsche Antwort streichen

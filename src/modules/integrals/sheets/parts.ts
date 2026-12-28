@@ -10,7 +10,7 @@ export const PARTS_SHEET = sheet({
   title: 'Produkte und Brüche integrieren',
   icon: '🧩',
   minutes: 14,
-  skills: [S('parts'), S('partial')],
+  skills: [S('parts'), S('partial'), S('trick-spot')],
   lead: r`Zwei Werkzeuge für hartnäckige Fälle. Steht ein Produkt da und keine Substitution passt, tauschst du mit der partiellen Integration ein schweres Integral gegen ein leichteres. Steht ein Bruch mit x im Nenner da, zerlegst du ihn vorher in kleine Brüche.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -53,6 +53,11 @@ export const PARTS_SHEET = sheet({
     sec('which', 'Welches Werkzeug wann?', [
       table(['Du siehst', 'Du nimmst'], ['eine Summe', 'Summand für Summand'], [r`innen \(ax+b\)`, 'durch a teilen'], ['Inneres und seine Ableitung daneben', 'Substitution'], [r`Potenz mal \(e^x\), sin, cos oder ln`, 'partielle Integration'], ['Bruch, Nenner lässt sich zerlegen', 'Partialbrüche']),
     ]),
+    sec('trick-spot', 'Trick-Blick: Welcher Weg passt?', [
+      p(r`Ein Schlüsselbund mit zehn Schlüsseln: Wer jeden ausprobiert, steht lange vor der Tür. Wer auf das Schloss schaut, nimmt gleich den richtigen. Schau bei jeder Aufgabe zuerst auf ihr **Zeichen**.`),
+      table(['Zeichen', 'Weg'], [r`Jedes Glied enthält x, etwa \(x^2=7x\)`, 'ausklammern'], ['Vorzahlen ergeben zusammen 0', '1 ist eine Lösung'], ['x gegen unendlich, oben und unten Polynome', 'höchste Potenzen vergleichen'], ['Beim Einsetzen kommt 0 durch 0', 'oben und unten einzeln ableiten'], ['Grenzen gleich weit von 0', 'ungerade Hochzahlen streichen'], [r`Innen nur \(mx+b\)`, 'außen integrieren, durch m teilen'], ['Die Ableitung vom Inneren steht daneben', 'das Innere u nennen'], [r`x mal \(e^x\), \(\sin x\) oder \(\cos x\)`, 'Tauschtabelle']),
+      tip(r`Passt kein Zeichen, vereinfache zuerst: ausmultiplizieren, kürzen, aufteilen. Oft taucht das Zeichen dann auf.`),
+    ], S('trick-spot')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`\int x\cdot e^x\,dx=\frac{x^2}{2}\cdot e^x+C`, r`\int x\cdot e^x\,dx=\frac{x^2}{2}\cdot e^x+C`, r`Faktor für Faktor geht nicht. Leite rechts ab, dann hast du zwei Summanden.`, r`\int x\cdot e^x\,dx=x\cdot e^x-e^x+C`),
       wrong(r`\int\frac{1}{x^2-1}\,dx=\ln|x^2-1|+C`, r`\int\frac{1}{x^2-1}\,dx=\ln|x^2-1|+C`, r`Abgeleitet kommt oben noch \(2x\) dazu. Erst zerlegen.`, r`\int\frac{1}{x^2-1}\,dx=\frac{1}{2}\ln|x-1|-\frac{1}{2}\ln|x+1|+C`, { x: 'R+' }),

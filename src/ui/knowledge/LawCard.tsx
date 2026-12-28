@@ -14,7 +14,9 @@ import { useApp } from '../../app/context';
 import { CounterexampleView } from '../feedback/StepFeedback';
 import { MathStatic, RichText } from '../math/MathStatic';
 import { Button, Chip, SectionTitle } from '../primitives';
+import { pinKey } from '../../app/services/personal';
 import { useKnowledgeNav } from './nav';
+import { OwnNoteEditor, PinButton } from './Personal';
 
 /** Verbindet Herleitungsschritte: „=“ zwischen Termen, „⇔“ zwischen Aussagen (Gleichungen, Ungleichungen, ∨, ∧). */
 export const stepJoin = (latex: string): string => {
@@ -113,8 +115,9 @@ export function LawCard({ law, onClose, onStep }: { law: Law; onClose: () => voi
           </div>
           <div className="text-xs text-muted">{KIND_LABEL[law.kind]}</div>
         </div>
+        <PinButton pin={pinKey('law', law.id)} className="ml-auto" />
         {onStep && (
-          <div className="ml-auto flex gap-1">
+          <div className="flex">
             <button type="button" data-swipe="prev" onClick={() => onStep(-1)} aria-label="Vorige Karte" className="flex h-11 w-10 items-center justify-center rounded-xl text-lg text-muted">
               ‹
             </button>
@@ -173,6 +176,8 @@ export function LawCard({ law, onClose, onStep }: { law: Law; onClose: () => voi
             </li>
           ))}
         </ul>
+
+        <OwnNoteEditor key={law.id} lawId={law.id} />
 
         <SectionTitle>Typische Fehler</SectionTitle>
         <div className="space-y-2">

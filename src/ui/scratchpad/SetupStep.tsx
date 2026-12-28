@@ -1,4 +1,5 @@
 /** Der Ansatz: die Gleichung zur Geschichte selbst aufschreiben. Bei zwei Unbekannten eine nach der anderen. */
+import { useNoteTarget } from '../notes/target';
 import { useMemo, useRef, useState } from 'react';
 import { adapter, registry } from '../../app/registry';
 import { useApp } from '../../app/context';
@@ -45,6 +46,7 @@ export function SetupStep({ exercise, hideHints, saved, onSaved, onWrong, onHint
   const [lines, setLines] = useState(saved);
   const [message, setMessage] = useState<{ tone: 'bad' | 'warn' | 'ok'; text: string }>();
   const [level, setLevel] = useState(0);
+  useNoteTarget((latex) => field.current?.setValue(latex), true);
   const limit = useHintLimit();
   const gate = useHintGate();
   const pair = exercise.domain.variables.length > 1;

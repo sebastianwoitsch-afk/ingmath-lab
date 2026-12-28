@@ -35,6 +35,8 @@ export const EQ_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'eq.horner-rest': 'term',
   'eq.newton': 'none',
   'eq.bisection': 'none',
+  'eq.sum-zero-roots': 'none',
+  'eq.sum-zero-spot': 'none',
   'eq.set-notation': 'none',
   'eq.ineq-linear': 'inequality',
   'eq.ineq-quadratic': 'inequality',

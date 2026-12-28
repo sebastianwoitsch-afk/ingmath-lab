@@ -10,7 +10,7 @@ export const DECIMALS_SHEET = sheet({
   title: 'Dezimalzahlen und Runden',
   icon: '📏',
   minutes: 10,
-  skills: [S('decimals'), S('rounding'), S('mean')],
+  skills: [S('decimals'), S('rounding'), S('mean'), S('plausible')],
   lead: r`Mit dem Komma im Kopf rechnen ist leichter, als es aussieht: Du rechnest erst ohne Komma und setzt es danach an die richtige Stelle.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -60,6 +60,12 @@ export const DECIMALS_SHEET = sheet({
       p(r`Hättest du 105 geschätzt, wären die Abweichungen −7, −2, −4 und +1, zusammen −12, geteilt durch 4 also −3. Wieder 102. **Jede Schätzung führt zum richtigen Ergebnis**, eine gute macht die Zahlen nur kleiner.`),
       tip(r`Kommt ein Wert mehrmals vor, zählt auch seine Abweichung mehrmals.`),
     ], S('mean')),
+    sec('plausible', 'Kann das stimmen?', [
+      p(r`An der Kasse merkst du sofort, wenn für drei Brötchen 45 € auf dem Display stehen. Du hast nichts nachgerechnet, du weißt nur, was **möglich** ist. Genau diesen Blick brauchst du auch bei Rechnungen.`),
+      table(['Blick', 'Frage', 'Beispiel'], ['Vorzeichen', 'Darf es negativ sein?', 'Eine Länge nie'], ['Größe', 'Muss es mehr oder weniger werden?', r`\(0{,}8\cdot 45\) ist weniger als 45`], ['Einfacher Fall', 'Was wäre bei 0, 1 oder zwei gleichen Werten?', 'Ein Quadrat mit Seite 1 hat Umfang 4'], ['Grenzfall', 'Was wäre, wenn etwas verschwindet oder riesig wird?', 'Ein Ring ohne Loch ist ein Kreis']),
+      show(r`\text{kleinster Wert}\le\text{Mittelwert}\le\text{größter Wert}`, L('plausible')),
+      p(r`Die letzten beiden Blicke prüfen sogar **Formeln**. Weißt du nicht mehr, ob ein Ring die Fläche \(\pi(R^2-r^2)\) oder \(\pi(R^2+r^2)\) hat? Mach das Loch so groß wie den Kreis. Dann ist nichts mehr da, und nur die erste Formel ergibt 0.`),
+    ], S('plausible')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`0{,}4\cdot 0{,}03=0{,}12`, r`0{,}4\cdot 0{,}03=0{,}12`, r`Drei Stellen hinter dem Komma müssen es sein, eine und zwei.`, r`0{,}4\cdot 0{,}03=0{,}012`),
       wrong(r`\frac{1{,}2}{0{,}04}=0{,}3`, r`\frac{1{,}2}{0{,}04}=0{,}3`, r`Das Komma wurde falsch verschoben. In 1,20 m passen dreißig Stücke zu 4 cm.`, r`\frac{1{,}2}{0{,}04}=30`),

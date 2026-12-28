@@ -68,6 +68,17 @@ export function validateBackupShape(x: unknown): string | undefined {
   return undefined;
 }
 
+/** Einstellungen kommen aus der Datei, aber eigene Merksätze und angeheftete Karten gehen beim Zusammenführen nie verloren. */
+function mergeSettings(current: BackupFile['data']['settings'], incoming: BackupFile['data']['settings']): BackupFile['data']['settings'] {
+  if (!incoming.length) return current;
+  const mine = current[0]?.value;
+  return incoming.map((row) => {
+    const lawNotes = { ...mine?.lawNotes, ...row.value.lawNotes };
+    const pins = [...new Set([...(row.value.pins ?? []), ...(mine?.pins ?? [])])];
+    return { ...row, value: { ...row.value, ...(Object.keys(lawNotes).length ? { lawNotes } : {}), ...(pins.length ? { pins } : {}) } };
+  });
+}
+
 function mergeNewer(current: BackupFile['data'], incoming: BackupFile['data']): BackupFile['data'] {
   const skills = new Map(current.skillStates.map((s) => [s.skillId, s]));
   for (const s of incoming.skillStates) {
@@ -82,7 +93,7 @@ function mergeNewer(current: BackupFile['data'], incoming: BackupFile['data']): 
     reviewLogs: uniq(strip([...current.reviewLogs, ...incoming.reviewLogs]), (r) => `${r.skillId}@${r.reviewedAt}`),
     attempts: [...attempts.values()],
     bugEvents: uniq(strip([...current.bugEvents, ...incoming.bugEvents]), (e) => `${e.patternId}@${e.at}@${e.attemptId}`),
-    settings: incoming.settings.length ? incoming.settings : current.settings,
+    settings: mergeSettings(current.settings, incoming.settings),
     lawStates: (() => {
       const laws = new Map(current.lawStates.map((l) => [l.lawId, l]));
       for (const l of incoming.lawStates) {

@@ -3,6 +3,8 @@ import { NextUse } from '../scratchpad/NextUse';
 import { TABLE_N, TABLE_P } from '@core/cas/prob/tables';
 import { answerOk, schemeById, parseNumber, show, type Raw, type Scheme } from '@core/city';
 import { useState } from 'react';
+import { pinKey } from '../../app/services/personal';
+import { PinButton } from '../knowledge/Personal';
 import { NotesButton } from '../notes/NotesButton';
 import { BinomialTable } from '../knowledge/BinomialTable';
 import { PhiTable } from '../knowledge/PhiTable';
@@ -63,7 +65,10 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
           <span className="text-muted">Form: </span>
           <RichText text={s.form} />
         </p>
-        <NotesButton pad={{ kind: 'scheme', id: s.id, values: ready ?? raw }} />
+        <span className="flex shrink-0">
+          <PinButton pin={pinKey('scheme', s.id)} />
+          <NotesButton pad={{ kind: 'scheme', id: s.id, values: ready ?? raw }} />
+        </span>
       </div>
       {!ready ? (
         <form

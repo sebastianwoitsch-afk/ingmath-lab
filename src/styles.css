@@ -351,3 +351,39 @@ math-field:focus-within {
   min-height: 52px;
   background: transparent;
 }
+
+/* Merkzettel drucken: nur der Zettel, schwarz auf weiß */
+@page {
+  margin: 14mm;
+}
+.print-only {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body:has(> .print-only) > :not(.print-only) {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+    --c-ink: #000;
+    --c-muted: #444;
+    color: #000;
+    font-size: 11pt;
+  }
+  .print-only h1 {
+    font-size: 15pt;
+    font-weight: 700;
+    margin-bottom: 8pt;
+  }
+  .print-columns section {
+    break-inside: avoid;
+    border-top: 0.5pt solid #999;
+    padding: 5pt 0;
+  }
+}

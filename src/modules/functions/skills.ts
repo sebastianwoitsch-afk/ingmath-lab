@@ -34,4 +34,5 @@ export const FN_SKILLS: readonly SkillNode[] = [
   node({ id: s('max-domain'), title: 'Maximaler Definitionsbereich', canDo: 'Bedingungen sammeln (Nenner ≠ 0, Radikand ≥ 0, ln-Argument > 0) und als Menge schreiben', prerequisites: [s('function-concept'), eqSkill('set-notation'), eqSkill('ineq-linear')], typicalBugs: [b('domain-forgotten'), eqBug('interval-bracket')] }),
   node({ id: s('composition'), title: 'Verkettung von Funktionen', canDo: '\\(f(g(x))\\) bilden und berechnen, \\(f\\circ g\\) lesen, innere und äußere Funktion finden', prerequisites: [s('function-concept'), frSkill('binomial')], typicalBugs: [b('composition-order')] }),
   node({ id: s('symmetry'), title: 'Symmetrie von Funktionen', canDo: '\\(f(-x)\\) berechnen und Achsen- oder Punktsymmetrie am Term und am Graphen erkennen', prerequisites: [s('function-concept'), frSkill('distribute')], typicalBugs: [b('symmetry-swapped')], labs: [TRANSFORM] }),
+  node({ id: s('root-ladder'), trick: true, title: 'Wurzel-Leiter', canDo: '\\(\\sin 60^{\\circ}=\\frac{\\sqrt{3}}{2}\\) und \\(\\cos 60^{\\circ}=\\frac{1}{2}\\) sofort hinschreiben', prerequisites: [s('trig-basics')], typicalBugs: [] }),
 ];

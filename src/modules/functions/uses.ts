@@ -21,4 +21,5 @@ export const FN_USES: Readonly<Record<string, string>> = {
   'fn.max-domain': 'Formeln haben Gültigkeitsgrenzen – Nenner, Wurzeln und ln zeigen, wo eine Formel versagt.',
   'fn.composition': 'Messketten: Der Sensor macht aus der Temperatur eine Spannung, der Wandler daraus eine Zahl. Später brauchst du es für die Kettenregel.',
   'fn.symmetry': 'Bei symmetrischen Bauteilen und Lasten reicht es, eine Hälfte zu rechnen.',
+  'fn.root-ladder': 'Kräfte in waagerecht und senkrecht zerlegen, ohne zum Rechner zu greifen.',
 };

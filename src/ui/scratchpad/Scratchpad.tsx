@@ -31,7 +31,9 @@ import type { ScratchpadExercise, TargetChallengeExercise } from '@core/learning
 import { asLatex, type MathTerm } from '@core/math/types';
 import { adapter, engine, lookupTargetForm, registry } from '../../app/registry';
 import { useApp } from '../../app/context';
+import { OwnNoteHint } from '../knowledge/Personal';
 import { WhyLine } from '../knowledge/WhyLine';
+import { useNoteTarget } from '../notes/target';
 import { StepFeedback, VERDICT_UI } from '../feedback/StepFeedback';
 import { Keypad } from '../keypad/Keypad';
 import { panelForSkills, panelFromParams, TablePanel } from '../knowledge/TablePanel';
@@ -257,6 +259,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
 
   const sets = useMemo(() => referenceSets(exercise, settings.intervalStyle), [exercise, settings.intervalStyle]);
 
+  useNoteTarget((latex) => field.current?.setValue(latex), !solved && !revealed);
   const clone = () => field.current?.setValue(lines.at(-1)?.latex ?? lastValid.latex);
   const targetLabels = exercise.targetForms.map((t) => lookupTargetForm(t.id)?.label ?? t.id);
 
@@ -345,6 +348,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
         )}
 
         {!solved && !revealed && gate.offer}
+        {hint && !solved && !hideHints && <OwnNoteHint skills={exercise.skills} {...(hint.level === 1 && hint.ruleId ? { lawIds: registry.lawsForRule(hint.ruleId).map((l) => l.id) } : {})} />}
         {hint && !solved && (
           <div className="anim-pop mt-3 rounded-xl border border-warn/40 bg-warn/5 p-3 text-sm">
             <div className="mb-1 text-xs font-semibold text-warn">Hinweis Stufe {hint.level} von 3</div>

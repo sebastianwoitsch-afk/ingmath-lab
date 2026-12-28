@@ -17,4 +17,7 @@ export const GR_SKILLS: readonly SkillNode[] = [
   node({ id: s('units'), title: 'Einheiten umrechnen', canDo: 'Längen, Flächen, Volumen, Zeiten und Geschwindigkeiten umrechnen', prerequisites: [s('decimals')], typicalBugs: [b('unit-square'), b('unit-direction'), b('prefix-step'), b('minutes-decimal'), b('speed-direction')] }),
   node({ id: s('quick-times'), trick: true, title: 'Schnell malnehmen', canDo: '\\(11\\cdot 43=473\\) und \\(13\\cdot 14=182\\) im Kopf', prerequisites: [], typicalBugs: [] }),
   node({ id: s('mean'), trick: true, title: 'Mittelwert im Kopf', canDo: 'eine runde Mitte schätzen und nur die Abweichungen mitteln', prerequisites: [s('signed'), s('decimals')], typicalBugs: [] }),
+  node({ id: s('nines'), trick: true, title: 'Neunerprobe', canDo: 'eine Malaufgabe wie \\(47\\cdot 53=2491\\) in Sekunden über die Quersumme prüfen', prerequisites: [], typicalBugs: [] }),
+  node({ id: s('plausible'), trick: true, title: 'Kann das stimmen?', canDo: 'ein Ergebnis oder eine Formel ohne Nachrechnen beurteilen', prerequisites: [s('rounding')], typicalBugs: [b('implausible')] }),
+  node({ id: s('unit-check'), trick: true, title: 'Einheitenprobe', canDo: 'an \\(\\frac{m\\cdot v^2}{r}\\) nur mit den Einheiten sehen, dass eine Kraft herauskommt', prerequisites: [s('units')], typicalBugs: [b('unit-mismatch')] }),
 ];

@@ -18,6 +18,8 @@ import { signal } from '../feedback/signal';
 import { Keypad } from '../keypad/Keypad';
 import { MathField, type MathFieldHandle } from '../math/MathField';
 import { MathStatic, RichText } from '../math/MathStatic';
+import { OwnNoteHint } from '../knowledge/Personal';
+import { useNoteTarget, valuePart } from '../notes/target';
 import { TipCard } from '../session/TipCard';
 import { Button } from '../primitives';
 import { OutcomeTracker, type ExerciseProps } from '../session/types';
@@ -141,6 +143,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
     setMessage({ tone: 'bad', text: `${tooBig}Das passt nicht. ${hintFor(t, active, known)}` });
   };
 
+  useNoteTarget((latex) => field.current?.setValue(valuePart(latex)), !done);
   const hint = () => {
     if (!active || (limit.max === 1 && hintLevel >= 1)) return;
     const level = Math.min(3, hintLevel + 1) as 1 | 2 | 3;
@@ -233,6 +236,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
           </table>
         </div>
         {!done && gate.offer}
+        {!done && !hideHints && tracker.current.maxHintLevel > 0 && <OwnNoteHint skills={exercise.skills} />}
         {message && (
           <p className={`anim-pop mt-3 rounded-xl border p-2.5 text-sm ${message.tone === 'bad' ? 'border-bad/40 bg-bad/5' : message.tone === 'warn' ? 'border-warn/40 bg-warn/5' : 'border-ok/40 bg-ok/5'}`}>
             <RichText text={message.text} terms />

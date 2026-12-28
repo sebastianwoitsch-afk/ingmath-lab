@@ -404,4 +404,5 @@ export const FN_GLOSSARY = glossary(FN, [
     cards: ['FN28'],
     labs: ['fn.transform'],
   },
+  { id: 'root-ladder', kind: 'term', name: 'Wurzel-Leiter', aliases: ['Wurzelleiter', 'Standardwinkel'], meaning: 'Merkhilfe für Sinus und Kosinus: Unter der Wurzel steht 0, 1, 2, 3, 4, geteilt wird durch 2. Beim Kosinus zählst du rückwärts.', example: '\\(\\sin 60^{\\circ}=\\frac{\\sqrt{3}}{2}\\)', skills: ['fn.root-ladder'], cards: ['A4'] },
 ]);

@@ -48,6 +48,8 @@ export const CREATURES: readonly Creature[] = [
   c('gr', 'gr/speed-direction', 'Tempodreher', '3,6', '72 km/h = 259,2 m/s', 'Von km/h nach m/s wird die Zahl kleiner: durch 3,6.'),
   c('gr', 'gr/unit-direction', 'Treppenkipper', '⇅', '500 mm = 500 000 m', 'Größere Einheit heißt kleinere Zahl.'),
   c('gr', 'gr/prefix-step', 'Stufenstolperer', '10³', '1 m = 100 mm', 'Milli heißt Tausendstel: drei Stellen, nicht zwei.'),
+  c('gr', 'gr/unit-mismatch', 'Maßbandknoter', 'm·s', 't = v · s', 'Schreib nur die Einheiten hin. Bleibt die richtige übrig?'),
+  c('gr', 'gr/implausible', 'Glaubdochmal', '?!', '0,8 · 45 = 56,25', 'Größer oder kleiner? Das fragst du, bevor du abhakst.'),
   c('pr', 'pr/log-wrong-definition', 'Logteiler', 'log', 'log₂ 8 = 8 : 2 = 4', 'Der Logarithmus fragt nach der Hochzahl.'),
   c('pr', 'pr/log-sum-of-arguments', 'Logverschmelzer', 'l+l', 'lg 10 + lg 90 = lg 100', 'Log plus Log heißt innen mal.'),
   c('pr', 'pr/log-power-outside', 'Hochzahlwerfer', 'lnⁿ', 'ln(x³) = (ln x)³', 'Die Hochzahl springt als Faktor vor den Logarithmus.'),

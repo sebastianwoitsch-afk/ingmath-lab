@@ -10,7 +10,7 @@ export const UNITS_SHEET = sheet({
   title: 'Zehnerpotenzen und Einheiten',
   icon: '🔬',
   minutes: 11,
-  skills: [S('powers-of-ten'), S('units')],
+  skills: [S('powers-of-ten'), S('units'), S('unit-check')],
   lead: r`Von der Dicke eines Haars bis zur Entfernung der Sonne: Mit Zehnerpotenzen schreibst du alles kurz, und mit dem richtigen Faktor wechselst du zwischen Einheiten.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -54,6 +54,13 @@ export const UNITS_SHEET = sheet({
       steps('72 km/h in m/s', [r`\frac{72\cdot 1000}{3600} # Meter je Stunde, dann je Sekunde`, r`\frac{72}{3{,}6}`, r`20`]),
       warn(r`Rechne **zuerst** alles in passende Einheiten um und setz dann in die Formel ein. Millimeter und Meter in derselben Formel sind der häufigste Klausurfehler.`),
     ], S('units')),
+    sec('check', 'Einheitenprobe: Stimmt meine Formel?', [
+      p(r`Du hast \(v=\frac{s}{t}\) nach der Zeit umgestellt und bist unsicher: Ist es \(\frac{s}{v}\) oder \(\frac{v}{s}\)? Setz nur die **Einheiten** ein und kürze wie bei Zahlen.`),
+      table(['Versuch', 'Einheit', 'Zeit?'], [r`\(\frac{s}{v}\)`, 'Meter durch Meter je Sekunde, das sind Sekunden', 'ja'], [r`\(\frac{v}{s}\)`, 'Meter je Sekunde durch Meter, das ist 1 durch Sekunde', 'nein'], [r`\(s\cdot v\)`, 'Quadratmeter je Sekunde', 'nein']),
+      show(r`\left[\frac{m\cdot v^2}{r}\right]=\frac{\text{kg}\cdot\text{m}^2}{\text{s}^2\cdot\text{m}}=\text{N}`, L('unit-check')),
+      p(r`Ein Quadrat gilt auch für die Einheit, und unter einer Wurzel halbieren sich die Hochzahlen. Steht in der Formel ein Plus, müssen beide Seiten vom Plus dieselbe Einheit haben: Meter und Sekunden kann man nicht zusammenzählen.`),
+      warn(r`Die Probe findet falsche Brüche und fehlende Quadrate. Ob vorne eine 2 oder \(\frac{1}{2}\) fehlt, sieht sie nicht, denn reine Zahlen haben keine Einheit.`),
+    ], S('unit-check')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`0{,}00025=2{,}5\cdot 10^4`, r`0{,}00025=2{,}5\cdot 10^4`, r`Das wären 25 000. Eine Zahl unter 1 hat eine negative Hochzahl.`, r`0{,}00025=2{,}5\cdot 10^{-4}`),
       wrong(r`3\cdot 10^2=30`, r`3\cdot 10^2=30`, r`3 cm² in mm²: Der Faktor 10 zählt zweimal, einmal für die Breite und einmal für die Höhe.`, r`3\cdot 10^2=300`),

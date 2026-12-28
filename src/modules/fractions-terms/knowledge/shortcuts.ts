@@ -103,7 +103,7 @@ export const SHORTCUT_LAWS: readonly Law[] = [
     mistakes: ['Die Produkte dem falschen Bruch zuordnen. Schreib sie am besten über den Zähler, aus dem sie kommen.', 'Bei zwei negativen Brüchen vergessen, dass der größere näher an der Null liegt.'],
     outlook: ['Angebote, Trefferquoten und Übersetzungen vergleichen.', 'Der Unterschied der Produkte durch das Produkt der Nenner sagt dir, um wie viel der eine Bruch größer ist: hier 1/63.'],
     rules: [],
-    skills: [frSkill('fraction-compare')],
+    skills: [frSkill('fraction-compare'), frSkill('trick-spot')],
     replaces: {
       lawIds: [L('expand')],
       when: 'Du willst nur wissen, welcher Bruch größer ist, und brauchst den Hauptnenner sonst nicht.',

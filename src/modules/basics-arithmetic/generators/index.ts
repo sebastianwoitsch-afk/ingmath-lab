@@ -10,6 +10,7 @@ import { percentChainGen, percentGen, prefixGen, relationGen, ruleOfThreeGen, sc
 import { convertGen, decimalCalcGen, decimalCompareGen, estimateGen, roundingGen, samePercentGen } from './decimals';
 import { gcdGen, orderBuildGen, orderGen, primeGen, signedAddGen, signedLifeGen, signedMulGen } from './numbers';
 
+import { CHECK_GENERATORS } from './checks';
 import { TRICK_GENERATORS } from './tricks';
 
 export { grNumberPolicy } from './common';
@@ -39,4 +40,5 @@ export const GR_GENERATORS: readonly ExerciseGenerator[] = [
   unitGen,
   speedGen,
   ...TRICK_GENERATORS,
+  ...CHECK_GENERATORS,
 ].map((spec) => defineGenerator({ ...spec, moduleId: GR }, env));

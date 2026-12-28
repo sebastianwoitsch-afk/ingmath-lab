@@ -16,6 +16,7 @@ import { pitfallsOf } from './services/laws';
 import { DEFAULT_SETTINGS } from '@core/persistence/store';
 
 const NEW = ['fr.fraction-compare', 'fr.factor-middle', 'fr.factor-leading', 'pr.pythagoras', 'gr.quick-times', 'gr.mean'];
+const P45 = ['gr.nines', 'gr.plausible', 'gr.unit-check', 'eq.sum-zero', 'fn.root-ladder', 'it.odd-zero', 'it.trick-spot', 'fr.trick-spot'];
 const make = (id: string, d: number, seed: number): any => exerciseFromPlan({ skillId: registry.generator(id as never)!.skills[0]!, generatorId: id, mode: 'scratchpad', difficulty: d, reason: 'practice' } as never, seed);
 const plain = (s: string) => s.replace(/\\left|\\right|\\\(|\\\)/g, '').replaceAll('{,}', '.').replaceAll('−', '-');
 const vals = (e: any): number[] => e.table.cells.map((r: any) => r[0].answer.num / r[0].answer.den);
@@ -29,7 +30,7 @@ const inside = (s: string) => /\\\((.+?)\\\)/.exec(s)![1]!;
 describe('Neue Häuser', () => {
   it('jeder Skill steht in der Stadt, hat mindestens zwei Aufgabentypen, Karte, Themenkarte, Lexikon und Nutzen', () => {
     const world = cityWorld(DEFAULT_SETTINGS, new Map());
-    for (const id of NEW) {
+    for (const id of [...NEW, ...P45]) {
       expect(world.skills.some((s) => s.id === id), id).toBe(true);
       const m = registry.modules().find((x) => x.skills.some((s) => s.id === id))!;
       expect(m.generators.filter((g) => g.skills.includes(id as never)).length, id).toBeGreaterThanOrEqual(2);
@@ -43,7 +44,7 @@ describe('Neue Häuser', () => {
 
 it('genau die Rechenhilfen tragen das Schild (p34)', () => {
   const world = cityWorld(DEFAULT_SETTINGS, new Map());
-  expect(world.skills.filter((s) => s.trick).map((s) => s.id as string).sort()).toEqual([...NEW, 'fr.mental-tricks'].sort());
+  expect(world.skills.filter((s) => s.trick).map((s) => s.id as string).sort()).toEqual([...NEW, ...P45, 'fr.mental-tricks'].sort());
 });
 
 describe('So geht es weiter (p35)', () => {

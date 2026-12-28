@@ -181,4 +181,12 @@ export const EQ_SKILLS: readonly SkillNode[] = [
     labs: [eqLab('newton')],
     track: 'engineering',
   }),
+  node({
+    id: s('sum-zero'),
+    trick: true,
+    title: 'Vorzahlen ergeben 0',
+    canDo: 'bei \\(2x^2+3x-5=0\\) sofort \\(x=1\\) und \\(x=-\\frac{5}{2}\\) hinschreiben',
+    prerequisites: [s('pq')],
+    typicalBugs: [],
+  }),
 ];

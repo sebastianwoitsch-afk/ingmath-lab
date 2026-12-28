@@ -10,7 +10,7 @@ export const QUADRATIC_EQ_SHEET = sheet({
   title: 'Quadratische Gleichungen',
   icon: '⚽',
   minutes: 15,
-  skills: [S('pure-quadratic'), S('complete-square'), S('pq'), S('substitution')],
+  skills: [S('pure-quadratic'), S('complete-square'), S('pq'), S('substitution'), S('sum-zero')],
   lead: r`Sobald \(x^2\) vorkommt, gibt es bis zu zwei Lösungen. Es gibt vier Wege, und wer den richtigen erkennt, rechnet meist im Kopf.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -64,6 +64,12 @@ export const QUADRATIC_EQ_SHEET = sheet({
       warn(r`Das Zurücktauschen nicht vergessen! Und ein negatives z liefert kein x, denn \(x^2\) ist nie negativ.`),
       p(r`Dasselbe klappt bei \(e^{2x}-3e^x+2=0\) mit \(z=e^x\) und bei \(x-3\sqrt x+2=0\) mit \(z=\sqrt x\).`),
     ], S('substitution')),
+    sec('sum-zero', 'Drei Sekunden vorher: Ergeben die Vorzahlen 0?', [
+      p(r`Zähl vor jeder Formel kurz die Vorzahlen zusammen. Bei \(2x^2+3x-5=0\) sind das \(2+3-5=0\). Dann ist **1 eine Lösung**, denn setzt du 1 ein, wird jede Potenz von x zu 1, und übrig bleibt genau diese Summe.`),
+      p(r`Die zweite Lösung bekommst du geschenkt: Beide malgenommen ergeben letzte Zahl durch erste Zahl. Eine ist 1, also ist die andere \(\frac{c}{a}=-\frac{5}{2}\).`),
+      show(r`a+b+c=0\ \Rightarrow\ x_1=1,\ x_2=\frac{c}{a}`, L('coefficient-sum')),
+      p(r`Es gibt noch einen Zwilling: Ist die mittlere Zahl so groß wie die beiden äußeren zusammen, etwa bei \(2x^2+7x+5=0\), ist **−1** eine Lösung und \(-\frac{c}{a}\) die andere.`),
+    ], S('sum-zero')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`x^2=5x\iff x=5`, r`0=5`, r`Durch x geteilt und dabei die Lösung \(x=0\) verloren.`, r`x^2-5x=x\cdot(x-5)`),
       wrong(r`x^2-8x+12=0:\ x=-4\pm2`, r`(-4+2)^2-8\cdot(-4+2)+12=0`, r`\(p=-8\), also \(-\frac p2=+4\). Das Vorzeichen gehört zu p dazu.`, r`(4+2)^2-8\cdot(4+2)+12=0`, undefined, r`x=4\pm2`),

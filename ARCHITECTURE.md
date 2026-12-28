@@ -743,3 +743,13 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Reihenfolge der Prüfung:** Zahlenrechnung, Vieta mit zwei eigenen Buchstaben, Wert eines Buchstabens (Probe, Paar, pq-Formel), bekannte Werte einsetzen, Vergleich mit Aufgabe und früheren Zeilen (`checkEquivalence`, `detectBugs`). Rot nur, was sicher falsch ist, eine fremde Nebenrechnung ist höchstens gelb.
 - **`notes.test.ts`** schickt die Lösungswege aller Bereiche hindurch (keine Zeile darf rot sein) und die Fehlersuch-Aufgaben (keine falsche Zeile darf grün sein).
 - **Oberfläche:** `ui/notes`, geöffnet als Overlay über `nav.openNotes`. `TaskBox` zeigt nur, was auch in der Aufgabe steht. `qa/notes.py` bedient alles im Browser.
+
+### Nachtrag 2.0.0-p45: Kontrollen, Trick-Blick, eigenes Wissen
+
+- **Acht Skills mit `trick: true`:** `gr.nines`, `gr.plausible`, `gr.unit-check` (`generators/checks.ts`), `eq.sum-zero`, `fn.root-ladder`, `it.odd-zero` und zweimal `trick-spot` (`fr`, `it`). Karten A16–A19, zwei Fehlermuster (`gr/unit-mismatch`, `gr/implausible`).
+- **Einheiten:** `QUANTITIES` trägt die Hochzahlen von m, kg und s, `dimOf` rechnet sie für eine Formel aus. Der Test streckt stattdessen die Zahlenwerte und prüft so unabhängig davon.
+- **Trick-Blick (`modules/applied/spot.ts`):** Jeder Trick hat Zeichen, Aufgabenwürfel und `clash`. Tricks, die auf dieselbe Aufgabe passen könnten, stehen nie zusammen zur Wahl.
+- **Persönliches (`app/services/personal.ts`):** `settings.lawNotes` und `settings.pins`, damit in jeder Sicherung. Beim Zusammenführen werden sie vereinigt. Der Merkzettel druckt über ein eigenes Element am Ende von `body` (`.print-only`).
+- **Vorwarnung (`warningFor`):** zwei gleiche Fehlerereignisse in 14 Tagen beim selben Skill, Ende nach drei glatten Aufgaben. Nur bei Aufgaben, die man selbst rechnet.
+- **Zeile übernehmen (`ui/notes/target.ts`):** Das sichtbare Eingabefeld der Aufgabe meldet sich an, das Schmierblatt schreibt hinein.
+- **`review-p45.test.ts`** rechnet alles unabhängig nach, `qa/personal.py` bedient die Hilfen im Browser.

@@ -1,3 +1,4 @@
+import { SUM_ZERO_GENERATORS } from './sum-zero';
 import { EQ_NEXT } from '../next';
 import { CORE_BUG_PATTERNS, CORE_SET_PATTERNS } from '@core/cas/bugs/library';
 import { defineGenerator } from '@core/learning/generator/factory';
@@ -44,4 +45,5 @@ export const EQ_GENERATORS: readonly ExerciseGenerator[] = [
   absMultipleGen,
   setNotationGen,
   ...EQ_STEP_GENERATORS,
+  ...SUM_ZERO_GENERATORS,
 ].map((spec) => defineGenerator({ ...spec, moduleId: EQ }, env));

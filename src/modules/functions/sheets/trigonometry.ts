@@ -11,7 +11,7 @@ export const TRIGONOMETRY_SHEET = sheet({
   title: 'Trigonometrie',
   icon: '🎡',
   minutes: 18,
-  skills: [S('trig-basics'), S('sinusoid'), S('addition')],
+  skills: [S('trig-basics'), S('sinusoid'), S('addition'), S('root-ladder')],
   lead: r`Sinus und Kosinus sagen dir, wo du auf einem Kreis gerade bist. Deshalb beschreiben sie alles, was sich dreht, schwingt oder regelmäßig wiederholt.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -49,7 +49,7 @@ export const TRIGONOMETRY_SHEET = sheet({
       p(r`Höhe und Seitenabstand sind die beiden kurzen Seiten eines rechtwinkligen Dreiecks, der Radius 1 ist die lange. \(\sin^2x\) ist die Kurzform für \((\sin x)^2\).`),
       h('Im rechtwinkligen Dreieck'),
       p(r`Ist die lange Seite (Hypotenuse) nicht 1, sondern c, werden alle Längen mit c malgenommen: Gegenkathete \(=c\cdot\sin\alpha\), Ankathete \(=c\cdot\cos\alpha\).`),
-    ]),
+    ], S('root-ladder')),
     sec('sinusoid', 'Schwingungen: die allgemeine Sinuskurve', [
       show(r`f(x)=a\cdot\sin\left(b(x-c)\right)+d`, L('sinusoid')),
       table(['Zahl', 'Im Bild', 'So liest du sie ab'], [r`\(d\)`, 'Mittellinie', r`(Max + Min) : 2`], [r`\(a\)`, 'Ausschlag nach oben', r`(Max − Min) : 2`], [r`\(b\)`, 'wie schnell', r`\(2\pi\) : Periodenlänge`], [r`\(c\)`, 'Start nach rechts', 'erster Durchgang aufwärts']),

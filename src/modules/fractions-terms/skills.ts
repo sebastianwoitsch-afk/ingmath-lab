@@ -181,4 +181,14 @@ export const FR_SKILLS = [
     typicalBugs: [frBug('pbz-special-ansatz')],
     track: 'engineering',
   },
+  {
+    id: s('trick-spot'),
+    trick: true,
+    moduleId: FR,
+    tier: 1,
+    title: 'Trick-Blick',
+    canDo: 'einer Aufgabe wie \\(47\\cdot 53\\) ansehen, welcher Trick passt',
+    prerequisites: [s('mental-tricks')],
+    typicalBugs: [],
+  },
 ] as const satisfies readonly SkillNode[];

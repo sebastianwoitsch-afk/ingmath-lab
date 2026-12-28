@@ -27,4 +27,11 @@ export const GR_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'gr.times-teens': 'value',
   'gr.mean-guess': 'value',
   'gr.mean-weighted': 'value',
+  'gr.unit-formula': 'none',
+  'gr.unit-result': 'none',
+  'gr.plausible-pick': 'none',
+  'gr.plausible-formula': 'none',
+  'gr.nines-root': 'none',
+  'gr.nines-check': 'none',
+  'gr.nines-pick': 'none',
 };

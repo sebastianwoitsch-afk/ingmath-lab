@@ -22,4 +22,5 @@ export const EQ_USES: Readonly<Record<string, string>> = {
   'eq.abs-multiple': 'Stückweise Modelle wie Reibung mit Vorzeichenwechsel oder Spiel in Getrieben.',
   'eq.set-notation': 'Gültigkeitsbereiche von Formeln und Lösungsmengen sauber angeben.',
   'eq.bisection': 'Robustes numerisches Verfahren, wenn Newton versagt – Grundlage vieler Löser.',
+  'eq.sum-zero': 'Eigenwerte, Abmessungen und Nullstellen ohne pq-Formel, und der schnelle Einstieg ins Horner-Schema.',
 };

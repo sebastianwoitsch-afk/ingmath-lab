@@ -13,6 +13,7 @@ import { Keypad } from '../keypad/Keypad';
 import { MathField, type MathFieldHandle } from '../math/MathField';
 import { MathStatic, RichText } from '../math/MathStatic';
 import { notesKeypad } from './keypad';
+import { noteTarget } from './target';
 import { ExerciseBox, SchemeBox } from './TaskBox';
 
 /** Wofür das Blatt gedacht ist: eine Aufgabe oder ein Rechenschema mit den Zahlen, die schon eingetragen sind. */
@@ -164,7 +165,24 @@ export function NotesScreen({ pad, onClose }: { pad: NotesPad; onClose: () => vo
         <div className="flex items-center gap-1 overflow-x-auto">
           {edit !== undefined ? (
             <>
-              <span className="mr-auto shrink-0 px-1 text-xs text-muted">Zeile {edit + 1}</span>
+              {pad.kind === 'task' && lines[edit]?.kind === 'math' && noteTarget() ? (
+                <button
+                  type="button"
+                  className={`${small} mr-auto shrink-0 !px-2 font-semibold`}
+                  data-testid="note-use"
+                  onClick={() => {
+                    const put = noteTarget();
+                    const latex = (field.current?.getValue() || lines[edit]!.value).trim();
+                    onClose();
+                    // Erst wenn die Aufgabe wieder sichtbar ist, nimmt ihr Feld die Zeile an
+                    setTimeout(() => put?.(latex), 60);
+                  }}
+                >
+                  In die Aufgabe
+                </button>
+              ) : (
+                <span className="mr-auto shrink-0 px-1 text-xs text-muted">Zeile {edit + 1}</span>
+              )}
               <button type="button" className={small} aria-label="Zeile nach oben" disabled={edit === 0} onClick={() => move(-1)}>
                 ↑
               </button>
@@ -181,8 +199,8 @@ export function NotesScreen({ pad, onClose }: { pad: NotesPad; onClose: () => vo
               >
                 Löschen
               </button>
-              <button type="button" className={small} onClick={stop}>
-                Abbrechen
+              <button type="button" className={small} onClick={stop} aria-label="Abbrechen">
+                ✕
               </button>
             </>
           ) : (

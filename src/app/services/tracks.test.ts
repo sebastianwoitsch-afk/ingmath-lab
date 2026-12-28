@@ -229,7 +229,7 @@ describe('Grundrechnen bei bestehenden Nutzern', () => {
     const old = all.filter((s) => s.moduleId !== 'gr').map((s) => s.id);
     const next = reconcileContent({ ...DEFAULT_SETTINGS, knownSkills: old, accepted: [old[0]!] }, all)!;
     const fresh = all.filter((s) => s.moduleId === 'gr').map((s) => s.id);
-    expect(fresh).toHaveLength(12);
+    expect(fresh).toHaveLength(15);
     expect(fresh.every((id) => next.skillStatus?.[id] === 'test')).toBe(true);
     expect(next.accepted).toEqual([old[0]]);
     // Nur die Sachaufgaben mit Prozent bauen darauf auf, kein älterer Skill

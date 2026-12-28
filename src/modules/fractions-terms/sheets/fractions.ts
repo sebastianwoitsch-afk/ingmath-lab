@@ -11,7 +11,7 @@ export const FRACTIONS_SHEET = sheet({
   title: 'Bruchrechnen und Rechenvorteile',
   icon: '🍕',
   minutes: 16,
-  skills: [S('fraction-reduce'), S('fraction-compare'), S('mental-tricks'), S('fraction-multiply'), S('fraction-add'), S('nested-fraction')],
+  skills: [S('fraction-reduce'), S('fraction-compare'), S('mental-tricks'), S('fraction-multiply'), S('fraction-add'), S('nested-fraction'), S('trick-spot')],
   lead: r`Ein Bruch ist eine Geteilt-Aufgabe, die man noch nicht ausgerechnet hat. Gerade ohne Taschenrechner ist das praktisch: Oft kürzt sich fast alles weg.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -80,6 +80,11 @@ export const FRACTIONS_SHEET = sheet({
       h('Diese Dezimalzahlen als Bruch kennen'),
       table(['Dezimal', 'Bruch'], ['0,25', r`\(\frac14\)`], ['0,125', r`\(\frac18\)`], ['0,2', r`\(\frac15\)`], ['0,75', r`\(\frac34\)`], ['0,333…', r`\(\frac13\)`], ['0,1666…', r`\(\frac16\)`]),
     ], S('mental-tricks')),
+    sec('trick-spot', 'Trick-Blick: Woran erkenne ich ihn?', [
+      p(r`Ein Trick nützt nur, wenn er dir **rechtzeitig einfällt**. Stell dir einen Werkzeugkasten vor: Du probierst auch nicht jeden Schlüssel, du schaust zuerst auf die Schraube. Bei Aufgaben sind die Zahlen die Schraube.`),
+      table(['Das siehst du', 'Der Trick'], [r`mal 11, zum Beispiel \(11\cdot 43\)`, 'Summe der Ziffern in die Mitte'], [r`mal 99, zum Beispiel \(99\cdot 37\)`, 'mal 100, einmal abziehen'], [r`mal 25, zum Beispiel \(25\cdot 36\)`, 'durch 4, dann mal 100'], [r`gleich weit von einer runden Zahl, \(47\cdot 53\)`, 'Mitte zum Quadrat, Abstand zum Quadrat abziehen'], [r`Quadrat mit 5 am Ende, \(35^2\)`, '3 mal 4, dahinter 25'], [r`krumme Prozent von 25 oder 50`, 'Prozentsatz und Zahl tauschen'], ['zwei Brüche vergleichen', 'über Kreuz malnehmen'], [r`Quadrat minus Quadrat, \(9x^2-25\)`, 'Summe mal Differenz']),
+      tip(r`Siehst du nach drei Sekunden nichts, rechne normal. Ein Trick ist eine Abkürzung, keine Pflicht.`),
+    ], S('trick-spot')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`\frac{a}{b}+\frac{c}{d}=\frac{a+c}{b+d}`, r`\frac{1}{2}+\frac{1}{2}=\frac{2}{4}`, r`Zwei halbe Pizzen wären eine halbe. Unsinn!`, r`\frac{a}{b}+\frac{c}{d}=\frac{ad+bc}{bd}`, NZ),
       wrong(r`\frac{a+b}{a}=b`, r`\frac{2+6}{2}=6`, r`Aus einer Summe darf man nicht kürzen: \(\frac82=4\).`, r`\frac{a+b}{a}=1+\frac{b}{a}`, { a: 'R*' }),

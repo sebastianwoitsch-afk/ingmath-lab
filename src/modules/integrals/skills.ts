@@ -19,4 +19,6 @@ export const IT_SKILLS: readonly SkillNode[] = [
   node({ id: s('rotation'), title: 'Rotationskörper', canDo: 'das Volumen ausrechnen, wenn \\(\\sqrt{x}\\) von 0 bis 4 um die x-Achse kreist', prerequisites: [s('definite')], typicalBugs: [b('rotation-square')] }),
   node({ id: s('arc'), title: 'Bogenlänge und Mantelfläche', canDo: 'sagen, wie lang ein durchhängendes Seil ist', prerequisites: [s('definite')], typicalBugs: [b('arc-square')] }),
   node({ id: s('improper'), title: 'Uneigentliche Integrale', canDo: '\\(\\frac{1}{x^2}\\) von 1 bis \\(\\infty\\) integrieren', prerequisites: [s('definite')], typicalBugs: [b('endless')], track: 'engineering' }),
+  node({ id: s('odd-zero'), trick: true, title: 'Ungerades fällt weg', canDo: '\\(x^3+3x^2\\) von −2 bis 2 im Kopf integrieren', prerequisites: [s('definite')], typicalBugs: [] }),
+  node({ id: s('trick-spot'), trick: true, title: 'Trick-Blick: höhere Mathematik', canDo: 'sehen, welcher Trick bei Gleichungen, Grenzwerten und Integralen passt', prerequisites: [s('substitution'), s('parts')], typicalBugs: [] }),
 ];

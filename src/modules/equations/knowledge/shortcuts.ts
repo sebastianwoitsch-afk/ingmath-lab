@@ -28,7 +28,7 @@ export const SHORTCUT_LAWS: readonly Law[] = [
     pitfalls: [eqBug('horner-missing-zero')],
     mistakes: ['Das Vorzeichen vergessen: x³ − 2x² − 5x + 6 hat Summe 1 − 2 − 5 + 6 = 0, nicht 1 + 2 + 5 + 6.'],
     rules: [eqRule('factor-by-root')],
-    skills: [eqSkill('poly-division')],
+    skills: [eqSkill('poly-division'), eqSkill('sum-zero')],
     replaces: {
       lawIds: [L('horner')],
       when: 'Die Koeffizienten addieren sich zu 0 (dann x = 1) oder ergeben mit wechselnden Vorzeichen 0 (dann x = −1).',

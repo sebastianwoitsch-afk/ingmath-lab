@@ -1,12 +1,14 @@
 # IngMath Lab 2.0
 
-Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom Grundrechnen bis zu Differenzialgleichungen und Stochastik: 188 Skills in elf Bereichen.
+Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom Grundrechnen bis zu Differenzialgleichungen und Stochastik: 196 Skills in elf Bereichen.
 
 **App öffnen:** https://sebastianwoitsch-afk.github.io/ingmath-lab/ – am Handy über ⋮ → „App installieren“ auf den Startbildschirm legen.
 
 ## Was die App kann
 
 - **Schmierblatt:** Zeile für Zeile rechnen, jede Zeile wird geprüft, mit Tipps in drei Stufen.
+- **Kontrollen und Trick-Blick:** Einheitenprobe, „Kann das stimmen?“, Neunerprobe und Erkennen, welcher Trick passt.
+- **Eigenes Wissen:** Eselsbrücken je Karte und ein Merkzettel zum Abfragen und Drucken.
 - **Freies Schmierblatt (📝):** eigene Nebenrechnungen zu jeder Aufgabe, zählt nicht, Prüfung auf Wunsch.
 - **Übungsplan:** Neue Skills haben drei feste Termine, danach plant FSRS die Wiederholungen. Täglich geübt wird nur, was man selbst aufnimmt.
 - **62 Themenkarten:** Erklärung von Grund auf, mit Zeichnungen, Beispielen aus Alltag und Technik und Mini-Übung.

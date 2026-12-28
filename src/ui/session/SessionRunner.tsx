@@ -39,6 +39,8 @@ import { Button } from '../primitives';
 import type { MenuItem } from '../nav/ThreeDotMenu';
 import { useKnowledgeNav } from '../knowledge/nav';
 import { NotesButton } from '../notes/NotesButton';
+import { warningFor } from '../../app/services/personal';
+import { MathStatic, RichText } from '../math/MathStatic';
 import { isSheetSeen, sectionForSkill, sheetForSkill, sheetsAround, withSheetSeen } from '../../app/services/sheets';
 
 
@@ -147,6 +149,20 @@ export function SessionRunner({
     if (r && r.index === index) return r.exercise;
     return safeGenerate(item);
   }, [item, index]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Vorwarnung: derselbe Denkfehler zuletzt zweimal bei diesem Skill. In Abnahmen und bei „Kann ich schon“ nicht.
+  const [warning, setWarning] = useState<BugPatternId>();
+  const mayWarn = !!store && !strict && settings.bugWarning !== false && !settings.focusMode && item?.reason !== 'check' && item?.reason !== 'bug-focus';
+  useEffect(() => {
+    setWarning(undefined);
+    if (!exercise || !mayWarn || !store) return;
+    let live = true;
+    void Promise.all([store.bugEvents(), store.recentAttempts(60)]).then(([events, attempts]) => live && setWarning(warningFor(exercise, events, attempts, nowMs())));
+    return () => {
+      live = false;
+    };
+  }, [exercise, mayWarn, store]);
+  const warned = warning && registry.bugPattern(warning);
 
   // Fortschritt laufend sichern; fertige Sitzung löschen
   useEffect(() => {
@@ -554,6 +570,19 @@ export function SessionRunner({
         <div className="shrink-0 border-b border-line bg-violet/5 px-4 py-1.5 text-xs" data-testid="skill-use">
           <span className="font-medium text-violet">Wofür?</span> {practiceUse(item.skillId)}
         </div>
+      )}
+      {warned && !needsIntro && (
+        <details className="shrink-0 border-b border-line bg-warn/10 px-4 py-1.5 text-sm" data-testid="bug-warning">
+          <summary className="cursor-pointer">
+            <span className="font-medium text-warn">Zuletzt zweimal passiert:</span> {warned.title}
+          </summary>
+          <div className="mt-1 overflow-x-auto">
+            <span className="text-muted">Richtig ist</span> <MathStatic latex={warned.correctLaw} />
+          </div>
+          <p className="pb-1 text-xs text-muted">
+            <RichText text={warned.misconception} />
+          </p>
+        </details>
       )}
       {hintSheet && hintSection && (
         <button type="button" onClick={() => nav.openSheet(hintSheet.id, hintSection.id)} className="shrink-0 border-b border-line bg-accent/5 px-4 py-1.5 text-left text-xs" data-testid="sheet-hint">

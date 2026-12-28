@@ -15,9 +15,10 @@ import { TRIG_GENERATORS } from './trig';
 import { ANALYSIS_GENERATORS } from './analysis';
 import { FN_STEP_GENERATORS } from './steps';
 import { COMPOSITION_GENERATORS } from './composition';
+import { LADDER_GENERATORS } from './ladder';
 
 export { fnLookup, fnNumberPolicy };
 
-export const FN_GENERATORS: readonly ExerciseGenerator[] = [...BASIC_GENERATORS, ...QUADRATIC_GENERATORS, ...GROWTH_GENERATORS, ...TRIG_GENERATORS, ...ANALYSIS_GENERATORS, ...COMPOSITION_GENERATORS, ...FN_STEP_GENERATORS].map((spec) =>
+export const FN_GENERATORS: readonly ExerciseGenerator[] = [...BASIC_GENERATORS, ...QUADRATIC_GENERATORS, ...GROWTH_GENERATORS, ...TRIG_GENERATORS, ...ANALYSIS_GENERATORS, ...COMPOSITION_GENERATORS, ...FN_STEP_GENERATORS, ...LADDER_GENERATORS].map((spec) =>
   defineGenerator({ ...spec, moduleId: FN }, { next: FN_NEXT, lawPool: FN_RULES, bugPatterns: () => [...FN_BUG_PATTERNS, ...EQ_BUG_PATTERNS, ...CORE_BUG_PATTERNS], lookup: fnLookup }),
 );

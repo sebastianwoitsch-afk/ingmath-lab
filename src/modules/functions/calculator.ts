@@ -72,4 +72,6 @@ export const FN_CALCULATOR: Readonly<Record<string, CalculatorKind>> = {
   'fn.symmetry-type': 'function',
   'fn.symmetry-graph': 'function',
   'fn.symmetry-values': 'none',
+  'fn.ladder-value': 'none',
+  'fn.ladder-pick': 'none',
 };

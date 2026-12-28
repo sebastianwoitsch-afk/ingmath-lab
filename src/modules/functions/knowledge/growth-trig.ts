@@ -217,7 +217,7 @@ export const FN_LAWS_GROWTH_TRIG: readonly Law[] = [
     pitfalls: [],
     mistakes: ['√2/2 bei 30° statt bei 45°.'],
     rules: [],
-    skills: [S('trig-basics')],
+    skills: [S('trig-basics'), S('root-ladder')],
     replaces: {
       lawIds: [L('unit-circle')],
       when: 'Ein Tabellenwert von sin oder cos wird gebraucht, die Tafel ist nicht zur Hand.',

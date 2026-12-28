@@ -21,7 +21,8 @@ describe('Minispiele', () => {
         else no++;
       }
     }
-    expect(none).toBeLessThan(80);
+    // Reine Auswahl-Skills wie der Trick-Blick liefern hier nichts
+    expect(none).toBeLessThan(95);
     expect(Math.abs(yes - no) / (yes + no)).toBeLessThan(0.2);
   }, 120_000);
 
@@ -49,6 +50,8 @@ describe('Minispiele', () => {
   }, 60_000);
 
   it('Paare auch bei einem einzigen Haus, wo der Skill es hergibt', () => {
+    // Auch wenn viele Skills keine Paare liefern, kommt eine volle Runde zusammen (p45)
+    for (let s = 1; s <= 60; s++) expect(pairs(registry.allSkills().map((k) => k.id), 5, s, {}).length, `Runde ${s}`).toBeGreaterThanOrEqual(3);
     expect(pairs(['fr.distribute' as never], 5, 9, {}).length).toBeGreaterThanOrEqual(3);
   }, 120_000);
 });

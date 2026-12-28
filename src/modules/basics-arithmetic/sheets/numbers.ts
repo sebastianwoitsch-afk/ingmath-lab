@@ -10,7 +10,7 @@ export const NUMBERS_SHEET = sheet({
   title: 'Vorzeichen, Reihenfolge, Teiler',
   icon: '🌡️',
   minutes: 12,
-  skills: [S('signed'), S('order'), S('divisors'), S('quick-times')],
+  skills: [S('signed'), S('order'), S('divisors'), S('quick-times'), S('nines')],
   lead: r`Hier geht es um das Handwerkszeug, das in jeder späteren Aufgabe steckt. Du brauchst dafür nichts außer Plus, Minus, Mal und Geteilt mit normalen Zahlen.`,
   sections: [
     sec('idea', 'Worum geht es?', [
@@ -68,6 +68,13 @@ export const NUMBERS_SHEET = sheet({
       steps(r`\(13\cdot 14\)`, [r`13\cdot 14`, r`17\cdot 10+3\cdot 4 # 13 und 4 sind 17`, r`170+12`, r`182`]),
       law(r`(10+a)(10+b)=10\cdot(10+a+b)+a\cdot b`, L('times-teens')),
     ], S('quick-times')),
+    sec('nines', 'Schnell prüfen: die Neunerprobe', [
+      p(r`Stell dir vor, du packst Eier in Neunerkartons. Dich interessiert nur, wie viele am Ende **übrig bleiben**. Bei 47 Eiern sind das 2. Diesen Rest musst du nicht ausrechnen: Zähl einfach die Ziffern zusammen, \(4+7=11\), und noch einmal, \(1+1=2\).`),
+      p(r`Das klappt, weil 10 Eier immer ein Karton und eins sind. Jeder Zehner lässt also genau 1 übrig, jeder Hunderter auch.`),
+      p(r`Damit prüfst du \(47\cdot 53=2491\), ohne neu zu rechnen: 47 hat Rest 2, 53 hat Rest 8. \(2\cdot 8=16\), also Rest 7. Rechts ist \(2+4+9+1=16\), auch Rest 7. Passt.`),
+      show(r`47\cdot 53=2491\ \Rightarrow\ 7=7`, L('nines')),
+      warn(r`Verschiedene Reste heißen **sicher falsch**. Gleiche Reste heißen nur **wahrscheinlich richtig**: Vertauschst du zwei Ziffern, bleibt die Quersumme gleich.`),
+    ], S('nines')),
     sec('mistakes', 'Typische Fehler', [
       wrong(r`4-(-5)=4-5`, r`4-(-5)=-1`, r`Ein Schuldschein wird weggenommen, danach hast du mehr, nicht weniger.`, r`4-(-5)=9`),
       wrong(r`(-3)\cdot(-6)=-18`, r`(-3)\cdot(-6)=-18`, r`Zwei gleiche Vorzeichen ergeben plus.`, r`(-3)\cdot(-6)=18`),

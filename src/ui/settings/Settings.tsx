@@ -111,6 +111,13 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
         </label>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <span className="text-sm">
+            Vor eigenen Fehlern warnen
+            <span className="block text-xs text-muted">Ist dir derselbe Denkfehler zuletzt zweimal passiert, steht vor der Aufgabe ein kurzer Hinweis</span>
+          </span>
+          <input type="checkbox" checked={settings.bugWarning !== false} onChange={(e) => set({ bugWarning: e.target.checked })} className="h-5 w-5 shrink-0 accent-[var(--c-accent)]" />
+        </label>
+        <label className="flex min-h-11 items-center justify-between gap-3">
+          <span className="text-sm">
             Fachbegriffe antippbar
             <span className="block text-xs text-muted">Gepunktet unterstrichene Begriffe in Aufgaben öffnen die Erklärung im Lexikon</span>
           </span>

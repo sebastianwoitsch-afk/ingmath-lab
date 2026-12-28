@@ -127,6 +127,12 @@ export interface Settings {
   readonly lastExam?: { readonly at: number; readonly percent: number; readonly points: number; readonly max: number };
   /** Fehler-Check mit ähnlicher Aufgabe nach einem erkannten Fehler (fehlt = an). */
   readonly bugCheck?: boolean;
+  /** Vorwarnung vor dem eigenen, zuletzt wiederholten Fehler (fehlt = an). */
+  readonly bugWarning?: boolean;
+  /** Eigene Eselsbrücken je Wissenskarte. */
+  readonly lawNotes?: Readonly<Record<string, string>>;
+  /** Merkzettel: „law:…“ und „scheme:…“ in eigener Reihenfolge. */
+  readonly pins?: readonly string[];
   /** Fachbegriffe in Aufgabentexten antippbar machen (fehlt = an). */
   readonly termLinks?: boolean;
   /** Begründung „Warum?“ zu jedem Schritt zeigen (fehlt = an). */

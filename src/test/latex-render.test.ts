@@ -9,13 +9,10 @@ import { negatedLaw } from '@core/cas/verdict';
 import { createRng } from '@core/learning/generator/rng';
 import type { DifficultyLevel } from '@core/learning/types';
 import { isKeySpec } from '@core/plugin/keypad';
-import { equationsModule } from '@modules/equations';
-import { fractionsTermsModule } from '@modules/fractions-terms';
-import { powersRootsModule } from '@modules/powers-roots';
-import { stochasticsModule } from '@modules/stochastics';
-import { numberSystemsModule } from '@modules/number-systems';
+import { registry } from '../app/registry';
 
-const MODULES = [powersRootsModule, fractionsTermsModule, equationsModule, stochasticsModule, numberSystemsModule];
+/** Alle Bereiche, auch künftige. */
+const MODULES = registry.modules();
 const broken = (latex: string) => convertLatexToMarkup(latex).includes('ML__error');
 
 describe('Alle angezeigten Formeln sind darstellbar', () => {
@@ -37,7 +34,7 @@ describe('Alle angezeigten Formeln sind darstellbar', () => {
       for (const p of m.keypad.pages) for (const k of p.rows.flat()) if (isKeySpec(k) && k.labelIsLatex && broken(k.label)) bad.push(`${k.id}: ${k.label}`);
       for (const g of m.generators.filter((g) => g.modes.includes('target-challenge'))) {
         for (const d of g.difficulties) {
-          const ex = g.generate({ rng: createRng(d * 31), mode: 'target-challenge', difficulty: d as DifficultyLevel, policy: m.numberPolicy(d as DifficultyLevel) });
+          const ex = g.generate({ rng: createRng(d * 31), mode: 'target-challenge', difficulty: d as DifficultyLevel, policy: g.policy?.(d as DifficultyLevel) ?? m.numberPolicy(d as DifficultyLevel) });
           if (ex.mode === 'target-challenge' && broken(ex.targetShape)) bad.push(`${g.id}: ${ex.targetShape}`);
         }
       }
@@ -50,9 +47,12 @@ describe('Alle angezeigten Formeln sind darstellbar', () => {
     for (const m of MODULES) {
       for (const g of m.generators.filter((g) => g.modes.includes('scratchpad'))) {
         for (const d of g.difficulties) {
-          const ex = g.generate({ rng: createRng(d * 97 + 5), mode: 'scratchpad', difficulty: d as DifficultyLevel, policy: m.numberPolicy(d as DifficultyLevel) });
+          const ex = g.generate({ rng: createRng(d * 97 + 5), mode: 'scratchpad', difficulty: d as DifficultyLevel, policy: g.policy?.(d as DifficultyLevel) ?? m.numberPolicy(d as DifficultyLevel) });
           if (ex.mode !== 'scratchpad') continue;
-          const inline = [...ex.instruction.matchAll(/\\\((.+?)\\\)/g)].map((x) => x[1]!);
+          const c = ex.choice;
+          const cells = ex.table?.cells.flat().flatMap((x) => ('answer' in x ? (x.mistakes ?? []).map((k) => k.text) : [])) ?? [];
+          const said = [ex.instruction, ex.next ?? '', ex.table?.solution ?? '', ...(ex.table?.hints ?? []), ...cells, ...(c ? [c.question ?? '', c.explanation, ...c.options.flatMap((o) => [o.text, o.feedback])] : [])].join(' ');
+          const inline = [...said.matchAll(/\\\((.+?)\\\)/g)].map((x) => x[1]!);
           for (const l of [...inline, ex.start.latex, ...ex.reference.map((r) => r.term.latex)]) if (broken(l)) bad.push(`${g.id}: ${l}`);
         }
       }
