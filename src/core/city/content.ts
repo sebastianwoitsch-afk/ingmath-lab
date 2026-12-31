@@ -107,6 +107,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Der große Stadtpark', 'Das beheizte Gewächshaus', 'Die Allee zum Fluss'],
     orders: ['Der Teepavillon', 'Die Efeuwand', 'Der Seerosenteich', 'Das Eishaus im Schatten', 'Der Komposthaufen', 'Die Heizung für die Orchideen'],
   },
+  {
+    id: 'cx',
+    name: 'Funkviertel',
+    landmarks: ['Signalfeuer', 'Spiegeltelegraf', 'Funkmast', 'Radiostation', 'Sendeturm', 'Satellitenzentrum'],
+    projects: ['Der große Senderturm', 'Das Karussell am Hafen', 'Das Radioteleskop'],
+    orders: ['Die Antenne auf dem Schuldach', 'Der Plattenladen', 'Die Schwingtür der Eisdiele', 'Das Uhrenmuseum', 'Der Funkraum der Feuerwehr', 'Die Schaukel im Hof'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

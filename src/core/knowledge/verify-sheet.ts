@@ -25,7 +25,10 @@ const antiVar = (n: ExprNode): string | undefined => {
   const v = n.op === 'Integral' ? n.args[1]! : undefined;
   return v?.kind === 'sym' ? v.name : n.args.map(antiVar).find(Boolean);
 };
+/** Themenkarten zu komplexen Zahlen: i ist dort die imaginäre Einheit, auch wenn sie in der Zeile noch nicht steht (√−9). */
+let complex = false;
 const domainOf = (nodes: readonly ExprNode[], d: SheetDomain = {}): DomainSpec => ({
+  ...(complex ? { complex: ((v) => (v ? { unknown: v } : {}))(nodes.flatMap((n) => [...variables(n)]).find((v) => v !== 'i')) } : {}),
   ...((v) => (v ? { upTo: v } : {}))(nodes.map(antiVar).find(Boolean)),
   variables: [...new Set(nodes.flatMap((n) => [...variables(n)]))].map((name) => ({ name, set: d[name] ?? 'R', role: 'unknown' as const })),
 });
@@ -48,7 +51,7 @@ function holds(latex: string, d?: SheetDomain): 'yes' | 'no' | 'unreadable' {
     return 'unreadable';
   }
   if (!s) return 'unreadable';
-  if (variables(s[0]).size + variables(s[1]).size === 0) {
+  if (!complex && variables(s[0]).size + variables(s[1]).size === 0) {
     const n = numericEqual(latex);
     return n === undefined ? 'unreadable' : n ? 'yes' : 'no';
   }
@@ -112,7 +115,7 @@ function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain |
     if (k === 0 || rel === 'skip') return;
     const prev = asts[k - 1]!;
     let ok: boolean;
-    if (variables(prev).size + variables(node).size === 0) {
+    if (!complex && variables(prev).size + variables(node).size === 0) {
       const x = evalFloat(prev, {});
       const y = evalFloat(node, {});
       ok = x !== undefined && y !== undefined && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x));
@@ -128,6 +131,7 @@ function checkSteps(title: string, steps: readonly SheetStep[], d: SheetDomain |
 
 export function verifySheet(sheet: TopicSheet): SheetIssue[] {
   const issues: SheetIssue[] = [];
+  complex = sheet.moduleId === 'cx';
   const add = (where: string, message: string) => issues.push({ sheet: sheet.id, where, message });
   for (const sec of sheet.sections) {
     sec.blocks.forEach((b, i) => {

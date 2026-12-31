@@ -56,8 +56,8 @@ describe('Mathematik-Prüfung', () => {
               if (rel !== 'equivalent') bad.push(`${g.id} Schritt ${i + 1} (${s.ruleId}): ${rel}`);
             });
             for (const line of lines)
-              // Bei Differenzialgleichungen ist y eine Funktion: Dort gelten nur die Regeln des eigenen Bereichs
-              for (const r of ex.domain.ode ? (g.strategyFor?.(ex.domain) ?? g.strategy) : rules) {
+              // Bei Differenzialgleichungen ist y eine Funktion, bei komplexen Zahlen i keine Variable: Dort gelten nur die Regeln des eigenen Bereichs
+              for (const r of ex.domain.ode || ex.domain.complex ? (g.strategyFor?.(ex.domain) ?? g.strategy) : rules) {
                 if (NOT_EQUIVALENCE.has(r.id)) continue;
                 for (const a of r.apply(line).slice(0, 3)) {
                   const key = `${r.id}|${toLatex(a.before)}`;

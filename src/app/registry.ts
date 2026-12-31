@@ -6,6 +6,7 @@ import { CORE_TARGET_FORMS, coreTargetFormLookup } from '@core/cas/target-forms'
 import type { TargetFormChecker, TargetFormId } from '@core/cas/types';
 import { createRegistry } from '@core/plugin/registry';
 import { withApplied } from '@modules/applied';
+import { complexModule } from '@modules/complex';
 import { basicsArithmeticModule } from '@modules/basics-arithmetic';
 import { equationsModule } from '@modules/equations';
 import { fractionsTermsModule } from '@modules/fractions-terms';
@@ -19,7 +20,7 @@ import { integralsModule } from '@modules/integrals';
 import { odesModule } from '@modules/odes';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p45';
+export const APP_VERSION = '2.0.0-p46';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept
@@ -34,6 +35,7 @@ registry.register(illustrated(sequencesModule));
 registry.register(illustrated(derivativesModule));
 registry.register(illustrated(integralsModule));
 registry.register(illustrated(odesModule));
+registry.register(illustrated(complexModule));
 
 const issues = registry.validate();
 if (issues.length) {

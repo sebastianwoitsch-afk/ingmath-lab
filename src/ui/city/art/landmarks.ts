@@ -886,7 +886,94 @@ const GARDENS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS };
+/** Funkviertel: alles, was Zeichen gibt. */
+const SIGNALS: readonly Draw[] = [
+  (i) => {
+    // Signalfeuer auf einem Steinturm
+    i.tube(0, 0, 0, 17, 7, '#a9a294');
+    i.tube(0, 0, 7, 12, 17, '#bdb5a4', 9.5);
+    i.tube(0, 0, 24, 11, 3.5, '#a9a294');
+    i.line([[-6, 5, 27], [6, -5, 32]], '#6b4a2c', 2.6);
+    i.line([[-6, -5, 27], [6, 5, 32]], '#6b4a2c', 2.6);
+    i.disc([0, 0, 37], 7, 9, '#f28a2c');
+    i.disc([0.4, 0.4, 36], 4.4, 6, '#ffd45e');
+    i.disc([-3, 0, 50], 4, 3, '#c9c4ba', 0.6);
+    i.disc([2, 0, 57], 5, 3.4, '#d8d4cb', 0.45);
+    i.box(12, 12, 0, 8, 5, 4, WOOD);
+  },
+  (i) => {
+    // Spiegeltelegraf: Haus mit Turm und runden Spiegeln
+    i.box(-22, -10, 0, 26, 20, 13, '#ead9b8');
+    windows(i, -22, -10, 26, 20, 13, 1, 3, 2, '#7fa6bd');
+    i.gable(-22, -10, 13, 26, 20, 9, '#b5583c', '#ead9b8');
+    i.box(6, -8, 0, 15, 15, 30, '#e0cba4');
+    windows(i, 6, -8, 15, 15, 30, 3, 1, 1, '#7fa6bd');
+    i.hip(6, -8, 30, 15, 15, 9, '#b5583c');
+    i.line([[13, 0, 38], [13, 0, 54]], '#5b4a3a', 2);
+    i.line([[4, 0, 47], [22, 0, 47]], '#5b4a3a', 1.6);
+    i.disc([4, 0, 47], 5, 6, '#d9b35e');
+    i.disc([4, 0, 47], 3.8, 4.8, '#dff3fb');
+    i.disc([22, 0, 47], 5, 6, '#d9b35e');
+    i.disc([22, 0, 47], 3.8, 4.8, '#dff3fb');
+  },
+  (i) => {
+    // Funkmast aus Holz mit Drähten und Funkerhütte
+    lawn(i);
+    i.box(-22, 6, 0, 17, 12, 9, '#9c6b3f');
+    i.gable(-22, 6, 9, 17, 12, 6, '#5b4a3a', '#9c6b3f');
+    i.line([[4, -4, 0], [4, -4, 60]], '#7a5630', 3);
+    i.line([[-6, -4, 50], [14, -4, 50]], '#7a5630', 2);
+    i.line([[-2, -4, 40], [10, -4, 40]], '#7a5630', 1.8);
+    for (const [x, y] of [[-22, -18], [22, -18], [22, 18]] as const) i.line([[4, -4, 54], [x, y, 0]], '#56626c', 0.8);
+    i.line([[-6, -4, 50], [-14, 12, 14]], '#c9832c', 0.9);
+    i.disc([4, -4, 61], 2, 2, '#f0554a');
+  },
+  (i) => {
+    // Radiostation: runder Bau mit Antenne und Leuchtschrift
+    i.box(-25, -12, 0, 50, 24, 16, '#d8a48c');
+    windows(i, -25, -12, 50, 24, 16, 1, 6, 3, '#ffe7a8');
+    i.box(-26, -13, 16, 52, 26, 2.5, '#f0e2d0');
+    i.tube(0, 0, 18, 11, 12, '#e9c3ae');
+    i.tube(0, 0, 30, 12, 2.5, '#f0e2d0');
+    i.line([[0, 0, 32], [0, 0, 62]], '#56626c', 2.2);
+    for (const z of [42, 50]) i.line([[-6, 0, z], [6, 0, z]], '#56626c', 1.4);
+    i.disc([0, 0, 63], 2.6, 2.6, '#f0554a');
+    i.disc([0, 0, 63], 7, 7, '#f0554a', 0.2);
+    i.box(-9, 12.5, 18, 18, 1, 6, '#7a2752');
+  },
+  (i) => {
+    // Sendeturm mit Kanzel
+    i.tube(0, 0, 0, 20, 5, '#cfd6db');
+    i.tube(0, 0, 5, 14, 4, '#dfe5e9');
+    i.tube(0, 0, 9, 5.5, 36, '#e6e9ec', 3.4);
+    i.tube(0, 0, 45, 5, 3, '#c3cbd1', 12);
+    i.tube(0, 0, 48, 12, 6, '#7fb2cf');
+    i.tube(0, 0, 54, 12, 2.5, '#e6e9ec', 7);
+    i.tube(0, 0, 56, 4, 6, '#c3cbd1', 2.6);
+    i.line([[0, 0, 62], [0, 0, 70]], '#e8483e', 2.6);
+    i.line([[0, 0, 70], [0, 0, 76]], '#ffffff', 2.4);
+    i.line([[0, 0, 76], [0, 0, 82]], '#e8483e', 2.2);
+  },
+  (i) => {
+    // Satellitenzentrum: große Schüssel, kleine Schüssel, Technikhaus
+    lawn(i);
+    i.box(-24, 4, 0, 26, 16, 10, '#dfe5ea');
+    windows(i, -24, 4, 26, 16, 10, 1, 4, 2, '#8fd3ea');
+    i.poly([[-24, 4, 10], [2, 4, 10], [2, 20, 10], [-24, 20, 10]], '#33566b');
+    i.tube(2, -8, 0, 6, 13, '#b9c4cc', 4);
+    i.disc([2, -8, 28], 21, 15, '#aebac3');
+    i.disc([3, -8, 29.5], 19, 13, '#eef3f6');
+    i.disc([4, -8, 31], 11, 7.4, '#d5dee5');
+    i.line([[-10, -8, 24], [10, -8, 45]], '#6b7680', 1.4);
+    i.line([[17, -8, 30], [10, -8, 45]], '#6b7680', 1.4);
+    i.disc([10, -8, 45], 2.6, 2.6, '#e07fb0');
+    i.tube(18, 14, 0, 2.4, 7, '#b9c4cc');
+    i.disc([18, 14, 12], 8, 5.6, '#eef3f6');
+    i.disc([18.6, 14, 13], 3.4, 2.4, '#c3cdd5');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

@@ -13,6 +13,7 @@ import { parseLatex } from '../cas/adapter/latex-parser';
 import { normalizeDecimalComma } from '../cas/value-line';
 import { checkEquivalence } from '../cas/equivalence';
 import { isOp, isStatement, variables } from '../math/ast';
+import { compareComplex } from '../math/complex';
 import { evalFloat } from '../math/evaluate';
 import type { DomainSpec, ExprNode } from '../math/types';
 
@@ -141,6 +142,8 @@ function equal(a: ExprNode, b: ExprNode): boolean {
     return x !== undefined && y !== undefined && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y));
   }
   if (isStatement(a) !== isStatement(b)) return false;
+  // Zahlen mit i: 5 + i
+  if (!isStatement(a) && [...variables(a), ...variables(b)].every((v) => v === 'i')) return compareComplex(b, a).relation === 'equivalent';
   const r = checkEquivalence(b, a, { domain: domainOf(a, b), samples: 30 }).relation;
   return r === 'equivalent' || r === 'equivalent-restricted';
 }

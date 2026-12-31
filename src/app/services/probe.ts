@@ -6,9 +6,11 @@
  * Gerechnet wird exakt (Rationals); geht das nicht, mit Gleitkomma und „≈“.
  */
 import { ODE_POINTS, odeLine, odePart, pointsOn, slopeAt, slopeOnCurve } from '@core/math/ode';
+import { cNear, complexSolutions, type Cx, evalComplex, showComplex } from '@core/math/complex';
 import { isOp, isRelation, isStatement, numR, substitute, variables } from '@core/math/ast';
 import { evalExact, evalFloat } from '@core/math/evaluate';
 import { toLatex } from '@core/math/latex';
+import { expandStatement } from '@core/math/plusminus';
 import * as Q from '@core/math/rational';
 import type { DomainSpec, ExprNode, Rational } from '@core/math/types';
 import { unknownOf } from '@core/cas/equivalence/statement';
@@ -123,6 +125,7 @@ const TEST_VALUES: readonly Rational[] = [Q.rat(2), Q.rat(3), Q.rat(-1), Q.rat(1
 export function probe(origin0: ExprNode, current0: ExprNode, domain: DomainSpec): ProbeResult {
   // Funktionen der Aufgabe einsetzen: f(x) = 0 wird zur Gleichung im Term von f
   if (domain.ode) return odeProbe(origin0, current0);
+  if (domain.complex) return complexProbe(origin0, current0);
   const origin = comparable(origin0, domain);
   const current = comparable(current0, domain);
   // Umkehrfunktion: f(f⁻¹(t)) = t an zwei Testwerten
@@ -203,6 +206,27 @@ function odeProbe(origin: ExprNode, current: ExprNode): ProbeResult {
     rows.push({ at: `(${n(x).latex}\\mid ${n(y).latex})`, origin: n(s), current: n(t), equal: Math.abs(s - t) <= 1e-6 * Math.max(1, Math.abs(s)) });
   }
   return rows.length ? { kind: 'terms', rows, field: true } : { kind: 'unavailable', reason: 'Kein passender Testpunkt gefunden.' };
+}
+
+/** Zahlen mit i: Lösungen einsetzen, Terme ausrechnen. */
+function complexProbe(origin: ExprNode, current: ExprNode): ProbeResult {
+  const text = (z: Cx): string => showComplex(z).replaceAll('−', '-').replaceAll(',', '{,}');
+  const show = (z: Cx): ProbeValue => ({ latex: text(z), number: z.re, exact: true });
+  const x = [...variables(origin)].find((v) => v !== 'i');
+  if (!isStatement(origin)) {
+    const [a, b] = isStatement(current) ? [] : [evalComplex(origin), evalComplex(current)];
+    return a && b ? { kind: 'terms', rows: [{ at: '', origin: show(a), current: show(b), equal: cNear(a, b) }] } : { kind: 'unavailable', reason: 'Diese Zeile lässt sich nicht ausrechnen.' };
+  }
+  const found = x && isOp(origin, 'Equal') ? complexSolutions(expandStatement(current), x) : undefined;
+  if (!found?.length || !x) return { kind: 'unavailable', reason: 'Die Probe braucht eine Zeile, in der die Unbekannte vorkommt.' };
+  // Numerisch gefundene Lösungen auf glatte Werte ziehen, damit die Probe nicht an der letzten Stelle hängt
+  const smooth = (v: number): number => (Math.abs(v * 60 - Math.round(v * 60)) < 1e-5 ? Math.round(v * 60) / 60 : v);
+  const rows = found.map((z0): CandidateRow => {
+    const z = { re: smooth(z0.re), im: smooth(z0.im) };
+    const [l, r] = (origin as { args: readonly ExprNode[] }).args.map((s) => evalComplex(s, { [x]: z }));
+    return { candidate: text(z), ...(l ? { left: show(l) } : {}), ...(r ? { right: show(r) } : {}), outsideDomain: !l || !r, holds: !!l && !!r && cNear(l, r, 1e-6), line: current };
+  });
+  return { kind: 'solutions', variable: x, rows };
 }
 
 function inverseProbe(f: FunctionDef, g: ExprNode): ProbeResult {

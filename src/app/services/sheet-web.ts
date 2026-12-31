@@ -74,6 +74,11 @@ export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
   'fn/trigonometry': [serlo('Sinus, Kosinus und Tangens', '1565/sinus-kosinus-und-tangens'), serlo('Aufgaben zur allgemeinen Sinusfunktion', '112676/aufgaben-zur-allgemeinen-sinusfunktion')],
   'fn/hyperbolic': [wiki('Sinus hyperbolicus und Kosinus hyperbolicus', 'Sinus_Hyperbolicus')],
   'fn/limits': [book('Ing-Mathematik: Grenzwerte und Stetigkeit', 'Ing_Mathematik:_Grenzwerte_und_Stetigkeit'), wiki('Stetige Funktion, mit ε-δ', 'Stetige_Funktion')],
+  'cx/idea': [wiki('Komplexe Zahl, mit Zahlenebene', 'Komplexe_Zahl')],
+  'cx/polar': [wiki('Eulersche Formel', 'Eulersche_Formel'), wiki('Einheitswurzel, mit Bildern', 'Einheitswurzel')],
+  'cx/quadratic': [wiki('Komplexe Wechselstromrechnung', 'Komplexe_Wechselstromrechnung')],
+  'cx/swing': [wiki('Schwingung, frei und gedämpft', 'Schwingung')],
+  'cx/drive': [wiki('Erzwungene Schwingung und Resonanz', 'Erzwungene_Schwingung')],
 };
 
 export const siteOf = (url: string): string => (url.includes('serlo') ? 'Serlo' : url.includes('wikibooks') ? 'Wikibooks' : 'Wikipedia');

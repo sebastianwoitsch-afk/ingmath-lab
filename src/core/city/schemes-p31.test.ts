@@ -46,8 +46,8 @@ let seed = 23;
 const rnd = (a: number, b: number) => a + ((seed = (seed * 48271) % 2147483647) % (b - a + 1));
 const not0 = (a: number, b: number): number => rnd(a, b) || not0(a, b);
 
-it('79 Schemata; Beispiele laufen durch', () => {
-  expect(SCHEMES).toHaveLength(79);
+it('90 Schemata; Beispiele laufen durch', () => {
+  expect(SCHEMES).toHaveLength(90);
   for (const s of SCHEMES) if (!['bisection', 'insert'].includes(s.id)) if (s.inputs.some((i) => i.options) || ['ratio', 'radical', 'peel', 'order', 'factors', 'domain', 'moves', 'expect'].includes(s.id)) expect(run(s.id, Object.fromEntries(s.inputs.map((i) => [i.key, i.example]))).result.length).toBeGreaterThan(5);
 });
 

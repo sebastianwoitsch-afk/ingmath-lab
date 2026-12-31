@@ -456,7 +456,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
                 const offer = shortcutOffer(generator, exercise.start.ast, exercise.targetForms, userLines, lookupTargetForm);
                 return offer && <ShortcutCard offer={offer} start={exercise.start} />;
               })()}
-            {!hideHints && exercise.start.kind !== 'expression' && !exercise.domain.ode && <VisualPanel statement={exercise.start.ast} variable={exercise.domain.variables.find((v) => v.role === 'unknown')?.name} />}
+            {!hideHints && exercise.start.kind !== 'expression' && !exercise.domain.ode && !exercise.domain.complex && <VisualPanel statement={exercise.start.ast} variable={exercise.domain.variables.find((v) => v.role === 'unknown')?.name} />}
             {!hideHints &&
               settings.calculator !== 'off' &&
               (() => {

@@ -9,6 +9,7 @@ import type { BugPattern } from '@core/cas/types';
 import { normalizeDecimalComma } from '@core/cas/value-line';
 import type { Exercise } from '@core/learning/types';
 import { isOp, isStatement, num, numR, op, substitute, sym, variables } from '@core/math/ast';
+import { cNear, compareComplex, evalComplex, showComplex } from '@core/math/complex';
 import { evalExact, evalFloat } from '@core/math/evaluate';
 import { toLatex } from '@core/math/latex';
 import { odeText } from '@core/math/ode';
@@ -108,7 +109,8 @@ export function schemeContext(form: string, values: Readonly<Record<string, stri
   const env = Object.fromEntries(Object.entries(values).flatMap(([k, v]) => { const n = parse(v.replace(/−/g, '-')); return n && !variables(n).size ? [[k, n]] : []; }));
   const start = own && Object.keys(env).length ? substitute(own, env) : undefined;
   const left = start && Object.keys(values).some((k) => !env[k] && variables(start).has(k));
-  const ctx = freeContext();
+  const free = freeContext();
+  const ctx = own && variables(own).has('i') ? { ...free, domain: { ...free.domain, complex: {} } } : free;
   return start && !left ? { ctx: { ...ctx, start }, latex: toLatex(start) } : { ctx };
 }
 
@@ -223,9 +225,54 @@ const bugOf = (from: ExprNode, to: ExprNode, c: NoteContext): NoteCheck | undefi
     return undefined;
   }
 };
+/** Zeilen mit i: Zahlen ausrechnen, Lösungen einsetzen, Umformungen vergleichen. `undefined` heißt: ganz normale Zeile. */
+function complexNote(n: ExprNode, c: NoteContext, before: readonly { readonly n: ExprNode; readonly k?: number }[]): NoteCheck | undefined {
+  const start = c.start;
+  const z = start && [...variables(start)].find((v) => v !== 'i');
+  const mine = [...variables(n)].filter((v) => v !== 'i');
+  const text = (v: ExprNode): string => { const w = evalComplex(v); return w ? showComplex(w) : 'kein Wert'; };
+  const ch = chain(n);
+  if (ch && !mine.length) {
+    const v = ch.sides.map((x) => evalComplex(x));
+    const k = ch.ops.findIndex((o, j) => o !== 'Equal' || !v[j] || !v[j + 1] || !cNear(v[j]!, v[j + 1]!));
+    if (k < 0) return { tone: 'ok', text: 'Richtig gerechnet.' };
+    if (ch.ops[k] !== 'Equal') return { tone: 'muted', text: 'Größer und kleiner gibt es bei Zahlen mit i nicht. Vergleichen kannst du nur die Beträge.' };
+    const bug = bugOf(ch.sides[k]!, ch.sides[k + 1]!, c);
+    return { ...(bug ?? { tone: 'bad' as const }), text: `Links kommt ${text(ch.sides[k]!)} heraus, rechts ${text(ch.sides[k + 1]!)}.${bug ? ` ${bug.text}` : ''}` };
+  }
+  if (!isStatement(n)) {
+    if (mine.length) return { tone: 'muted', text: 'Nebenrechnung ohne Gleichheitszeichen, dazu kann ich nichts sagen.' };
+    const own = before.filter((a) => !isStatement(a.n) && ![...variables(a.n)].some((v) => v !== 'i'));
+    const hit = [...own].reverse().find((a) => compareComplex(a.n, n).relation === 'equivalent');
+    if (hit) return { tone: 'ok', text: `Gleich viel wie ${hit.k === undefined ? 'der Term in der Aufgabe' : `Zeile ${hit.k + 1}`}.` };
+    const last = own.at(-1);
+    if (!last) return { tone: 'muted', text: `Das ist ${text(n)}.` };
+    const bug = bugOf(last.n, n, c);
+    return bug ?? { tone: 'warn', text: `Das ist ${text(n)}, ${last.k === undefined ? 'in der Aufgabe' : `in Zeile ${last.k + 1}`} kommt ${text(last.n)} heraus. Ist es eine eigene Nebenrechnung, ist das in Ordnung.` };
+  }
+  if (!z || mine.some((v) => v !== z && !v.startsWith(`${z}_`))) return { tone: 'muted', text: 'Notiert. Mit diesen Buchstaben kann ich die Zeile nicht prüfen.' };
+  const line = substitute(n, Object.fromEntries(mine.map((v) => [v, sym(z)])));
+  const own = before.filter((a) => isStatement(a.n) && variables(a.n).has(z));
+  for (const a of [...own].reverse()) if (compareComplex(a.n, line, z).relation === 'equivalent') return { tone: 'ok', text: `Gleichwertig ${WHERE(a.k)}.` };
+  if (isOp(line, 'Equal') && line.args[0]!.kind === 'sym' && !variables(line.args[1]!).has(z) && start && isOp(start, 'Equal')) {
+    const v = evalComplex(line.args[1]!);
+    const [a, b] = v ? start.args.map((x) => evalComplex(x, { [z]: v })) : [];
+    if (v && a && b) return cNear(a, b, 1e-7) ? { tone: 'ok', text: 'Die Probe geht auf: Das ist eine Lösung. Denk an die zweite.' } : { tone: 'bad', text: `Probe mit ${z} = ${showComplex(v)}: Links kommt ${showComplex(a)} heraus, rechts ${showComplex(b)}.` };
+  }
+  const last = own.at(-1);
+  if (!last) return { tone: 'muted', text: 'Eigene Gleichung, dazu kann ich nichts sagen.' };
+  const r = compareComplex(last.n, line, z);
+  return bugOf(last.n, line, c) ?? { tone: 'warn', text: `Nicht gleichwertig ${WHERE(last.k)}. ${r.note ?? ''}`.trim() };
+}
+
 const WHERE = (k: number | undefined): string => (k === undefined ? 'zur Aufgabe' : `zu Zeile ${k + 1}`);
 
-export function checkNotes(lines: readonly NoteLine[], c: NoteContext): readonly (NoteCheck | undefined)[] {
+export function checkNotes(lines: readonly NoteLine[], given0: NoteContext): readonly (NoteCheck | undefined)[] {
+  // i zählt nur dann als imaginäre Einheit, wenn die Aufgabe aus den komplexen Zahlen kommt
+  const { complex, ...plain } = given0.domain;
+  const withI = !!complex;
+  const c: NoteContext = withI ? { ...given0, domain: plain } : given0;
+  const cc: NoteContext = { ...given0, domain: { ...plain, complex: {} } };
   const asts = lines.map((l) => (l.kind === 'math' ? parse(l.value, c.domain) : undefined));
   const given = asts.flatMap((a, i) => (a ? givenIn(a, i) : []));
   const quads = [c.start, ...c.givens].flatMap((g) => quadraticOf(g) ?? []);
@@ -264,6 +311,7 @@ export function checkNotes(lines: readonly NoteLine[], c: NoteContext): readonly
   function one(n: ExprNode, i: number): NoteCheck {
     const latex = lines[i]!.value;
     const ch = chain(n);
+    if (withI && (variables(n).has('i') || (ch && !variables(n).size && ch.sides.some((x) => evalFloat(x, {}) === undefined)))) { const v = complexNote(n, cc, anchors(i)); if (v) return v; }
     if (ch && !variables(n).size) return numeric(ch, latex);
     if (quad) { const v = vieta(n, quad); if (v) return v; }
     const mine = givenIn(n, i).map((g) => ({ ...g, name: base(g.name) }));

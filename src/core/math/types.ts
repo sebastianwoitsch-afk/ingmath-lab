@@ -125,6 +125,8 @@ export interface DomainSpec {
   readonly sub?: { readonly name: VarName; readonly by: ExprNode };
   /** Differenzialgleichung: Zeilen gelten als gleich, wenn ihre Richtungsfelder übereinstimmen (core/math/ode.ts). */
   readonly ode?: import('./ode').OdeSpec;
+  /** Komplexe Zahlen: i ist die imaginäre Einheit, Gleichungen haben auch komplexe Lösungen (core/math/complex.ts). */
+  readonly complex?: { readonly unknown?: VarName };
   /** Funktionen der Aufgabe: f(x) = Term. f(3), f(x − 2), f⁻¹(x) werden vor der Prüfung eingesetzt. */
   readonly functions?: Readonly<Record<string, FunctionDef>>;
 }

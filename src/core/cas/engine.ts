@@ -175,7 +175,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         const bugMatches = detectBugs(prev, cur, parsed.term.kind, req.bugPatterns, req.domain);
         const hasVars = variables(prev).size + variables(cur).size > 0;
         const counterexample =
-          hasVars && !req.domain.upTo && parsed.term.kind === 'expression' && req.previous.kind === 'expression'
+          hasVars && !req.domain.upTo && !req.domain.complex && parsed.term.kind === 'expression' && req.previous.kind === 'expression'
             ? findCounterexample(prev, cur, req.domain)
             : undefined;
         return {

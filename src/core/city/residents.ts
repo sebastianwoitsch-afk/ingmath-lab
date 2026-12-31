@@ -127,6 +127,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('dg-wilma', 2, 'Wilma Wechselwarm', 'Heizerin im Gewächshaus', 'Von allein wird es hier immer nur kälter. Was dagegen hilft, heißt bei uns Störglied und wiegt zwanzig Kilo der Sack.',
     w('Eine Hecke gegen den kalten Wind.', 4, 'hedge', 'Seit die Hecke steht, braucht Wilma halb so viele Kohlen für dieselbe Wärme. Die Orchideen haben nichts bemerkt, und genau so soll es sein.'),
     w('Einen kleinen Teich im Gewächshaus. Wasser hält die Wärme.', 6, 'pond', 'Fällt die Heizung aus, sinkt die Temperatur jetzt viel gemütlicher. Wilma nennt den Teich ihre Zeitkonstante. Die Frösche nennen ihn Zuhause.')),
+  r('cx-irma', 0, 'Irma Imagin', 'Funkerin', 'Ob es mich wirklich gibt, fragen immer die, die mich gerade im Radio hören.',
+    w('Eine Laterne an der Tür. Ich sende meistens nachts.', 2, 'lantern', 'Irma dreht die Antenne jeden Abend viermal um eine Vierteldrehung und steht danach genau wie vorher. Sie sagt, das beruhige.'),
+    w('Einen Wegweiser, der nach oben zeigt.', 4, 'signpost', 'Alle anderen Schilder der Stadt zeigen nach links oder rechts. Seit Irmas Schild steht, fragen die Leute endlich auch nach der zweiten Richtung.')),
+  r('cx-pit', 1, 'Pit Pendel', 'Uhrmacher und Schaukelbauer', 'Die Kinder glauben, dicke Leute schaukeln langsamer. Ich glaube an lange Seile.',
+    w('Eine Bank zum Zuschauen, aber bitte nicht im Takt wippen.', 3, 'bench', 'Drei Leute haben doch im Takt gewippt. Pit hat die Bank neu verschraubt und einen Dämpfer eingebaut.'),
+    w('Ein paar Bäume, an die ich Schaukeln hängen kann.', 5, 'tree', 'Jede Schaukel hat ihr eigenes Tempo. Pit hört mit geschlossenen Augen, welches Kind gerade auf welcher sitzt.')),
+  r('cx-mona', 2, 'Mona Moment', 'Karussellbesitzerin', 'Von oben fahren alle im Kreis. Von der Seite gehen sie nur hin und her. Bezahlen müssen beide.',
+    w('Ein Blumenbeet in der Mitte. Dort dreht sich nichts, dort wächst etwas.', 4, 'flowers', 'Die Blumen stehen genau auf dem Nullpunkt. Mona sagt, es sei der einzige Platz der Stadt ohne Richtung.'),
+    w('Einen Teich daneben, wegen der Spiegelung.', 6, 'pond', 'Im Wasser fährt das Karussell verkehrt herum. Mona winkt beiden, dem echten und dem konjugierten.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

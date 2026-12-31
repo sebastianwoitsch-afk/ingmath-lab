@@ -277,6 +277,22 @@ export const CREATURES: readonly Creature[] = [
   c('dg', 'dg/resonance', 'Doppelgänger', '·x', 'y′ + 2y = e⁻²ˣ mit y_p = A · e⁻²ˣ', 'Steckt der Ansatz schon in der Lösung, nimm ihn mal x.'),
   c('dg', 'dg/room-forgotten', 'Frostbeule', '0°', 'Kaffee wird auf Dauer 0 °C kalt', 'Nur der Unterschied zum Zimmer klingt ab.'),
   c('dg', 'dg/straight-line', 'Geradeausläufer', '/', '80, 50, dann 20 °C', 'Heiß geht schnell, lauwarm geht langsam.'),
+  c('cx', 'cx/i-squared', 'Vorzeichenschlucker', 'i² = 1', 'i · i = 1', 'Zweimal drehen zeigt nach hinten: −1.'),
+  c('cx', 'cx/square-split', 'Mittenloch', 'a² − b²', '(2 + i)² = 4 − 1', 'Erstes, zweites und zweimal beide zusammen.'),
+  c('cx', 'cx/conj-below-only', 'Untenerweiterer', '1 − i', 'Nur den Nenner mit 1 − i malnehmen', 'Was unten passiert, passiert auch oben.'),
+  c('cx', 'cx/conj-real', 'Spiegelverdreher', '−a', 'Gegenstück zu 3 + 2i ist −3 − 2i', 'Nur vor dem i dreht sich das Vorzeichen.'),
+  c('cx', 'cx/modulus-with-i', 'Längenfrosch', '(4i)²', '|3 + 4i| = √(9 − 16)', 'Eine Länge hat kein i.'),
+  c('cx', 'cx/quadrant', 'Linksvergesser', '45°', '−1 − i steht bei 45°', 'Zeigt er nach links, plus 180°.'),
+  c('cx', 'cx/sin-cos-swap', 'Liegsteher', 'sin ↔ cos', 'Realteil = r · sin φ', 'Der Kosinus liegt, der Sinus steht.'),
+  c('cx', 'cx/angle-times', 'Winkelkreisel', 'α · β', '20° und 30° ergeben 600°', 'Längen mal, Winkel plus.'),
+  c('cx', 'cx/one-root', 'Einwurzler', 'z = 2', 'z³ = 8 hat nur die Lösung 2', 'So viele Lösungen, wie die Hochzahl sagt.'),
+  c('cx', 'cx/minus-lost', 'Minusklau', '√−9 = 3', 'z² = −9, also z = ±3', 'Minus unter der Wurzel? i davor.'),
+  c('cx', 'cx/impedance-sum', 'Ohmaddierer', '3 + 4 = 7', '3 Ω und 4 Ω Spule sind 7 Ω', 'Zeiger stehen senkrecht: Pythagoras.'),
+  c('cx', 'cx/double-root', 'Zwillingsblender', 'C₁ + C₂', 'y = C₁e²ˣ + C₂e²ˣ', 'Doppelt gefunden? Dann ein x davor.'),
+  c('cx', 'cx/parts-swapped', 'Taktverdreher', 'δ ↔ ω', 'λ = −1 ± 2i gibt e²ˣ · cos x', 'Ohne i klingt es, mit i schwingt es.'),
+  c('cx', 'cx/derive-twice', 'Einmalableiter', '−2 cos', 'cos(2x) zweimal abgeleitet ist −2 cos(2x)', 'Zweimal ableiten holt die Zahl zweimal heraus.'),
+  c('cx', 'cx/resonance-ansatz', 'Schaukelbremse', 'A · sin', 'y″ + 4y = cos(2x) mit A · sin(2x)', 'Im Takt geschubst? Ein x davor.'),
+  c('cx', 'cx/one-tank', 'Einpegler', '−k statt −2k', 'Der Unterschied fällt mit −k', 'Was hier fehlt, kommt drüben an.'),
 ];
 
 const byId = new Map(CREATURES.map((x) => [x.id as string, x]));

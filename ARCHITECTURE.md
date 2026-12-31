@@ -753,3 +753,13 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Vorwarnung (`warningFor`):** zwei gleiche Fehlerereignisse in 14 Tagen beim selben Skill, Ende nach drei glatten Aufgaben. Nur bei Aufgaben, die man selbst rechnet.
 - **Zeile übernehmen (`ui/notes/target.ts`):** Das sichtbare Eingabefeld der Aufgabe meldet sich an, das Schmierblatt schreibt hinein.
 - **`review-p45.test.ts`** rechnet alles unabhängig nach, `qa/personal.py` bedient die Hilfen im Browser.
+
+### Nachtrag 2.0.0-p46: Komplexe Zahlen und Schwingungen (Lieferung 10)
+
+- **Rechnen mit i (`core/math/complex.ts`):** `domain.complex` sagt, dass i die imaginäre Einheit ist. `checkEquivalence` zweigt dann zu `compareComplex` ab: Terme gelten als gleich, wenn ihr Wert gleich ist, Gleichungen, wenn sie dieselben Lösungen haben. Die Lösungen liefert das Durand-Kerner-Verfahren, doppelte zählen einmal. Ohne `domain.complex` bleibt i ein gewöhnlicher Buchstabe.
+- **Modul `modules/complex` (Kürzel `cx`):** 12 Skills, 29 Aufgabentypen, 16 Jagdaufgaben, 12 Wissenskarten CX1–CX12, fünf Themenkarten, 16 Fehlermuster, Lab `cx.pointer`. Zeile für Zeile gelöst werden Rechnen, Teilen und quadratische Gleichungen, alles andere sind Werte und Auswahl. Zielformen `cx/cartesian` und `cx/solutions`.
+- **Regeln:** Ein Term wird als Polynom in i behandelt, erst ausmultipliziert, dann wird i² ersetzt. Der gewöhnliche Vereinfacher weiß nichts von i² = −1, darum gelten in diesem Bereich nur die eigenen Regeln.
+- **Schwingungen:** y″ kommt nur im Aufgabentext vor. `complex.test.ts` setzt jede Lösung mit Differenzenquotienten in die Gleichung ein.
+- **Probe und Schmierblatt:** `complexProbe` setzt komplexe Lösungen ein, `complexNote` prüft Zeilen mit i auf dem freien Blatt. Die Zahlengerade neben Gleichungen entfällt.
+- **Themenkarten:** Bei Karten von `cx` rechnet `verify-sheet` alle Zeilen komplex. `sheet-answer` versteht Antworten wie 5 + i.
+- **Funkviertel:** `SIGNALS` in `landmarks.ts`, Schemata in `core/city/scheme-complex.ts` (`four-little-products` ist geschenkt), drei Bewohner. Das Gartenviertel ist auf der Karte nach links gerückt.

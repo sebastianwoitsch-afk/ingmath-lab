@@ -4,6 +4,7 @@ import { checkExpressionEquivalence } from './expression';
 import type { EquivalenceOptions, EquivalenceOutcome } from './outcome';
 import { checkStatementEquivalence } from './statement';
 import { evalFloat } from '../../math/evaluate';
+import { compareComplex } from '../../math/complex';
 import { comparable } from '../../math/functions';
 import { compareOde, type OdeSpec } from '../../math/ode';
 import { branches, expandStatement, hasPlusMinus } from '../../math/plusminus';
@@ -43,6 +44,10 @@ function checkOde(a: ExprNode, b: ExprNode, ode: OdeSpec): EquivalenceOutcome {
 
 export function checkEquivalence(rawA: ExprNode, rawB: ExprNode, opts: EquivalenceOptions): EquivalenceOutcome {
   if (opts.domain.ode) return checkOde(rawA, rawB, opts.domain.ode);
+  if (opts.domain.complex) {
+    const r = compareComplex(rawA, rawB, opts.domain.complex.unknown);
+    return { relation: r.relation, evidence: { method: 'numeric', samples: 5, confidence: 0.99 }, lostPoints: [], ...(r.note ? { note: r.note } : {}) };
+  }
   let a = bindValues(rawA, opts.domain);
   let b = bindValues(rawB, opts.domain);
   const relA = isStatement(a);

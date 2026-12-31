@@ -1,0 +1,35 @@
+/** „So geht es weiter“: wozu das Ergebnis gut ist und wie man damit weiterrechnet. */
+import type { NextTexts } from '@core/learning/generator/next';
+
+const r = String.raw;
+export const CX_NEXT: NextTexts = {
+  'arith-lines': r`Mit \(a+bi\) kannst du sofort weiterrechnen oder den Zeiger zeichnen: a nach rechts, b nach oben. Der fx-87DE X kann nicht mit i rechnen, mach darum eine Probe: Der Betrag des Ergebnisses muss das Produkt der einzelnen Beträge sein.`,
+  'i-power': r`Das spart dir lange Produkte: Steht irgendwo \(i^{50}\), ersetz es sofort durch 1, i, −1 oder −i und rechne dann weiter.`,
+  'divide-lines': r`Probe ohne Rechner: Ergebnis mal Nenner muss den Zähler geben. In der Wechselstromtechnik rechnest du genau so den Strom aus, nämlich Spannung geteilt durch \(Z\).`,
+  'conjugate-values': r`Damit wirst du ein i im Nenner los: oben und unten mit der konjugierten Zahl malnehmen, unten steht dann \(a^2+b^2\).`,
+  'plane-read': r`Mit der Zahl kannst du jetzt rechnen, mit dem Bild kannst du kontrollieren. Eine Skizze zeigt dir sofort, in welchem Viertel der Winkel liegen muss.`,
+  'plane-modulus': r`Der Betrag ist die halbe Polarform. Mit dem Winkel dazu hast du sie ganz und kannst leicht malnehmen und hohe Potenzen ausrechnen. In der Technik ist er die Stärke, zum Beispiel der Scheinwiderstand.`,
+  'plane-angle': r`Schreib jetzt Länge und Winkel zusammen: \(r\cdot e^{i\varphi}\). In der Technik ist der Winkel die Verschiebung zwischen Spannung und Strom.`,
+  'polar-to-cart': r`In \(a+bi\) kannst du zusammenzählen und abziehen. Zum Malnehmen und für hohe Potenzen bleibst du besser in der Eulerform.`,
+  'polar-pick': r`Jetzt sind Malnehmen, Teilen und Hochnehmen kurz: Längen malnehmen, Winkel addieren. Achte bei jedem Zeiger erst auf die Skizze, dann auf die Zahl.`,
+  'polar-multiply': r`So setzt man Drehungen zusammen. Ein Zeiger der Länge 1 dreht nur, ein Zeiger mit Winkel 0 streckt nur. Damit arbeiten Navigation, Robotik und Bildbearbeitung.`,
+  'polar-power': r`Rückwärts gelesen findest du so auch Wurzeln: Länge wurzeln, Winkel teilen. Probe für kleine Hochzahlen: einmal quadrieren und noch einmal quadrieren.`,
+  'roots-circle': r`Zeichne die Lösungen auf einen Kreis. Eine reicht, die anderen bekommst du durch Weiterdrehen. Mit \(r\cdot\cos\varphi\) und \(r\cdot\sin\varphi\) schreibst du sie als \(a+bi\).`,
+  'roots-pick': r`Eine Lösung gefunden, alle gefunden: Bei Hochzahl 2 nimmst du das Minus davor, bei Hochzahl 3 drehst du zweimal um 120°.`,
+  'quadratic-lines': r`Aus einer Schwingungsgleichung liest du an diesen Lösungen alles ab: Der Teil ohne i sagt, wie schnell es abklingt, der Teil mit i sagt, wie schnell es schwingt. Probe ohne Rechner: Summe der Lösungen ist −p, ihr Produkt ist q.`,
+  'quadratic-build': r`So baut man eine Schwingung nach Wunsch: Tempo und Dämpfung aussuchen, p und q ausrechnen, daraus Feder und Dämpfer bestellen.`,
+  'phasor-impedance': r`Teil die Spannung durch den Scheinwiderstand, dann hast du den Strom. Danach kannst du Leitung und Sicherung auswählen.`,
+  'phasor-current': r`Mit \(P=U\cdot I\cdot\cos\varphi\) bekommst du die Leistung, die wirklich arbeitet. Ist der Kosinus klein, schaltet man einen Kondensator dazu. Der hebt den Zeiger der Spule zum Teil auf.`,
+  'second-roots': r`Zu jedem λ gehört eine e-Funktion. Zwei verschiedene Zahlen: \(C_1e^{\lambda_1x}+C_2e^{\lambda_2x}\). Kommt ein i vor, werden daraus Kosinus und Sinus.`,
+  'second-form': r`Die beiden Konstanten sind noch offen. Du legst sie mit zwei Startwerten fest: wo es losgeht und wie schnell.`,
+  'second-initial': r`Setz beide Zahlen ein und prüf den Start noch einmal. Danach kannst du für jeden Zeitpunkt den Wert ausrechnen, das geht auch mit dem fx-87DE X.`,
+  'vibration-read': r`Eine volle Schwingung dauert \(\frac{2\pi}{\omega}\). Nach der Zeit \(\frac{1}{\delta}\) sind noch rund 37 % vom Ausschlag da, nach fünf solchen Zeiten sieht man nichts mehr.`,
+  'vibration-case': r`Genau so wählt man Dämpfer aus: Ein Türschließer und ein Messzeiger sollen am Grenzfall liegen, eine Gitarrensaite soll möglichst lange schwingen.`,
+  'vibration-mass': r`Mit ω kennst du das gefährliche Tempo: Ein Motor, der genau so schnell dreht, bringt die Anlage in Resonanz. Halte Abstand oder ändere Masse oder Feder.`,
+  'forced-ansatz': r`Leite den Ansatz zweimal ab, setz ihn ein und vergleiche die Zahlen vor Kosinus und Sinus. So bekommst du A und B.`,
+  'forced-values': r`Zähl die freie Schwingung dazu, dann hast du alles: \(y=y_h+y_p\). Mit etwas Dämpfung verschwindet der freie Teil, und nur dein \(y_p\) bleibt übrig.`,
+  'forced-meaning': r`Prüf, welche Drehzahlen im Betrieb vorkommen. Liegt die Resonanz dazwischen, fährt man schnell hindurch oder verschiebt sie mit anderer Feder oder Masse.`,
+  'system-eigen': r`Such jetzt zu jedem Eigenwert den Eigenvektor. Die Lösung ist dann die Summe aus Zahl mal Eigenvektor mal \(e^{\lambda t}\).`,
+  'system-tanks': r`Das Muster hilft immer: In Summe und Unterschied zerlegen, jeden Teil für sich rechnen, am Ende wieder zusammensetzen. Summe und Unterschied sind hier die beiden Eigenvektoren.`,
+  'system-kind': r`So prüft man Regelungen, ohne die Lösung auszurechnen: Alle Realteile negativ heißt stabil. Ein einziger positiver reicht, und die Anlage läuft davon.`,
+};
