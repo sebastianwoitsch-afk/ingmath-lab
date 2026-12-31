@@ -13,6 +13,7 @@ const PALETTE: Readonly<Record<string, readonly [body: string, dark: string, bel
   st: ['#f08a8a', '#8f3030', '#fce1e1'],
   gr: ['#b7a58a', '#5f4d33', '#f1e8d8'],
   it: ['#5fb3cf', '#1d4a63', '#dff3fa'],
+  nu: ['#7fc6d9', '#1f5266', '#e6f6fa'],
   cx: ['#e07fb0', '#7a2752', '#fce3f0'],
   dg: ['#a9c95f', '#4c6420', '#eff6da'],
   df: ['#8fb8a8', '#33594b', '#e3f1ec'],

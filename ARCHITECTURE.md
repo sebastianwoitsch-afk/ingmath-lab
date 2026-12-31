@@ -763,3 +763,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Probe und Schmierblatt:** `complexProbe` setzt komplexe Lösungen ein, `complexNote` prüft Zeilen mit i auf dem freien Blatt. Die Zahlengerade neben Gleichungen entfällt.
 - **Themenkarten:** Bei Karten von `cx` rechnet `verify-sheet` alle Zeilen komplex. `sheet-answer` versteht Antworten wie 5 + i.
 - **Funkviertel:** `SIGNALS` in `landmarks.ts`, Schemata in `core/city/scheme-complex.ts` (`four-little-products` ist geschenkt), drei Bewohner. Das Gartenviertel ist auf der Karte nach links gerückt.
+
+### Nachtrag 2.0.0-p47: Numerik (Lieferung 11)
+
+- **Modul `modules/numerics` (Kürzel `nu`):** 10 Skills, 29 Aufgabentypen, 21 Jagdaufgaben, 13 Wissenskarten NU1–NU13, fünf Themenkarten, 21 Fehlermuster, Lab `nu.best-line`. Alle Aufgaben sind Werte oder Auswahl, darum gibt es keine eigenen Umformungsregeln und keine Zielform.
+- **Glatte Zahlen:** `until` in `generators/common.ts` würfelt, bis die Aufgabe gute Zahlen hat. Bei drei gleich weit entfernten x-Werten ist die Steigung der Ausgleichsgeraden immer die der Endpunkte, deshalb liegen sie dort ungleich.
+- **`numerics.test.ts`** liest jede Aufgabe aus ihrem Text und rechnet mit anderen Verfahren nach: Lagrange statt Newton, kleinste Quadrate durch Verschieben, Euler, Heun und Runge-Kutta über eine gemeinsame Butcher-Tabelle. Dazu die Ordnungen 1, 2 und 4.
+- **Bilder:** Punkte neben der Kurve sind in Plots erlaubt, wenn eine Hilfslinie bei ihnen beginnt oder endet.
+- **Klangviertel:** `SOUNDS` in `landmarks.ts`, Schemata in `core/city/scheme-numerics.ts` (`how-far-off` ist geschenkt), drei Bewohner. Die Karte hat eine siebte Reihe. Laplace und Fourier ziehen später ins selbe Viertel.

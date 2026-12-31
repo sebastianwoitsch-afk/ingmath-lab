@@ -98,6 +98,10 @@ const LAW: Readonly<Record<string, string>> = {
   'sq/geometric-series': 'a ist der erste Summand, der Faktor q liegt zwischen −1 und 1.',
   'sq/limit-fraction': 'n wird größer als jede Zahl. Wohin geht der Bruch?',
   'sq/radius': 'R ist der Konvergenzradius der Potenzreihe mit den Vorzahlen aₙ.',
+  'nu/error': 'Ein Messwert wird mit dem Sollwert verglichen.',
+  'nu/trapezoid': 'f₀ bis fₙ sind Messwerte im Abstand h. Gesucht ist die Fläche T mit der Trapezregel.',
+  'nu/simpson': 'f₀ bis fₙ sind Messwerte im Abstand h. Gesucht ist die Fläche S mit der Simpsonregel.',
+  'nu/runge-kutta': 'Ein Runge-Kutta-Schritt mit der Weite h und den Steigungen k₁ bis k₄.',
 };
 
 /** Ohne Fehlermuster: die Lage zur wahren Aussage der Karte. */

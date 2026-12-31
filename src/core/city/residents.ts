@@ -136,6 +136,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('cx-mona', 2, 'Mona Moment', 'Karussellbesitzerin', 'Von oben fahren alle im Kreis. Von der Seite gehen sie nur hin und her. Bezahlen müssen beide.',
     w('Ein Blumenbeet in der Mitte. Dort dreht sich nichts, dort wächst etwas.', 4, 'flowers', 'Die Blumen stehen genau auf dem Nullpunkt. Mona sagt, es sei der einzige Platz der Stadt ohne Richtung.'),
     w('Einen Teich daneben, wegen der Spiegelung.', 6, 'pond', 'Im Wasser fährt das Karussell verkehrt herum. Mona winkt beiden, dem echten und dem konjugierten.')),
+  r('nu-ludwig', 0, 'Ludwig Ungefähr', 'Klavierstimmer', 'Ganz genau stimmt ein Klavier nie. Die Kunst ist, dass es keiner merkt.',
+    w('Eine Bank vor der Werkstatt. Zum Hinhören braucht man Ruhe.', 2, 'bench', 'Ludwig misst jeden Ton dreimal und nimmt die Mitte. Beim vierten Mal, sagt er, werde man nur noch nervös.'),
+    w('Eine Laterne, damit ich die Stimmgabel wiederfinde.', 4, 'lantern', 'Die Laterne brummt ganz leise, ungefähr ein A. Ludwig hat sie nachgestimmt.')),
+  r('nu-carla', 1, 'Carla Spline', 'Geigenbauerin', 'Holz macht keine Ecken, wenn man es nett bittet.',
+    w('Zwei Bäume für das nächste Instrument. In achtzig Jahren.', 3, 'tree', 'Sie hat eine dünne Latte zwischen die Stämme gebogen. Die Kinder rutschen darauf, und keiner bleibt an einer Kante hängen.'),
+    w('Ein Beet mit geschwungenem Rand.', 5, 'flowers', 'Der Rand geht durch vier Holzpflöcke und hat keinen einzigen Knick. Carla fährt ihn abends mit dem Finger nach.')),
+  r('nu-rolf', 2, 'Rolf Kutta', 'Bühnentechniker', 'Bevor ich einen Schritt mache, schicke ich vier Leute vor.',
+    w('Einen Wegweiser. Meine vier kommen sonst nie zurück.', 4, 'signpost', 'Einer steht am Anfang, zwei in der Mitte, einer am Ende. Die in der Mitte haben immer recht, sagt Rolf, darum hört er ihnen doppelt zu.'),
+    w('Einen Teich, damit der Schall schöner schwingt.', 6, 'pond', 'Beim Konzert hat Rolf die Wellen gezählt und das Licht danach eingestellt. Der Applaus kam genau im Takt.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

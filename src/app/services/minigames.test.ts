@@ -22,7 +22,7 @@ describe('Minispiele', () => {
       }
     }
     // Reine Auswahl-Skills wie der Trick-Blick liefern hier nichts
-    expect(none).toBeLessThan(95);
+    expect(none).toBeLessThan(105);
     expect(Math.abs(yes - no) / (yes + no)).toBeLessThan(0.2);
   }, 120_000);
 

@@ -1,0 +1,35 @@
+/** „So geht es weiter“: wozu das Ergebnis gut ist und wie man damit weiterrechnet. */
+import type { NextTexts } from '@core/learning/generator/next';
+
+const r = String.raw;
+export const NU_NEXT: NextTexts = {
+  'binary-store': r`Darum vergleicht man in Programmen Kommazahlen nie mit „ist gleich“. Man fragt, ob ihr Unterschied kleiner als eine kleine Schranke ist. Geldbeträge speichert man in ganzen Cent.`,
+  'binary-finite': r`Halbe, Viertel und Achtel sind für den Computer glatte Zahlen, Zehntel nicht. Zählst du zehnmal 0,1 zusammen, kommt deshalb nicht genau 1 heraus.`,
+  'round-early': r`Nimm im Taschenrechner die Ans-Taste oder einen Speicher, statt ein gerundetes Zwischenergebnis abzutippen. Gerundet wird erst im Antwortsatz.`,
+  cancellation: r`Siehst du beim Abziehen fast gleiche Zahlen, such eine andere Form der Formel. Oft hilft es, vorher auszuklammern oder mit der dritten binomischen Formel zu erweitern.`,
+  'error-size': r`Mit dem relativen Fehler kannst du ganz verschiedene Messungen vergleichen: 1 mm daneben ist beim Bolzen viel und bei einer Brücke nichts.`,
+  'error-sum': r`Zeichne das als Toleranzkette: Alle Maße hintereinander, die Fehler addieren sich. Passt es im schlimmsten Fall noch, passt es immer.`,
+  'error-product': r`Jetzt weißt du, welche Größe du besser messen musst: die mit der höchsten Hochzahl. Ein teures Messgerät lohnt sich nur dort.`,
+  'newton-scheme': r`Setz die Zahlen in die Newton-Form ein und mach die Probe: Jeder Messpunkt muss genau getroffen werden. Zwischen den Punkten kannst du jetzt Werte ablesen.`,
+  'newton-value': r`Zwischen den Messpunkten ist das eine gute Schätzung. Weit außerhalb wird sie schnell unbrauchbar, weil hohe Hochzahlen davonlaufen.`,
+  'spline-joint': r`So geht es an jeder Nahtstelle weiter: Höhe und Steigung am Ende des einen Bogens sind der Anfang des nächsten. Zeichenprogramme und Schriften bestehen aus solchen Bögen.`,
+  'spline-check': r`Bei einem Sprung verschiebst du den zweiten Bogen, bei einem Knick änderst du seine Steigung. Für Schienen und Nockenwellen muss auch die Krümmung passen, sonst ruckt es.`,
+  'spline-natural': r`Mit M kennst du beide Bögen. Bei einem Balken ist M mal Steifigkeit das Biegemoment, daran siehst du, wo er am stärksten belastet ist.`,
+  'fit-line': r`Setz ein x zwischen deinen Messungen ein, dann hast du einen verlässlicheren Wert als eine einzelne Messung. Der fx-87DE X rechnet die Gerade im Menü Statistik zur Kontrolle aus.`,
+  'fit-residual': r`Genau diese Summe macht die Ausgleichsgerade so klein wie möglich. Liegen die Abstände alle in einem Bogen, passt eine Gerade nicht, und du brauchst eine Kurve.`,
+  'log-line': r`Jetzt kannst du Zwischenwerte ausrechnen und vorhersagen. Bei \(e^{bx}\) bekommst du mit \(\frac{\ln 2}{|b|}\) auch gleich die Verdopplungs- oder Halbwertszeit.`,
+  'log-pick': r`Trag die umgerechneten Werte auf. Liegen sie auf einer Geraden, stimmt dein Verdacht. Biegen sie sich noch, probier ein anderes Modell.`,
+  'fit-origin': r`k ist hier oft eine Bauteilgröße, zum Beispiel die Federhärte. Du bekommst sie so aus allen Messungen zugleich.`,
+  'diff-central': r`Aus Wegen wird so Tempo, aus Tempo Beschleunigung, ganz ohne Formel. Messrauschen wird dabei verstärkt, darum glättet man die Werte vorher.`,
+  'diff-second': r`Mal Masse ist das die Kraft. Beim Balken sagt dieselbe Rechnung, wie stark er gebogen ist.`,
+  'diff-error': r`So planst du die Schrittweite: Du weißt, welchen Fehler du dir leisten kannst, und wählst h passend dazu.`,
+  'diff-step': r`Faustregel für zentrale Differenzen am Taschenrechner: \(h\approx 0{,}001\). Mach zur Kontrolle eine zweite Rechnung mit doppeltem h. Stimmen beide überein, passt es.`,
+  trapezoid: r`Teil das Ergebnis durch die ganze Breite, dann hast du den Mittelwert. Mit halber Streifenbreite siehst du, wie genau du schon bist.`,
+  simpson: r`Vergleich mit der Trapezregel: Liegen beide nah beieinander, kannst du dem Ergebnis trauen. Simpson braucht immer eine gerade Zahl von Streifen.`,
+  'quad-halve': r`So prüfst du jede Näherung ohne Lösungsbuch: zweimal rechnen, einmal mit halber Breite, und auf den Unterschied schauen.`,
+  'euler-steps': r`Trag die Punkte ein und verbinde sie, das ist deine Lösungskurve. Mit halbem h wird der Fehler etwa halb so groß. Genauer geht es mit Heun.`,
+  'heun-step': r`Für den nächsten Schritt fängst du beim neuen Wert wieder von vorn an. Der Unterschied zum Probeschritt zeigt dir, ob dein h klein genug ist.`,
+  'step-order': r`Darum rechnen fast alle Programme mit Runge-Kutta oder Verwandten: wenige Schritte und trotzdem genau.`,
+  'rk-mix': r`Der neue Wert ist der Startwert für den nächsten Schritt. Liegen die vier Steigungen weit auseinander, war h zu groß.`,
+  'rk-step': r`Mach den nächsten Schritt mit y₁ als Start. Eine Tabelle mit den Spalten x, y, k hilft, nichts zu verwechseln. Genau so arbeitet eine Simulation von Fahrwerk oder Rakete.`,
+};

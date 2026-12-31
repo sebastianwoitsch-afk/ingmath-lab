@@ -79,6 +79,11 @@ export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
   'cx/quadratic': [wiki('Komplexe Wechselstromrechnung', 'Komplexe_Wechselstromrechnung')],
   'cx/swing': [wiki('Schwingung, frei und gedämpft', 'Schwingung')],
   'cx/drive': [wiki('Erzwungene Schwingung und Resonanz', 'Erzwungene_Schwingung')],
+  'nu/exact': [wiki('Gleitkommazahl', 'Gleitkommazahl'), wiki('Fehlerfortpflanzung', 'Fehlerfortpflanzung')],
+  'nu/through': [wiki('Spline, mit der Latte der Bootsbauer', 'Spline')],
+  'nu/fit': [wiki('Methode der kleinsten Quadrate', 'Methode_der_kleinsten_Quadrate')],
+  'nu/area': [wiki('Trapezregel', 'Trapezregel'), wiki('Simpsonregel', 'Simpsonregel')],
+  'nu/steps': [wiki('Euler-Verfahren', 'Explizites_Euler-Verfahren'), wiki('Klassisches Runge-Kutta-Verfahren', 'Klassisches_Runge-Kutta-Verfahren')],
 };
 
 export const siteOf = (url: string): string => (url.includes('serlo') ? 'Serlo' : url.includes('wikibooks') ? 'Wikibooks' : 'Wikipedia');

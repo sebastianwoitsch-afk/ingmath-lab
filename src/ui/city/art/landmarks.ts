@@ -973,7 +973,76 @@ const SIGNALS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS };
+/** Klangviertel: alles, was klingt. */
+const SOUNDS: readonly Draw[] = [
+  (i) => {
+    // Trommelplatz: große Trommel, zwei kleine, ein Feuer in der Mitte
+    i.poly([[-22, -18, 0], [22, -18, 0], [22, 18, 0], [-22, 18, 0]], '#d8c08c');
+    i.tube(-8, -8, 0, 9, 15, '#a8562f', 10.5);
+    i.disc([-8, -8, 15.4], 10.5, 5.6, '#f3e3c0');
+    i.tube(13, -6, 0, 5, 9, '#7a5630', 6);
+    i.disc([13, -6, 9.4], 6, 3.2, '#f3e3c0');
+    i.tube(-13, 11, 0, 5, 8, '#8f3b3b', 6);
+    i.disc([-13, 11, 8.4], 6, 3.2, '#f3e3c0');
+    i.line([[5, 13, 1], [13, 9, 1]], WOOD, 2.6);
+    i.line([[6, 8, 1], [12, 14, 1]], WOOD, 2.6);
+    i.disc([9, 11, 5], 3.4, 4.6, '#f28a2c');
+    i.disc([9, 11, 4], 2, 3, '#ffd45e');
+  },
+  (i) => {
+    // Glockenhof: offenes Holzgestell mit drei Glocken
+    i.box(-23, -9, 0, 46, 18, 4, '#cfc3aa');
+    for (const x of [-20, 18]) i.box(x, -3, 4, 3, 6, 30, '#7a5630');
+    i.box(-22, -4, 32, 44, 8, 4, '#8a6238');
+    i.gable(-24, -7, 36, 48, 14, 8, '#b5583c', '#8a6238');
+    for (const [x, r] of [[-11, 5.5], [1, 4.6], [11, 3.8]] as const) {
+      i.line([[x, 4, 32], [x, 4, 26]], '#4a3a2a', 1.4);
+      i.tube(x, 4, 26 - r * 2, r, r * 2, '#d9b35e', r * 0.45);
+      i.disc([x, 4, 25 - r * 2], 1.4, 1.4, '#8a6238');
+    }
+  },
+  (i) => {
+    // Orgelkapelle: Kirchenbau, außen eine Reihe Orgelpfeifen
+    i.box(-20, -13, 0, 34, 24, 19, '#e6dcc6');
+    i.gable(-20, -13, 19, 34, 24, 14, '#5d6f86', '#e6dcc6');
+    windows(i, -20, -13, 34, 24, 19, 1, 1, 3, '#e6b84a');
+    [10, 15, 20, 25, 20, 15, 10].forEach((z, k) => i.tube(-15 + k * 4.2, 13, 0, 1.7, z, k % 2 ? '#cfd6db' : '#e9edf0'));
+    i.box(14, -8, 0, 10, 13, 32, '#ddd0b5');
+    i.hip(14, -8, 32, 10, 13, 13, '#5d6f86');
+  },
+  (i) => {
+    // Musikpavillon im Park
+    lawn(i);
+    i.tube(0, 0, 0, 20, 4, '#e8ded0');
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; i.line([[15 * Math.cos(a), 15 * Math.sin(a), 4], [15 * Math.cos(a), 15 * Math.sin(a), 24]], '#f7f3ea', 2); }
+    i.tube(0, 0, 24, 18, 2.5, '#f0e2d0');
+    i.tube(0, 0, 26.5, 18, 11, '#3f9a93', 3);
+    i.disc([0, 0, 40], 2.6, 3.2, '#d9b35e');
+    i.disc([-4, 3, 8], 2.4, 3.6, '#7a3b22');
+    i.disc([5, 4, 7], 2, 3, '#9c5a2c');
+  },
+  (i) => {
+    // Konzerthalle mit geschwungenen Schalen
+    i.box(-24, -13, 0, 48, 26, 7, '#d5dade');
+    windows(i, -24, -13, 48, 26, 7, 1, 8, 4, '#ffe7a8');
+    for (const [x, z, r] of [[-15, 26, 12], [0, 36, 14], [14, 27, 11]] as const) {
+      i.poly([[x - r * 0.7, 8, 7], [x + r * 0.7, 8, 7], [x + r * 0.35, 0, z * 0.75], [x, -6, z + 6], [x - r * 0.45, 0, z * 0.7]], '#f7f8f9');
+      i.poly([[x + r * 0.7, 8, 7], [x + r * 0.7, -8, 7], [x, -6, z + 6], [x + r * 0.35, 0, z * 0.75]], '#cfd8de');
+    }
+  },
+  (i) => {
+    // Klangkuppel: Glaskuppel mit leuchtender Schallwelle
+    lawn(i);
+    i.tube(0, 0, 0, 22, 5, '#dfe5ea');
+    i.dome(0, 0, 5, 20, '#8fd3ea');
+    for (const [r, o] of [[24, 0.16], [30, 0.09]] as const) i.disc([0, 0, 16], r, r * 0.72, '#7fc6d9', o);
+    for (let k = -7; k <= 7; k++) { const h = 3 + 10 * Math.abs(Math.sin(k * 0.9)) * Math.exp(-Math.abs(k) / 6); i.line([[k * 2, 14, 11 - h / 2], [k * 2, 14, 11 + h / 2]], '#f0f9fc', 1.5); }
+    i.line([[0, 0, 25], [0, 0, 36]], '#6b7680', 1.6);
+    i.disc([0, 0, 37], 2.4, 2.4, '#1f9bb8');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS, nu: SOUNDS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

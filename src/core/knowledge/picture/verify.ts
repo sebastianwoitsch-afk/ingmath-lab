@@ -64,11 +64,13 @@ function check(d: Drawing, add: (m: string) => void): void {
     case 'plot': {
       const fs = d.plot.curves.map((c) => { try { return { f: parseLatex(c.latex), v: c.variable ?? 'x' }; } catch { add(`Kurve nicht lesbar: ${c.latex}`); return undefined; } });
       const on = (x: number, y: number) => fs.some((c) => { if (!c) return false; const at = (t: number) => evalFloat(c.f, { [c.v]: t }); return near(at(x), y, 1e-3) || near(((at(x - 1e-5) ?? NaN) + (at(x + 1e-5) ?? NaN)) / 2, y, 1e-3); });
+      // Punkte mit Hilfslinie (Abstand zur Geraden, Streckenzug) dürfen neben der Kurve liegen
+      const tied = (q: { x: number; y: number }) => (d.plot.lines ?? []).some((l) => [l.from, l.to].some(([x, y]) => near(x, q.x) && near(y, q.y)));
       for (const q of d.plot.points ?? []) {
         const xy = q.label && /\((−?[\d,]+) \| (−?[\d,]+)\)/.exec(q.label);
         if (xy && !(near(value(xy[1]!), q.x) && near(value(xy[2]!), q.y))) add(`Punkt ${q.label} steht bei ${q.x} | ${q.y}`);
         if (q.x < d.plot.x[0] || q.x > d.plot.x[1] || q.y < d.plot.y[0] || q.y > d.plot.y[1]) add(`Punkt ${q.x} | ${q.y} außerhalb`);
-        if (d.plot.curves.length && q.y !== 0 && !on(q.x, q.y)) add(`Punkt ${q.x} | ${q.y} liegt auf keinem Graphen`);
+        if (d.plot.curves.length && q.y !== 0 && !on(q.x, q.y) && !tied(q)) add(`Punkt ${q.x} | ${q.y} liegt auf keinem Graphen`);
         if (d.plot.curves.length && q.y === 0 && !q.foot && !on(q.x, 0)) add(`${q.x} ist keine Nullstelle`);
       }
       if (d.plot.bars) {
