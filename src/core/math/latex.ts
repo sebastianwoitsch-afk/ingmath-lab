@@ -178,6 +178,9 @@ function printOp(o: Operator, args: readonly ExprNode[]): Printed {
     }
     case 'EvalAt':
       return { s: `\\left[${print(a).s}\\right]_{${print(args[2]!).s}}^{${print(args[3]!).s}}`, prec: P.atom };
+    case 'Laplace':
+    case 'InvLaplace':
+      return { s: `\\mathcal{L}${o === 'Laplace' ? '' : '^{-1}'}\\left\\{${print(a).s}\\right\\}`, prec: P.atom };
     case 'Sqrt':
       return { s: `\\sqrt{${print(a).s}}`, prec: P.atom };
     case 'Apply':

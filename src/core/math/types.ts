@@ -24,6 +24,8 @@ export type NaryOp = 'Add' | 'Multiply';
 export type BinaryOp = 'Divide' | 'Power' | 'Root' | 'Binomial' | 'InBase' | 'Log' | 'Apply' | 'ApplyInverse';
 /** Integral(w, v) = ∫ w dv, DefInt(w, v, a, b) = ∫ₐᵇ w dv, EvalAt(F, v, a, b) = [F]ₐᵇ (core/math/integrate.ts). */
 export type IntegralOp = 'Integral' | 'DefInt' | 'EvalAt';
+/** Laplace(u) = ℒ{u}, eine Funktion von s; InvLaplace(U) = ℒ⁻¹{U}, eine Funktion von t (core/math/laplace.ts). */
+export type TransformOp = 'Laplace' | 'InvLaplace';
 /** Funktion als Objekt: Apply(f, a) = f(a), ApplyInverse(f, a) = f⁻¹(a); args[0] ist der Funktionsname (kein Variablenname). */
 export const FUNCTION_NAMES: ReadonlySet<string> = new Set(['f', 'g', 'h']);
 /**
@@ -41,7 +43,7 @@ export type LogicOp = 'Or' | 'And';
  * sie hat keine Lösungsmenge; ausgewertet wird sie nur von der Wertzeilen-Prüfung.
  */
 export type ApproxOp = 'Approx';
-export type Operator = NaryOp | BinaryOp | UnaryOp | IntegralOp | RelationOp | LogicOp | ApproxOp;
+export type Operator = NaryOp | BinaryOp | UnaryOp | IntegralOp | TransformOp | RelationOp | LogicOp | ApproxOp;
 
 export type NamedConstant = 'Pi' | 'ExponentialE';
 

@@ -16,7 +16,7 @@ const both = (p: string) => ({
   x: k(`x${p}`, 'x', ins('x'), 'variable', 'x'),
   y: k(`y${p}`, 'y', ins('y'), 'variable', 'y'),
 });
-const [a, b] = [both(''), both('2')];
+const [a, b, c] = [both(''), both('2'), both('3')];
 
 export const NU_KEYPAD: KeypadSpec = {
   defaultPageId: 'num',
@@ -39,6 +39,16 @@ export const NU_KEYPAD: KeypadSpec = {
         [k('ten', '10^{\\square}', ins('10^{#?}'), 'structure', 'zehn hoch'), k('pi', '\\pi', ins('\\pi'), 'digit', 'Pi'), k('abs', '|\\square|', ins('\\left|#0\\right|'), 'structure', 'Betrag'), b.mul, b.pow, b.x],
         [k('h', 'h', ins('h'), 'variable', 'h'), k('m', 'm', ins('m'), 'variable', 'm'), k('bb', 'b', ins('b'), 'variable', 'b'), b.minus, b.plus, b.y],
         [d('0', 'b'), d('1', 'b'), d('2', 'b'), k('dec2', ',', ins('{,}'), 'digit', 'Dezimalkomma', false), b.eq, k('sub', '\\square_{\\square}', ins('#@_{#?}'), 'structure', 'Index')],
+      ],
+    },
+    {
+      id: 'laplace',
+      label: 'ℒ s t',
+      rows: [
+        [k('ext', 'e^{\\square t}', ins('e^{#?t}'), 'structure', 'e hoch … t'), k('sint', '\\sin\\square', ins('\\sin\\left(#0\\right)'), 'structure', 'Sinus'), k('cost', '\\cos\\square', ins('\\cos\\left(#0\\right)'), 'structure', 'Kosinus'), c.frac, c.lp, c.rp],
+        [d('7', 'c'), d('8', 'c'), d('9', 'c'), c.mul, c.pow, k('s', 's', ins('s'), 'variable', 's')],
+        [d('4', 'c'), d('5', 'c'), d('6', 'c'), c.minus, c.plus, k('t', 't', ins('t'), 'variable', 't')],
+        [d('1', 'c'), d('2', 'c'), d('3', 'c'), d('0', 'c'), k('lap', '\\mathcal{L}', ins('\\mathcal{L}\\left\\{#0\\right\\}'), 'structure', 'Laplace von'), k('ilap', '\\mathcal{L}^{-1}', ins('\\mathcal{L}^{-1}\\left\\{#0\\right\\}'), 'structure', 'Laplace zurück von')],
       ],
     },
   ],

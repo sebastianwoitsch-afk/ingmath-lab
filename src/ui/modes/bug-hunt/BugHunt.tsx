@@ -14,7 +14,7 @@ import { Keypad } from '../../keypad/Keypad';
 import { MathField, type MathFieldHandle } from '../../math/MathField';
 import { MathStatic, RichText } from '../../math/MathStatic';
 import { Button } from '../../primitives';
-import { exerciseVariables, OutcomeTracker, type ExerciseProps } from '../../session/types';
+import { exerciseVariables, startPageOf, OutcomeTracker, type ExerciseProps } from '../../session/types';
 
 type Phase = 'find' | 'fix' | 'done';
 
@@ -166,6 +166,7 @@ export function BugHunt({ exercise, onDone }: ExerciseProps<BugHuntExercise>) {
       {phase === 'fix' && (
         <Keypad
           spec={plugin.keypad}
+          startPage={startPageOf(exercise)}
           variables={exerciseVariables(exercise)}
           field={() => field.current}
           haptics={settings.haptics}

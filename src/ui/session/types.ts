@@ -1,3 +1,4 @@
+import { hasLaplace } from '@core/math/laplace';
 import type { BugPatternId, EpochMs } from '@core/ids';
 import { variables } from '@core/math/ast';
 import type { Exercise } from '@core/learning/types';
@@ -47,5 +48,12 @@ export function exerciseVariables(e: Exercise): string[] {
   const fromDomain = e.domain.variables.map((v) => v.name);
   const start = e.mode === 'scratchpad' || e.mode === 'target-challenge' ? [...variables(e.start.ast)] : e.mode === 'bug-hunt' || e.mode === 'gap-fill' ? [...variables(e.lines[0]!.ast)] : [];
   const used = [...new Set([...start, ...fromDomain])].filter((v) => start.includes(v) || start.length === 0);
+  // ℒ-Aufgaben kennen nur s und t, x und a wären dort im Weg
+  if (startPageOf(e)) return used;
   return [...new Set([...used, 'x', 'a', 'b'])].slice(0, 3);
+}
+/** Tastaturseite, mit der eine Aufgabe beginnt, wenn die Startseite nicht passt. */
+export function startPageOf(e: Exercise): string | undefined {
+  const first = e.mode === 'scratchpad' || e.mode === 'target-challenge' ? e.start.ast : e.mode === 'bug-hunt' || e.mode === 'gap-fill' ? e.lines[0]?.ast : undefined;
+  return first && hasLaplace(first) ? 'laplace' : undefined;
 }

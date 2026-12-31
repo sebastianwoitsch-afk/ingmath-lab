@@ -5,6 +5,8 @@ import { isSkillHidden } from '../../app/services/tracks';
 import { Card, Chip, SectionTitle } from '../primitives';
 
 const DESCRIPTION: Record<string, string> = {
+  'nu.best-line': 'Vier Messpunkte, eine Gerade: Verschieb sie, bis die Quadrate der Abstände zusammen am kleinsten sind.',
+  'nu.tone-builder': 'Misch fünf Sinuswellen, schau dir Kurve und Spektrum an und hör dir den Klang an.',
   'pr.factor-chain': 'Warum werden Exponenten addiert, subtrahiert oder multipliziert? Zähle die Faktoren.',
   'pr.root-square': 'Warum ist √72 = 6√2? Ein Quadrat aus 36 kleinen Quadraten der Fläche 2.',
   'pr.power-stairs': 'Warum ist a⁰ = 1 und a⁻¹ = 1/a? Jede Stufe ist „mal a“ – nach links „durch a“.',

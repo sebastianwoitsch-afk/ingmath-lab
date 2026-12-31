@@ -17,6 +17,8 @@ export interface KeypadActions {
   readonly onHint?: () => void;
   readonly submitLabel?: string;
   readonly busy?: boolean;
+  /** Seite, mit der diese Aufgabe beginnt; sonst die Startseite des Keypads. */
+  readonly startPage?: string | undefined;
 }
 
 interface Props extends KeypadActions {
@@ -92,9 +94,9 @@ export function withVariablePage(spec: KeypadSpec, variables: readonly string[])
   return { ...spec, pages: [...spec.pages, { id: '__vars', label: 'Var', rows }] };
 }
 
-export function Keypad({ spec: baseSpec, variables, field, haptics, onClone, onSubmit, onHint, submitLabel = 'Prüfen', busy }: Props) {
+export function Keypad({ spec: baseSpec, variables, field, haptics, onClone, onSubmit, onHint, submitLabel = 'Prüfen', busy, startPage }: Props) {
   const spec = useMemo(() => withVariablePage(baseSpec, variables), [baseSpec, variables]);
-  const [pageId, setPageId] = useState(spec.defaultPageId);
+  const [pageId, setPageId] = useState(() => (startPage && spec.pages.some((p) => p.id === startPage) ? startPage : spec.defaultPageId));
   const page = spec.pages.find((p) => p.id === pageId) ?? spec.pages[0]!;
   // Info-Modus: die nächste Taste erklärt ihr Zeichen (Lexikon), statt es einzusetzen
   const [info, setInfo] = useState(false);

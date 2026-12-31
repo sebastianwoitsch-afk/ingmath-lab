@@ -54,7 +54,7 @@ interface WhyQuestion {
   readonly picked?: Law['id'];
 }
 const WHY_PROBABILITY = 0.4;
-import { exerciseVariables, OutcomeTracker, type ExerciseProps } from '../session/types';
+import { exerciseVariables, startPageOf, OutcomeTracker, type ExerciseProps } from '../session/types';
 
 interface Line {
   readonly latex: string;
@@ -506,6 +506,7 @@ export function LinePad({ exercise, onDone, hideHints = false, shared, from, sol
       {!solved && !revealed && (
         <Keypad
           spec={plugin.keypad}
+          startPage={startPageOf(exercise)}
           variables={exerciseVariables(exercise)}
           field={() => field.current}
           haptics={settings.haptics}

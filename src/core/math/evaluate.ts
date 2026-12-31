@@ -3,6 +3,7 @@
  * Zwischenwerten Rückfall auf Gleitkomma. Undefiniert (÷0, √negativ, ln 0)
  * ist klar von „irrational“ getrennt – wichtig für die Domain-Prüfung.
  */
+import { hasLaplace, resolveLaplace } from './laplace';
 import { trigRational } from './trig';
 import { binomial, binomialFloat, factorial, factorialFloat } from './combinatorics';
 import * as Q from './rational';
@@ -106,6 +107,10 @@ export function evalExact(n: ExprNode, env: Readonly<Record<VarName, Rational>>)
         return hasDerive(r) ? UNDEF : evalExact(r, env);
       }
       if (n.op === 'Integral') return UNDEF;
+      if (n.op === 'Laplace' || n.op === 'InvLaplace') {
+        const r = resolveLaplace(n);
+        return hasLaplace(r) ? UNDEF : evalExact(r, env);
+      }
       if (n.op === 'EvalAt') return evalExact(boundsOf(n.args[0]!, nameOf(n.args[1]!), n.args[2]!, n.args[3]!), env);
       if (n.op === 'DefInt') {
         // exakt nur bei Polynomen, sonst numerisch (evalFloat)
@@ -214,6 +219,10 @@ export function evalFloat(n: ExprNode, env: Readonly<Record<VarName, number>>): 
         return hasDerive(r) ? undefined : evalFloat(r, env);
       }
       if (n.op === 'Integral') return undefined;
+      if (n.op === 'Laplace' || n.op === 'InvLaplace') {
+        const r = resolveLaplace(n);
+        return hasLaplace(r) ? undefined : evalFloat(r, env);
+      }
       if (n.op === 'EvalAt') return evalFloat(boundsOf(n.args[0]!, nameOf(n.args[1]!), n.args[2]!, n.args[3]!), env);
       if (n.op === 'DefInt') {
         const [w, v, lo, hi] = n.args as [ExprNode, ExprNode, ExprNode, ExprNode];

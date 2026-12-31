@@ -25,7 +25,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '🧭',
     title: 'Überblick',
     blocks: [
-      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Integralen, Differenzialgleichungen, komplexen Zahlen, Stochastik und Numerik. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
+      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Integralen, Differenzialgleichungen, komplexen Zahlen, Stochastik, Numerik, Laplace und Fourier. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
       {
         list: [
           'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p48 · Laplace und Fourier', 'Neun neue Skills im Bereich Numerik, Laplace und Fourier: mit der Laplace-Tafel übersetzen und zurückübersetzen, Differenzialgleichungen ohne Integral lösen, Übertragungsfunktion und Regelkreis, Fourier-Reihe, Symmetrie, Spektrum, einzelne Impulse und die DFT mit vier Messwerten. Beim Übersetzen prüft die App jede Zeile, die Tafel lässt sich aufklappen. Dazu 5 Themenkarten, 20 Nebelwesen, 11 Schemata und das Labor „Einen Ton aus Sinuswellen bauen“, das du auch anhören kannst.'],
           ['p47 · Numerik', 'Neuer Bereich mit 10 Skills: Zahlen im Computer und Rundungsfehler, absoluter und relativer Fehler, Newton-Schema, Splines, Ausgleichsgerade und Ausgleichskurven, numerisch ableiten, Trapez- und Simpsonregel, Euler, Heun und Runge-Kutta. Dazu 5 Themenkarten, 21 Nebelwesen, 11 Schemata, das Klangviertel in der Stadt und das Labor „Die beste Gerade“.'],
           ['p46 · Komplexe Zahlen und Schwingungen', 'Neuer Bereich mit 12 Skills: Rechnen mit i, Teilen, Betrag und Winkel, Eulerform, Potenzen und Wurzeln, Gleichungen mit Minus unter der Wurzel, Wechselstrom, Schwingungen mit und ohne Dämpfung, Resonanz und Systeme. Dazu fünf Themenkarten, das Lab „Der drehende Zeiger“ und das Funkviertel in der Rechenstadt. Alle Skills beginnen als Test.'],
           ['p45 · Kontrollen und eigene Merksätze', 'Acht neue Häuser: Einheitenprobe, Kann das stimmen?, Neunerprobe, Vorzahlen ergeben 0, Wurzel-Leiter, Ungerades fällt weg und zweimal der Trick-Blick. Dazu eine Vorwarnung vor deinem letzten Fehler, eigene Eselsbrücken, der Merkzettel und „In die Aufgabe“ auf dem freien Schmierblatt. Die neuen Skills beginnen als Test.'],
@@ -318,13 +319,13 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 101 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 112 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 296 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 316 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },
@@ -403,7 +404,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📄',
     title: 'Themenkarten',
     blocks: [
-      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 72.' },
+      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 77.' },
       { h: 'So ist jede Karte aufgebaut' },
       {
         steps: [
@@ -458,7 +459,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Differenzialrechnung', 'Aus der Sekante wird die Tangente · Näher heran mit Taylor'],
           ['Integralrechnung', 'Fläche aus immer schmaleren Streifen'],
           ['Differenzialgleichungen', 'Richtungsfeld: Folge der Strömung'],
-          ['Numerik', 'Die beste Gerade: eine Gerade durch Messpunkte legen und die Summe der Quadrate klein machen'],
+          ['Numerik, Laplace und Fourier', 'Die beste Gerade: eine Gerade durch Messpunkte legen und die Summe der Quadrate klein machen. Einen Ton aus Sinuswellen bauen: fünf Wellen mischen, Kurve und Spektrum ansehen und anhören'],
           ['Komplexe Zahlen', 'Der drehende Zeiger: Länge, Winkel und Dämpfung einstellen'],
         ],
       },

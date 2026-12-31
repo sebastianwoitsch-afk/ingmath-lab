@@ -99,7 +99,8 @@ function rvFromRelation(rel: ExprNode): RvExpr | undefined {
 const BINOM = new Set(['\\binom', '\\dbinom', '\\tbinom']);
 const AND_CMDS = new Set(['\\land', '\\wedge']);
 
-function tokenize(src: string): Tok[] {
+function tokenize(raw: string): Tok[] {
+  const src = raw.replace(/\\lbrace(?![a-zA-Z])/g, '\\{').replace(/\\rbrace(?![a-zA-Z])/g, '\\}');
   const out: Tok[] = [];
   let i = 0;
   while (i < src.length) {
@@ -305,6 +306,25 @@ class Parser {
     return lo && hi ? op('DefInt', w, v, lo, hi) : op('Integral', w, v);
   }
 
+  /** ℒ{u} und ℒ⁻¹{U}; statt der geschweiften Klammer geht auch eine runde. */
+  private transform(): ExprNode {
+    const braced = this.is('ch', '{');
+    if (braced) this.i++;
+    if (this.next().v !== 'L') throw new LatexParseError('Dieses Zeichen kenne ich nicht');
+    if (braced) this.expect('ch', '}');
+    let inverse = false;
+    if (this.is('ch', '^')) {
+      this.i++;
+      const e = constant(this.argument());
+      if (!e || e.num !== -1 || e.den !== 1) throw new LatexParseError('Hinter dem ℒ steht höchstens eine −1');
+      inverse = true;
+    }
+    const k = this.next();
+    const close = ({ '\\left\\{': '\\right\\}', '\\{': '\\}', '\\left(': '\\right)', '(': ')', '\\left[': '\\right]' } as Record<string, string>)[k.v];
+    if (!close) throw new LatexParseError('Nach ℒ gehört eine Klammer');
+    return op(inverse ? 'InvLaplace' : 'Laplace', this.closeGroup(k.v, close));
+  }
+
   /** Hinter einer eckigen Klammer mit Grenzen steht [F]ₐᵇ, sonst ist sie eine gewöhnliche Klammer. */
   private bracket(open: string, close: string): ExprNode {
     const f = this.closeGroup(open, close);
@@ -321,7 +341,7 @@ class Parser {
     if (k.t === 'num' || k.t === 'letter' || k.t === 'based') return true;
     if (k.t === 'ch') return k.v === '(' || k.v === '{' || k.v === '[';
     return (
-      k.v === '\\frac' || k.v === '\\dfrac' || k.v === '\\tfrac' || k.v === '\\sqrt' || k.v === '\\pi' || k.v.startsWith('\\left') || BINOM.has(k.v) || k.v === '\\int' ||
+      k.v === '\\frac' || k.v === '\\dfrac' || k.v === '\\tfrac' || k.v === '\\sqrt' || k.v === '\\pi' || k.v.startsWith('\\left') || BINOM.has(k.v) || k.v === '\\int' || k.v === '\\mathcal' ||
       k.v in FUNCS || k.v === '\\lg' || k.v === '\\log' || GREEK.has(k.v.slice(1)) || k.v === '\\exponentialE' || k.v === '\\mathrm' || k.v === '\\operatorname'
     );
   }
@@ -457,7 +477,7 @@ class Parser {
   private closeGroup(open: string, close: string): ExprNode {
     // Klammern dürfen auch Aussagen gruppieren: (a > 0 \land b > 0) \lor …
     const e = this.statement();
-    this.expect(open.startsWith('\\left') ? 'cmd' : 'ch', close);
+    this.expect(open.startsWith('\\') ? 'cmd' : 'ch', close);
     return e;
   }
 
@@ -667,6 +687,7 @@ class Parser {
     if (c === '\\left(') return this.closeGroup(c, '\\right)');
     if (c === '\\left[') return this.bracket(c, '\\right]');
     if (c === '\\int') return this.integral();
+    if (c === '\\mathcal') return this.transform();
     if (c === '\\left\\{') return this.closeGroup(c, '\\right\\}');
     if (c === '\\left|' || c === '\\left\\|') {
       const e = this.relation();

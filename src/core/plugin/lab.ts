@@ -58,5 +58,7 @@ export interface LabModel<K extends string = string> {
   readonly fixedFormula?: true;
   /** null, wenn die Formel nicht zur Lab-Struktur passt (UI zeigt dann Hinweis). */
   fromTerm(ast: ExprNode): Readonly<Record<K, number>> | null;
+  /** Zum Anhören: Grundfrequenz und Stärken der 1., 2., 3. … Sinuswelle. */
+  sound?(p: Readonly<Record<K, number>>): { readonly hertz: number; readonly waves: readonly number[] };
   scene(p: Readonly<Record<K, number>>): LabScene;
 }

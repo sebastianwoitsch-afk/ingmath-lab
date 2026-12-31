@@ -191,9 +191,9 @@ describe('Hinweise und Schemata', () => {
     expect(C.taskPay(c, w, r, C.payMode(c, { kind: 'small', skillId: 'b' as SkillId }), T0)).toBe(wage);
     expect(C.taskPay(c, w, r, C.payMode(c, undefined), T0)).toBe(Math.round(wage / 2));
   });
-  it('101 Schemata, je Viertel eines geschenkt, 100 bis 4 000 Münzen', () => {
-    expect(C.SCHEMES).toHaveLength(101);
-    expect(new Set(C.SCHEMES.map((s) => s.id)).size).toBe(101);
+  it('112 Schemata, je Viertel eines geschenkt, 100 bis 4 000 Münzen', () => {
+    expect(C.SCHEMES).toHaveLength(112);
+    expect(new Set(C.SCHEMES.map((s) => s.id)).size).toBe(112);
     expect(C.SCHEMES.filter((s) => s.price === 0).map((s) => s.district).sort()).toEqual(['cx', 'df', 'dg', 'eq', 'fn', 'fr', 'gr', 'it', 'ns', 'nu', 'pr', 'sq', 'st']);
     const paid = C.SCHEMES.filter((s) => s.price).map((s) => s.price).sort((a, b) => a - b);
     expect([paid[0], paid.at(-1)]).toEqual([100, 4000]);

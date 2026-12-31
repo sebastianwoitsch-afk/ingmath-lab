@@ -14,6 +14,7 @@ import { adapter } from '../../app/registry';
 import { Keypad } from '../keypad/Keypad';
 import { MathField, type MathFieldHandle } from '../math/MathField';
 import { MathStatic } from '../math/MathStatic';
+import { LabSound } from './LabSound';
 import { fitLabel, labText } from './lab-text';
 import { Button } from '../primitives';
 
@@ -148,8 +149,9 @@ export function LabView({ model, keypad, onBack }: { model: LabModel; keypad: Ke
       </div>
 
       <div className="mt-3 rounded-2xl border border-line bg-surface p-3 text-center">
-        <MathStatic latex={shown} className="!text-2xl" />
+        <MathStatic latex={shown} className={shown.length > 45 ? '!text-base' : '!text-2xl'} />
       </div>
+      {model.sound && <LabSound tone={model.sound(params)} />}
 
       <div className="mt-3 space-y-3">
         {model.params.map((p) => (

@@ -10,16 +10,21 @@ import { asLatex } from '@core/math/types';
 /** Standardnormalverteilung: Φ(z) ist die Fläche links von z. */
 const BELL: PlotSpec = { curves: [{ latex: asLatex('\\frac{1}{\\sqrt{2\\pi}}e^{-\\frac{x^2}{2}}') }], x: [-3.5, 3.5], y: [-0.05, 0.45] };
 import { UnitCircleTable } from './UnitCircleTable';
+import { LaplaceTable } from './LaplaceTable';
 import { PrimesTable, SquaresTable, UnitsTable } from './BasicTables';
 
-type BasicKind = 'units' | 'squares' | 'primes';
+type BasicKind = 'laplace' | 'units' | 'squares' | 'primes';
 const BASIC: Readonly<Record<BasicKind, { readonly label: string; readonly Table: typeof UnitsTable }>> = {
+  laplace: { label: 'Laplace-Tafel', Table: LaplaceTable },
   units: { label: 'Vorsätze und Einheiten', Table: UnitsTable },
   squares: { label: 'Quadrat- und Kubikzahlen', Table: SquaresTable },
   primes: { label: 'Primzahlen und Teilbarkeit', Table: PrimesTable },
 };
 /** Skills, in deren Aufgaben sich eine Grundlagentafel aufklappen lässt. */
 const BY_SKILL: Readonly<Record<string, BasicKind>> = {
+  'nu.laplace-table': 'laplace',
+  'nu.laplace-back': 'laplace',
+  'nu.laplace-ode': 'laplace',
   'gr.units': 'units',
   'gr.powers-of-ten': 'units',
   'gr.divisors': 'primes',

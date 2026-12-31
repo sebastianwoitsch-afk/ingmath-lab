@@ -84,6 +84,11 @@ export const SHEET_WEB: Readonly<Record<string, readonly WebLink[]>> = {
   'nu/fit': [wiki('Methode der kleinsten Quadrate', 'Methode_der_kleinsten_Quadrate')],
   'nu/area': [wiki('Trapezregel', 'Trapezregel'), wiki('Simpsonregel', 'Simpsonregel')],
   'nu/steps': [wiki('Euler-Verfahren', 'Explizites_Euler-Verfahren'), wiki('Klassisches Runge-Kutta-Verfahren', 'Klassisches_Runge-Kutta-Verfahren')],
+  'nu/laplace': [wiki('Laplace-Transformation, mit großer Tafel', 'Laplace-Transformation')],
+  'nu/systems': [wiki('Übertragungsfunktion', 'Übertragungsfunktion'), wiki('PT1-Glied', 'PT1-Glied')],
+  'nu/fourier': [wiki('Fourierreihe, mit Bildern', 'Fourierreihe')],
+  'nu/spectrum': [wiki('Fourier-Transformation', 'Fourier-Transformation'), wiki('Oberton', 'Oberton')],
+  'nu/dft': [wiki('Diskrete Fourier-Transformation', 'Diskrete_Fourier-Transformation'), wiki('Alias-Effekt', 'Alias-Effekt')],
 };
 
 export const siteOf = (url: string): string => (url.includes('serlo') ? 'Serlo' : url.includes('wikibooks') ? 'Wikibooks' : 'Wikipedia');

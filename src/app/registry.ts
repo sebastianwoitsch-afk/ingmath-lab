@@ -21,7 +21,7 @@ import { integralsModule } from '@modules/integrals';
 import { odesModule } from '@modules/odes';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p47';
+export const APP_VERSION = '2.0.0-p48';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept

@@ -771,3 +771,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **`numerics.test.ts`** liest jede Aufgabe aus ihrem Text und rechnet mit anderen Verfahren nach: Lagrange statt Newton, kleinste Quadrate durch Verschieben, Euler, Heun und Runge-Kutta über eine gemeinsame Butcher-Tabelle. Dazu die Ordnungen 1, 2 und 4.
 - **Bilder:** Punkte neben der Kurve sind in Plots erlaubt, wenn eine Hilfslinie bei ihnen beginnt oder endet.
 - **Klangviertel:** `SOUNDS` in `landmarks.ts`, Schemata in `core/city/scheme-numerics.ts` (`how-far-off` ist geschenkt), drei Bewohner. Die Karte hat eine siebte Reihe. Laplace und Fourier ziehen später ins selbe Viertel.
+
+### Nachtrag 2.0.0-p48: Laplace und Fourier (Lieferung 12)
+
+- **Kein neuer Bereich:** `modules/transforms` liefert 9 Skills, 27 Aufgabentypen, 20 Fehlermuster samt Jagdaufgaben, 13 Wissenskarten NU14–NU26, sechs Regeln und fünf Themenkarten. `modules/numerics/index.ts` legt sie mit der Numerik zusammen, alles trägt das Kürzel `nu`. Der Bereich heißt jetzt „Numerik, Laplace und Fourier“.
+- **ℒ als Rechenzeichen (`core/math/laplace.ts`):** `Laplace(u)` ist eine Funktion von s, `InvLaplace(U)` eine von t. `comparable` rechnet beide vor dem Vergleich aus, darum darf jede halbfertige Zeile stehen. Hin geht es mit der Tafel (Zahl, tⁿ, e^(at), sin, cos und Produkte), zurück mit Kürzen und Partialbrüchen über rationalen Zahlen, höchstens ein Schwingungspaar. Der Test vergleicht mit dem Integral ∫ f(t)·e^(−st) dt.
+- **Fehler in eigenen Zeilen:** exp-sign, constant-kept, factorial, product-laplace, sine-factor und fraction-split werden erkannt, auch über mehrere Schritte.
+- **Tastatur:** Eine Aufgabe kann mit einer anderen Seite beginnen (`startPageOf` → `Keypad.startPage`), bei ℒ mit der Seite „ℒ s t“.
+- **Tafel:** `LaplaceTable` klappt bei den drei Laplace-Skills auf.
+- **Labor `nu.tone-builder`:** `LabModel.sound` liefert Grundfrequenz und Stärken, `LabSound` spielt sie mit WebAudio. Ohne Datei, ohne Internet, aus beim Verlassen.
+- **Schemata:** `core/city/scheme-transforms.ts`, elf Stück im Klangviertel.
+

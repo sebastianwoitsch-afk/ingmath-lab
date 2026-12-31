@@ -21,7 +21,7 @@ const num = (latex: string, x = 7, anti = false): number | undefined => {
     // Stammfunktionen stimmen, wenn ihre Ableitungen gleich sind
     if (anti) return evalFloat(comparable(parseLatex(latex), { variables: [], upTo: 'x' }), { x: x / 9 });
     // letzter Teil einer Gleichungskette zählt, x wird eingesetzt
-    const v = evaluate(P(latex.split('=').at(-1)!.replaceAll('{,}', '.')), { x: { num: x, den: 3 } } as never);
+    const v = evaluate((latex.includes('mathcal') ? parseLatex : P)(latex.split('=').at(-1)!.replaceAll('{,}', '.')), { x: { num: x, den: 3 }, s: { num: x, den: 3 }, t: { num: x, den: 3 } } as never);
     return v ? (v.exact ? v.value.num / v.value.den : (v.value as unknown as number)) : undefined;
   } catch {
     return undefined;

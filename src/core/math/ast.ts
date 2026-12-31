@@ -77,6 +77,7 @@ export function* walk(n: ExprNode, path: SubtermPath = []): Generator<readonly [
 const isApply = (n: ExprNode): boolean => n.kind === 'op' && (n.op === 'Apply' || n.op === 'ApplyInverse');
 
 const binds = (n: OpNode): boolean => n.op === 'DefInt' || n.op === 'EvalAt';
+const isTransform = (n: OpNode): boolean => n.op === 'Laplace' || n.op === 'InvLaplace';
 const boundName = (n: OpNode): string => (n.args[1]?.kind === 'sym' ? n.args[1].name : '');
 
 export function variables(n: ExprNode): Set<VarName> {
@@ -88,6 +89,11 @@ export function variables(n: ExprNode): Set<VarName> {
       const v = boundName(x);
       variables(x.args[0]!).forEach((name) => name !== v && out.add(name));
       x.args.slice(2).forEach(visit);
+    } else if (x.kind === 'op' && isTransform(x)) {
+      // ℒ{…t…} ist eine Funktion von s, ℒ⁻¹{…s…} eine von t
+      const [from, to] = x.op === 'Laplace' ? ['t', 's'] : ['s', 't'];
+      variables(x.args[0]!).forEach((name) => name !== from && out.add(name));
+      out.add(to);
     } else if (x.kind === 'op') (isApply(x) ? x.args.slice(1) : x.args).forEach(visit);
   };
   visit(n);
@@ -97,6 +103,7 @@ export function variables(n: ExprNode): Set<VarName> {
 export function substitute(n: ExprNode, env: Readonly<Record<VarName, ExprNode>>): ExprNode {
   if (n.kind === 'sym') return env[n.name] ?? n;
   if (n.kind !== 'op') return n;
+  if (isTransform(n)) return n;
   if (binds(n)) {
     const v = boundName(n);
     const inner = Object.fromEntries(Object.entries(env).filter(([name]) => name !== v));

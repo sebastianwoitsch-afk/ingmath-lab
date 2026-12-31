@@ -23,7 +23,7 @@ import { MathField, type MathFieldHandle } from '../../math/MathField';
 import { MathStatic, RichText } from '../../math/MathStatic';
 import { WhyLine } from '../../knowledge/WhyLine';
 import { Button } from '../../primitives';
-import { exerciseVariables, OutcomeTracker, type ExerciseProps } from '../../session/types';
+import { exerciseVariables, startPageOf, OutcomeTracker, type ExerciseProps } from '../../session/types';
 
 interface Filled {
   readonly term: MathTerm;
@@ -192,6 +192,7 @@ export function GapFill({ exercise, onDone }: ExerciseProps<GapFillExercise>) {
       {!done && (
         <Keypad
           spec={plugin.keypad}
+          startPage={startPageOf(exercise)}
           variables={exerciseVariables(exercise)}
           field={() => field.current}
           haptics={settings.haptics}

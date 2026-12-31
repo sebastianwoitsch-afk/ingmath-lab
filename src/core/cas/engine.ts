@@ -1,6 +1,7 @@
 /**
  * Fassade der CAS-Schicht: bewertet einen Schmierblatt-Schritt vollständig.
  */
+import { hasLaplace } from '../math/laplace';
 import { equals, isStatement, variables } from '../math/ast';
 import { complexity } from '../math/complexity';
 import { hasDerive } from '../math/derive';
@@ -55,6 +56,8 @@ function appliedRules(prev: ExprNode, cur: ExprNode, rules: readonly RewriteRule
 
 /** f'(x)= , g''(x)= , y'= am Zeilenanfang */
 /** „F(x) = …“ vor einer Stammfunktion ist erlaubt. */
+/** „F(s) = …“ oder „y(t) = …“ vor dem Ergebnis einer Laplace-Aufgabe */
+const IMAGE_NAME = /^\s*[a-zA-Z]\s*(?:\\left)?\(\s*[st]\s*(?:\\right)?\)\s*=/;
 const ANTI_NAME = /^\s*F\s*(?:\\left)?\(\s*[a-z]\s*(?:\\right)?\)\s*=/;
 /** Falsche Stammfunktion: an einer Stelle zeigen, was beim Zurück-Ableiten herauskommt. */
 function backwards(prev: ExprNode, cur: ExprNode, domain: DomainSpec): string | undefined {
@@ -124,7 +127,7 @@ export function createStepEngine(deps: StepEngineDeps): StepEngine {
         };
       }
       // „f'(x) = …“ vor dem Ergebnis ist erlaubt: Verglichen wird die rechte Seite
-      const typed = req.domain.ode ? asLatex(odeText(req.current, req.domain.ode)) : [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.domain.upTo ? asLatex(req.current.replace(ANTI_NAME, '')) : req.current;
+      const typed = req.domain.ode ? asLatex(odeText(req.current, req.domain.ode)) : [req.previous.ast, req.origin?.ast].some((a) => a && hasDerive(a)) ? asLatex(plainPrimes(req.current).replace(DERIVED_NAME, '')) : req.domain.upTo ? asLatex(req.current.replace(ANTI_NAME, '')) : [req.previous.ast, req.origin?.ast].some((a) => a && hasLaplace(a)) ? asLatex(req.current.replace(IMAGE_NAME, '')) : req.current;
       const parsed = deps.adapter.parse(typed);
       if (!parsed.ok) {
         return {
