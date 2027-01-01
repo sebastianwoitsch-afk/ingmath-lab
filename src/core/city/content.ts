@@ -121,6 +121,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Das große Glockenspiel', 'Die Freilichtbühne', 'Das schwebende Tonstudio'],
     orders: ['Die Werkstatt des Geigenbauers', 'Die Waage auf dem Markt', 'Der Probenraum im Keller', 'Das Klavier im Altersheim', 'Die Messstation am Fluss', 'Der Gleisbogen am Bahnhof'],
   },
+  {
+    id: 'vg',
+    name: 'Kranviertel',
+    landmarks: ['Flaschenzug', 'Steinbruchhof', 'Alter Holzkran', 'Turmdrehkran', 'Pylon der tausend Seile', 'Himmelsgondel'],
+    projects: ['Das gespannte Zeltdach', 'Die Seilbahn zum Bergviertel', 'Der Turm ohne eine einzige senkrechte Wand'],
+    orders: ['Das Vordach am Bahnhof', 'Die Hängelampe im Festsaal', 'Die Kletterhalle', 'Der Fahnenmast im Wind', 'Das Rohr im Rathauskeller', 'Die Sonnenuhr am Turm'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

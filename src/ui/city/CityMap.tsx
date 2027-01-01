@@ -1,4 +1,4 @@
-/** Stadtkarte: dreizehn Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
+/** Stadtkarte: vierzehn Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
 import { AGES, DISTRICTS, LANDMARKS, RESIDENTS, SETS, banners, creatureById, creaturesInTown, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { houseShapes } from './art/houses';
@@ -24,7 +24,8 @@ const POS: Readonly<Record<string, readonly [number, number]>> = {
   it: [266, 612],
   dg: [94, 746],
   cx: [266, 746],
-  nu: [180, 880],
+  nu: [94, 880],
+  vg: [266, 880],
 };
 const HALL = [180, 212] as const;
 const MINI: readonly (readonly [number, number])[] = [
@@ -132,11 +133,11 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
       <path d="M-10 260C70 268 88 274 150 280S300 260 370 288" fill="none" stroke="#a9daf3" strokeWidth={2} opacity={0.6} />
       {/* Straßen zum Rathaus */}
       {/* Altstadt und Terrassenviertel liegen vor der Mauer und hängen an den beiden südlichen Vierteln, Bergviertel und Wasserviertel dahinter, Gartenviertel und Funkviertel ganz unten */}
-      <path d="M94 352V620M266 352V620M94 486H266M94 620V754M266 620V754M94 754H266M180 754V888" fill="none" stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
+      <path d="M94 352V620M266 352V620M94 486H266M94 620V754M266 620V754M94 754H266M94 754V888M266 754V888M94 888H266" fill="none" stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
       {Object.entries(POS).filter(([, [, y]]) => y < 400).map(([, [x, y]]) => (
         <path key={`${x}/${y}`} d={`M${HALL[0]} ${HALL[1] + 8}L${x} ${y + 10}`} stroke="var(--city-road)" strokeWidth={has('lane-three') ? 11 : 8} strokeLinecap="round" />
       ))}
-      {([[16, 134, 0], [344, 128, 3], [180, 34, 2], [16, 396], [346, 392], [180, 452], [14, 446], [346, 446], [12, 536], [348, 536], [62, 566], [300, 566], [30, 640], [332, 640], [180, 566], [180, 640], [40, 716], [320, 716], [66, 764], [294, 764], [22, 790], [338, 790], [40, 850], [320, 850], [86, 836, 1], [274, 836], [22, 918], [338, 918], [70, 900], [290, 900, 2], [100, 700], [260, 700], [150, 120, 1], [212, 128, 1]] as const).filter(([, , a]) => a === undefined || !city.landmarks?.[a]).map(([x, y]) => (
+      {([[16, 134, 0], [344, 128, 3], [180, 34, 2], [16, 396], [346, 392], [180, 452], [14, 446], [346, 446], [12, 536], [348, 536], [62, 566], [300, 566], [30, 640], [332, 640], [180, 566], [180, 640], [40, 716], [320, 716], [66, 764], [294, 764], [22, 790], [338, 790], [40, 850], [320, 850], [180, 790, 1], [180, 836], [22, 918], [338, 918], [180, 906], [180, 930, 2], [100, 700], [260, 700], [150, 120, 1], [212, 128, 1]] as const).filter(([, , a]) => a === undefined || !city.landmarks?.[a]).map(([x, y]) => (
         <g key={`${x}/${y}`} transform={`translate(${x} ${y})`}>
           <Art shapes={treeShapes()} />
         </g>

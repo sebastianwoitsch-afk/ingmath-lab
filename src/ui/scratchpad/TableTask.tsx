@@ -9,6 +9,7 @@ import { useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
 import { normalizeDecimalComma } from '@core/cas/value-line';
 import type { ScratchpadExercise, TableCell, TableTask as Table } from '@core/learning/types';
+import { checkFree, freeMistake, inFree } from '@core/learning/free-form';
 import { evaluate } from '@core/math/evaluate';
 import * as Q from '@core/math/rational';
 import { asLatex, type Latex, type Rational } from '@core/math/types';
@@ -31,6 +32,8 @@ const keyOf = ([i, j]: Pos) => `${i}:${j}`;
 interface Filled {
   readonly latex: Latex;
   readonly revealed: boolean;
+  /** Eingetragen, aber noch nicht geprüft (die ganze Gruppe zählt erst zusammen). */
+  readonly draft?: number;
 }
 
 /** Sagt, aus welcher Summe sich eine Zelle ergibt, sobald die übrigen Werte bekannt sind. */
@@ -54,6 +57,16 @@ function hintFor(t: Table, [i, j]: Pos, known: (i: number, j: number) => boolean
   return j === 0 ? 'F(x) beim kleinsten Wert ist einfach P(X = x).' : 'F(x) = F(vorheriger Wert) + P(X = x): die Wahrscheinlichkeiten aufsummieren.';
 }
 
+/** Ein Stück der runden Klammer neben einer Zeile; oben und unten ist sie gebogen. */
+function Paren({ at, first, last }: { at: 'left' | 'right'; first: boolean; last: boolean }) {
+  const side = at === 'left' ? `border-l-2 ${first ? 'rounded-tl-full' : ''} ${last ? 'rounded-bl-full' : ''}` : `border-r-2 ${first ? 'rounded-tr-full' : ''} ${last ? 'rounded-br-full' : ''}`;
+  return (
+    <td aria-hidden className="relative w-2 p-0">
+      <span className={`absolute inset-x-0 -inset-y-0.5 border-ink ${side}`} />
+    </td>
+  );
+}
+
 export function TableTask({ exercise, onDone, hideHints = false, shared }: ExerciseProps<ScratchpadExercise> & { hideHints?: boolean; shared?: OutcomeTracker }) {
   const t = exercise.table!;
   const { settings } = useApp();
@@ -73,7 +86,8 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
 
   const cellAt = (i: number, j: number): TableCell => t.cells[i]![j]!;
   const known = (i: number, j: number) => !('answer' in cellAt(i, j)) || filled.has(keyOf([i, j]));
-  const done = answerCells.every((p) => filled.has(keyOf(p)));
+  const settled = (map: ReadonlyMap<string, Filled>, p: Pos) => map.has(keyOf(p)) && map.get(keyOf(p))!.draft === undefined;
+  const done = answerCells.every((p) => settled(filled, p));
   const revealedAny = [...filled.values()].some((f) => f.revealed);
   const solved = done && !revealedAny && tracker.current.wrongSteps - before.current < 2;
 
@@ -85,7 +99,44 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
     setActive(nextOpen(next));
     setHintLevel(0);
     field.current?.setValue('');
-    if (answerCells.every((p) => next.has(keyOf(p)))) signal('done', settings);
+    if (answerCells.every((p) => settled(next, p))) signal('done', settings);
+  };
+
+  /** Eintrag einer Gruppe, bei der viele Antworten richtig sind: merken, und prüfen, sobald alle da sind. */
+  const fillFree = (pos: Pos, latex: Latex, value: number) => {
+    const free = t.free!;
+    const next = new Map(filled).set(keyOf(pos), { latex, revealed: false, draft: value });
+    const group = answerCells.filter(([, j]) => free.cols.includes(j));
+    const open = group.find((p) => !next.has(keyOf(p)));
+    field.current?.setValue('');
+    setHintLevel(0);
+    if (open) {
+      setFilled(next);
+      setActive(open);
+      setMessage(undefined);
+      return;
+    }
+    const column = (pick: (c: Extract<TableCell, { answer: Rational }>, k: string) => number) => free.cols.map((j) => t.cells.map((row, i) => pick(row[j] as Extract<TableCell, { answer: Rational }>, keyOf([i, j]))));
+    const mine = column((c, k) => next.get(k)?.draft ?? Q.toNumber(c.answer));
+    const problem = checkFree(free, column((c) => Q.toNumber(c.answer)), mine);
+    const known = problem ? freeMistake(t, mine) : undefined;
+    const bugs = known?.bug ? [known.bug] : [];
+    tracker.current.lines.push({ latex: asLatex(free.cols.map((_, n) => `(${t.cells.map((_r, i) => next.get(keyOf([i, free.cols[n]!]))?.latex ?? '').join('\\mid ')})`).join(',\\;')), verdict: problem ? 'not-equivalent' : 'equivalent', bugs, hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
+    if (problem) {
+      tracker.current.wrongSteps++;
+      for (const b of bugs) tracker.current.bugs.add(b);
+      signal('bad', settings);
+      setFilled(next);
+      setActive(pos);
+      setMessage({ tone: 'bad', text: `${known?.text ?? problem} Tipp ein Feld an, um es zu ändern.` });
+      return;
+    }
+    signal('ok', settings);
+    for (const p of group) next.set(keyOf(p), { latex: next.get(keyOf(p))!.latex, revealed: next.get(keyOf(p))!.revealed });
+    setFilled(next);
+    setActive(nextOpen(next));
+    setMessage({ tone: 'ok', text: free.kind === 'multiple' ? 'Passt.' : 'Passt. Hier sind viele Schreibweisen richtig, deine gehört dazu.' });
+    if (answerCells.every((p) => settled(next, p))) signal('done', settings);
   };
 
   const submit = () => {
@@ -116,9 +167,15 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
       return;
     }
     const parsed = adapter.parse(asLatex(normalizeDecimalComma(latex.replace(/^\\approx\s*/, ''))));
-    const v = parsed.ok ? evaluate(parsed.term.ast, {}) : undefined;
+    const raw = parsed.ok ? evaluate(parsed.term.ast, {}) : undefined;
+    // „√14“ statt „3,74“: wo gerundet werden darf, zählt auch der genaue Ausdruck
+    const v = raw && !raw.exact && cell.tolerance !== undefined && Number.isFinite(raw.value) && Math.abs(raw.value) < 1e7 ? { exact: true as const, value: Q.rat(Math.round(raw.value * 1e6), 1e6) } : raw;
     if (!v || !v.exact) {
       setMessage({ tone: 'warn', text: 'Bitte eine Zahl eingeben (Bruch, Dezimalzahl oder Prozent).' });
+      return;
+    }
+    if (inFree(t, active[1])) {
+      fillFree(active, asLatex(latex), Q.toNumber(v.value));
       return;
     }
     const close = cell.tolerance !== undefined && Math.abs(Q.toNumber(v.value) - Q.toNumber(cell.answer)) <= cell.tolerance;
@@ -139,7 +196,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
       setMessage({ tone: 'bad', text: mistake.text });
       return;
     }
-    const tooBig = Q.cmp(v.value, Q.ZERO) < 0 ? 'Negativ kann kein Feld sein. ' : '';
+    const tooBig = !t.hints && Q.cmp(v.value, Q.ZERO) < 0 ? 'Negativ kann kein Feld sein. ' : '';
     setMessage({ tone: 'bad', text: `${tooBig}Das passt nicht. ${hintFor(t, active, known)}` });
   };
 
@@ -158,6 +215,15 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
     tracker.current.hint(level);
     if (level === 3) {
       const cell = cellAt(active[0], active[1]) as { answerLatex: Latex };
+      // Bei vielen richtigen Antworten hilft nur die ganze Musterlösung
+      if (inFree(t, active[1])) {
+        const next = new Map(filled);
+        for (const p of answerCells) if (inFree(t, p[1])) next.set(keyOf(p), { latex: (cellAt(p[0], p[1]) as { answerLatex: Latex }).answerLatex, revealed: true });
+        setFilled(next);
+        setActive(nextOpen(next));
+        setMessage({ tone: 'warn', text: 'Eine mögliche Lösung eingetragen – rechne sie nach.' });
+        return;
+      }
       fill(active, { latex: cell.answerLatex, revealed: true });
       setMessage({ tone: 'warn', text: 'Wert eingetragen – rechne ihn nach.' });
       return;
@@ -168,7 +234,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
   const revealAll = () => {
     tracker.current.hint(3);
     const next = new Map(filled);
-    for (const p of answerCells) if (!next.has(keyOf(p))) next.set(keyOf(p), { latex: (cellAt(p[0], p[1]) as { answerLatex: Latex }).answerLatex, revealed: true });
+    for (const p of answerCells) if (!settled(next, p)) next.set(keyOf(p), { latex: (cellAt(p[0], p[1]) as { answerLatex: Latex }).answerLatex, revealed: true });
     setFilled(next);
     setActive(undefined);
   };
@@ -186,11 +252,12 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
         </p>
         <AttemptBadge wrong={tracker.current.wrongSteps} />
         {panel && <TablePanel key={panel.kind} spec={panel} onPick={(v) => field.current?.insert(v)} />}
-        <div className="mt-3 overflow-x-auto">
+        <div className={`mt-3 overflow-x-auto ${t.frame ? 'mx-auto max-w-sm' : ''}`}>
           <table className="w-full border-separate border-spacing-1 text-center" aria-label="Tabelle zum Ausfüllen">
             <thead>
               <tr>
-                <th className="min-w-10 text-xs text-muted">{t.corner && <MathStatic latex={t.corner} />}</th>
+                <th className={`${t.frame ? '' : 'min-w-10 '}text-xs text-muted`}>{t.corner && <MathStatic latex={t.corner} />}</th>
+                {t.frame && <th aria-hidden className="w-2" />}
                 {t.colHeads.map((h, j) => (
                   <th key={j} className="text-sm font-medium">
                     <MathStatic latex={h} />
@@ -204,25 +271,27 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
                   <th className="text-left text-sm font-medium">
                     <MathStatic latex={t.rowHeads[i]!} />
                   </th>
+                  {t.frame && <Paren at="left" first={i === 0} last={i === t.cells.length - 1} />}
                   {row.map((c, j) => {
                     const k = keyOf([i, j]);
+                    const bar = t.bar === j ? 'border-l-2 border-l-muted pl-2' : '';
                     const f = filled.get(k);
                     const isActive = active && active[0] === i && active[1] === j;
                     if ('given' in c) {
                       return (
-                        <td key={j} className="h-11 rounded-lg bg-surface2 px-1">
+                        <td key={j} className={`h-11 rounded-lg bg-surface2 px-1 ${bar}`}>
                           <MathStatic latex={c.given} />
                         </td>
                       );
                     }
                     return (
-                      <td key={j} className="h-11 p-0">
+                      <td key={j} className={`h-11 p-0 ${bar}`}>
                         <button
                           type="button"
                           aria-label={`Feld ${t.rowHeads[i]} ${t.colHeads[j]}`}
-                          onClick={() => !f && setActive([i, j])}
+                          onClick={() => (!f || f.draft !== undefined) && setActive([i, j])}
                           className={`h-11 w-full rounded-lg border px-1 ${
-                            f ? (f.revealed ? 'border-warn/50 bg-warn/5' : 'border-ok/50 bg-ok/5') : isActive ? 'border-accent bg-accent/10' : 'border-dashed border-line'
+                            f?.draft !== undefined ? (isActive ? 'border-accent bg-accent/10' : 'border-line bg-surface2') : f ? (f.revealed ? 'border-warn/50 bg-warn/5' : 'border-ok/50 bg-ok/5') : isActive ? 'border-accent bg-accent/10' : 'border-dashed border-line'
                           }`}
                         >
                           {f ? <MathStatic latex={f.latex} /> : <span className="text-muted">{isActive ? '✎' : '?'}</span>}
@@ -230,6 +299,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
                       </td>
                     );
                   })}
+                  {t.frame && <Paren at="right" first={i === 0} last={i === t.cells.length - 1} />}
                 </tr>
               ))}
             </tbody>

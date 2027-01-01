@@ -8,6 +8,7 @@ import { createRegistry } from '@core/plugin/registry';
 import { withApplied } from '@modules/applied';
 import { complexModule } from '@modules/complex';
 import { numericsModule } from '@modules/numerics';
+import { vectorsModule } from '@modules/vectors';
 import { basicsArithmeticModule } from '@modules/basics-arithmetic';
 import { equationsModule } from '@modules/equations';
 import { fractionsTermsModule } from '@modules/fractions-terms';
@@ -21,7 +22,7 @@ import { integralsModule } from '@modules/integrals';
 import { odesModule } from '@modules/odes';
 import { illustrated } from './pictures';
 
-export const APP_VERSION = '2.0.0-p48';
+export const APP_VERSION = '2.0.0-p49';
 
 export const registry = createRegistry({ bugPatterns: [...CORE_BUG_PATTERNS, ...CORE_SET_PATTERNS, ...CORE_VALUE_PATTERNS], targetForms: CORE_TARGET_FORMS });
 // Reihenfolge = Kursreihenfolge aus dem Konzept
@@ -38,6 +39,7 @@ registry.register(illustrated(integralsModule));
 registry.register(illustrated(odesModule));
 registry.register(illustrated(complexModule));
 registry.register(illustrated(numericsModule));
+registry.register(illustrated(vectorsModule));
 
 const issues = registry.validate();
 if (issues.length) {

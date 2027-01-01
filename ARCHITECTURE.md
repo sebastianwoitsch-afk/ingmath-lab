@@ -782,3 +782,11 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Labor `nu.tone-builder`:** `LabModel.sound` liefert Grundfrequenz und Stärken, `LabSound` spielt sie mit WebAudio. Ohne Datei, ohne Internet, aus beim Verlassen.
 - **Schemata:** `core/city/scheme-transforms.ts`, elf Stück im Klangviertel.
 
+### Nachtrag 2.0.0-p49: Vektoren und Geometrie (Lieferung 1 und 2)
+
+- **Modul `modules/vectors` (Kürzel `vg`):** 19 Skills, 37 Aufgabentypen, 26 Fehlermuster samt Jagdaufgaben, 21 Wissenskarten VG1–VG21, sieben Themenkarten, Labs `vg.hook` und `vg.space`. Gefragt sind Werte, Vektoren und Auswahl, darum gibt es keine Umformungsregeln.
+- **Vektoren eingeben (`core/learning/generator/grid.ts`):** `gridCore` baut ein Raster aus Spalten, jeder Eintrag wird einzeln geprüft. `frame` zeichnet die runde Klammer, `bar` einen Strich vor einer Spalte. Brauchbar auch für Matrizen.
+- **Jede gleichwertige Schreibweise (`core/learning/free-form.ts`):** `TableTask.free` fasst Spalten zu einer Gruppe zusammen (`multiple`, `line`, `plane`). `TableTask.tsx` merkt sich die Einträge und prüft erst, wenn die Gruppe voll ist. `freeMistake` erkennt typische Fehler auch dann, wenn die falsche Antwort selbst nur ein Vielfaches ist.
+- **Genaue Ausdrücke:** Wo gerundet werden darf, zählt auch √14 statt 3,74.
+- **`vectors.test.ts`** liest jede Aufgabe aus ihrem Text und prüft durch Einsetzen: Punkte auf Geraden, Ebenen über die Determinante, Flächen mit Heron, Abstände durch schrittweises Annähern.
+- **Kranviertel:** `LIFTS` in `landmarks.ts`, 17 Schemata in `core/city/scheme-vectors.ts` (`third-side` ist geschenkt), drei Bewohner. Das Klangviertel ist auf der Karte nach links gerückt.

@@ -1,0 +1,22 @@
+/** „Wofür brauchst du das?“ je Skill. */
+export const VG_USES: Readonly<Record<string, string>> = {
+  'vg.pythagoras': 'Diagonalen, Dachbalken, Abspannseile, rechte Winkel auf der Baustelle: die meistbenutzte Formel überhaupt.',
+  'vg.right-trig': 'Rampen, Dachneigung, Gewinde, Höhen messen, ohne hinaufzuklettern.',
+  'vg.sine-cosine': 'Vermessung und Fachwerke: überall, wo ein Dreieck keinen rechten Winkel hat.',
+  'vg.points': 'Jede Bewegung einer Maschine ist ein Weg von einem Punkt zum nächsten.',
+  'vg.combine': 'Mehrere Kräfte an einem Knoten zu einer zusammenfassen, das tägliche Brot der Statik.',
+  'vg.length': 'Seillängen, Abstände und die Stärke einer Kraft aus ihren drei Komponenten.',
+  'vg.dot': 'Rechte Winkel prüfen, Arbeit berechnen, Winkel zwischen Kanten bestimmen, ohne zu zeichnen.',
+  'vg.project': 'Schräge Kräfte in waagerecht und senkrecht zerlegen: Ohne das geht in der Statik nichts.',
+  'vg.cross': 'Drehmomente, Flächen von Blechen und die Richtung senkrecht zu einer Fläche.',
+  'vg.triple': 'Volumen schiefer Körper. So rechnen CAD-Programme das Gewicht eines Bauteils aus.',
+  'vg.line-param': 'Bohrungen, Laserstrahlen und Werkzeugwege: alles Geraden mit Startpunkt und Richtung.',
+  'vg.line-line': 'Treffen sich zwei Leitungen, oder laufen sie aneinander vorbei? Kollisionen früh erkennen.',
+  'vg.plane-param': 'Schräge Flächen beschreiben, auf denen ein Roboter arbeiten soll.',
+  'vg.plane-normal': 'Die kürzeste Art, eine Fläche anzugeben, und gleich die Richtung senkrecht dazu.',
+  'vg.line-plane': 'Wo trifft der Bohrer, der Laser oder der Sonnenstrahl auf die Fläche?',
+  'vg.plane-plane': 'Dachfirst, Schweißnaht, Kante eines Bauteils: Dort treffen sich zwei Ebenen.',
+  'vg.angles': 'Sägeschnitte, Bohrwinkel und die Ausrichtung von Solarmodulen.',
+  'vg.distance': 'Sicherheitsabstände zu Leitungen, Wandstärken und Messtaster in der Qualitätskontrolle.',
+  'vg.skew': 'Passen zwei Rohre aneinander vorbei? Die Standardfrage bei jeder Rohrleitungsplanung.',
+};

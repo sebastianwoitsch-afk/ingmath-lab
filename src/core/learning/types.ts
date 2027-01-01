@@ -154,6 +154,16 @@ export interface GuideTask {
   readonly kit?: ModuleId;
 }
 
+/** Gruppe von Spalten, bei der jede gleichwertige Schreibweise zählt (siehe free-form.ts). */
+export interface FreeForm {
+  /** multiple: jede Spalte bis auf ein Vielfaches; line: Punkt und Richtung; plane: Punkt und zwei Richtungen. */
+  readonly kind: 'multiple' | 'line' | 'plane';
+  readonly cols: readonly number[];
+  /** Eigene Rückmeldung, wenn es kein Vielfaches ist oder alles 0 ist. */
+  readonly text?: string;
+  readonly zero?: string;
+}
+
 /**
  * Tabelle zum Ausfüllen. `sums`: letzte Zeile und letzte Spalte sind Summen
  * (Vierfeldertafel); 'row-is-one': jede Zeile mit Wahrscheinlichkeiten ergibt 1.
@@ -170,6 +180,12 @@ export interface TableTask {
   readonly hints?: readonly [string, string];
   /** Lösungsweg in Worten: nach dem Lösen und im Rückblick. */
   readonly solution?: string;
+  /** Spalten, die erst gemeinsam geprüft werden, weil viele Antworten richtig sind. */
+  readonly free?: FreeForm;
+  /** Runde Klammern um das Raster: Vektor oder Matrix. */
+  readonly frame?: boolean;
+  /** Senkrechter Strich vor dieser Spalte (rechte Seite eines Gleichungssystems). */
+  readonly bar?: number;
   /** Gleichung, die mit den gesuchten Werten gelten muss (nur für die Tests, siehe generator/ask.ts). */
   readonly check?: Latex;
   /** Tafel zum Aufklappen (Binomial-, Φ- oder Einheitskreis-Tafel). */

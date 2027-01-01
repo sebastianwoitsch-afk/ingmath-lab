@@ -1042,7 +1042,93 @@ const SOUNDS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS, nu: SOUNDS };
+const LIFTS: readonly Draw[] = [
+  (i) => {
+    // Flaschenzug: Dreibein, Rollen und ein Stein am Seil
+    i.poly([[-20, -16, 0], [20, -16, 0], [20, 16, 0], [-20, 16, 0]], '#d8c08c');
+    for (const [x, y] of [[-15, -8], [14, -10], [1, 14]] as const) i.line([[x, y, 0], [0, 0, 34]], WOOD, 2.8);
+    i.disc([0, 0, 33], 3, 3, '#8a6238');
+    i.line([[0, 0, 32], [0, 0, 14]], '#5a4630', 1.2);
+    i.line([[1.6, 0, 32], [12, 8, 2]], '#5a4630', 1.2);
+    i.disc([0, 0, 24], 2.4, 2.4, '#b58a52');
+    i.box(-5, -4, 6, 10, 8, 8, '#a9a296');
+    i.box(-17, 4, 0, 9, 7, 5, '#b9b1a2');
+  },
+  (i) => {
+    // Steinbruchhof: Stufen im Fels, Hütte und ein kleiner Ausleger
+    i.box(-24, -18, 0, 30, 16, 22, '#b7ab97');
+    i.box(-24, -2, 0, 24, 10, 13, '#c6baa5');
+    i.box(-24, 8, 0, 16, 8, 6, '#d2c7b3');
+    i.box(9, 2, 0, 13, 12, 10, '#a77b4e');
+    i.gable(8, 1, 10, 15, 14, 7, '#8d4f3a', '#a77b4e');
+    i.line([[10, -10, 0], [10, -10, 30]], WOOD, 3);
+    i.line([[10, -10, 29], [22, 2, 34]], WOOD, 2.4);
+    i.line([[10, -10, 18], [18, -2, 32]], WOOD, 1.6);
+    i.line([[22, 2, 34], [22, 2, 16]], '#4a3a2a', 1);
+    i.box(19.5, -0.5, 12, 5, 5, 4, '#a9a296');
+  },
+  (i) => {
+    // Alter Holzkran mit Tretrad am Ufer
+    i.box(-20, -14, 0, 40, 28, 4, '#cfc3aa');
+    i.box(-13, -11, 4, 22, 20, 24, '#8a6238');
+    i.gable(-15, -13, 28, 26, 24, 15, '#6b4a32', '#8a6238');
+    i.disc([-2, 10, 15], 9, 9.5, '#5a4028');
+    i.disc([-2, 10.4, 15], 6.4, 6.8, '#b58a52');
+    i.line([[-7, 12, 11], [3, 12, 21]], '#5a4028', 1.2);
+    i.line([[3, 12, 11], [-7, 12, 21]], '#5a4028', 1.2);
+    i.line([[6, 0, 36], [24, 4, 50]], WOOD, 3.2);
+    i.line([[8, 0, 26], [20, 3, 46]], WOOD, 1.8);
+    i.line([[24, 4, 50], [24, 4, 15]], '#4a3a2a', 1.1);
+    i.box(20, 1, 7, 8, 7, 8, '#c9813f');
+  },
+  (i) => {
+    // Turmdrehkran neben einem Rohbau
+    i.box(-24, -10, 0, 24, 22, 12, '#cfd3d6');
+    i.box(-24, -10, 12, 24, 22, 1.6, '#aab2b8');
+    i.box(-22, -8, 13.6, 20, 18, 11, '#dfe3e5');
+    for (const x of [-21, -13, -5]) i.line([[x, 10, 24.6], [x, 10, 31]], '#8f5a3c', 1.3);
+    i.box(8, -6, 0, 12, 12, 3, '#8f979d');
+    for (const [x, y] of [[11, -3], [17, -3], [11, 3], [17, 3]] as const) i.line([[x, y, 3], [x, y, 42]], '#e6b422', 1.8);
+    for (let z = 3; z < 40; z += 7.8) { i.line([[11, 3, z], [17, 3, z + 7.8]], '#c99a12', 1); i.line([[17, 3, z], [17, -3, z + 7.8]], '#c99a12', 1); }
+    i.box(10.5, -3.5, 42, 7, 7, 6, '#f2f4f5');
+    i.line([[14, 0, 48], [14, 0, 57]], '#e6b422', 2);
+    i.line([[32, 2, 48], [-28, -4, 48]], '#e6b422', 3);
+    i.line([[14, 0, 57], [-20, -3, 48.5]], '#8a6a10', 0.9);
+    i.line([[14, 0, 57], [30, 2, 48.5]], '#8a6a10', 0.9);
+    i.box(26, -1, 42, 7, 5, 6, '#9aa3a9');
+    i.line([[-19, -3, 48], [-19, -3, 34]], '#4a4f54', 0.9);
+    i.box(-23, -5, 30, 9, 4, 3, '#c9813f');
+  },
+  (i) => {
+    // Schrägseilbrücke: Pylon wie ein umgedrehtes V, Seile als Fächer
+    i.poly([[-34, 4, 0], [34, 4, 0], [34, 20, 0], [-34, 20, 0]], '#7cc4e8');
+    i.box(-34, -6, 9, 68, 12, 2.6, '#d5dade');
+    i.line([[-34, 6, 12.4], [34, 6, 12.4]], '#f7f9fa', 1.4);
+    i.box(-4, -11, 0, 8, 5, 9, '#aab2b8');
+    i.box(-4, 6, 0, 8, 5, 9, '#aab2b8');
+    i.line([[0, -8, 9], [0, 0, 54]], '#eef1f3', 3.6);
+    i.line([[0, 8, 9], [0, 0, 54]], '#ffffff', 3.6);
+    for (const x of [9, 17, 25, 33]) for (const s of [-1, 1]) i.line([[0, 0, 54 - x * 0.35], [s * x, 5, 11.6]], '#8fa0ac', 0.9);
+    i.disc([0, 0, 55], 1.8, 1.8, '#e0564a');
+  },
+  (i) => {
+    // Himmelsgondel: Ringstation auf drei schrägen Stützen, Kabinen an gespannten Seilen
+    lawn(i);
+    i.tube(0, 0, 0, 15, 3, '#dfe6ea');
+    for (let k = 0; k < 3; k++) { const a = (k * 2 * Math.PI) / 3 + 0.5; i.line([[17 * Math.cos(a), 17 * Math.sin(a), 0], [3 * Math.cos(a), 3 * Math.sin(a), 38]], '#c5d0d8', 3); }
+    i.tube(0, 0, 3, 3.6, 34, '#a9dbe8');
+    i.tube(0, 0, 36, 17, 5, '#f4f7f8', 19);
+    i.tube(0, 0, 41, 19, 3, '#5bc0d4', 17);
+    i.dome(0, 0, 44, 14, '#bfeaf2');
+    i.line([[0, 0, 55], [0, 0, 64]], '#e0564a', 1.6);
+    i.line([[-17, 0, 40], [-34, -4, 56]], '#56646e', 1);
+    i.line([[17, 4, 40], [36, 8, 54]], '#56646e', 1);
+    i.tube(-27, -2, 44, 4, 6, '#f2b84b');
+    i.tube(28, 6, 41, 4, 6, '#e0564a');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS, nu: SOUNDS, vg: LIFTS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

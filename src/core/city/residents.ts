@@ -1,4 +1,4 @@
-/** Bewohner: 33 Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
+/** Bewohner: Figuren mit je zwei Wünschen. Sie bringen Geschichte und etwas fürs Auge, keinen Rechenvorteil. */
 import { addStock, decorById } from './design';
 import { cityHour, isResting } from './income';
 import { RESIDENT_SHARE } from './prices';
@@ -145,6 +145,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('nu-rolf', 2, 'Rolf Kutta', 'Bühnentechniker', 'Bevor ich einen Schritt mache, schicke ich vier Leute vor.',
     w('Einen Wegweiser. Meine vier kommen sonst nie zurück.', 4, 'signpost', 'Einer steht am Anfang, zwei in der Mitte, einer am Ende. Die in der Mitte haben immer recht, sagt Rolf, darum hört er ihnen doppelt zu.'),
     w('Einen Teich, damit der Schall schöner schwingt.', 6, 'pond', 'Beim Konzert hat Rolf die Wellen gezählt und das Licht danach eingestellt. Der Applaus kam genau im Takt.')),
+  r('vg-hilde', 0, 'Hilde Haken', 'Kranführerin', 'Hundert Newton? Wohin denn bitte? Ohne Richtung hebe ich gar nichts.',
+    w('Einen Wegweiser. Mit Pfeil, das ist das Wichtigste daran.', 2, 'signpost', 'Hilde hat die Länge des Pfeils nachgemessen und draufgeschrieben, wie weit es ist. Seitdem sagt sie, es sei das erste vollständige Schild der Stadt.'),
+    w('Eine Bank genau unter dem Haken. Da ist es am sichersten.', 4, 'bench', 'Keiner glaubt ihr das. Aber Hilde hängt nie etwas auf, bevor nicht alle Kräfte zusammen null ergeben, und dann sitzt sie dort und isst ihr Brot.')),
+  r('vg-egon', 1, 'Egon Quer', 'Seilspanner', 'Je gerader das Seil, desto mehr schimpft es.',
+    w('Zwei Bäume, zwischen denen ich üben kann.', 3, 'tree', 'Egon wollte das Seil einmal ganz waagerecht spannen und nur eine Jacke daranhängen. Das Seil riss, die Jacke blieb ganz. Seitdem lässt er es immer ein wenig durchhängen.'),
+    w('Eine Laterne, schräg, aber bitte mit Absicht.', 5, 'lantern', 'Die Laterne hat 30 Grad Neigung. Egon behauptet, so werfe sie genau die Hälfte ihres Lichts nach oben, und wartet darauf, dass es jemand nachrechnet.')),
+  r('vg-vera', 2, 'Vera Windschief', 'Rohrlegerin', 'Meine Rohre treffen sich nie. Genau dafür werde ich bezahlt.',
+    w('Einen Brunnen. Irgendwo müssen die Rohre ja hin.', 4, 'fountain', 'Unter dem Brunnen laufen elf Leitungen kreuz und quer. Vera kennt von jedem Paar den kleinsten Abstand auswendig. Der knappste ist ein Daumen breit.'),
+    w('Einen Park ohne einen einzigen rechten Winkel.', 6, 'park', 'Die Kinder lieben ihn, der Gärtner verläuft sich. Vera sagt, man brauche nur zwei Richtungen, um überall hinzukommen, sie müssten nur verschieden sein.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);
