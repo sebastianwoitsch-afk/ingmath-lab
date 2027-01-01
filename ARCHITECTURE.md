@@ -790,3 +790,14 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **Genaue Ausdrücke:** Wo gerundet werden darf, zählt auch √14 statt 3,74.
 - **`vectors.test.ts`** liest jede Aufgabe aus ihrem Text und prüft durch Einsetzen: Punkte auf Geraden, Ebenen über die Determinante, Flächen mit Heron, Abstände durch schrittweises Annähern.
 - **Kranviertel:** `LIFTS` in `landmarks.ts`, 17 Schemata in `core/city/scheme-vectors.ts` (`third-side` ist geschenkt), drei Bewohner. Das Klangviertel ist auf der Karte nach links gerückt.
+
+### Nachtrag 2.0.0-p50: Matrizen (Lieferung 3 und 4)
+
+- **Modul `modules/matrices` (Kürzel `mx`):** 20 Skills, 49 Aufgabentypen, 26 Fehlermuster samt Jagdaufgaben, 20 Wissenskarten MX1–MX20, neun Themenkarten, Lab `mx.warp`. Gefragt sind Werte, Matrizen und Auswahl, darum gibt es keine Umformungsregeln.
+- **Gauß-Blatt (`core/learning/row-work.ts`, `ui/scratchpad/RowSheet.tsx`):** `TableTask.work` legt eine Matrix über die Antwortfelder. `checkRow` sucht zu einer neuen Zeile die Umformung (Σ k·Zeile mit k ≠ 0 für die eigene Zeile) und nennt sie, oder zeigt auf die eine Spalte, in der es nicht passt. Fehler auf dem Blatt zählen nicht. Abhängige Zeilen dürfen verschwinden, unabhängige nicht.
+- **Zahlen:** `core/math/matrix.ts` rechnet ohne Zwischenrunden, erst das Ergebnis wird geglättet. Zwischenrunden hat den Rang verfälscht.
+- **Felder ohne Köpfe:** `core/learning/cell-name.ts` benennt Felder einer Matrix („Zeile 2, Spalte 3“) für Fehlerheft und Vorleser.
+- **Einheitsvektoren:** `FreeForm.unit` lässt das Vorzeichen frei, verlangt aber die Länge.
+- **`matrices.test.ts`** liest jede Aufgabe aus dem Text und prüft mit anderen Verfahren: Determinante über alle Vertauschungen, Rang über Teildeterminanten, Definitheit und Singulärwerte durch Abtasten vieler Richtungen. Ein Test folgt nur den Tipps des Gauß-Blatts und muss immer ankommen.
+- **Weberviertel:** `LOOMS` in `landmarks.ts`, 18 Schemata in `core/city/scheme-matrices.ts` (`row-on-vector` ist geschenkt), drei Bewohner. Die Karte hat eine achte Reihe.
+- **`qa/matrices.py`** bedient alles im Browser, auch das Gauß-Blatt.

@@ -1,4 +1,5 @@
 /** Aus einem misslungenen Versuch wird eine Nacharbeit: falsche Zeile, richtige Zeile, Gesetz. */
+import { plainCell } from '@core/learning/cell-name';
 import { nextVisible } from '@core/cas/rules/strategy';
 import { normalizeDecimalComma, valueHead } from '@core/cas/value-line';
 import { isAcceptedVerdict, isWrongVerdict } from '@core/cas/verdict';
@@ -105,7 +106,7 @@ function fromGuide(e: ScratchpadExercise, o: ExerciseOutcome, style: Settings['i
 function fromTable(e: ScratchpadExercise): Body {
   const t = e.table!;
   // Bei nur einer Zeile oder Spalte sagt deren Kopf nichts Neues
-  const head = (r: number, k: number): Latex => asLatex([t.rowHeads.length > 1 || !t.colHeads[k] ? t.rowHeads[r] : '', t.colHeads.length > 1 || t.rowHeads.length === 1 || !t.rowHeads[r] ? t.colHeads[k] : ''].filter(Boolean).join(',\\;'));
+  const head = (r: number, k: number): Latex => asLatex(plainCell(t, r, k) ? `\\text{${plainCell(t, r, k)}}` : [t.rowHeads.length > 1 || !t.colHeads[k] ? t.rowHeads[r] : '', t.colHeads.length > 1 || t.rowHeads.length === 1 || !t.rowHeads[r] ? t.colHeads[k] : ''].filter(Boolean).join(',\\;'));
   const cells = t.cells.flatMap((row, r) =>
     row.flatMap((c, k) => ('answer' in c ? [{ at: head(r, k), value: c.answerLatex }] : [])),
   );

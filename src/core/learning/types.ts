@@ -154,11 +154,21 @@ export interface GuideTask {
   readonly kit?: ModuleId;
 }
 
+/** Gauß-Blatt über den Antwortfeldern: Zeilen umformen, jede Umformung wird nachgerechnet (siehe row-work.ts). */
+export interface RowWork {
+  readonly matrix: readonly (readonly number[])[];
+  /** Strich vor dieser Spalte; links davon gilt das Ziel. */
+  readonly bar?: number;
+  readonly goal: 'echelon' | 'reduced';
+}
+
 /** Gruppe von Spalten, bei der jede gleichwertige Schreibweise zählt (siehe free-form.ts). */
 export interface FreeForm {
   /** multiple: jede Spalte bis auf ein Vielfaches; line: Punkt und Richtung; plane: Punkt und zwei Richtungen. */
   readonly kind: 'multiple' | 'line' | 'plane';
   readonly cols: readonly number[];
+  /** Bei `multiple`: Auch die Länge muss stimmen, nur das Vorzeichen ist frei (Einheitsvektoren). */
+  readonly unit?: boolean;
   /** Eigene Rückmeldung, wenn es kein Vielfaches ist oder alles 0 ist. */
   readonly text?: string;
   readonly zero?: string;
@@ -182,6 +192,7 @@ export interface TableTask {
   readonly solution?: string;
   /** Spalten, die erst gemeinsam geprüft werden, weil viele Antworten richtig sind. */
   readonly free?: FreeForm;
+  readonly work?: RowWork;
   /** Runde Klammern um das Raster: Vektor oder Matrix. */
   readonly frame?: boolean;
   /** Senkrechter Strich vor dieser Spalte (rechte Seite eines Gleichungssystems). */

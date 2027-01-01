@@ -154,6 +154,15 @@ export const RESIDENTS: readonly Resident[] = [
   r('vg-vera', 2, 'Vera Windschief', 'Rohrlegerin', 'Meine Rohre treffen sich nie. Genau dafür werde ich bezahlt.',
     w('Einen Brunnen. Irgendwo müssen die Rohre ja hin.', 4, 'fountain', 'Unter dem Brunnen laufen elf Leitungen kreuz und quer. Vera kennt von jedem Paar den kleinsten Abstand auswendig. Der knappste ist ein Daumen breit.'),
     w('Einen Park ohne einen einzigen rechten Winkel.', 6, 'park', 'Die Kinder lieben ihn, der Gärtner verläuft sich. Vera sagt, man brauche nur zwei Richtungen, um überall hinzukommen, sie müssten nur verschieden sein.')),
+  r('mx-lene', 0, 'Lene Webkante', 'Weberin', 'Erst die Reihe, dann der Platz. Wer das verwechselt, webt mir die Blumen auf den Ärmel.',
+    w('Eine Bank, lang genug für ein ganzes Tuch.', 3, 'bench', 'Lene hat darauf ein Karomuster ausgelegt, 12 Reihen, 8 Spalten. Sie zählt es jeden Abend nach. Es sind immer noch 96 Felder, sagt sie, und wirkt beruhigt.'),
+    w('Einen Brunnen zum Auswaschen der Farben.', 5, 'fountain', 'Seitdem ist das Wasser montags blau und dienstags rot. Am Mittwoch ist es lila, denn mittwochs, sagt Lene, mische sie.')),
+  r('mx-kilian', 1, 'Kilian Karo', 'Musterzeichner', 'Dreh das Blatt, spiegel es, zieh es lang. Zwei Linien bleiben immer stehen, die mag ich am liebsten.',
+    w('Eine Laterne, unter der ich nachts zeichnen kann.', 4, 'lantern', 'Ihr Schatten wird gegen Mitternacht lang und schmal. Kilian hat ausgemessen, in welche Richtung er sich nur streckt, und dort seine Staffelei hingestellt.'),
+    w('Einen Park, in dem sich das Muster der Wege nie wiederholt.', 6, 'park', 'Er hat ihn fünfmal gezeichnet. Beim fünften Mal merkte er, dass es zweimal derselbe war, nur gespiegelt. Jetzt ist es ein Park mit vier Hälften.')),
+  r('mx-ruth', 2, 'Ruth Rückwärts', 'Auftrennerin', 'Was man gewebt hat, kann man auch wieder auftrennen. Außer es ist verfilzt, dann ist die Determinante null.',
+    w('Zwei Bäume zum Aufspannen der Wolle.', 4, 'tree', 'Ruth wickelt jeden Faden in umgekehrter Reihenfolge wieder ab: den letzten zuerst. Das gehe schneller als Knoten lösen, und außerdem sei es bewiesen.'),
+    w('Einen Wegweiser, der auch den Rückweg zeigt.', 5, 'signpost', 'Auf der Vorderseite steht, wie man hinkommt, auf der Rückseite, wie man zurückkommt. Hintereinander gelesen bringen sie einen genau dorthin, wo man steht.')),
 ];
 
 export const residentById = (id: string): Resident | undefined => RESIDENTS.find((x) => x.id === id);

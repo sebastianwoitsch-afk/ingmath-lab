@@ -19,6 +19,7 @@ export function checkFree(f: FreeForm, right: Grid, mine: Grid): string | undefi
     for (let i = 0; i < right.length; i++) {
       if (isZero(mine[i]!)) return f.zero ?? zero;
       if (!parallel(right[i]!, mine[i]!)) return f.text ?? 'Die Richtung stimmt noch nicht. Jedes Vielfache der Lösung würde zählen, dieses hier ist keins.';
+      if (f.unit && Math.abs(dot(mine[i]!, mine[i]!) - dot(right[i]!, right[i]!)) > 1e-6) return 'Die Richtung stimmt, die Länge noch nicht. Teil durch die Länge, damit 1 herauskommt.';
     }
     return undefined;
   }

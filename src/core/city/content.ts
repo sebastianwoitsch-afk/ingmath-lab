@@ -128,6 +128,13 @@ export const DISTRICTS: readonly District[] = [
     projects: ['Das gespannte Zeltdach', 'Die Seilbahn zum Bergviertel', 'Der Turm ohne eine einzige senkrechte Wand'],
     orders: ['Das Vordach am Bahnhof', 'Die Hängelampe im Festsaal', 'Die Kletterhalle', 'Der Fahnenmast im Wind', 'Das Rohr im Rathauskeller', 'Die Sonnenuhr am Turm'],
   },
+  {
+    id: 'mx',
+    name: 'Weberviertel',
+    landmarks: ['Webstuhl im Hof', 'Färberhof', 'Alte Tuchhalle', 'Spinnerei mit Sägezahndach', 'Haus der Lochkarten', 'Seidenwolke'],
+    projects: ['Das Segeldach über dem Markt', 'Der Wandteppich mit tausend Häusern', 'Das Kleid, das sich selbst webt'],
+    orders: ['Die Vorhänge im Theater', 'Der Flickenteppich im Kindergarten', 'Die Fahnen zum Stadtfest', 'Das karierte Tischtuch', 'Das Sonnensegel am Brunnen', 'Das Musterbuch im Archiv'],
+  },
 ];
 
 export const districtById = (id: string): District | undefined => DISTRICTS.find((d) => d.id === id);

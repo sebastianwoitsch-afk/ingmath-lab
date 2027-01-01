@@ -18,16 +18,18 @@ export function det(a: Mat): number {
 }
 /** Reduzierte Zeilenstufenform. `cols`: nur in diesen ersten Spalten nach Treppenstufen suchen. */
 export function rref(a: Mat, cols = a[0]!.length): { rows: number[][]; pivots: number[] } {
+  // unterwegs nicht runden, nur Reste um null herum abschneiden
+  const near = (x: number): number => (Math.abs(x) < 1e-10 ? 0 : x);
   const m = a.map((r) => [...r]); const pivots: number[] = []; let row = 0;
   for (let c = 0; c < cols && row < m.length; c++) {
     const p = m.slice(row).reduce((best, r, i) => (Math.abs(r[c]!) > Math.abs(m[best]![c]!) + 1e-12 ? row + i : best), row);
     if (Math.abs(m[p]![c]!) < 1e-9) continue;
     [m[row], m[p]] = [m[p]!, m[row]!];
-    const k = m[row]![c]!; m[row] = m[row]!.map((x) => tidy(x / k));
-    m.forEach((r, i) => { if (i !== row && r[c]) { const f = r[c]!; m[i] = r.map((x, j) => tidy(x - f * m[row]![j]!)); } });
+    const k = m[row]![c]!; m[row] = m[row]!.map((x) => near(x / k));
+    m.forEach((r, i) => { if (i !== row && r[c]) { const f = r[c]!; m[i] = r.map((x, j) => near(x - f * m[row]![j]!)); } });
     pivots.push(c); row++;
   }
-  return { rows: m, pivots };
+  return { rows: m.map((r) => r.map(tidy)), pivots };
 }
 export const rank = (a: Mat): number => rref(a).pivots.length;
 export function inverse(a: Mat): number[][] | undefined {

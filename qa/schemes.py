@@ -10,7 +10,7 @@ async def main():
             async def look(name):
                 r = await page.evaluate(LOOK); check(r['w'] <= 360 and not r['over'] and not r['err'] and not r['raw'], f'{theme} {name}', r); await page.screenshot(path=f'{OUT}/{theme}-{name}.png')
             await page.get_by_role('button', name='Wissen', exact=True).last.click(); await page.wait_for_timeout(300); await page.get_by_role('tab', name='Rechenschemata').click(); await page.wait_for_timeout(300)
-            check(await page.locator('[data-testid^="free-scheme-"]').count() == 129, '129 Schemata frei'); await look('00-liste')
+            check(await page.locator('[data-testid^="free-scheme-"]').count() == 147, '147 Schemata frei'); await look('00-liste')
             await page.get_by_label('Rechenschemata durchsuchen').fill('dreisatz'); await page.wait_for_timeout(150); check(await page.locator('[data-testid^="free-scheme-"]').count() == 1, 'Suche Dreisatz'); await page.get_by_label('Rechenschemata durchsuchen').fill('')
             for name, picks in NEW.items():
                 await page.get_by_test_id(f'free-scheme-{name}').click(); await page.wait_for_timeout(200); run = page.get_by_test_id('scheme-runner')

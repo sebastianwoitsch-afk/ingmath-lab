@@ -2,10 +2,12 @@
  * Tabellenaufgabe (Vierfeldertafel, Verteilungstabelle): Zelle antippen, Wert eingeben,
  * jede Zelle wird einzeln exakt geprüft. Hinweise nennen die Summe, aus der die Zelle folgt.
  */
+import { plainCell } from '@core/learning/cell-name';
+import { RowSheet, useRowSheet } from './RowSheet';
 import { NextUse } from './NextUse';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
 import { normalizeDecimalComma } from '@core/cas/value-line';
 import type { ScratchpadExercise, TableCell, TableTask as Table } from '@core/learning/types';
@@ -41,7 +43,7 @@ function hintFor(t: Table, [i, j]: Pos, known: (i: number, j: number) => boolean
   if (t.hints) return t.hints[1];
   const rows = t.cells.length;
   const cols = t.cells[0]!.length;
-  const name = (r: number, c: number) => `${t.rowHeads[r]}/${t.colHeads[c]}`;
+  const name = (r: number, c: number) => plainCell(t, r, c) ?? `${t.rowHeads[r]}/${t.colHeads[c]}`;
   if (t.sums) {
     const rowOthers = Array.from({ length: cols }, (_, c) => c).filter((c) => c !== j);
     if (rowOthers.every((c) => known(i, c))) {
@@ -81,6 +83,15 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
   const [active, setActive] = useState<Pos | undefined>(answerCells[0]);
   const [message, setMessage] = useState<{ tone: 'bad' | 'warn' | 'ok'; text: string }>();
   const [hintLevel, setHintLevel] = useState(0);
+  const sheet = useRowSheet(t.work);
+  // Mit Gauß-Blatt spielt die Arbeit oben: Das Eingabefeld unten soll Aufgabe und Blatt nicht wegschieben
+  const scroller = useRef<HTMLDivElement>(null);
+  const stay = !!t.work && !sheet.active && (sheet.steps.length === 1 || !sheet.reached);
+  useEffect(() => {
+    if (!stay) return;
+    const top = window.setTimeout(() => scroller.current?.scrollTo({ top: 0 }), 80);
+    return () => window.clearTimeout(top);
+  }, [stay, sheet.steps.length]);
   const limit = useHintLimit();
   const gate = useHintGate();
 
@@ -140,9 +151,17 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
   };
 
   const submit = () => {
-    if (!active || done) return;
+    if (done || (!active && !sheet.active)) return;
     const latex = field.current?.getValue().trim() ?? '';
     if (!latex) return;
+    if (sheet.active) {
+      const p = adapter.parse(asLatex(normalizeDecimalComma(latex)));
+      const x = p.ok ? evaluate(p.term.ast, {}) : undefined;
+      if (!x?.exact) return sheet.unreadable();
+      field.current?.setValue('');
+      return sheet.enter(Q.toNumber(x.value));
+    }
+    if (!active) return;
     // „≈ 1,4167“ bei Näherungswerten: das Zeichen vorn ist erlaubt
     const cell = cellAt(active[0], active[1]) as Extract<TableCell, { answer: Rational }>;
     // Grenzwerte: +∞ / −∞ als Antwort
@@ -202,12 +221,20 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
 
   useNoteTarget((latex) => field.current?.setValue(valuePart(latex)), !done);
   const hint = () => {
+    if (sheet.active) return rowTip();
     if (!active || (limit.max === 1 && hintLevel >= 1)) return;
     const level = Math.min(3, hintLevel + 1) as 1 | 2 | 3;
     // Stufe 3 trägt den Wert ein und kostet den Lohn der Aufgabe – dafür wird nicht zusätzlich kassiert
     if (level === 3) giveHint(level);
     else gate.ask(level, () => giveHint(level));
   };
+
+  const rowTip = () => gate.ask(1, () => { tracker.current.hint(1); sheet.tip(); });
+  const input = (
+    <div className="mt-3">
+      <MathField ref={field} ariaLabel={sheet.active ? 'Eintrag der neuen Zeile' : active ? `Wert für ${plainCell(t, ...active) ?? `${t.rowHeads[active[0]]} ${t.colHeads[active[1]]}`}` : 'Wert'} onEnter={submit} />
+    </div>
+  );
 
   const giveHint = (level: 1 | 2 | 3) => {
     if (!active) return;
@@ -241,7 +268,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         <p className="mt-3 text-[15px]">
           <RichText text={exercise.instruction} terms />
           {exercise.plot && (
@@ -252,6 +279,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
         </p>
         <AttemptBadge wrong={tracker.current.wrongSteps} />
         {panel && <TablePanel key={panel.kind} spec={panel} onPick={(v) => field.current?.insert(v)} />}
+        {t.work && !done && <RowSheet s={sheet} onTip={hideHints || sheet.active ? undefined : rowTip}>{sheet.active && input}</RowSheet>}
         <div className={`mt-3 overflow-x-auto ${t.frame ? 'mx-auto max-w-sm' : ''}`}>
           <table className="w-full border-separate border-spacing-1 text-center" aria-label="Tabelle zum Ausfüllen">
             <thead>
@@ -288,8 +316,12 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
                       <td key={j} className={`h-11 p-0 ${bar}`}>
                         <button
                           type="button"
-                          aria-label={`Feld ${t.rowHeads[i]} ${t.colHeads[j]}`}
-                          onClick={() => (!f || f.draft !== undefined) && setActive([i, j])}
+                          aria-label={`Feld ${plainCell(t, i, j) ?? `${t.rowHeads[i]} ${t.colHeads[j]}`}`}
+                          onClick={() => {
+                            if (f && f.draft === undefined) return;
+                            sheet.stop();
+                            setActive([i, j]);
+                          }}
                           className={`h-11 w-full rounded-lg border px-1 ${
                             f?.draft !== undefined ? (isActive ? 'border-accent bg-accent/10' : 'border-line bg-surface2') : f ? (f.revealed ? 'border-warn/50 bg-warn/5' : 'border-ok/50 bg-ok/5') : isActive ? 'border-accent bg-accent/10' : 'border-dashed border-line'
                           }`}
@@ -313,8 +345,8 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
           </p>
         )}
         {!done && (
-          <div className="mt-3">
-            <MathField ref={field} ariaLabel={active ? `Wert für ${t.rowHeads[active[0]]} ${t.colHeads[active[1]]}` : 'Wert'} onEnter={submit} />
+          <div>
+            {!sheet.active && input}
             {!hideHints && (
               <button type="button" className="mt-2 text-sm text-accent" onClick={revealAll}>
                 {limit.reveal}

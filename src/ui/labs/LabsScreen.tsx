@@ -7,6 +7,7 @@ import { Card, Chip, SectionTitle } from '../primitives';
 const DESCRIPTION: Record<string, string> = {
   'vg.hook': 'Zwei Seile, eine Last: Stell Kräfte und Winkel ein, bis der Haken ruhig hängt.',
   'vg.space': 'Kipp eine Fläche, bohr schräg hinein und lies Treffpunkt und Winkel ab.',
+  'mx.warp': 'Verzieh ein Quadrat mit vier Zahlen und sieh, wie groß es wird und welche Richtungen stehen bleiben.',
   'nu.best-line': 'Vier Messpunkte, eine Gerade: Verschieb sie, bis die Quadrate der Abstände zusammen am kleinsten sind.',
   'nu.tone-builder': 'Misch fünf Sinuswellen, schau dir Kurve und Spektrum an und hör dir den Klang an.',
   'pr.factor-chain': 'Warum werden Exponenten addiert, subtrahiert oder multipliziert? Zähle die Faktoren.',

@@ -25,7 +25,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '🧭',
     title: 'Überblick',
     blocks: [
-      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Integralen, Differenzialgleichungen, komplexen Zahlen, Stochastik, Numerik, Laplace und Fourier sowie Vektoren und Geometrie. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
+      { p: 'IngMath Lab ist ein Trainer für Mathematik ohne Taschenrechner, vom Grundrechnen bis zu Integralen, Differenzialgleichungen, komplexen Zahlen, Stochastik, Numerik, Laplace und Fourier, Vektoren, Geometrie und Matrizen. Zugeschnitten ist er auf den Einstieg ins Ingenieurstudium (Maschinenbau, IU). Du rechnest Zeile für Zeile wie auf einem Schmierblatt, und die App prüft jede Zeile, erkennt typische Fehler und gibt gestufte Hinweise.' },
       {
         list: [
           'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p50 · Matrizen', 'Neuer Bereich mit 20 Skills: rechnen mit Matrizen, Gleichungssysteme als Matrix, Rang, Inverse, Unabhängigkeit, Drehen und Spiegeln, Determinante, Kern, Gram-Schmidt, Eigenwerte und Eigenvektoren, Diagonalisieren, Definitheit, Cholesky und Singulärwerte. Auf dem Gauß-Blatt formst du Zeile für Zeile um, und die App sagt dir, welcher Schritt das war oder in welcher Spalte es nicht passt. Dazu 9 Themenkarten, 26 Nebelwesen, 18 Schemata, das Weberviertel in der Stadt und das Labor „Ein Quadrat mit einer Matrix verformen“.'],
           ['p49 · Vektoren und Geometrie', 'Neuer Bereich mit 19 Skills: Dreiecke, Vektoren, Skalar- und Kreuzprodukt, Kräfte zerlegen, Geraden und Ebenen im Raum, Schnitte, Winkel und Abstände. Vektoren gibst du Eintrag für Eintrag in einer Klammer ein. Bei Geraden, Ebenen und Normalenvektoren zählt jede gleichwertige Schreibweise. Dazu 7 Themenkarten, 26 Nebelwesen, 17 Schemata, das Kranviertel in der Stadt und die Labore „Kräfte am Haken“ und „Gerade und Ebene im Raum“.'],
           ['p48 · Laplace und Fourier', 'Neun neue Skills im Bereich Numerik, Laplace und Fourier: mit der Laplace-Tafel übersetzen und zurückübersetzen, Differenzialgleichungen ohne Integral lösen, Übertragungsfunktion und Regelkreis, Fourier-Reihe, Symmetrie, Spektrum, einzelne Impulse und die DFT mit vier Messwerten. Beim Übersetzen prüft die App jede Zeile, die Tafel lässt sich aufklappen. Dazu 5 Themenkarten, 20 Nebelwesen, 11 Schemata und das Labor „Einen Ton aus Sinuswellen bauen“, das du auch anhören kannst.'],
           ['p47 · Numerik', 'Neuer Bereich mit 10 Skills: Zahlen im Computer und Rundungsfehler, absoluter und relativer Fehler, Newton-Schema, Splines, Ausgleichsgerade und Ausgleichskurven, numerisch ableiten, Trapez- und Simpsonregel, Euler, Heun und Runge-Kutta. Dazu 5 Themenkarten, 21 Nebelwesen, 11 Schemata, das Klangviertel in der Stadt und das Labor „Die beste Gerade“.'],
@@ -320,13 +321,13 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 129 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Archiv: 147 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 342 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 368 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
         ],
       },
       { h: 'Zeitalter und Forschung' },
@@ -346,7 +347,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Museum: 24 Fundstücke aus der Geschichte des Rechnens. Ein volles Set bringt eine Figur in die Stadt. Dort steht auch die Stadtchronik mit den Seiten, die du für 3 von 3 richtigen findest.',
           'Rechenhilfen: Ein Schild mit Glühbirne auf goldenem Boden zeigt Häuser, in denen du einen Trick übst, zum Beispiel „Mitte und Abstand“ oder „Rechenvorteile“. Gebaut und geübt wird dort wie überall.',
           'Gestalten: Im Viertel tauschst du Häuser und stellst Schmuck auf, am Haus änderst du unter „Aussehen“ Wand und Dach. Das ist reine Zierde.',
-          'Bewohner: 42 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
+          'Bewohner: 45 Figuren ziehen nach und nach ein, je mehr Häuser in ihrem Viertel stehen. Erfüllst du einen Wunsch, erzählen sie etwas und schenken dir ein Schmuckteil.',
           'Bank: Du legst Münzen für 1 bis 28 Tage an, höchstens so viele, wie deine Stadt in 48 Stunden verdient. Zur Wahl stehen fester Zins und Zinseszins. Kündigen geht jederzeit, dann ohne Zinsen.',
           'Jahrmarkt: Jeden Tag beurteilst du drei Buden: ungünstig, fair oder günstig. Ein richtiges Urteil bringt eine halbe Stadtstunde. Setzen ist freiwillig und auf 2 Stadtstunden am Tag begrenzt, für alle Buden zusammen. Der Rechenweg steht oben auf dem Jahrmarkt unter „So findest du das Urteil“, und bei jeder Bude hilft „Schritt für Schritt rechnen“. Zum Nachlesen: Themenkarte „Erwartungswert und Streuung“ in der Stochastik.',
           'Kontor: Ein Handelsschiff liegt von Montag bis Mittwoch da, das nächste von Donnerstag bis Sonntag. Es bringt drei Angebote: Hinweis-Scheine, Versicherungsscheine und Schmuck. Eines ist besonders günstig, eines zu teuer. Je Sorte passen 5 Scheine ins Lager.',
@@ -405,7 +406,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     icon: '📄',
     title: 'Themenkarten',
     blocks: [
-      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 84.' },
+      { p: 'Eine Themenkarte erklärt dir ein Thema von Grund auf, bevor du übst. Sie erscheint vor dem ersten Skill eines neuen Themas. „Kenne ich schon“ überspringt sie. Zu jedem Skill gibt es eine Karte, insgesamt 93.' },
       { h: 'So ist jede Karte aufgebaut' },
       {
         steps: [
@@ -461,6 +462,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           ['Integralrechnung', 'Fläche aus immer schmaleren Streifen'],
           ['Differenzialgleichungen', 'Richtungsfeld: Folge der Strömung'],
           ['Vektoren und Geometrie', 'Kräfte am Haken: zwei Seile, eine Last, bis alles im Gleichgewicht hängt. Gerade und Ebene im Raum: eine Fläche kippen, schräg hineinbohren, Treffpunkt und Winkel ablesen'],
+          ['Matrizen', 'Ein Quadrat mit einer Matrix verformen: vier Regler, und du siehst Flächenfaktor, Spiegelung und die Richtungen, die stehen bleiben'],
           ['Numerik, Laplace und Fourier', 'Die beste Gerade: eine Gerade durch Messpunkte legen und die Summe der Quadrate klein machen. Einen Ton aus Sinuswellen bauen: fünf Wellen mischen, Kurve und Spektrum ansehen und anhören'],
           ['Komplexe Zahlen', 'Der drehende Zeiger: Länge, Winkel und Dämpfung einstellen'],
         ],

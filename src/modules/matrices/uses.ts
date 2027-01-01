@@ -1,0 +1,23 @@
+/** „Wofür brauchst du das?“ je Skill. */
+export const MX_USES: Readonly<Record<string, string>> = {
+  'mx.read': 'Jede Tabelle mit Zahlen ist eine Matrix: Messreihen, Bilder, Lagerbestände.',
+  'mx.mat-vec': 'Teilebedarf aus Stücklisten, Punkte in der Computergrafik, Kräfte aus Verschiebungen.',
+  'mx.mat-mul': 'Mehrere Schritte zu einem zusammenfassen, zum Beispiel alle Gelenke eines Roboters.',
+  'mx.system': 'Fachwerke, Stromnetze, Mischungen: Hinter fast jeder Berechnung steckt ein Gleichungssystem.',
+  'mx.rank': 'Erkennen, ob eine Konstruktion eindeutig bestimmt ist, bevor das Programm Unsinn ausgibt.',
+  'mx.inverse2': 'Von der Anzeige eines Messgeräts auf die wahre Größe zurückrechnen.',
+  'mx.inverse3': 'Bewegungen von Robotern rückgängig machen und Koordinaten zurückrechnen.',
+  'mx.independent': 'Prüfen, ob drei Streben wirklich in alle Richtungen halten.',
+  'mx.basis': 'Wie viele Motoren braucht ein Roboter mindestens? Die Dimension sagt es.',
+  'mx.transform': 'CAD, Robotik und Spiele: Drehen, Spiegeln und Verschieben sind immer Matrizen.',
+  'mx.det': 'Ein Blick verrät, ob ein System lösbar ist und wie sich Flächen und Volumen ändern.',
+  'mx.det-rules': 'Große Determinanten mit wenig Arbeit ausrechnen, statt alles auszumultiplizieren.',
+  'mx.kernel': 'Lose Bewegungen in einem Fachwerk finden, die keine Strebe aufhält.',
+  'mx.gram-schmidt': 'Rechtwinklige Koordinatensysteme aus ungenauen Messungen bauen.',
+  'mx.eigenvalues': 'Eigenfrequenzen von Brücken und Maschinen, Hauptspannungen, Stabilität von Reglern.',
+  'mx.eigenvectors': 'Schwingungsformen und Hauptrichtungen: Wohin reißt das Bauteil zuerst?',
+  'mx.diagonalize': 'Entwicklungen über viele Schritte vorhersagen und gekoppelte Schwingungen trennen.',
+  'mx.definite': 'Stabil oder nicht? Und bei Funktionen mit zwei Veränderlichen: Tal, Gipfel oder Sattel?',
+  'mx.cholesky': 'So lösen Statikprogramme ihre riesigen Gleichungssysteme, doppelt so schnell wie mit Gauß.',
+  'mx.svd': 'Bilder komprimieren, Messfehler abschätzen, Muster in Daten finden.',
+};

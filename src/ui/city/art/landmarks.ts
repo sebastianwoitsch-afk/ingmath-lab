@@ -1128,7 +1128,76 @@ const LIFTS: readonly Draw[] = [
   },
 ];
 
-const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS, nu: SOUNDS, vg: LIFTS };
+const LOOMS: readonly Draw[] = [
+  (i) => {
+    // Webstuhl im Hof: Rahmen aus Holz, gespannte Fäden, ein halbfertiges Tuch
+    i.poly([[-22, -16, 0], [22, -16, 0], [22, 16, 0], [-22, 16, 0]], '#d8c08c');
+    for (const x of [-14, 14]) for (const y of [-7, 7]) i.line([[x, y, 0], [x, y, 26]], WOOD, 2.6);
+    i.line([[-14, -7, 26], [14, -7, 26]], WOOD, 2.6);
+    i.line([[-14, 7, 26], [14, 7, 26]], WOOD, 2.6);
+    i.line([[-14, 7, 7], [14, 7, 7]], WOOD, 2.6);
+    i.poly([[-11, 7.2, 7], [11, 7.2, 7], [11, 7.2, 15], [-11, 7.2, 15]], '#c8506f');
+    for (const x of [-10, -6, -2, 2, 6, 10]) i.line([[x, 7.2, 15], [x, 7.2, 25]], '#f3ead8', 0.9);
+    i.line([[-11, 7.3, 11], [11, 7.3, 11]], '#f4d57a', 1.4);
+    i.box(17, 9, 0, 6, 5, 4, '#b58a52');
+    i.disc([20, 11, 5.4], 2.6, 2.2, '#e58fb0');
+  },
+  (i) => {
+    // Färberhof: drei Bottiche und Tücher auf der Leine, dahinter das Haus
+    i.box(-24, -18, 0, 26, 16, 14, '#d9c29a');
+    i.gable(-25, -19, 14, 28, 18, 9, '#a8553c', '#d9c29a');
+    for (const [x, y, c] of [[-14, 8, '#3f74b5'], [-1, 12, '#c8434f'], [12, 8, '#e0b03c']] as const) { i.tube(x, y, 0, 5.2, 6, '#8a6238'); i.disc([x, y, 6], 4.3, 2.2, c); }
+    for (const y of [-14, 2]) i.line([[17, y, 0], [17, y, 24]], WOOD, 2);
+    i.line([[17, -14, 23], [17, 2, 23]], '#4a3a2a', 1);
+    i.poly([[17, -13, 23], [17, -8, 23], [17, -8, 9], [17, -13, 9]], '#3f74b5');
+    i.poly([[17, -7, 23], [17, -3, 23], [17, -3, 11], [17, -7, 11]], '#c8434f');
+    i.poly([[17, -2, 23], [17, 1.5, 23], [17, 1.5, 13], [17, -2, 13]], '#e0b03c');
+  },
+  (i) => {
+    // Alte Tuchhalle: lange Halle mit Bögen, Tuchballen davor
+    i.box(-26, -16, 0, 52, 24, 3, '#cfc3aa');
+    i.box(-23, -13, 3, 46, 18, 18, '#d8b88a');
+    for (const x of [-16, -6, 4, 14]) { i.box(x - 3, 5, 3, 6, 0.6, 9, '#5e4632'); i.disc([x, 5.7, 12], 3, 3, '#5e4632'); }
+    i.gable(-25, -15, 21, 50, 22, 14, '#9c4a38', '#d8b88a');
+    i.line([[0, -4, 35], [0, -4, 44]], WOOD, 1.6);
+    i.poly([[0, -4, 44], [9, -4, 42], [0, -4, 39]], '#c8506f');
+    for (const [x, c] of [[-20, '#c8506f'], [-12, '#3f74b5'], [18, '#e0b03c']] as const) i.box(x, 11, 0, 6, 4, 4, c);
+  },
+  (i) => {
+    // Spinnerei mit Sägezahndach und Schornstein
+    i.box(-26, -14, 0, 48, 28, 15, '#b5654a');
+    for (const x of [-26, -14, -2, 10]) { i.poly([[x, 14, 15], [x + 12, 14, 15], [x, 14, 24]], '#a55840'); i.poly([[x, -14, 24], [x, 14, 24], [x + 12, 14, 15], [x + 12, -14, 15]], '#7f8b93'); }
+    for (const x of [-22, -14, -6, 2, 10, 17]) i.box(x, 14, 4, 4, 0.5, 7, '#f6e7b0');
+    i.tube(25, -8, 0, 3.4, 44, '#a5523a');
+    i.tube(25, -8, 44, 4, 2, '#7a3a2a');
+    i.disc([27, -10, 50], 4, 2.8, '#e4e4e4', 0.6);
+    i.disc([30, -12, 54], 5, 3.2, '#ededed', 0.4);
+  },
+  (i) => {
+    // Haus der Lochkarten: Glasturm, dessen Fenster wie eine gelochte Karte leuchten
+    lawn(i);
+    i.box(-16, -14, 0, 32, 28, 5, '#aab2b8');
+    i.box(-12, -10, 5, 24, 20, 40, '#31506b');
+    const holes = ['101101', '010110', '110011', '011010', '100101', '111001'];
+    holes.forEach((r, k) => [...r].forEach((h, x) => { const z = 9 + k * 5.8; if (h === '1') i.box(-10.5 + x * 3.7, 10, z, 2.2, 0.4, 3.4, '#ffd98a'); if (holes[5 - k]![x] === '1' && x < 5) i.box(12, -8.5 + x * 3.7, z, 0.4, 2.2, 3.4, '#f2b6c9'); }));
+    i.box(-12.6, -10.6, 45, 25.2, 21.2, 1.8, '#e58fb0');
+  },
+  (i) => {
+    // Seidenwolke: gespannte Stoffbahnen an drei hellen Masten über einer runden Halle
+    lawn(i);
+    i.tube(0, 0, 0, 16, 9, '#f4f7f8');
+    i.tube(0, 0, 9, 16.6, 1.6, '#e58fb0');
+    i.dome(0, 0, 10.6, 13, '#fbe3ec');
+    const tips = [[-21, 2], [18, -13], [10, 20]] as const;
+    for (const [x, y] of tips) i.line([[x, y, 0], [x * 0.86, y * 0.86, 42]], '#dfe6ea', 2.6);
+    i.poly([[-18, 1.7, 41], [15.5, -11.2, 41], [0, 2, 29]], '#f3b9cd');
+    i.poly([[15.5, -11.2, 41], [8.6, 17.2, 41], [0, 2, 29]], '#e58fb0');
+    i.poly([[8.6, 17.2, 41], [-18, 1.7, 41], [0, 2, 29]], '#fbd5e1');
+    for (const [x, y] of tips) i.disc([x * 0.86, y * 0.86, 43], 1.8, 1.8, '#ffd45e');
+  },
+];
+
+const BY_DISTRICT: Readonly<Record<string, readonly Draw[]>> = { st: MARKET, eq: BRIDGES, fn: TRAFFIC, fr: WORKSHOP, pr: ENERGY, ns: POST, gr: OLD_TOWN, sq: TERRACES, df: PEAKS, it: WATERS, dg: GARDENS, cx: SIGNALS, nu: SOUNDS, vg: LIFTS, mx: LOOMS };
 
 const cache = new Map<string, readonly Shape[]>();
 function memo(key: string, draw: Draw): readonly Shape[] {

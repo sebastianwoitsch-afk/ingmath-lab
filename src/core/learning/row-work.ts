@@ -34,7 +34,12 @@ export function checkRow(m: Mat, i: number, row: readonly number[]): RowCheck {
   // zuerst mit möglichst wenigen Zeilen probieren: nur sie selbst, dann mit einer anderen, dann mit allen
   const tries = [[i], ...order.slice(1).map((j) => [i, j]), order];
   let lost = false;
-  for (const t of tries) { const k = combination(m, row, t); if (k && Math.abs(k[i]!) > 1e-9) return { ok: true, op: name(k, i) }; if (k) lost = true; }
+  for (const t of tries) { const k = combination(m, row, t); if (k && Math.abs(k[i]!) > 1e-9) return { ok: true, op: name(k, i) }; if (!k) continue;
+    // Ist die Zeile selbst eine Mischung der anderen, geht es auch mit ihr: einmal sie, der Rest aus den anderen
+    const rest = t.length > 1 ? combination(m, row.map((x, c) => x - m[i]![c]!), t.slice(1)) : undefined;
+    if (rest) return { ok: true, op: name(rest.map((x, j) => (j === i ? 1 : x)), i) };
+    lost = true;
+  }
   if (lost) return { ok: false, text: row.every((x) => x === 0) ? `Zeile ${ROMAN[i]} wird nicht von allein zu lauter Nullen. Eine Gleichung ginge dabei verloren.` : `Zeile ${ROMAN[i]} selbst kommt darin nicht mehr vor. Dann geht eine Gleichung verloren.` };
   const near = almost(m, i, row);
   return near ? { ok: false, col: near.col, text: `Das sieht nach ${near.op} aus, aber in der ${near.col + 1}. Spalte stimmt es noch nicht. Die Umformung gilt für die ganze Zeile, auch rechts vom Strich.` } : { ok: false, text: `Das ist keine erlaubte Umformung. Rechne zum Beispiel ${ROMAN[i]} minus ein Vielfaches einer anderen Zeile, und zwar in jeder Spalte.` };

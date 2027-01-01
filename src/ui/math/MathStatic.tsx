@@ -137,7 +137,7 @@ const punct = (t: string | undefined): string => /^[.,;:!?)“]+/.exec(t ?? '')?
 export function RichText({ text, className = '', terms = false }: { readonly text: string; readonly className?: string; readonly terms?: boolean }) {
   const linker = useTermLinker();
   // Koordinaten wie (1 | 2 | 3) sollen nicht am Strich umbrechen
-  const parts = text.replace(/(\d) \| (?=−?\d)/g, '$1\u00a0|\u00a0').split(/\\\((.+?)\\\)/g);
+  const parts = text.replace(/(\d)[ \u00a0]\|[ \u00a0](?=−?\d)/g, '$1\u00a0|\u2060\u00a0').split(/\\\((.+?)\\\)/g);
   const seen = new Set<string>();
   return (
     <span className={className}>

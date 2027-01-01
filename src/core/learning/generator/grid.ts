@@ -8,9 +8,9 @@ import type { CellMistake, TableCell, TableTask, TaskCore } from '../types';
 
 type N = number | Rational;
 /** Kommazahlen bis sechs Stellen; einfache Brüche wie 1/3 werden als Bruch erkannt. */
-const rat = (n: N): Rational => {
+export const toFraction = (n: N): Rational => {
   if (typeof n !== 'number') return n;
-  for (let d = 1; d <= 400; d++) { const k = n * d; if (Math.abs(k - Math.round(k)) < 1e-9) return Q.rat(Math.round(k), d); }
+  for (let d = 1; d <= 400; d++) { const k = n * d; if (Math.abs(k - Math.round(k)) < 1e-9 * d) return Q.rat(Math.round(k), d); }
   return Q.rat(Math.round(n * 1e6), 1e6);
 };
 const tex = (r: Rational) => asLatex(toLatex(r.den === 1 ? num(r.num) : numR(r)));
@@ -41,8 +41,8 @@ export interface GridSpec {
 
 export function gridCore(t: GridSpec): TaskCore {
   const cell = (c: GridColumn, i: number): TableCell => {
-    const answer = rat(c.values[i]!);
-    const mistakes = (c.wrong ?? []).map(([w, text, bug]): CellMistake => ({ value: rat(w[i]!), text, ...(bug ? { bug } : {}) })).filter((x) => !Q.eq(x.value, answer));
+    const answer = toFraction(c.values[i]!);
+    const mistakes = (c.wrong ?? []).map(([w, text, bug]): CellMistake => ({ value: toFraction(w[i]!), text, ...(bug ? { bug } : {}) })).filter((x) => !Q.eq(x.value, answer));
     return { answer, answerLatex: tex(answer), ...(mistakes.length ? { mistakes } : {}), ...(c.tolerance ? { tolerance: c.tolerance } : {}) };
   };
   return {
