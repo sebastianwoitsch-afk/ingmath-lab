@@ -19,6 +19,7 @@ import { VECTORS } from './scheme-vectors';
 import { ODES } from './scheme-odes';
 import { DATA } from './scheme-data';
 import { EQUATIONS } from './scheme-equations';
+import { FIELD } from './scheme-field';
 import { FORMULA } from './scheme-formula';
 import { FUNCTIONS } from './scheme-functions';
 import { GRAPHS } from './scheme-graphs';
@@ -656,7 +657,7 @@ function eliminate(rows: readonly (readonly number[])[]): { second: number[][]; 
 }
 
 /** Alle Schemata. */
-export const SCHEMES: readonly Scheme[] = [...BASIC, ...BASICS, ...ALGEBRA, ...TRICKS, ...FORMULA, ...EQUATIONS, ...FUNCTIONS, ...GRAPHS, ...SERIES, ...DERIVE, ...CURVES, ...INTEGRATE, ...ODES, ...COMPLEX, ...NUMERICS, ...TRANSFORMS, ...VECTORS, ...MATRICES, ...DATA, ...CHANCE];
+export const SCHEMES: readonly Scheme[] = [...BASIC, ...BASICS, ...ALGEBRA, ...TRICKS, ...FORMULA, ...EQUATIONS, ...FUNCTIONS, ...GRAPHS, ...SERIES, ...DERIVE, ...CURVES, ...INTEGRATE, ...ODES, ...COMPLEX, ...NUMERICS, ...TRANSFORMS, ...VECTORS, ...MATRICES, ...DATA, ...CHANCE, ...FIELD];
 
 export const schemeById = (id: string): Scheme | undefined => SCHEMES.find((s) => s.id === id);
 export const schemesFor = (skillId: string): readonly Scheme[] => SCHEMES.filter((s) => s.skills.includes(skillId));

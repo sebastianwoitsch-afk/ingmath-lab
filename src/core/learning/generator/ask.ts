@@ -10,7 +10,7 @@ import { asLatex, type Rational } from '../../math/types';
 import type { CellMistake, Rng, TableCell, TableTask, TaskCore } from '../types';
 
 type N = number | Rational;
-const rat = (n: N): Rational => (typeof n === 'number' ? Q.rat(Math.round(n * 1e6), 1e6) : n);
+const rat = (n: N): Rational => (typeof n !== 'number' ? n : Number.isInteger(n) ? Q.rat(n) : Q.rat(Math.round(n * 1e6), 1e6));
 
 export interface Unknown {
   /** Name der gesuchten Zahl als LaTeX; ein Buchstabe, wenn `check` damit rechnet. */

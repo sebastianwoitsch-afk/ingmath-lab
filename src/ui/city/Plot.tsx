@@ -1,5 +1,5 @@
 /** Ein Grundstück: leer, Zelt, Bauplatz oder Haus – mit Dunst, Nebel oder ruhend. */
-import { chainOf, creatureById, creaturesInTown, isResting, roofById, wallById, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { chainOf, creatureById, creaturesInTown, isGiant, isResting, roofById, wallById, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { CreatureGroup } from './CreatureArt';
 import { houseShapes, plotShapes, tentShapes } from './art/houses';
@@ -63,6 +63,13 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
   const trick = world.skill(id)?.trick;
   return (
     <>
+      {guest && isGiant(guest.id) && (
+        <g transform="translate(13 -37) scale(0.8)" data-testid="giant">
+          <g className={calm ? '' : 'creature-hop'}>
+            <CreatureGroup c={creatureById(guest.id)!} />
+          </g>
+        </g>
+      )}
       {trick && <TrickGround />}
       {kind === 'house' && <Art shapes={houseShapes(level, city.age, look)} />}
       {kind === 'resting' && (
@@ -98,7 +105,7 @@ export function PlotArt({ city, world, id, now, calm }: { city: CityState; world
           <path d="M-3.4 0h2.4M1 0h2.4M-1 -2.6L1 2.6" stroke="#3a2a05" strokeWidth={1.5} strokeLinecap="round" />
         </g>
       )}
-      {guest && (
+      {guest && !isGiant(guest.id) && (
         <g transform="translate(-22 -20) scale(0.44)">
           <g className={calm ? '' : 'creature-hop'}>
             <CreatureGroup c={creatureById(guest.id)!} />

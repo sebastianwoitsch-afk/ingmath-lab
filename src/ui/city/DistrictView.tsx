@@ -1,9 +1,12 @@
 /** Ein Viertel von nahem: Gassen (Themenkarten) mit ihren Häusern. */
-import { RESIDENTS, arrange, creatureById, districtById, statueOf, swapPlaces, type CityState, type CityWorld } from '@core/city';
-import type { SkillId } from '@core/ids';
+import { RESIDENTS, arrange, crestLevel, creatureById, districtById, statueOf, swapPlaces, type CityState, type CityWorld } from '@core/city';
+import type { ModuleId, SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
 import { registry } from '../../app/registry';
+import { hasField } from '../../app/services/field';
+import { FieldCard } from '../dashboard/FieldPage';
+import { Banner, GiantMonument } from './Crest';
 import { sheetById } from '../../app/services/sheets';
 import { isSkillHidden } from '../../app/services/tracks';
 import { useBackLayer } from '../nav/backstack';
@@ -82,6 +85,16 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
                 <Art shapes={treeShapes()} />
               </g>
             ))}
+            {crestLevel(city, id) && (
+              <g transform="translate(112 58) scale(1.5)" data-testid="crest">
+                <Banner level={crestLevel(city, id)!} />
+              </g>
+            )}
+            {id === 'gr' && city.milestones.giants !== undefined && (
+              <g transform="translate(66 88)">
+                <GiantMonument />
+              </g>
+            )}
             {statue && (
               <g transform="translate(236 62)" data-testid="statue">
                 <path d="M-14 20L0 27L14 20V12L0 19L-14 12Z M-14 12L0 5L14 12L0 19Z" fill="#c9ced4" stroke="#6b7580" strokeWidth={1} />
@@ -93,6 +106,7 @@ export function DistrictView({ id, city, world, now, calm, onHouse, onClose }: {
           </svg>
           <figcaption className="absolute left-3 top-2 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs">{d.landmarks[city.age]}</figcaption>
         </figure>
+        {hasField(id) && !edit && <FieldCard id={id as ModuleId} className="mt-2" />}
         {people.length > 0 && !edit && (
           <div className="mt-2 flex gap-2" data-testid="people">
             {people.map((r) => (

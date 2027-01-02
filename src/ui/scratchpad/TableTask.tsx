@@ -5,12 +5,14 @@
 import { plainCell } from '@core/learning/cell-name';
 import { RowSheet, useRowSheet } from './RowSheet';
 import { NextUse } from './NextUse';
+import { EstimateBox, ProofBox, SizeBar } from './SizedParts';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { infinityOf } from '@core/math/limits';
 import { normalizeDecimalComma } from '@core/cas/value-line';
 import type { ScratchpadExercise, TableCell, TableTask as Table } from '@core/learning/types';
+import { nearMiss } from '@core/learning/field';
 import { checkFree, freeMistake, inFree } from '@core/learning/free-form';
 import { evaluate } from '@core/math/evaluate';
 import * as Q from '@core/math/rational';
@@ -92,6 +94,15 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
     const top = window.setTimeout(() => scroller.current?.scrollTo({ top: 0 }), 80);
     return () => window.clearTimeout(top);
   }, [stay, sheet.steps.length]);
+  // Große Aufgaben: Schätzwert zum Vergleichen und Felder, in denen schon ein Rechenfehler durchging
+  const [guess, setGuess] = useState<number>();
+  const slipped = useRef(new Set<string>());
+  // Große Aufgaben beginnen oben: erst lesen und schätzen, das Eingabefeld kommt danach
+  useEffect(() => {
+    if (!exercise.size) return;
+    const top = window.setTimeout(() => scroller.current?.scrollTo({ top: 0 }), 80);
+    return () => window.clearTimeout(top);
+  }, [exercise.id, exercise.size]);
   const limit = useHintLimit();
   const gate = useHintGate();
 
@@ -206,17 +217,26 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
       fill(active, { latex: asLatex(latex), revealed: false });
       return;
     }
-    tracker.current.wrongSteps++;
     const mistake = cell.mistakes?.find((x) => Q.eq(x.value, v.value));
+    // „Weg richtig, verrechnet“: Der erste Rechenfehler je Feld zählt nicht, ein Denkfehler schon
+    const near = exercise.size && !mistake ? nearMiss(Q.toNumber(v.value), Q.toNumber(cell.answer)) : undefined;
+    if (near && !slipped.current.has(keyOf(active))) {
+      slipped.current.add(keyOf(active));
+      signal('bad', settings);
+      setMessage({ tone: 'warn', text: `${near === 'zero' ? 'Weg richtig, aber eine Null stimmt nicht. Zähl die Nullen noch einmal.' : 'Weg richtig, verrechnet. Genau eine Stelle stimmt nicht, geh die Überträge noch einmal durch.'} Dein Lernstand bleibt.` });
+      return;
+    }
+    tracker.current.wrongSteps++;
     tracker.current.lines.push({ latex: asLatex(latex), verdict: 'not-equivalent', bugs: mistake?.bug ? [mistake.bug] : [], hintLevel: tracker.current.maxHintLevel, at: Date.now() as never });
     if (mistake?.bug) tracker.current.bugs.add(mistake.bug);
     signal('bad', settings);
+    const far = guess !== undefined && active === answerCells.at(-1) && Math.abs(Math.log10(Math.abs(Q.toNumber(v.value)) / Math.abs(guess))) > 0.8 ? ` Deine Schätzung war rund ${String(Math.abs(guess)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}, das liegt weit auseinander.` : '';
     if (mistake) {
-      setMessage({ tone: 'bad', text: mistake.text });
+      setMessage({ tone: 'bad', text: mistake.text + far });
       return;
     }
     const tooBig = !t.hints && Q.cmp(v.value, Q.ZERO) < 0 ? 'Negativ kann kein Feld sein. ' : '';
-    setMessage({ tone: 'bad', text: `${tooBig}Das passt nicht. ${hintFor(t, active, known)}` });
+    setMessage({ tone: 'bad', text: `${tooBig}Das passt nicht.${far} ${hintFor(t, active, known)}` });
   };
 
   useNoteTarget((latex) => field.current?.setValue(valuePart(latex)), !done);
@@ -277,6 +297,8 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
             </div>
           )}
         </p>
+        {!done && !hideHints && <SizeBar exercise={exercise} />}
+        {!done && !hideHints && <EstimateBox exercise={exercise} onPicked={setGuess} />}
         <AttemptBadge wrong={tracker.current.wrongSteps} />
         {panel && <TablePanel key={panel.kind} spec={panel} onPick={(v) => field.current?.insert(v)} />}
         {t.work && !done && <RowSheet s={sheet} onTip={hideHints || sheet.active ? undefined : rowTip}>{sheet.active && input}</RowSheet>}
@@ -362,6 +384,7 @@ export function TableTask({ exercise, onDone, hideHints = false, shared }: Exerc
                 <RichText text={t.solution} terms />
               </p>
             )}
+            <ProofBox text={hideHints ? undefined : exercise.proof} />
             <NextUse text={hideHints ? undefined : exercise.next} />
             <TipCard lawId={registry.generator(exercise.generatorId)?.tip} />
             <Button data-swipe="next" className="mt-3 w-full" onClick={() => onDone(tracker.current.finish(solved))}>

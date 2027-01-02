@@ -1,5 +1,5 @@
 /** Ende einer Etappe in der Rechenstadt: Ergebnis, Lohn, Boni – nach dem Schnuppern die Frage nach der täglichen Übung. */
-import { AGES, SITE, STAGE, STATIONS, appeal, canAppeal, creatureById, type CreatureEvent, type JobSummary, type Milestone } from '@core/city';
+import { AGES, SITE, STAGE, STATIONS, appeal, canAppeal, creatureById, isGiant, type CreatureEvent, type JobSummary, type Milestone } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
@@ -17,6 +17,7 @@ function heading(s: JobSummary, strict: boolean): { icon: string; title: string;
   if (s.newAge !== undefined) return { icon: '🏛️', title: `${AGES[s.newAge]!.name}!`, text: `Prüfung bestanden. Dein Rathaus wird zum ${AGES[s.newAge]!.townHall}${s.prints ? `, und Frau Null stellt dir ${s.prints} Blaupausen aus` : ''}.` };
   if (s.job.kind === 'trip') return s.passed ? { icon: '🧭', title: s.chest?.last ? 'Expedition geschafft' : `${STATIONS[s.job.stage]} geschafft`, text: `${got}. ${s.chest?.last ? 'Du bist zurück in der Stadt.' : 'Die nächste Station wartet, solange du willst.'}` } : { icon: '🌫️', title: 'Die Truhe klemmt noch', text: `${got}, nötig sind ${STAGE.pass}. Du wiederholst nur diese Station, mit neuen Aufgaben.` };
   if (s.job.kind === 'trial') return { icon: '⛺', title: 'Reingeschnuppert', text: `${got}. Dein Lernstand bleibt unberührt.` };
+  if (s.job.kind === 'hunt' && s.job.big && !isGiant(s.job.creature)) return s.passed ? { icon: '🏗️', title: 'Auch bei großen Zahlen durchschaut', text: `${got}. Auf der Seite im Bestiarium ist jetzt auch „Übertragen“ abgehakt.` } : { icon: '🕸️', title: 'Jagd beendet', text: `${got}, nötig sind ${STAGE.pass}. Gefangen bleibt es trotzdem.` };
   if (s.job.kind === 'hunt') return { icon: '🕸️', title: 'Jagd beendet', text: s.correct ? `${got}. Höchstens zwei Treffer am Tag zählen, den dritten holst du an einem anderen Tag.` : `${got}. Das Wesen bleibt sitzen, bis du wiederkommst.` };
   if (s.job.kind === 'site') {
     if (!s.passed) return { icon: '🧱', title: 'Noch nicht stabil', text: `${got}, nötig sind ${SITE.pass}, davon mindestens eine zum Skill selbst. Du wiederholst nur diese Etappe, und alle Hinweise bleiben gratis.` };

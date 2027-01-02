@@ -2,6 +2,8 @@
  * Lexikon: Bereiche und Skills, Symbole, Begriffe A–Z – mit Suche und Bereichsfilter.
  * Einträge, Skill- und Bereichsseiten öffnen sich als eigene Ebene (auch mitten in einer Sitzung).
  */
+import { pinSize, sizesOf } from '@core/learning/field';
+import { offeredSizes } from '../../app/services/field';
 import { sectionForSkill, sheetsAround } from '../../app/services/sheets';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ModuleId, SkillId } from '@core/ids';
@@ -292,6 +294,37 @@ export function EntryPage({ id, onClose }: { id: string; onClose: () => void }) 
 
 /* ───────────────────────── Skill ───────────────────────── */
 
+const SIZE_CHOICES = [
+  [undefined, 'Automatisch', 'Klein, bis es sitzt. Danach ist etwa jede vierte Aufgabe groß.'],
+  ['small', 'Nur klein', 'Es kommen nie große Zahlen.'],
+  ['big', 'Groß', 'Immer große Zahlen, die ohne Rechner glatt aufgehen.'],
+  ['shop', 'Werkstatt', 'Immer krumme Werte mit Einheit, erst überschlagen, dann Rechner.'],
+] as const;
+
+/** „Anpassen“: Zahlengröße dieses Skills von Hand wählen. */
+function SizePicker({ id }: { id: SkillId }) {
+  const { settings, updateField } = useApp();
+  const offers = offeredSizes(id, settings);
+  if (!offers.length || settings.bigNumbers === false) return null;
+  const pin = sizesOf(settings.field, id).pin;
+  const choices = SIZE_CHOICES.filter(([v]) => v === undefined || v === 'small' || offers.includes(v));
+  return (
+    <details className="mt-3 rounded-2xl border border-line bg-surface p-3" data-testid="size-picker">
+      <summary className="cursor-pointer text-[15px] font-medium">
+        Anpassen <span className="text-sm font-normal text-muted">· Zahlen: {choices.find(([v]) => v === pin)?.[1]}</span>
+      </summary>
+      <div className="mt-2 grid grid-cols-2 gap-2" role="group" aria-label="Zahlengröße">
+        {choices.map(([v, label]) => (
+          <button key={label} type="button" aria-pressed={pin === v} onClick={() => void updateField((f) => pinSize(f, id, v))} className={`min-h-11 rounded-xl border px-2 text-sm ${pin === v ? 'border-accent bg-accent/10 font-medium text-accent' : 'border-line'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted">{choices.find(([v]) => v === pin)?.[2]}</p>
+    </details>
+  );
+}
+
 export function SkillPage({ id, onClose }: { id: SkillId; onClose: () => void }) {
   const nav = useKnowledgeNav();
   const { settings } = useApp();
@@ -327,6 +360,7 @@ export function SkillPage({ id, onClose }: { id: SkillId; onClose: () => void })
             {st === 'test' ? 'Üben (Test – nicht gewertet)' : 'Üben'}
           </Button>
         )}
+        {st !== 'off' && <SizePicker id={id} />}
         {s.prerequisites.length > 0 && (
           <Section title="Voraussetzungen">
             <div className="flex flex-col gap-1">

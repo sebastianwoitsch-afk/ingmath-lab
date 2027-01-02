@@ -5,6 +5,7 @@ import { jobOpen, type CityJob } from '@core/city';
 import type { PlannedItem } from '@core/learning/types';
 import type { LabModel } from '@core/plugin/lab';
 import { Dashboard } from '../ui/dashboard/Dashboard';
+import { FieldPage } from '../ui/dashboard/FieldPage';
 import { DerivationPad } from '../ui/knowledge/DerivationPad';
 import { KnowledgeScreen } from '../ui/knowledge/KnowledgeScreen';
 import { LawCard } from '../ui/knowledge/LawCard';
@@ -44,7 +45,7 @@ import { useKnowledgeNav } from '../ui/knowledge/nav';
 
 type Tab = 'train' | 'city' | 'dash' | 'know' | 'labs' | 'more';
 type Overlay =
-  { kind: 'law'; id: LawId } | { kind: 'derive'; id: LawId } | { kind: 'lab'; id: LabId } | { kind: 'entry'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'area'; id: ModuleId } | { kind: 'sheet'; id: string; section?: string } | { kind: 'calc' } | { kind: 'notes'; pad: NotesPad };
+  { kind: 'law'; id: LawId } | { kind: 'derive'; id: LawId } | { kind: 'lab'; id: LabId } | { kind: 'entry'; id: string } | { kind: 'skill'; id: SkillId } | { kind: 'area'; id: ModuleId } | { kind: 'sheet'; id: string; section?: string } | { kind: 'field'; id: ModuleId } | { kind: 'calc' } | { kind: 'notes'; pad: NotesPad };
 const icon = (d: string) => (
   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d={d} />
@@ -99,6 +100,7 @@ function OverlayView({ o, onClose, onReplace }: { o: Overlay; onClose: () => voi
   }
   if (o.kind === 'entry') return <EntryPage key={o.id} id={o.id} onClose={onClose} />;
   if (o.kind === 'skill') return <SkillPage key={o.id} id={o.id} onClose={onClose} />;
+  if (o.kind === 'field') return <FieldPage key={o.id} id={o.id} onClose={onClose} />;
   if (o.kind === 'area') return <AreaPage key={o.id} id={o.id} onClose={onClose} />;
   if (o.kind === 'sheet') {
     const sheet = sheetById(o.id);
@@ -176,6 +178,14 @@ function Shell() {
       openEntry: (id: string) => setOverlays((o) => [...o, { kind: 'entry', id }]),
       openSkillPage: (id: SkillId) => setOverlays((o) => [...o, { kind: 'skill', id }]),
       openArea: (id: ModuleId) => setOverlays((o) => [...o, { kind: 'area', id }]),
+      openField: (id: ModuleId) => setOverlays((o) => [...o, { kind: 'field', id }]),
+      startItems: (items) => {
+        if (!items.length) return;
+        setOverlays([]);
+        setSheet(undefined);
+        setLab(undefined);
+        setSession((s) => ({ items, n: (s?.n ?? 0) + 1 }));
+      },
       openSheet: (id: string, section?: string) => setOverlays((o) => [...o, { kind: 'sheet', id, ...(section ? { section } : {}) }]),
       explainFormula: (latex: string, keyLabel?: string) => setSheet({ latex, ...(keyLabel ? { keyLabel } : {}) }),
       openCalculator: () => setOverlays((o) => [...o, { kind: 'calc' }]),

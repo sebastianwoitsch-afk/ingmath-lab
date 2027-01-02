@@ -8,6 +8,7 @@ Offline-fähige Lern-App (PWA) für Ingenieurmathematik ohne Taschenrechner, vom
 
 - **Schmierblatt:** Zeile für Zeile rechnen, jede Zeile wird geprüft, mit Tipps in drei Stufen.
 - **Kontrollen und Trick-Blick:** Einheitenprobe, „Kann das stimmen?“, Neunerprobe und Erkennen, welcher Trick passt.
+- **Lernfeld und große Zahlen:** im Grundrechnen drei Ringe für Rechnungen, Hilfen und Denkfehler, dazu Aufgaben mit großen Zahlen und krummen Werten aus der Werkstatt, mit Schätzfrage davor.
 - **Eigenes Wissen:** Eselsbrücken je Karte und ein Merkzettel zum Abfragen und Drucken.
 - **Freies Schmierblatt (📝):** eigene Nebenrechnungen zu jeder Aufgabe, zählt nicht, Prüfung auf Wunsch.
 - **Übungsplan:** Neue Skills haben drei feste Termine, danach plant FSRS die Wiederholungen. Täglich geübt wird nur, was man selbst aufnimmt.

@@ -2,6 +2,9 @@
 import { FormulaPressArea } from '../knowledge/SymbolSheet';
 import { creatureTask, finishJob, hintPrice, hintsCost, isStrict, noteAttempt, noteLawCard, bestPass, dropPass, passesOf, noteSchemes, ownsScheme, payMode, payTask, schemesFor, taskPassed, wrongAllowed, type CityJob, type CreatureEvent, type JobEntry, type JobSummary, type Milestone, type ProtocolEntry, type TaskResult } from '@core/city';
 import { isDaily, isLawOutOfPlan, isSkillLearning, withDaily } from '../../app/services/tracks';
+import { asksEstimate, noteEstimate, noteFieldTask } from '@core/learning/field';
+import { schemeById } from '@core/city';
+import { growItem, trapBug } from '../../app/services/field';
 import { couldSlip, exerciseForItem, jobTitle } from '../../app/services/city';
 import { bumpStreak } from '../city/streak';
 import { creatureLine } from '../city/CreatureNews';
@@ -56,6 +59,10 @@ function safeGenerate(item: PlannedItem): Exercise | undefined {
   }
 }
 
+/** Die wichtigste Meldung: Fang vor Ausbruch vor Treffer. */
+const NEWS_RANK = { gold: 0, caught: 1, escaped: 2, appeared: 3, slip: 4, hit: 5 } as const;
+const topNews = (events: readonly CreatureEvent[] = []): readonly CreatureEvent[] => [...events].sort((a, b) => NEWS_RANK[a.kind] - NEWS_RANK[b.kind]).slice(0, 1);
+
 const LESSON_THRESHOLD = 3;
 const LESSON_WINDOW_MS = 14 * 86_400_000;
 /** Zweite Versuche am Ende einer Sitzung. */
@@ -79,7 +86,7 @@ export function SessionRunner({
   /** Bei „Ich habe 15 Minuten“ folgen weitere Etappen. */
   next?: { readonly left: number; readonly run: () => void };
 }) {
-  const { store, scheduler, reload, states, settings, saveSettings, city, cityWorld: world, updateCity } = useApp();
+  const { store, scheduler, reload, states, settings, saveSettings, updateField, city, cityWorld: world, updateCity } = useApp();
   const job = resume?.job ?? startJob;
   // Für die Dauer der Sitzung fest: Nach dem Abschluss ist der Auftrag schon aus der Stadt verschwunden
   const [strict] = useState(() => isStrict(city, job));
@@ -96,6 +103,8 @@ export function SessionRunner({
   const [tried, setTried] = useState<readonly SkillId[]>([]);
   const [heading] = useState(() => (job ? jobTitle(job, city) : undefined));
   const nav = useKnowledgeNav();
+  // Der Stand vor der Aufgabe entscheidet, ob geschätzt wird – sonst verschwände die Frage nach dem Antippen
+  const estimates = useRef(settings.field);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [introAt, setIntroAt] = useState<number>();
   const [items, setItems] = useState<readonly PlannedItem[]>(resume?.items ?? initial);
@@ -147,7 +156,9 @@ export function SessionRunner({
     if (!item) return undefined;
     const r = resumed.current;
     if (r && r.index === index) return r.exercise;
-    return safeGenerate(item);
+    // Ab und zu große Zahlen; in Prüfungen, Jagden und auf Baustellen bleibt alles wie geplant
+    const may = !strict && !mode.risk && (!job || job.kind === 'small' || job.kind === 'build' || job.kind === 'trip') && isDaily(item.skillId, settings, states);
+    return safeGenerate(may ? growItem(item, settings, states.get(item.skillId)) : item);
   }, [item, index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Vorwarnung: derselbe Denkfehler zuletzt zweimal bei diesem Skill. In Abnahmen und bei „Kann ich schon“ nicht.
@@ -184,6 +195,7 @@ export function SessionRunner({
 
   /** Lohn der Rechenstadt. Läuft vor dem Speichern des Lernstands: Bis hierher zählt der alte Stand. */
   const payCity = async (o: ExerciseOutcome): Promise<void> => {
+    estimates.current = settings.field;
     if (!exercise || !item || !city) return;
     const before = states.get(item.skillId);
     const r: TaskResult = {
@@ -296,6 +308,11 @@ export function SessionRunner({
   const finishTask = async (o: ExerciseOutcome) => {
     await payCity(o);
     const note = review(o);
+    if (exercise && item && job?.kind !== 'trial' && counts(item.skillId)) {
+      const trap = trapBug(exercise.generatorId);
+      const fresh = await updateField((f) => noteFieldTask(f, { skillId: item.skillId, generatorId: exercise.generatorId, size: exercise.size ?? 'small', solved: isPassed(o) && (!trap || o.wrongSteps === 0), ...(trap ? { trap } : {}) }));
+      if (fresh.length) setReached((x) => [...x, ...fresh]);
+    }
     if (item?.reason === 'check') return finishCheck(o);
     // Abnahme mit Risiko: Nur die Stadt kann fallen, der Lernstand bleibt unberührt
     if (mode.risk) {
@@ -394,8 +411,11 @@ export function SessionRunner({
 
   // Eigene Schemata zu dieser Aufgabe; in Abnahme und Prüfung bleiben sie im Archiv
   const applicable = item && city && !strict ? schemesFor(item.skillId).filter((s) => ownsScheme(city, s.id)) : [];
+  const help = exercise?.help && !strict ? schemeById(exercise.help) : undefined;
   const rules: TaskRules = {
     strict,
+    ...(help ? { help: { title: help.title, icon: help.icon, open: () => setScheme(help.id) } } : {}),
+    ...(exercise?.estimate && !strict ? { estimate: { ask: asksEstimate(estimates.current, exercise.seed), note: (hit: boolean) => void updateField((f) => noteEstimate(f, hit)) } } : {}),
     tries: 1 + wrongAllowed(city, mode, nowMs()),
     ...(city && exercise && hintsCost(job)
       ? {
@@ -549,14 +569,16 @@ export function SessionRunner({
             </span>
             {lastNews && lastNews.pay > 0 && <Sparkle pay={lastNews.pay} streak={lastNews.streak} calm={settings.reducedMotion === true} />}
           </div>
-          {lastNews?.events.map((e) => (
+          {/* Höchstens eine Meldung nach einer Aufgabe, der Rest steht am Ende der Sitzung */}
+          {topNews(lastNews?.events).map((e) => (
             <div key={e.id} className={e.kind === 'slip' || e.kind === 'escaped' ? 'text-warn' : 'text-ok'} data-testid="creature-line">
               {creatureLine(e)}
             </div>
           ))}
         </div>
       )}
-      {applicable.length > 0 && !needsIntro && (
+      {/* Bei großen Zahlen steht die passende Hilfe schon neben der Aufgabe */}
+      {applicable.length > 0 && !needsIntro && !help && (
         <div className="flex shrink-0 gap-2 overflow-x-auto border-b border-line px-3 py-1.5">
           {applicable.map((s) => (
             <button key={s.id} type="button" onClick={() => setScheme(s.id)} className="min-h-9 shrink-0 rounded-full border border-line px-3 text-xs font-medium active:bg-surface2" data-testid={`scheme-${s.id}`}>

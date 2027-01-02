@@ -4,6 +4,7 @@
  * die Begründung und die Regel. Tipp: eine falsche Option samt Begründung ausblenden.
  */
 import { NextUse } from './NextUse';
+import { SizeBar } from './SizedParts';
 import { AttemptBadge, useHintGate, useHintLimit } from '../session/limits';
 import { FunctionPlot } from '../math/FunctionPlot';
 import { useRef, useState } from 'react';
@@ -76,6 +77,7 @@ export function ChoiceTask({ exercise, onDone, hideHints = false }: ExerciseProp
             </div>
           )}
         </p>
+        {!done && !hideHints && <SizeBar exercise={exercise} />}
         <AttemptBadge wrong={wrong.length} max={1} />
         {c.question && (
           <p className="mt-3 font-medium">

@@ -53,7 +53,26 @@ export interface SolutionStep {
   readonly focus: SubtermPath; // wo in der Vorzeile die Regel griff
 }
 
-interface ExerciseBase {
+/** Zahlengröße: klein zum Verstehen, groß (ab 100, geht glatt auf), Werkstatt (krumme Werte mit Einheit). */
+export type NumberSize = 'small' | 'big' | 'shop';
+/** Größenordnung zum Antippen vor dem Rechnen; `right` steht in `options`. */
+export interface Estimate {
+  readonly right: number;
+  readonly options: readonly number[];
+}
+
+/** Zusätze großer Aufgaben. */
+export interface SizedParts {
+  /** Fehlt = kleine Zahlen. */
+  readonly size?: Exclude<NumberSize, 'small'>;
+  readonly estimate?: Estimate;
+  /** Schema, das genau bei dieser Aufgabe hilft. */
+  readonly help?: string;
+  /** Probe auf Wunsch nach dem Lösen. */
+  readonly proof?: string;
+}
+
+interface ExerciseBase extends SizedParts {
   /** Deterministisch: `${generatorId}#${seed}@${difficulty}` → reproduzierbar. */
   readonly id: ExerciseId;
   readonly generatorId: GeneratorId;
@@ -284,7 +303,9 @@ export interface Rng {
  * `buildExercise` je nach Modus Schmierblatt-, Bug-Hunt-, Blitz- oder
  * Zielform-Aufgaben (Lösungsweg über die Regel-Strategie des Moduls).
  */
-export interface TaskCore {
+export interface TaskCore extends SizedParts {
+  /** Hier gäbe die Schätzfrage die Lösung preis oder hat keinen Sinn. */
+  readonly noEstimate?: true;
   readonly start: ExprNode;
   readonly instruction: string;
   readonly targetForms: readonly TargetFormSpec[];
@@ -327,6 +348,7 @@ export interface GeneratorContext {
   readonly policy: NumberPolicy;
   /** Fehler-adaptiv: Aufgabe so bauen, dass dieses Muster provoziert wird. */
   readonly focusBug?: BugPatternId;
+  readonly size?: NumberSize;
 }
 
 export interface ExerciseGenerator {
@@ -337,6 +359,8 @@ export interface ExerciseGenerator {
   readonly skills: readonly SkillId[];
   readonly modes: readonly TrainingMode[];
   readonly difficulties: readonly DifficultyLevel[];
+  /** Zahlengrößen außer den kleinen (fehlt = nur kleine). */
+  readonly sizes?: readonly Exclude<NumberSize, 'small'>[];
   /** Fehlermuster, die dieser Generator gezielt provozieren kann. */
   readonly provokes: readonly BugPatternId[];
   /** Geordnete Regel-Strategie: Referenzweg + Hinweise für Aufgaben dieses Generators. */
@@ -457,6 +481,8 @@ export interface PlannedItem {
   readonly difficulty: DifficultyLevel;
   readonly reason: PlanReason;
   readonly focusBug?: BugPatternId;
+  /** Fehlt = die App entscheidet. */
+  readonly size?: NumberSize;
 }
 
 export interface SessionPlanRequest {

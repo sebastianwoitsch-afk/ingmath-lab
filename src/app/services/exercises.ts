@@ -23,6 +23,7 @@ export function exerciseFromPlan(item: PlannedItem, seed = freshSeed()): Exercis
       difficulty: item.difficulty,
       policy: plugin.numberPolicy(item.difficulty),
       ...(item.focusBug ? { focusBug: item.focusBug } : {}),
+      ...(item.size ? { size: item.size } : {}),
     });
   // Sehr selten findet ein Startwert keine passende Aufgabe (z. B. keinen Fehler für den Bug-Hunt): dann neu würfeln
   for (let i = 0; i < 6; i++) {

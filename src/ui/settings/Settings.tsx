@@ -111,6 +111,13 @@ export function Settings({ onPlacement, onContent, onDocs }: { onPlacement: () =
         </label>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <span className="text-sm">
+            Große Zahlen
+            <span className="block text-xs text-muted">Sitzt ein Skill, kommt ab und zu eine Aufgabe mit großen Zahlen, später mit krummen Werten aus der Werkstatt</span>
+          </span>
+          <input type="checkbox" checked={settings.bigNumbers !== false} onChange={(e) => set({ bigNumbers: e.target.checked })} className="h-5 w-5 shrink-0 accent-[var(--c-accent)]" data-testid="big-numbers" />
+        </label>
+        <label className="flex min-h-11 items-center justify-between gap-3">
+          <span className="text-sm">
             Vor eigenen Fehlern warnen
             <span className="block text-xs text-muted">Ist dir derselbe Denkfehler zuletzt zweimal passiert, steht vor der Aufgabe ein kurzer Hinweis</span>
           </span>

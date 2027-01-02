@@ -9,7 +9,7 @@ import { openChest, type ChestResult } from './trip';
 import { creaturesInTown } from './creatures';
 import { accrue, chainOf, weatherOf } from './income';
 import { hash } from './seed';
-import { BIG, COMEBACK, EXAM_STAGES, PARTY_HOUSES, PENNANTS_PER_BANNER, PRICES, SITE, STAGE, WEEK_DAYS, type Age } from './prices';
+import { BIG, COMEBACK, EXAM_STAGES, PARTY_HOUSES, PENNANTS_PER_BANNER, PRICES, SITE, SIZE_BONUS, STAGE, WEEK_DAYS, type Age } from './prices';
 import { applyFall, grantCoupon, rebuild, riskOf, riskOption } from './risk';
 import { dayKey, ms, weekKey } from './time';
 import type { BuildOrder, CityState, CityWorld, JobEntry, Risk } from './types';
@@ -23,7 +23,7 @@ export type CityJob =
   | { readonly kind: 'exam'; readonly age: Age; readonly stage: number }
   | { readonly kind: 'site'; readonly skillId: SkillId; readonly stage: number }
   | { readonly kind: 'trip'; readonly id: string; readonly stage: number }
-  | { readonly kind: 'hunt'; readonly creature: string; readonly skillId: SkillId };
+  | { readonly kind: 'hunt'; readonly creature: string; readonly skillId: SkillId; /** Zweite Jagdstufe: dieselbe Falle mit großen Zahlen. */ readonly big?: boolean };
 
 /** Ergebnis einer Aufgabe, so weit es die Stadt angeht. */
 export interface TaskResult {
@@ -67,7 +67,7 @@ export const payMode = (city: CityState | undefined, job: CityJob | undefined): 
   const order = job?.kind === 'build' ? city?.orders.find((o) => o.id === job.orderId) : undefined;
   const risk = riskOf(order);
   const strict = isStrict(city, job);
-  const bonus = city && (job?.kind === 'small' || job?.kind === 'build') ? orderBonus(city, job.kind) : 1;
+  const bonus = city && (job?.kind === 'small' || job?.kind === 'build') ? orderBonus(city, job.kind) * (order?.size ? SIZE_BONUS[order.size] : 1) : job?.kind === 'hunt' && job.big ? SIZE_BONUS.big : 1;
   return { strict, paidHints: hintsCost(job), unpaid: job?.kind === 'site', acceptance: strict && job?.kind === 'build', bonus, ...(risk && order ? { risk: { level: risk, skillId: order.stages.at(-1)!.skillId } } : {}) };
 };
 
@@ -164,7 +164,11 @@ export function finishJob(city: CityState, world: CityWorld, job: CityJob, log: 
     return { city: r.city, summary: { ...base, wage: 0, passed: r.ok, need: SITE.pass, rebuilt: r.finished } };
   }
 
-  if (job.kind === 'hunt') return { city: c, summary: { ...base, wage, passed: enough } };
+  if (job.kind === 'hunt') {
+    const beast = c.creatures?.[job.creature];
+    const moved = job.big && enough && beast && !beast.big ? { ...c, creatures: { ...c.creatures, [job.creature]: { ...beast, big: ms(now) } } } : c;
+    return { city: moved, summary: { ...base, wage, passed: enough } };
+  }
 
   if (job.kind === 'trip') {
     const open = c.trip?.id === job.id && c.trip.done === job.stage;
@@ -236,6 +240,8 @@ export function jobOpen(city: CityState, world: CityWorld, job: CityJob): boolea
   if (job.kind === 'build') return city.orders.some((o) => o.id === job.orderId && o.done === job.stage && !(o.stages[o.done]!.final && city.sites?.[o.stages[o.done]!.skillId]));
   if (job.kind === 'site') return city.sites?.[job.skillId]?.done === job.stage;
   if (job.kind === 'trip') return city.trip?.id === job.id && city.trip.done === job.stage;
+  // Die zweite Jagdstufe beginnt erst nach dem Fang, das Wesen sitzt dann auf keinem Haus mehr
+  if (job.kind === 'hunt' && job.big) return !!city.creatures?.[job.creature]?.caught;
   if (job.kind === 'hunt') return creaturesInTown(city, world).some((x) => x.id === job.creature);
   return true;
 }
@@ -301,6 +307,9 @@ export function orderOffers(city: CityState, world: CityWorld, titles: (district
     const id = `${day}/${target}`;
     if (taken.includes(id)) continue;
     const names = titles(skill.district);
+    // Steht ein Kran davor, geht es um große Zahlen – nur, wenn das Zielhaus sie schon kennt
+    const sizes = world.sizes?.(target) ?? [];
+    const size = sizes.length && !offers.some((o) => o.size) ? sizes[hash(`${id}/Kran`) % sizes.length] : undefined;
     offers.push({
       id,
       title: names[hash(id) % names.length] ?? 'Bauauftrag',
@@ -309,6 +318,7 @@ export function orderOffers(city: CityState, world: CityWorld, titles: (district
       done: 0,
       clean: true,
       earned: 0,
+      ...(size ? { size } : {}),
     });
   }
   return offers;

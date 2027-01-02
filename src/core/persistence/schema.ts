@@ -14,6 +14,7 @@ import type {
 } from '../ids';
 import type { Latex } from '../math/types';
 import type { StepVerdict } from '../cas/types';
+import type { FieldProgress } from '../learning/field';
 import type { MissNote } from '../learning/miss';
 import type { FSRSState, ReviewLog, TrainingMode } from '../learning/types';
 import type { CityState } from '../city/types';
@@ -143,6 +144,10 @@ export interface Settings {
   readonly autosaveSnoozeUntil?: number;
   /** Themenkarten, die schon gesehen (oder mit „Kenne ich schon“ übersprungen) wurden. */
   readonly sheetsSeen?: readonly string[];
+  /** Was in den Lernfeldern schon geschafft ist, je Aufgabentyp, Skill, Hilfe und Denkfehler. */
+  readonly field?: FieldProgress;
+  /** Große Zahlen und Werkstattzahlen (fehlt = an). */
+  readonly bigNumbers?: boolean;
   /** Nächste Klausur: Tag (JJJJ-MM-TT) und Bereiche. Steuert Stadtaufträge und Vorschläge, nie die Aufnahme. */
   readonly examPlan?: { readonly date: string; readonly modules: readonly string[] };
   /** Ausprobierte Labs (30 Sekunden, drei Einstellungen) – senken die Forschungskosten der Rechenstadt. */

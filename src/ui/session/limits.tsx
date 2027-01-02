@@ -18,10 +18,15 @@ export interface TaskRules {
     /** Passende Scheine vom Handelsschiff. */
     readonly passes?: (level: 1 | 2 | 3) => number;
   };
+  /** Schema zu dieser Aufgabe, steht bei großen Zahlen direkt daneben. */
+  readonly help?: { readonly title: string; readonly icon: string; readonly open: () => void };
+  /** Schätzfrage vor großen Aufgaben. */
+  readonly estimate?: { readonly ask: boolean; readonly note: (hit: boolean) => void };
 }
 
 const RulesCtx = createContext<TaskRules>({ strict: false });
 export const TaskRulesProvider = RulesCtx.Provider;
+export const useTaskRules = (): TaskRules => useContext(RulesCtx);
 
 /** Höchste erlaubte Hinweisstufe und Beschriftung des Lösungs-Knopfs. */
 export const useHintLimit = (): { readonly max: 1 | 3; readonly reveal: string } => (useContext(RulesCtx).strict ? { max: 1, reveal: 'Aufgeben' } : { max: 3, reveal: 'Lösung zeigen' });

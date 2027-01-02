@@ -365,6 +365,71 @@ const T: readonly TrapSpec[] = [
       };
     },
   },
+  {
+    id: generatorId(PR, 'trap-root-of-sum'),
+    bug: bugPatternId('core', 'root-of-sum'),
+    skill: prSkill('root-laws'),
+    big: true,
+    make: (r, big) => {
+      const k = big ? 10 * r.int(1, 9) : 1;
+      const [a, b, c] = r.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]] as const).map((x) => x * k) as [number, number, number];
+      return {
+        ask: `Was ergibt \\(\\sqrt{${a * a}+${b * b}}\\)?`,
+        from: `\\sqrt{${a * a}+${b * b}}`,
+        right: `\\sqrt{${c * c}}=${c}`,
+        wrong: `${a}+${b}=${a + b}`,
+        also: [[`${c * c}`, 'Die Wurzel musst du noch ziehen.']],
+        slip: `Quer über ein Rechteck ist es kürzer als außen herum. ${a + b} wäre der Weg außen herum.`,
+        why: `Erst die Summe: ${a * a} + ${b * b} = ${c * c}, dann die Wurzel: ${c}.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-negative-exponent-sign'),
+    bug: bugPatternId('core', 'negative-exponent-sign'),
+    skill: prSkill('zero-negative-exponent'),
+    big: true,
+    make: (r, big) => {
+      const [a, n] = big ? r.pick([[10, 4], [10, 5], [10, 6], [20, 3], [30, 3], [20, 4], [40, 2], [50, 2], [60, 2], [25, 2]] as const) : ([r.int(2, 5), r.int(2, 3)] as const);
+      return {
+        ask: `Was ergibt \\(${a}^{-${n}}\\)?`,
+        from: `${a}^{-${n}}`,
+        right: `\\frac{1}{${a ** n}}`,
+        wrong: `-${a ** n}`,
+        also: [[`-\\frac{1}{${a ** n}}`, 'Der Kehrwert stimmt, aber negativ wird er nicht.', 'same']],
+        slip: 'Ein Minus in der Hochzahl heißt Kehrwert. Negativ wird das Ergebnis dadurch nie.',
+        why: `${a} hoch ${n} ist ${a ** n}, und das Minus stellt es unter den Bruchstrich.`,
+      };
+    },
+  },
+  {
+    id: generatorId(PR, 'trap-product-multiplies-exponents'),
+    bug: bugPatternId('core', 'product-multiplies-exponents'),
+    skill: prSkill('product-same-base'),
+    big: true,
+    make: (r, big) => {
+      const [p, q] = [r.int(3, big ? 6 : 5), r.int(big ? 2 : 3, big ? 4 : 7)];
+      if (big)
+        return {
+          ask: `Ein Rechenzentrum speichert \\(10^${p}\\) Ordner mit je \\(10^${q}\\) Dateien. Wie viele Dateien sind das?`,
+          from: `10^${p}\\cdot 10^${q}`,
+          right: `10^{${p + q}}`,
+          wrong: `10^{${p * q}}`,
+          also: [[`100^{${p + q}}`, 'Die Basis bleibt 10.']],
+          slip: `10 hoch ${p} hat ${p} Nullen, 10 hoch ${q} hat ${q}. Zusammen sind es ${p + q}, nicht ${p * q}.`,
+          why: `Nullen zählen zusammen: ${p} + ${q} = ${p + q}.`,
+        };
+      return {
+        ask: `Was ergibt \\(x^${p}\\cdot x^${q}\\)?`,
+        from: `x^${p}\\cdot x^${q}`,
+        right: `x^{${p + q}}`,
+        wrong: `x^{${p * q}}`,
+        also: [[`2x^{${p + q}}`, 'Malnehmen verdoppelt nichts, es bleibt ein einziges x mit Hochzahl.']],
+        slip: `Schreib es aus: erst ${p}-mal das x, dann noch ${q}-mal. Das sind ${p + q} Faktoren.`,
+        why: `Gleiche Basis, also Hochzahlen addieren: ${p} + ${q} = ${p + q}.`,
+      };
+    },
+  },
 ];
 
 export const PR_TRAPS = T.map((t) => defineTrap(PR, t));

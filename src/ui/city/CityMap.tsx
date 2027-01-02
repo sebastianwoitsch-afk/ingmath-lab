@@ -1,10 +1,11 @@
 /** Stadtkarte: fünfzehn Viertel rund um das Rathaus. Ein Tipp zoomt hinein. */
-import { AGES, DISTRICTS, LANDMARKS, RESIDENTS, SETS, banners, creatureById, creaturesInTown, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
+import { AGES, DISTRICTS, LANDMARKS, RESIDENTS, SETS, banners, creatureById, creaturesInTown, crestLevel, isGiant, isResting, setDone, weatherOf, type CityState, type CityWorld } from '@core/city';
 import { Art } from './art/Art';
 import { houseShapes } from './art/houses';
 import { cartShapes, fountainShapes, landmarkShapes, lanternShapes, townHallShapes, treeShapes } from './art/landmarks';
 import { monumentShapes } from './art/monuments';
 import { Boat, FerrisWheel } from './Boat';
+import { Banner, GiantMonument } from './Crest';
 import { CreatureGroup } from './CreatureArt';
 import { Figure } from './Figure';
 import { Person } from './Person';
@@ -152,6 +153,17 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
           <g key={d.id} {...press(() => onDistrict(d.id))} aria-label={`${d.name}: ${s.built} von ${s.total} Häusern${s.fog ? `, ${s.fog} im Nebel` : ''}`} data-district={d.id}>
             <rect x={x - 66} y={y - 62} width={132} height={128} fill="transparent" />
             <path className="plate" d={plate(x, y + 8, 64)} fill="var(--city-plate)" stroke="var(--city-road)" strokeWidth={1.5} />
+            {/* Riesen schauen von hinten über die Dächer */}
+            {guests
+              .filter((g) => isGiant(g.id) && world.skill(g.at)?.district === d.id)
+              .slice(0, 1)
+              .map((g) => (
+                <g key={g.id} transform={`translate(${x - 6} ${y - 40}) scale(0.95)`} data-testid="map-giant">
+                  <g className={calm ? '' : 'creature-hop'}>
+                    <CreatureGroup c={creatureById(g.id)!} />
+                  </g>
+                </g>
+              ))}
             <g transform={`translate(${x} ${y - 1}) scale(0.86)`} opacity={s.built ? 1 : 0.55}>
               <Art shapes={landmarkShapes(d.id, city.age)} />
             </g>
@@ -166,7 +178,7 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
               </g>
             )}
             {guests
-              .filter((g) => world.skill(g.at)?.district === d.id)
+              .filter((g) => !isGiant(g.id) && world.skill(g.at)?.district === d.id)
               .slice(0, 2)
               .map((g, i) => (
                 <g key={g.id} transform={`translate(${x + (i ? -46 : 46)} ${y - 26}) scale(0.5)`} data-testid="map-creature">
@@ -175,6 +187,16 @@ export function CityMap({ city, world, now, calm, onDistrict, onHall, onLandmark
                   </g>
                 </g>
               ))}
+            {crestLevel(city, d.id) && (
+              <g transform={`translate(${x - 30} ${y - 12})`} data-testid="map-crest">
+                <Banner level={crestLevel(city, d.id)!} />
+              </g>
+            )}
+            {d.id === 'gr' && city.milestones.giants !== undefined && (
+              <g transform={`translate(${x + 44} ${y + 22}) scale(0.5)`}>
+                <GiantMonument />
+              </g>
+            )}
             {RESIDENTS.filter((r) => r.district === d.id && city.residents?.[r.id]).map((r) => (
               <g key={r.id} transform={`translate(${x + [-34, 34, -48][r.order]!} ${y + [36, 37, 30][r.order]!}) scale(0.7)`} data-testid="resident">
                 <Person id={r.id} />

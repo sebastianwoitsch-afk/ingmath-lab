@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { accrue, checkMilestones, creditAges, moveIn, newCity, type CityState, type CityWorld, type Milestone } from '@core/city';
 import type { BugPatternId, EpochMs, SkillId } from '@core/ids';
 import { DEFAULT_FSRS_PARAMETERS } from '@core/learning/fsrs/params';
+import { EMPTY_FIELD, type FieldProgress } from '@core/learning/field';
 import { createScheduler, type Scheduler } from '@core/learning/fsrs/scheduler';
 import type { FSRSState } from '@core/learning/types';
 import { openStore } from '@core/persistence/dexie-store';
@@ -11,6 +12,7 @@ import { DEFAULT_SETTINGS, type ProgressStore } from '@core/persistence/store';
 import { watchStore } from '@core/persistence/watch';
 import { registry } from './registry';
 import { cityWorld } from './services/city';
+import { seedField } from './services/field';
 import { emitStoreWrite } from './services/store-events';
 import { reconcileContent } from './services/tracks';
 
@@ -36,6 +38,8 @@ export interface AppState {
   updateCity(change: (c: CityState, world: CityWorld, now: EpochMs) => CityState, stageDone?: boolean): Promise<readonly Milestone[]>;
   reload(): Promise<void>;
   saveSettings(s: Settings): Promise<void>;
+  /** Einzige Stelle, die den Stand der Lernfelder ändert; Wappen werden gleich mitgeprüft. */
+  updateField(change: (f: FieldProgress) => FieldProgress): Promise<readonly Milestone[]>;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -63,7 +67,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setStates(map);
     setBugEvents(events);
     // Lerninhalte abgleichen: erster Start → Umrechnung „Nur Abiturstoff“; neue Skills → „Test“
-    const next = reconcileContent(s, registry.allSkills());
+    const synced = reconcileContent(s, registry.allSkills()) ?? s;
+    const withField = synced.field ? synced : { ...synced, field: seedField(await store.recentAttempts(5000), town) };
+    const next = withField === s ? undefined : withField;
     if (next) await store.putSettings(next);
     setSettings(next ?? s);
     setCity(town);
@@ -115,8 +121,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings.theme]);
 
   const saveSettings = useCallback(
-    async (s: Settings) => {
+    async (asked: Settings) => {
       const old = live.current.settings;
+      // Der Lernfeld-Stand gehört `updateField`; ein älterer Stand aus einer Ansicht darf ihn nicht überschreiben
+      const s: Settings = old.field ? { ...asked, field: old.field } : asked;
       // Ändert sich, was täglich geübt wird, zählt die Zeit davor noch mit dem alten Stand
       if (live.current.city && (s.skillStatus !== old.skillStatus || s.accepted !== old.accepted)) await putCity(accrue(live.current.city, cityWorld(old, live.current.states), Date.now()));
       live.current.settings = s;
@@ -126,9 +134,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [store, putCity],
   );
 
+  const updateField = useCallback<AppState['updateField']>(
+    async (change) => {
+      const old = live.current.settings;
+      const field = change(old.field ?? EMPTY_FIELD);
+      if (field === old.field) return [];
+      const next = { ...old, field };
+      live.current.settings = next;
+      setSettings(next);
+      await store?.putSettings(next);
+      return updateCity((c) => c);
+    },
+    [store, updateCity],
+  );
+
   const cityNow = useCallback(() => live.current.city, []);
   const world = useMemo(() => cityWorld(settings, states), [settings, states]);
-  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, city, cityWorld: world, cityNow, foundCity, updateCity, reload, saveSettings };
+  const value: AppState = { ready: !!store, store, scheduler, states, bugEvents, settings, lawStates, city, cityWorld: world, cityNow, foundCity, updateCity, reload, saveSettings, updateField };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

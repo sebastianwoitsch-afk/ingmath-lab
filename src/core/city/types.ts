@@ -1,5 +1,6 @@
 /** Zustand der Rechenstadt (eine Zeile in der Datenbank) und die Sicht auf den Lernstand. */
 import type { EpochMs, SkillId } from '../ids';
+import type { BigSize, FieldProgress } from '../learning/field';
 import type { FSRSState } from '../learning/types';
 import type { Age, HouseLevel } from './prices';
 
@@ -30,6 +31,8 @@ export interface BuildOrder {
   readonly attempt?: RiskAttempt;
   /** Großprojekt: Abschlussbonus nach jeder Etappe, am Ende eine Blaupause. */
   readonly big?: boolean;
+  /** Großer Auftrag: große Zahlen oder Werkstattzahlen, mit Zuschlag. */
+  readonly size?: BigSize;
 }
 
 export type Risk = 0 | 1 | 2;
@@ -104,6 +107,8 @@ export interface CreatureState {
   readonly caught?: EpochMs;
   /** Nach dem Ausbüxen noch einmal gefangen. */
   readonly gold?: EpochMs;
+  /** Auch mit großen Zahlen gefangen. */
+  readonly big?: EpochMs;
 }
 
 export interface ExamState {
@@ -282,4 +287,8 @@ export interface CityWorld {
   readonly labs?: number;
   /** Viertel der nächsten Klausur: Aufträge kommen von dort. */
   readonly focus?: readonly string[];
+  /** Stand in den Lernfeldern. */
+  readonly field?: FieldProgress;
+  /** Zahlengrößen, die für diesen Skill jetzt dran sein dürfen. */
+  sizes?(id: string): readonly BigSize[];
 }

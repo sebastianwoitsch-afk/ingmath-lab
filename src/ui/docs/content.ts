@@ -31,7 +31,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Funktioniert offline: als installierte App (PWA) oder als einzelne HTML-Datei.',
           'Alle Daten bleiben auf deinem Gerät. Eine Sicherung als JSON-Datei kannst du jederzeit erstellen und wieder einlesen.',
           'Die App plant Wiederholungen selbst (Verfahren FSRS): Was du sicher kannst, kommt seltener, Wackeliges öfter.',
-          'Alle Aufgaben werden aus Bausteinen erzeugt – mit der Kopfrechen-Garantie: Zwischenergebnisse bleiben so, dass du sie ohne Rechner schaffst.',
+          'Alle Aufgaben werden aus Bausteinen erzeugt – mit der Kopfrechen-Garantie: Zwischenergebnisse bleiben so, dass du sie ohne Rechner schaffst. Nur Werkstattaufgaben sind für den Rechner gedacht, und das steht dann dabei.',
         ],
       },
       { p: 'Unten in der App findest du sechs Reiter:' },
@@ -55,6 +55,7 @@ export const DOC_SECTIONS: readonly DocSection[] = [
     blocks: [
       {
         table: [
+          ['p51 · Lernfeld und große Zahlen', 'Das Grundrechnen hat jetzt eine eigene Lernfeld-Seite mit drei Ringen, einem nächsten Schritt und der Feldrunde. Sitzt ein Skill, kommen große Zahlen dazu, später krumme Werte aus der Werkstatt. Vorher schätzt du mit einem Tipp, und wer sich nur verrechnet, bekommt einen zweiten Versuch. Dazu 29 neue Jagdaufgaben, fünf Riesen, sieben Schemata, Große Aufträge und das erste Wappen in der Rechenstadt.'],
           ['p50 · Matrizen', 'Neuer Bereich mit 20 Skills: rechnen mit Matrizen, Gleichungssysteme als Matrix, Rang, Inverse, Unabhängigkeit, Drehen und Spiegeln, Determinante, Kern, Gram-Schmidt, Eigenwerte und Eigenvektoren, Diagonalisieren, Definitheit, Cholesky und Singulärwerte. Auf dem Gauß-Blatt formst du Zeile für Zeile um, und die App sagt dir, welcher Schritt das war oder in welcher Spalte es nicht passt. Dazu 9 Themenkarten, 26 Nebelwesen, 18 Schemata, das Weberviertel in der Stadt und das Labor „Ein Quadrat mit einer Matrix verformen“.'],
           ['p49 · Vektoren und Geometrie', 'Neuer Bereich mit 19 Skills: Dreiecke, Vektoren, Skalar- und Kreuzprodukt, Kräfte zerlegen, Geraden und Ebenen im Raum, Schnitte, Winkel und Abstände. Vektoren gibst du Eintrag für Eintrag in einer Klammer ein. Bei Geraden, Ebenen und Normalenvektoren zählt jede gleichwertige Schreibweise. Dazu 7 Themenkarten, 26 Nebelwesen, 17 Schemata, das Kranviertel in der Stadt und die Labore „Kräfte am Haken“ und „Gerade und Ebene im Raum“.'],
           ['p48 · Laplace und Fourier', 'Neun neue Skills im Bereich Numerik, Laplace und Fourier: mit der Laplace-Tafel übersetzen und zurückübersetzen, Differenzialgleichungen ohne Integral lösen, Übertragungsfunktion und Regelkreis, Fourier-Reihe, Symmetrie, Spektrum, einzelne Impulse und die DFT mit vier Messwerten. Beim Übersetzen prüft die App jede Zeile, die Tafel lässt sich aufklappen. Dazu 5 Themenkarten, 20 Nebelwesen, 11 Schemata und das Labor „Einen Ton aus Sinuswellen bauen“, das du auch anhören kannst.'],
@@ -118,6 +119,42 @@ export const DOC_SECTIONS: readonly DocSection[] = [
         ],
       },
       { p: 'Klappt ein Termin nicht, ist das kein Problem: Er kommt am nächsten Tag noch einmal. Und wenn dir ein Thema gerade zu schwer ist, nimmst du es unter Mehr → Lerninhalte wieder heraus. Dein Lernstand bleibt gespeichert.' },
+    ],
+  },
+  {
+    id: 'field',
+    icon: '🎯',
+    title: 'Lernfeld und große Zahlen',
+    blocks: [
+      { p: 'Ein Lernfeld zeigt dir für einen ganzen Bereich, was du schon kannst und was noch fehlt. Zuerst gibt es das für das Grundrechnen. Du öffnest es im Dashboard, im Viertel Altstadt oder unter jeder Themenkarte des Bereichs.' },
+      {
+        list: [
+          'Drei Ringe: Rechnungen, Hilfen und Denkfehler. Gezählt wird nur, was du täglich übst. Was du früher schon geschafft hast, zählt mit.',
+          'Als Nächstes: genau ein Vorschlag mit Startknopf. Zuerst kommen kleine Zahlen, dann die Hilfe, dann große Zahlen, danach die Denkfehler und zuletzt die Werkstatt.',
+          'Feldrunde: 3, 5 oder 10 gemischte Aufgaben, die Lücken füllen. Sie zählt als freies Üben, deine tägliche Übung wird dadurch nicht länger.',
+          'Alle ansehen: die ganze Liste nach Skill. Ein Tipp auf eine Zeile startet die passenden Aufgaben oder öffnet die Hilfe.',
+        ],
+      },
+      { h: 'Drei Zahlengrößen' },
+      {
+        table: [
+          ['Klein', 'Damit du den Weg verstehst. Jeder neue Skill beginnt so.'],
+          ['Groß', 'Zahlen ab 100, zum Beispiel \\(1200\\cdot 340\\). Alles geht glatt auf und klappt ohne Rechner. Sobald Stufe 3 sitzt, ist etwa jede vierte Aufgabe groß.'],
+          ['Werkstatt', 'Krumme Werte mit Einheit, etwa 62,36 Liter zu 1,873 €. Erst überschlagen, dann mit dem Rechner der App. Sie kommt dazu, wenn große Zahlen dreimal geklappt haben.'],
+        ],
+      },
+      { h: 'So läuft eine große Aufgabe ab' },
+      {
+        steps: [
+          'Schätzen: Du tippst auf eine von drei Größen. Eine falsche Schätzung hat keine Folgen, und du kannst sie überspringen. Nach fünf Treffern hintereinander fragt die App nur noch ab und zu.',
+          'Rechnen wie immer. Die passende Hilfe steht als Knopf daneben.',
+          '„Weg richtig, verrechnet“: Stimmt nur eine Ziffer oder eine Null nicht, bekommst du einen zweiten Versuch. Dein Lernstand bleibt.',
+          'Nach dem Lösen kannst du die Probe aufklappen, zum Beispiel die Neunerprobe.',
+        ],
+      },
+      { p: 'Gehen zwei große Aufgaben hintereinander schief, kommen für eine Weile nur kleine Zahlen. Auf der Seite eines Skills stellst du unter „Anpassen“ selbst ein, welche Zahlen kommen. Unter Mehr schaltest du große Zahlen ganz ab.' },
+      { h: 'Wappen' },
+      { p: 'Haben große Zahlen bei fünf Skills der Altstadt geklappt, hängt am Wahrzeichen ein Banner in Bronze. Silber gibt es, wenn du bei jedem geübten Skill einmal eine Hilfe benutzt hast, mindestens fünf müssen es sein. Ausprobieren mit Beispielzahlen reicht. Ein Wappen bleibt für immer.' },
     ],
   },
   {
@@ -321,13 +358,16 @@ export const DOC_SECTIONS: readonly DocSection[] = [
           'Baustelle: Je verlorener Stufe folgt eine Etappe mit 4 Aufgaben. 2 richtige geben die Stufe zurück, wenn mindestens eine davon zum Skill selbst gehört. Sie kostet nichts und zahlt nichts.',
           'Einspruch: Hat die App eine richtige Antwort falsch gewertet, nimmst du den Rückschlag einmal am Tag zurück. Aufgabe und Eingabe stehen dann im Fehlerprotokoll im Rathaus und lassen sich kopieren.',
           'Großprojekte: Einmal pro Woche gibt es einen Auftrag mit 4 bis 5 Etappen. Er zahlt den Abschlussbonus nach jeder Etappe und am Ende eine Blaupause.',
-          'Archiv: 147 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist eines geschenkt, die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
+          'Große Aufträge: Mit dem Kran 🏗️ bekommst du Aufgaben mit großen Zahlen und 25 % mehr Lohn, mit dem Schraubenschlüssel 🔧 Werkstattaufgaben und 50 % mehr. Sie kommen nur für Häuser, die große Zahlen schon kennen. Eine Abnahme mit Risiko hat ihren eigenen festen Lohn.',
+          'Archiv: 154 Rechenschemata führen dich Feld für Feld durch eine Aufgabe, je Viertel ist mindestens eines geschenkt, in der Altstadt sind es acht. Die übrigen kosten 100 bis 4 000 Münzen. In passenden Aufgaben stehen deine Schemata oben. Mit eigenen Zahlen sind alle frei, unter Wissen im Reiter Rechenschemata. Wer eins benutzt, bekommt keinen Meisterbonus.',
         ],
       },
       { h: 'Nebelwesen' },
       {
         list: [
-          'Nebelwesen: Jedes der 368 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Nebelwesen: Jedes der 373 Wesen steht für einen typischen Rechenfehler. Es kommt, wenn dir der Fehler passiert, und zweimal pro Woche von allein. Drei Aufgaben, in denen der Fehler möglich war und dir nicht passiert ist, fangen es, höchstens zwei zählen am selben Tag. Zwei Wesen triffst du nur auf der Jagd, das steht dann auf ihrer Seite. Ein Wesen kostet nie Münzen oder Stufen.',
+          'Zweite Jagdstufe: Ist ein Wesen der Altstadt gefangen, kannst du es noch einmal mit großen Zahlen jagen. Ein Überschlag entlarvt dort die falschen Antworten, und der Lohn ist ein Viertel höher.',
+          'Riesen: Fünf Fehler passieren erst bei großen Zahlen, zum Beispiel eine verschluckte Null. Sie schauen hinter den Dächern hervor, sobald ein Skill große Zahlen kennt. Sind alle fünf gefangen, bekommt die Altstadt ein Denkmal.',
         ],
       },
       { h: 'Zeitalter und Forschung' },

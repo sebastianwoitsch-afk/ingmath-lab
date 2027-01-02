@@ -24,6 +24,7 @@ import type {
   Exercise,
   NumberPolicy,
   Rng,
+  SizedParts,
   SolutionStep,
   TaskCore,
   TrainingMode,
@@ -78,7 +79,7 @@ function buildInner(core: TaskCore, ctx: BuildContext): BuildResult {
 
   const reference: SolutionStep[] = path.map((p) => ({ term: toTerm(p.ast), ruleId: p.application.ruleId, focus: p.application.at }));
   const base = {
-    id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}` as ExerciseId,
+    id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}${core.size ? `:${core.size}` : ''}` as ExerciseId,
     generatorId: ctx.generatorId,
     moduleId: ctx.moduleId,
     skills: ctx.skills,
@@ -112,6 +113,9 @@ function buildInner(core: TaskCore, ctx: BuildContext): BuildResult {
   }
 }
 
+/** Zahlengröße, Schätzfrage, Hilfe und Probe wandern unverändert in die Aufgabe. */
+const sizedParts = (c: TaskCore): SizedParts => ({ ...(c.size ? { size: c.size } : {}), ...(c.estimate ? { estimate: c.estimate } : {}), ...(c.help ? { help: c.help } : {}), ...(c.proof ? { proof: c.proof } : {}) });
+
 /** Tabellenaufgaben haben keinen Umformungsweg – jede Zelle wird einzeln geprüft. */
 function buildTable(core: TaskCore, ctx: BuildContext): BuildResult {
   if (ctx.mode !== 'scratchpad') return { ok: false, reason: 'Tabellenaufgaben nur im Schmierblatt' };
@@ -120,7 +124,7 @@ function buildTable(core: TaskCore, ctx: BuildContext): BuildResult {
   return {
     ok: true,
     exercise: {
-      id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}` as ExerciseId,
+      id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}${core.size ? `:${core.size}` : ''}` as ExerciseId,
       generatorId: ctx.generatorId,
       moduleId: ctx.moduleId,
       skills: ctx.skills,
@@ -130,6 +134,7 @@ function buildTable(core: TaskCore, ctx: BuildContext): BuildResult {
       domain: core.domain,
       ...(core.plot ? { plot: core.plot } : {}),
       ...(core.next ? { next: core.next } : {}),
+      ...sizedParts(core),
       mode: 'scratchpad',
       start: toTerm(core.start),
       targetForms: [],
@@ -148,7 +153,7 @@ function buildChoice(core: TaskCore, ctx: BuildContext): BuildResult {
   return {
     ok: true,
     exercise: {
-      id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}` as ExerciseId,
+      id: `${ctx.generatorId}#${ctx.rng.seed}@${ctx.difficulty}:${ctx.mode}${core.size ? `:${core.size}` : ''}` as ExerciseId,
       generatorId: ctx.generatorId,
       moduleId: ctx.moduleId,
       skills: ctx.skills,
@@ -158,6 +163,7 @@ function buildChoice(core: TaskCore, ctx: BuildContext): BuildResult {
       domain: core.domain,
       ...(core.plot ? { plot: core.plot } : {}),
       ...(core.next ? { next: core.next } : {}),
+      ...sizedParts(core),
       mode: 'scratchpad',
       start: toTerm(core.start),
       targetForms: [],

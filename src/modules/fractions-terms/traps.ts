@@ -1,5 +1,6 @@
 /** Jagdaufgaben zu den Nebelwesen des Werkstattviertels. */
 import { defineTrap, type TrapSpec } from '@core/learning/generator/trap';
+import { bugPatternId } from '@core/ids';
 import { FR, frBug, frGen, frSkill } from './ids';
 
 const T: readonly TrapSpec[] = [
@@ -188,6 +189,96 @@ const T: readonly TrapSpec[] = [
         also: [[`${k}\\left(x-${b}\\right)`, 'Das Minus vor der Klammer fehlt.']],
         slip: `Mach die Probe: −${k} · (+${b}) = −${k * b}. Im Term steht aber +${k * b}.`,
         why: `${k * b} : (−${k}) = −${b}. In der Klammer drehen sich alle Vorzeichen um.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-cancel-across-sum'),
+    bug: bugPatternId('core', 'cancel-across-sum'),
+    skill: frSkill('fraction-reduce'),
+    big: true,
+    make: (r, big) => {
+      const a = big ? 10 * r.int(2, 9) : r.int(2, 6);
+      const b = a * r.int(2, 9);
+      return {
+        ask: `Was ergibt \\(\\frac{${a}+${b}}{${a}}\\)?`,
+        from: `\\frac{${a}+${b}}{${a}}`,
+        right: `\\frac{${a + b}}{${a}}=${1 + b / a}`,
+        wrong: `${b}`,
+        also: [[`${1 + b}`, `Auch die ${b} muss durch ${a} geteilt werden.`, 'same']],
+        slip: `Die ${a} steckt in einer Summe. Kürzen darfst du nur, was oben überall als Faktor steht.`,
+        why: `Erst die Summe: ${a + b} : ${a} = ${1 + b / a}.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-minus-distribution'),
+    bug: bugPatternId('core', 'minus-distribution'),
+    skill: frSkill('distribute'),
+    big: true,
+    make: (r, big) => {
+      const [a, b] = big ? [100 * r.int(12, 48), 50 * r.int(3, 19)] : [r.int(12, 20), r.int(2, 6)];
+      const c = big ? 50 * r.int(1, 9) : r.int(1, 5);
+      return {
+        ask: `Löse die Klammer auf: \\(${a}-(${b}x-${c})\\)`,
+        from: `${a}-(${b}x-${c})`,
+        right: `${a + c}-${b}x`,
+        wrong: `${a - c}-${b}x`,
+        also: [[`${a + c}+${b}x`, 'Auch das erste Glied in der Klammer wechselt sein Vorzeichen.']],
+        slip: `Das Minus vor der Klammer dreht auch die −${c} um. Daraus wird +${c}.`,
+        why: `−(${b}x − ${c}) = −${b}x + ${c}, zusammen mit ${a} also ${a + c} − ${b}x.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-binomial-missing-cross-term'),
+    bug: bugPatternId('core', 'binomial-missing-cross-term'),
+    skill: frSkill('binomial'),
+    big: true,
+    make: (r, big) => {
+      if (big) {
+        const [t, e] = [100 * r.int(1, 9), r.int(1, 9)];
+        return {
+          ask: `Rechne mit der binomischen Formel: \\(${t + e}^2=(${t}+${e})^2\\)`,
+          from: `(${t}+${e})^2`,
+          right: `${(t + e) ** 2}`,
+          wrong: `${t * t + e * e}`,
+          also: [[`${t * t + t * e + e * e}`, 'In der Mitte steht das doppelte Produkt, hier nur das einfache.']],
+          slip: `Es fehlt die Mitte: 2 · ${t} · ${e} = ${2 * t * e}.`,
+          why: `${t}² + 2 · ${t} · ${e} + ${e}² = ${t * t} + ${2 * t * e} + ${e * e} = ${(t + e) ** 2}.`,
+        };
+      }
+      const b = r.int(2, 9);
+      return {
+        ask: `Was ergibt \\((x+${b})^2\\)?`,
+        from: `(x+${b})^2`,
+        right: `x^2+${2 * b}x+${b * b}`,
+        wrong: `x^2+${b * b}`,
+        also: [[`x^2+${b}x+${b * b}`, 'In der Mitte steht das doppelte Produkt, hier nur das einfache.']],
+        slip: `Es fehlt die Mitte: 2 · x · ${b} = ${2 * b}x. Zeichne ein Quadrat mit der Seite x + ${b}, dann siehst du zwei Streifen.`,
+        why: `(x + ${b}) · (x + ${b}) = x² + ${b}x + ${b}x + ${b * b}.`,
+      };
+    },
+  },
+  {
+    id: frGen('trap-fraction-add-across'),
+    bug: bugPatternId('core', 'fraction-add-across'),
+    skill: frSkill('fraction-add'),
+    big: true,
+    make: (r, big) => {
+      const [b, d] = r.pick<readonly [number, number]>(big ? [[20, 30], [40, 60], [25, 100], [50, 75], [30, 40], [20, 50]] : [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5]]);
+      const [a, c] = big ? [b - 1, d - 1] : [1, r.int(1, d - 1)];
+      const n = a * d + c * b;
+      const g = ((x: number, y: number) => { while (y) [x, y] = [y, x % y]; return x; })(n, b * d);
+      const nl = (b * d) / g;
+      return {
+        ask: `Was ergibt \\(\\frac{${a}}{${b}}+\\frac{${c}}{${d}}\\)?`,
+        from: `\\frac{${a}}{${b}}+\\frac{${c}}{${d}}`,
+        right: `\\frac{${n / g}}{${nl}}`,
+        wrong: `\\frac{${a + c}}{${b + d}}`,
+        also: [[`\\frac{${a + c}}{${nl}}`, 'Beim Gleichnamigmachen ändern sich auch die Zähler.']],
+        slip: `Dann wäre die Summe kleiner als einer der beiden Brüche. Zähler und Nenner darfst du nie einfach zusammenzählen.`,
+        why: `Erst gleichnamig machen, dann nur die Zähler addieren. Gekürzt bleibt ${n / g}/${nl}.`,
       };
     },
   },

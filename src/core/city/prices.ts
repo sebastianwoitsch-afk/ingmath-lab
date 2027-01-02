@@ -67,6 +67,8 @@ export const STAGE = { tasks: 3, pass: 2, wrongAllowed: 1, maxOpenOrders: 3 } as
 export const SITE = { tasks: 4, pass: 2, own: 2, ownPass: 1 } as const;
 
 /** Nebelwesen: Treffer bis zum Fang, höchstens am selben Tag, gleichzeitig in der Stadt, neue je Woche. */
+/** Zuschlag für Aufträge mit großen Zahlen und aus der Werkstatt. */
+export const SIZE_BONUS = { big: 1.25, shop: 1.5 } as const;
 export const CREATURE = { hits: 3, hitsPerDay: 2, max: 5, perWeek: 2, starters: 3, escapeSlips: 3, escapeDays: 14 } as const;
 
 /** Stadtfest: so viele Häuser, alle ohne Dunst und Nebel. */

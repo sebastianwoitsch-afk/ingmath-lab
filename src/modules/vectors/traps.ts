@@ -9,7 +9,7 @@ type T = TrapSpec['make'];
 const up = (s: string): string => s.replaceAll('°', '^{\\circ}');
 const inText = (s: string): string => s.replace(/\\\(.*?\\\)/g, up);
 const grad = (t: TrapText): TrapText => ({ ...t, ask: inText(t.ask), why: inText(t.why), right: up(t.right), wrong: up(t.wrong), ...(t.from ? { from: up(t.from) } : {}), ...(t.also ? { also: t.also.map(([a, b, c]) => (c ? [up(a), b, c] as const : [up(a), b] as const)) } : {}) });
-const trap = (slug: string, skill: string, make: T): TrapSpec => ({ id: vgGen(`trap-${slug}`), bug: vgBug(slug), skill: vgSkill(skill), make: (r) => grad(make(r)) });
+const trap = (slug: string, skill: string, make: T): TrapSpec => ({ id: vgGen(`trap-${slug}`), bug: vgBug(slug), skill: vgSkill(skill), make: (r) => grad(make(r, false)) });
 
 const TRAPS: readonly TrapSpec[] = [
   trap('pythag-added', 'pythagoras', (r) => { const t = r.pick(TRIPLES); const k = r.pick([1, 2, 3]); const [a, b, c] = t.map((x) => x * k) as [number, number, number]; return { ask: `Ein Rechteck ist ${a} cm breit und ${b} cm hoch. Wie lang ist die Diagonale in cm?`, from: `\\sqrt{${a}^2+${b}^2}`, right: `${c}`, wrong: `${a + b}`, also: [[`${a * a + b * b}`, 'Das ist das Quadrat der Diagonale. Die Wurzel fehlt noch.']], slip: 'So lang ist der Weg am Rand entlang. Quer hinüber ist es kürzer.', why: `\\(\\sqrt{${a}^2+${b}^2}=${c}\\).` }; }),

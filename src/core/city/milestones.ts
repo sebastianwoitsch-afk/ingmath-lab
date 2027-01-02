@@ -1,6 +1,8 @@
 /** Meilensteine: klein, früh, immer drei in Sicht. */
 import { caughtCount } from './creatures';
 import { chainOf, weatherOf } from './income';
+import { GIANTS } from './bestiary';
+import { crestOf } from './crest';
 import { PRICES } from './prices';
 import { ms } from './time';
 import type { CityState, CityWorld } from './types';
@@ -53,6 +55,9 @@ export const MILESTONES: readonly Milestone[] = [
   age(3, 'Aufklärung erreicht', 'Bürgerhaus mit Uhrturm und 2 Blaupausen'),
   age(4, 'Industriezeit erreicht', 'Rathaus als Backsteinbau und 2 Blaupausen'),
   age(5, 'Computerzeit erreicht', 'Rathaus als Glasbau und 2 Blaupausen'),
+  { id: 'crest-gr-bronze', title: 'Altstadt: Wappen in Bronze', reward: 'Banner in Bronze am Wahrzeichen der Altstadt', reached: ({ city, world }) => crestOf(city, world, 'gr').bronze },
+  { id: 'crest-gr-silver', title: 'Altstadt: Wappen in Silber', reward: 'Banner in Silber am Wahrzeichen der Altstadt', reached: ({ city, world }) => crestOf(city, world, 'gr').silver },
+  { id: 'giants', title: 'Alle fünf Riesen sind gefangen', reward: 'Denkmal der Riesen in der Altstadt', reached: ({ city }) => GIANTS.every((id) => city.creatures?.[id]?.caught) },
 ];
 
 export const milestoneById = (id: string): Milestone | undefined => MILESTONES.find((m) => m.id === id);

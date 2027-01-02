@@ -8,6 +8,8 @@ import { planFree } from '../../app/services/exercises';
 import { dashboardSnapshot } from '../../app/services/progress';
 import { lawMastery } from '../../app/services/laws';
 import { MathStatic } from '../math/MathStatic';
+import { FIELDS } from '../../app/services/field';
+import { FieldCard } from './FieldPage';
 import { MistakeBook } from './MistakeBook';
 import { SkillMapView } from './SkillMapView';
 import { useEffect, useState } from 'react';
@@ -75,6 +77,10 @@ export function Dashboard({ onStart }: { onStart: (items: PlannedItem[]) => void
           </div>
         </Card>
       )}
+
+      {FIELDS.map((id) => (
+        <FieldCard key={id} id={id} className="mt-2" />
+      ))}
 
       <details className="mt-3 rounded-2xl border border-line bg-surface p-3">
         <summary className="cursor-pointer text-[15px] font-medium">🗺 Lernlandkarte: Was baut worauf auf?</summary>

@@ -6,10 +6,13 @@
 import type { BugPattern, RewriteRule, TargetFormChecker, TargetFormId } from '../../cas/types';
 import type { BugPatternId, GeneratorId, LawId, ModuleId, SkillId } from '../../ids';
 import type { DomainSpec } from '../../math/types';
-import type { DifficultyLevel, ExerciseGenerator, GeneratorContext, NumberPolicy, Rng, ShortcutSpec, TaskCore, TrainingMode } from '../types';
+import type { DifficultyLevel, ExerciseGenerator, GeneratorContext, NumberPolicy, NumberSize, Rng, ShortcutSpec, TaskCore, TrainingMode } from '../types';
 import { buildExercise } from './build';
+import { withEstimate } from './estimate';
 import { nextFor, nextOf, type NextText, type NextTexts } from './next';
 import { proseCore } from './prose';
+
+type BigSize = Exclude<NumberSize, 'small'>;
 
 export interface GeneratorSpec {
   readonly id: GeneratorId;
@@ -23,6 +26,8 @@ export interface GeneratorSpec {
   readonly strategy: readonly RewriteRule[];
   strategyFor?(domain: DomainSpec): readonly RewriteRule[];
   makeCore(rng: Rng, difficulty: DifficultyLevel, mode: TrainingMode): TaskCore;
+  /** Aufgaben mit großen Zahlen und aus der Werkstatt, nur im Schmierblatt. */
+  readonly sized?: Partial<Record<BigSize, (rng: Rng, difficulty: DifficultyLevel) => TaskCore>>;
   /**
    * Fragen für einzelne Stufen, nur im Schmierblatt: rückwärts denken, mit Parameter rechnen (siehe ask.ts).
    * Sie wechseln sich mit den Rechenaufgaben aus `makeCore` ab.
@@ -67,6 +72,7 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
     difficulties: spec.difficulties,
     provokes: spec.provokes,
     strategy: spec.strategy,
+    ...(spec.sized ? { sizes: Object.keys(spec.sized) as BigSize[] } : {}),
     ...(spec.strategyFor ? { strategyFor: spec.strategyFor } : {}),
     ...(spec.policy ? { policy: spec.policy } : {}),
     ...(spec.shortcut ? { shortcut: spec.shortcut } : {}),
@@ -79,9 +85,11 @@ export function defineGenerator(spec: GeneratorSpec, env: GeneratorEnv): Exercis
       let lastReason = '';
       // Wer einen bestimmten Fehler üben will, braucht den Rechenweg
       const question = ctx.mode === 'scratchpad' && !ctx.focusBug ? spec.asks?.[ctx.difficulty] : undefined;
-      const ask = question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
+      const size = ctx.mode === 'scratchpad' && ctx.size && ctx.size !== 'small' ? ctx.size : undefined;
+      const sized = size && spec.sized?.[size];
+      const ask = !sized && question && ctx.rng.chance(ASK_SHARE) ? question : undefined;
       for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-        const drawn = ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
+        const drawn = sized && size ? withEstimate({ ...sized(ctx.rng, ctx.difficulty), size }, ctx.rng) : ask ? ask(ctx.rng) : spec.makeCore(ctx.rng, ctx.difficulty, ctx.mode);
         const made = proseCore(withNext(drawn, spec.next ?? nextFor(env.next, spec.id)));
         // Ab Stufe 4 gehört die Wahl des Verfahrens zur Aufgabe
         const { plain, ...told } = made;

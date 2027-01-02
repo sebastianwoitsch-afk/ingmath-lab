@@ -1,6 +1,6 @@
 /** Nebelwesen: auftauchen, treffen, fangen, ausbüxen. */
 import { creatureHours } from './bonus';
-import { CREATURES, creatureById } from './bestiary';
+import { CREATURES, creatureById, isGiant } from './bestiary';
 import { cityHour } from './income';
 import { CREATURE } from './prices';
 import { dayKey, ms, weekKey } from './time';
@@ -133,7 +133,7 @@ export function creatureTask(city: CityState, world: CityWorld, t: CreatureTask,
       events.push({ id, kind: 'gold', hits });
     } else {
       const coins = Math.max(1, Math.round(creatureHours(c) * cityHour(c, world, now)));
-      c = put({ ...c, coins: c.coins + coins }, id, { ...gone, hits: 0, day, dayHits: today + 1, slips: [], caught: ms(now) });
+      c = put({ ...c, coins: c.coins + coins }, id, { ...gone, hits: 0, day, dayHits: today + 1, slips: [], caught: ms(now), ...(isGiant(id) ? { big: ms(now) } : {}) });
       events.push({ id, kind: 'caught', hits, coins });
     }
   }
@@ -144,7 +144,7 @@ export const caughtCount = (city: CityState): number => Object.values(city.creat
 
 /** Statue eines Viertels: das frechste Wesen, sobald alle seiner Seite gefangen sind. */
 export function statueOf(city: CityState, home: string): string | undefined {
-  const all = CREATURES.filter((x) => x.home === home);
+  const all = CREATURES.filter((x) => x.home === home && !isGiant(x.id));
   if (!all.length || !all.every((x) => city.creatures?.[x.id]?.caught)) return undefined;
   return [...all].sort((a, b) => (city.creatures![b.id]!.total ?? 0) - (city.creatures![a.id]!.total ?? 0))[0]!.id;
 }

@@ -801,3 +801,17 @@ zeigt die App den weitesten Teilweg und das Ergebnis direkt aus der exakten Rech
 - **`matrices.test.ts`** liest jede Aufgabe aus dem Text und prüft mit anderen Verfahren: Determinante über alle Vertauschungen, Rang über Teildeterminanten, Definitheit und Singulärwerte durch Abtasten vieler Richtungen. Ein Test folgt nur den Tipps des Gauß-Blatts und muss immer ankommen.
 - **Weberviertel:** `LOOMS` in `landmarks.ts`, 18 Schemata in `core/city/scheme-matrices.ts` (`row-on-vector` ist geschenkt), drei Bewohner. Die Karte hat eine achte Reihe.
 - **`qa/matrices.py`** bedient alles im Browser, auch das Gauß-Blatt.
+
+### Nachtrag 2.0.0-p51: Lernfeld Grundrechnen und große Zahlen (Lieferung A)
+
+- **Zahlengrößen:** `NumberSize` = klein, groß, Werkstatt. `GeneratorSpec.sized` liefert je Aufgabentyp eine eigene Aufgabe (`modules/basics-arithmetic/generators/sized/{big,shop}.ts`), `ExerciseGenerator.sizes` sagt, was es gibt. Große Aufgaben sind immer Schmierblatt-Aufgaben. `PlannedItem.size` legt die Größe fest, fehlt sie, entscheidet `growItem` (`app/services/field.ts`).
+- **Wann groß (`core/learning/field.ts`):** ab Aufgabenstufe 4 jede vierte Aufgabe, nach drei gelungenen im Wechsel mit der Werkstatt, nach zwei misslungenen acht kleine. Einstieg, Prüfungen, Fehlersuche und zweite Versuche bleiben klein. Von Hand gewählte Größen (`pin`) gehen vor.
+- **Stand:** `Settings.field` (`FieldProgress`) merkt sich geschaffte Typen, Hilfen und Denkfehler. Geändert wird er nur über `updateField`, `saveSettings` lässt ihn unberührt. Beim Zusammenführen von Sicherungen geht nichts verloren (`mergeField`). Beim ersten Start zählt der alte Fortschritt mit (`seedField`).
+- **Schätzen (`generator/estimate.ts`):** drei Größenordnungen im Abstand 10. Trifft eine davon den genauen Wert, entfällt die Frage.
+- **Verrechnet (`nearMiss`):** genau eine Ziffer, eine Null oder ein Übertrag daneben, bei mindestens drei geltenden Ziffern. Der erste solche Fehler je Feld zählt nicht. Steht der Wert als Denkfehler in der Aufgabe, gilt er weiter als Denkfehler.
+- **Jagdaufgaben:** `TrapSpec.make(rng, big)`, mit `big: true` gibt es die zweite Jagdstufe. 29 neue, alle 25 Denkfehler im Grundrechnen und alle bereichsübergreifenden haben jetzt eine.
+- **Riesen:** `GIANTS` in `bestiary.ts`. Sie erscheinen nur, wenn ein Skill große Zahlen kennt, und zählen nicht für die Statue der Altstadt.
+- **Lernfeld-Seite:** `ui/dashboard/FieldPage.tsx` über `fieldView` und `fieldRound`. Weitere Bereiche kommen dazu, sobald sie in `FIELDS` und `FIELD_DISTRICTS` stehen.
+- **Stadt:** `BuildOrder.size` mit `SIZE_BONUS`, Wappen in `core/city/crest.ts` als Meilensteine (einmal verdient, bleibt es), Denkmal der Riesen.
+- **Schemata:** `core/city/scheme-field.ts`, sieben geschenkte für alle Skills, die noch keines hatten. „Beispielzahlen einsetzen“ gibt es jetzt bei jedem Schema.
+- **Tests:** `sized.test.ts` rechnet jede Gleichungskette in Lösung, Tipp und Probe nach und prüft, dass jede Hilfe bei ihrem Skill wirklich gebraucht wird. `app/services/field.test.ts` schließt das ganze Lernfeld Schritt für Schritt und prüft Wappen, Große Aufträge und Riesen.

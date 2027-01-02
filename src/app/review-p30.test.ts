@@ -12,7 +12,7 @@ import { registry } from './registry';
 import { exerciseFromPlan } from './services/exercises';
 
 const make = (id: string, difficulty: number, seed: number): any => exerciseFromPlan({ skillId: registry.generator(id as never)!.skills[0]!, generatorId: id, mode: 'scratchpad', difficulty, reason: 'practice' } as never, seed);
-const make2 = (id: string, skill: string, difficulty: number, seed: number): any => exerciseFromPlan({ skillId: skill, generatorId: id, mode: 'scratchpad', difficulty, reason: 'practice' } as never, seed);
+const make2 = (id: string, skill: string, difficulty: number, seed: number, size?: string): any => exerciseFromPlan({ skillId: skill, generatorId: id, mode: 'scratchpad', difficulty, reason: 'practice', ...(size ? { size } : {}) } as never, seed);
 const term = (l: string) => {
   const r = createLiteAdapter().parse(asLatex(l));
   if (!r.ok) throw new Error(`${l}: ${r.error.message}`);
@@ -129,8 +129,8 @@ describe('Jeder typische Fehler kann in seinem Skill passieren', () => {
     for (const m of registry.modules()) for (const s of m.skills) {
       const left = new Set((s.typicalBugs as readonly string[]).filter((b) => !byAnswer.has(b)));
       const gens = all.filter((g) => g.skills.includes(s.id) && g.modes.includes('scratchpad'));
-      for (let i = 1; i <= 30 && left.size; i++) for (const g of gens) for (const d of g.difficulties) {
-        const e: any = make2(g.id, s.id, d, i * 31 + d);
+      for (let i = 1; i <= 30 && left.size; i++) for (const g of gens) for (const [d, size] of [...g.difficulties.map((x) => [x, undefined] as const), ...(g.sizes ?? []).map((x) => [g.difficulties[0]!, x] as const)]) {
+        const e: any = make2(g.id, s.id, d, i * 31 + d, size);
         for (const o of [...(e.choice?.options ?? []), ...(e.table?.cells.flat() ?? []).flatMap((c: any) => c.mistakes ?? [])]) left.delete(o.bug);
         if (e.reference?.length) for (const id of [...left]) if ([e.start, ...e.reference.map((r: any) => r.term)].some((l: any) => pats.get(id)?.applicableTo.includes(l.kind) && pats.get(id)!.mutate(l.ast).length)) left.delete(id);
       }

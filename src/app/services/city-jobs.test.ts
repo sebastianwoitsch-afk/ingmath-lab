@@ -1,6 +1,6 @@
 /** Etappen mit echten Aufgaben: Jagd, Baustelle und Abnahme mit Risiko. */
 import { describe, expect, it } from 'vitest';
-import { CREATURES, DISTRICTS, HUNT_ONLY, TRIP, bigOffer, takeOrder, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
+import { CREATURES, DISTRICTS, GIANTS, HUNT_ONLY, isGiant, TRIP, bigOffer, takeOrder, newCity, riskOffer, startRisk, startTrip, type BuildOrder, type CityState } from '@core/city';
 import type { EpochMs, SkillId } from '@core/ids';
 import { createRng } from '@core/learning/generator/rng';
 import type { FSRSState } from '@core/learning/types';
@@ -19,7 +19,7 @@ const city = (level: number, p: Partial<CityState> = {}): CityState => ({ ...new
 describe('Jagd', () => {
   it('zu jedem Wesen: drei Aufgaben, in denen genau sein Fehler möglich ist', () => {
     const bad: string[] = [];
-    for (const c of CREATURES) {
+    for (const c of CREATURES.filter((x) => !isGiant(x.id))) {
       const lair = world.lairs!(c.id)[0] as SkillId | undefined;
       if (!lair) {
         bad.push(`${c.id}: kein Haus`);
@@ -118,7 +118,7 @@ describe('Mini-Lektion und Jagdwesen', () => {
   });
 
   it('HUNT_ONLY nennt genau die Wesen, deren Fehler in keiner normalen Aufgabe vorkommt', () => {
-    const open = new Set(CREATURES.filter((c) => registry.trapFor(c.id)).map((c) => c.id as string));
+    const open = new Set(CREATURES.filter((c) => registry.trapFor(c.id) && !isGiant(c.id)).map((c) => c.id as string));
     const gens = [...new Set(all.flatMap((s) => registry.generatorsFor(s)))];
     // Mindestens drei Durchgänge; seltene Fehler (Vorzeichenbit) brauchen mehr
     for (let i = 0; i < 3 || (i < 40 && open.size > HUNT_ONLY.size); i++)
@@ -130,6 +130,17 @@ describe('Mini-Lektion und Jagdwesen', () => {
           }
     expect([...open].sort()).toEqual([...HUNT_ONLY].sort());
   }, 240_000);
+
+  it('jeder Riese lauert auch in gewöhnlichen großen Aufgaben', () => {
+    const open = new Set(GIANTS);
+    for (let i = 0; i < 20 && open.size; i++)
+      for (const g of registry.module('gr' as never)!.generators)
+        for (const size of g.sizes ?? []) {
+          const e = exerciseFromPlan({ skillId: g.skills[0]!, generatorId: g.id, mode: 'scratchpad', difficulty: g.difficulties[0]!, reason: 'practice', size }, 1000 * i + 13);
+          for (const id of open) if (couldSlip(e, id)) open.delete(id);
+        }
+    expect([...open]).toEqual([]);
+  });
 });
 
 describe('Großprojekt und Klausurtermin', () => {

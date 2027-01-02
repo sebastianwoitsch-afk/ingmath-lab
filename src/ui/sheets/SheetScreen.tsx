@@ -5,6 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TopicSheet } from '@core/knowledge/sheet';
+import { hasField } from '../../app/services/field';
+import { FieldCard } from '../dashboard/FieldPage';
 import { Button } from '../primitives';
 import { useApp } from '../../app/context';
 import { isSheetSeen, withSheetSeen } from '../../app/services/sheets';
@@ -73,6 +75,7 @@ export function SheetScreen({ sheet, section, onClose, continueLabel }: { sheet:
         ))}
         </QuizDock.Provider>
         <MoreCards sheet={sheet} />
+        {hasField(sheet.moduleId) && !continueLabel && <FieldCard id={sheet.moduleId} className="mt-4" />}
         <Button className="mt-5 w-full" onClick={onClose}>
           {continueLabel ?? 'Schließen'}
         </Button>

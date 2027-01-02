@@ -1,5 +1,5 @@
 /** Miras Bestiarium: alle Nebelwesen, nach Vierteln geordnet. */
-import { CREATURE, CREATURES, CREATURE_HOMES, HUNT_ONLY, caughtCount, creatureById, creaturesInTown, districtById, statueOf, type CityJob, type CityState, type CityWorld, type Creature } from '@core/city';
+import { CREATURE, CREATURES, CREATURE_HOMES, HUNT_ONLY, caughtCount, isGiant, creatureById, creaturesInTown, districtById, statueOf, type CityJob, type CityState, type CityWorld, type Creature } from '@core/city';
 import type { BugPatternId, SkillId } from '@core/ids';
 import { useState } from 'react';
 import { registry } from '../../app/registry';
@@ -73,7 +73,11 @@ export function CreaturePage({ id, city, world, onJob, onClose }: { id: string; 
           <div className="mt-1.5">
             <Bar value={here.state.hits / CREATURE.hits} tone="ok" />
           </div>
-          {HUNT_ONLY.has(id) ? (
+          {isGiant(id) ? (
+            <p className="mt-2 rounded-xl bg-violet/10 px-2.5 py-2 text-xs" data-testid="giant-hint">
+              <b>Ein Riese.</b> Sein Fehler passiert erst bei großen Zahlen. Große Aufgaben und die Jagd zählen als Treffer, höchstens {CREATURE.hitsPerDay} am Tag. Sind alle fünf gefangen, bekommt die Altstadt ein Denkmal.
+            </p>
+          ) : HUNT_ONLY.has(id) ? (
             <p className="mt-2 rounded-xl bg-violet/10 px-2.5 py-2 text-xs" data-testid="hunt-only">
               <b>Dieses Wesen triffst du nur auf der Jagd.</b> Sein Fehler kommt in den normalen Aufgaben nicht vor. Höchstens {CREATURE.hitsPerDay} Treffer am Tag zählen.
             </p>
@@ -90,6 +94,29 @@ export function CreaturePage({ id, city, world, onJob, onClose }: { id: string; 
           >
             🕸️ Jagen · 3 Aufgaben
           </Button>
+        </div>
+      )}
+      {s.caught && registry.trapFor(id as BugPatternId)?.sizes?.includes('big') && (
+        <div className="mt-3 rounded-2xl border border-line p-3 text-sm" data-testid="hunt-stages">
+          <div className="flex justify-between gap-2">
+            <span>✓ Erkennen</span>
+            <span className={s.big ? '' : 'text-muted'}>{s.big ? '✓' : '○'} Übertragen auf große Zahlen</span>
+          </div>
+          {!s.big && here === undefined && skill && (
+            <>
+              <p className="mt-2 text-xs text-muted">Derselbe Fehler, größere Zahlen. Ein Überschlag entlarvt die falschen Antworten. Zwei von drei Aufgaben reichen, dafür gibt es ein Viertel mehr Lohn.</p>
+              <Button
+                className="mt-2 w-full"
+                data-testid="hunt-big"
+                onClick={() => {
+                  onClose();
+                  onJob({ kind: 'hunt', creature: id, skillId: (world.lairs?.(id)[0] ?? skill) as SkillId, big: true });
+                }}
+              >
+                🏗️ Mit großen Zahlen jagen · 3 Aufgaben
+              </Button>
+            </>
+          )}
         </div>
       )}
       {s.waiting && <p className="mt-3 text-sm text-muted">Es wartet im Nebel, bis in der Stadt Platz ist.</p>}

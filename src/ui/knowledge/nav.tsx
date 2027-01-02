@@ -1,6 +1,7 @@
 /** Navigation zu Wissenskarten, Herleitungen und Labs – von überall aus (auch mitten in einer Sitzung). */
 import { createContext, useContext } from 'react';
 import type { NotesPad } from '../notes/NotesScreen';
+import type { PlannedItem } from '@core/learning/types';
 import type { LabId, LawId, ModuleId, SkillId } from '@core/ids';
 
 export interface KnowledgeNav {
@@ -12,6 +13,10 @@ export interface KnowledgeNav {
   openEntry(id: string): void;
   openSkillPage(id: SkillId): void;
   openArea(id: ModuleId): void;
+  /** Lernfeld-Seite eines Bereichs. */
+  openField(id: ModuleId): void;
+  /** Freies Üben mit fertig ausgesuchten Aufgaben. */
+  startItems(items: readonly PlannedItem[]): void;
   /** Themenkarte (optional direkt ein Abschnitt). */
   openSheet(id: string, section?: string): void;
   /** Symbolblatt für eine Formel oder eine Taste. */
@@ -33,6 +38,8 @@ const Ctx = createContext<KnowledgeNav>({
   openEntry: noop,
   openSkillPage: noop,
   openArea: noop,
+  openField: noop,
+  startItems: noop,
   openSheet: noop,
   explainFormula: noop,
   openCalculator: noop,

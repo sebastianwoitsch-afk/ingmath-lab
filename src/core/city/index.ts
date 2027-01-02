@@ -5,6 +5,7 @@ export * from './income';
 export * from './build';
 export * from './work';
 export * from './milestones';
+export * from './crest';
 export * from './content';
 export * from './bestiary';
 export * from './wage';

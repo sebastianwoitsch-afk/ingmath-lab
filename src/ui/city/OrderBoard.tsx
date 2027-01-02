@@ -1,5 +1,5 @@
 /** Auftragsbrett: offene Bauaufträge, Angebote des Tages und das dringendste Haus. */
-import { BIG, STAGE, bigOffer, bigStep, byUrgency, comeback, fogForecast, landmarkDone, openOrders, orderOffers, orderWage, takeOrder, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
+import { BIG, SIZE_BONUS, STAGE, bigOffer, bigStep, byUrgency, comeback, fogForecast, landmarkDone, openOrders, orderOffers, orderWage, takeOrder, weatherOf, workHouses, type BuildOrder, type CityJob, type CityState, type CityWorld } from '@core/city';
 import type { SkillId } from '@core/ids';
 import { useState } from 'react';
 import { useApp } from '../../app/context';
@@ -16,9 +16,15 @@ function OrderCard({ order, wage, action }: { order: BuildOrder; wage: (id: stri
     <div className="rounded-2xl border border-line bg-surface p-3" data-testid="order">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[15px] font-semibold">{order.title}</span>
+        {order.size && (
+          <span className="shrink-0 rounded-full bg-warn/15 px-2 py-0.5 text-xs font-medium text-warn" data-testid="crane">
+            {order.size === 'big' ? '🏗️ Große Zahlen' : '🔧 Werkstatt'}
+          </span>
+        )}
         {order.big && <span className="shrink-0 rounded-full bg-violet/15 px-2 py-0.5 text-xs font-medium text-violet">Großprojekt</span>}
       </div>
       {order.big && <p className="mt-0.5 text-xs text-muted">Abschlussbonus nach jeder Etappe, am Ende {BIG.prints === 1 ? 'eine Blaupause' : `${BIG.prints} Blaupausen`} 📐. Zeit hast du, so lange du willst.</p>}
+      {order.size && <p className="mt-0.5 text-xs text-muted">{order.size === 'big' ? 'Häuser, die es schon können, bekommen große Zahlen. Dafür gibt es 25 % mehr Lohn.' : 'Krumme Werte mit Einheit, erst überschlagen, dann rechnen. Dafür gibt es 50 % mehr Lohn.'}</p>}
       <ol className="mt-2 space-y-1.5 text-sm">
         {order.stages.map((s, i) => (
           <li key={i} className={`flex items-baseline gap-2 ${i < order.done ? 'text-muted' : ''}`}>
@@ -28,7 +34,7 @@ function OrderCard({ order, wage, action }: { order: BuildOrder; wage: (id: stri
               {STAGE.tasks} × {title(s.skillId)}
             </span>
             <span className="shrink-0 text-xs text-muted">
-              je <Coins n={wage(s.skillId)} />
+              je <Coins n={Math.round(wage(s.skillId) * (order.size ? SIZE_BONUS[order.size] : 1))} />
             </span>
           </li>
         ))}

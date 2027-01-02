@@ -50,6 +50,12 @@ export const CREATURES: readonly Creature[] = [
   c('gr', 'gr/prefix-step', 'Stufenstolperer', '10³', '1 m = 100 mm', 'Milli heißt Tausendstel: drei Stellen, nicht zwei.'),
   c('gr', 'gr/unit-mismatch', 'Maßbandknoter', 'm·s', 't = v · s', 'Schreib nur die Einheiten hin. Bleibt die richtige übrig?'),
   c('gr', 'gr/implausible', 'Glaubdochmal', '?!', '0,8 · 45 = 56,25', 'Größer oder kleiner? Das fragst du, bevor du abhakst.'),
+  /* Die fünf Riesen: zu groß für ein Hausdach, sie schauen von hinten darüber */
+  c('gr', 'gr/zero-lost', 'Nullenschlucker', '000', '1 200 · 30 = 3 600', 'Nullen zählen: zwei und eine sind drei.'),
+  c('gr', 'gr/zeros-half', 'Halbnuller', '00²', '300² = 900', 'Die Nullen werden mit quadriert, also verdoppelt.'),
+  c('gr', 'gr/quotient-gap', 'Lückenspringer', '6_2', '3 612 : 6 = 62', 'Passt die 6 nicht in die 1, kommt eine 0 hin.'),
+  c('gr', 'gr/carry-lost', 'Übertragvergesser', '+1', '478 + 256 = 624', 'Über 9 wandert eine 1 nach links.'),
+  c('gr', 'gr/round-early', 'Schnellrunder', '≈?', '⅔ von 600 ist 0,7 · 600 = 420', 'Erst am Ende runden.'),
   c('pr', 'pr/log-wrong-definition', 'Logteiler', 'log', 'log₂ 8 = 8 : 2 = 4', 'Der Logarithmus fragt nach der Hochzahl.'),
   c('pr', 'pr/log-sum-of-arguments', 'Logverschmelzer', 'l+l', 'lg 10 + lg 90 = lg 100', 'Log plus Log heißt innen mal.'),
   c('pr', 'pr/log-power-outside', 'Hochzahlwerfer', 'lnⁿ', 'ln(x³) = (ln x)³', 'Die Hochzahl springt als Faktor vor den Logarithmus.'),
@@ -401,3 +407,7 @@ export const HUNT_ONLY: ReadonlySet<string> = new Set([
   'core/solution-missing',
   'core/prob-range',
 ]);
+
+/** Die fünf Riesen: Fehler, die erst bei großen Zahlen auftauchen. Sie zählen nicht für die Statue des Viertels. */
+export const GIANTS: readonly string[] = ['gr/zero-lost', 'gr/zeros-half', 'gr/quotient-gap', 'gr/carry-lost', 'gr/round-early'];
+export const isGiant = (id: string): boolean => GIANTS.includes(id);

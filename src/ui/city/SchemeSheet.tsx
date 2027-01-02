@@ -2,7 +2,9 @@
 import { NextUse } from '../scratchpad/NextUse';
 import { TABLE_N, TABLE_P } from '@core/cas/prob/tables';
 import { answerOk, schemeById, parseNumber, show, type Raw, type Scheme } from '@core/city';
-import { useState } from 'react';
+import { noteHelp } from '@core/learning/field';
+import { useEffect, useState } from 'react';
+import { useApp } from '../../app/context';
 import { pinKey } from '../../app/services/personal';
 import { PinButton } from '../knowledge/Personal';
 import { NotesButton } from '../notes/NotesButton';
@@ -44,6 +46,12 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
     setWrong(0);
   };
   const step = ready && s.next(ready, done);
+  // Zu Ende gerechnet: Diese Hilfe gilt im Lernfeld als ausprobiert
+  const { updateField } = useApp();
+  const finished = !!ready && !step;
+  useEffect(() => {
+    if (finished) void updateField((f) => noteHelp(f, s.id, Date.now()));
+  }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
   const accept = (a: string) => {
     if (!done.length) onUse?.();
     setAsked((x) => [...x, step!.ask]);
@@ -104,6 +112,11 @@ export function SchemeRunner({ scheme: s, onUse }: { scheme: Scheme; onUse?: () 
           <Button type="submit" className="mt-3 w-full">
             Los geht’s
           </Button>
+          {Object.values(raw).every((x) => !x.trim()) && (
+            <button type="button" className="mt-1 min-h-11 w-full text-sm text-accent" onClick={() => setRaw(Object.fromEntries(s.inputs.filter((i) => i.example).map((i) => [i.key, i.example])))} data-testid="scheme-example">
+              Beispielzahlen einsetzen
+            </button>
+          )}
         </form>
       ) : (
         <>

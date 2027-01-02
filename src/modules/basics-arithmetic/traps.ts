@@ -1,5 +1,6 @@
 /** Jagdaufgaben zu den Nebelwesen der Altstadt (Grundrechnen). */
 import { defineTrap, type TrapSpec } from '@core/learning/generator/trap';
+import { FIELD_TRAPS } from './traps-field';
 import { GR, grBug, grGen, grSkill } from './ids';
 
 const de = (x: number): string => String(Number(x.toFixed(6))).replace('.', '{,}');
@@ -10,10 +11,11 @@ const T: readonly TrapSpec[] = [
     id: grGen('trap-right-to-left'),
     bug: grBug('right-to-left'),
     skill: grSkill('order'),
-    make: (r) => {
+    big: true,
+    make: (r, big) => {
       if (r.chance(0.5)) {
-        const [c, b] = [r.int(2, 5), r.int(6, 9)];
-        const a = b + c + r.int(3, 12);
+        const [c, b] = big ? [20 * r.int(3, 9), 50 * r.int(5, 15)] : [r.int(2, 5), r.int(6, 9)];
+        const a = b + c + (big ? 50 * r.int(3, 30) : r.int(3, 12));
         return {
           ask: `Du hast ${a} € dabei und gibst erst ${b} €, dann ${c} € aus. Was ergibt \\(${a}-${b}-${c}\\)?`,
           from: `${a}-${b}-${c}`,
@@ -25,7 +27,7 @@ const T: readonly TrapSpec[] = [
         };
       }
       const [b, c] = r.pick([[6, 2], [6, 3], [4, 2], [8, 2], [8, 4]] as const);
-      const k = r.int(2, 5);
+      const k = big ? 10 * r.int(2, 30) : r.int(2, 5);
       const a = b * c * k;
       return {
         ask: `${a} Schrauben kommen in ${b} Kisten, jede Kiste hat ${c} Fächer. Wie viele Schrauben liegen in jedem Fach, also \\(${a}:${b}:${c}\\)?`,
@@ -41,8 +43,9 @@ const T: readonly TrapSpec[] = [
     id: grGen('trap-minutes-decimal'),
     bug: grBug('minutes-decimal'),
     skill: grSkill('units'),
-    make: (r) => {
-      const h = r.int(1, 4);
+    big: true,
+    make: (r, big) => {
+      const h = big ? r.int(110, 480) : r.int(1, 4);
       const [z, min] = r.pick([[5, 30], [2, 12], [25, 15], [75, 45], [4, 24], [1, 6]] as const);
       const read = z < 10 ? z * 10 : z;
       return {
@@ -59,8 +62,9 @@ const T: readonly TrapSpec[] = [
     id: grGen('trap-speed-direction'),
     bug: grBug('speed-direction'),
     skill: grSkill('units'),
-    make: (r) => {
-      const s = r.int(2, 9) * 5;
+    big: true,
+    make: (r, big) => {
+      const s = big ? r.int(12, 60) * 25 : r.int(2, 9) * 5;
       const k = s * 3.6;
       return {
         ask: `Ein Fahrzeug fährt mit \\(${de(k)}\\) km/h. Wie viele Meter legt es in einer Sekunde zurück?`,
@@ -76,9 +80,10 @@ const T: readonly TrapSpec[] = [
     id: grGen('trap-unit-direction'),
     bug: grBug('unit-direction'),
     skill: grSkill('units'),
-    make: (r) => {
+    big: true,
+    make: (r, large) => {
       const [small, big, thing] = r.pick([['mm', 'm', 'Ein Stahlträger ist'], ['g', 'kg', 'Ein Zahnrad wiegt'], ['m', 'km', 'Ein Kabel ist'], ['ml', 'l', 'Eine Ölkanne enthält']] as const);
-      const x = r.int(3, 19) * 50;
+      const x = large ? r.int(101, 890) * 50 : r.int(3, 19) * 50;
       return {
         ask: `${thing} \\(${u(x, small)}\\)${small === 'mm' || small === 'm' ? ' lang' : ''}. Wie viel ist das in ${big}?`,
         right: u(x / 1000, big),
@@ -93,9 +98,10 @@ const T: readonly TrapSpec[] = [
     id: grGen('trap-prefix-step'),
     bug: grBug('prefix-step'),
     skill: grSkill('powers-of-ten'),
-    make: (r) => {
+    big: true,
+    make: (r, large) => {
       const [big, small, name] = r.pick([['m', 'mm', 'Millimeter'], ['mm', 'µm', 'Mikrometer'], ['A', 'mA', 'Milliampere'], ['g', 'mg', 'Milligramm']] as const);
-      const x = r.int(2, 9);
+      const x = large ? r.int(12, 95) * 10 : r.int(2, 9);
       return {
         ask: `Wie viele ${name} sind \\(${u(x, big)}\\)?`,
         right: u(x * 1000, small),
@@ -108,4 +114,4 @@ const T: readonly TrapSpec[] = [
   },
 ];
 
-export const GR_TRAPS = T.map((t) => defineTrap(GR, t));
+export const GR_TRAPS = [...T, ...FIELD_TRAPS].map((t) => defineTrap(GR, t));

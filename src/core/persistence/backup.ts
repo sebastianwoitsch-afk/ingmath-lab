@@ -1,4 +1,5 @@
 /** JSON-Export/Import des Lernstands mit Prüfsumme und Schema-Prüfung. */
+import { mergeField } from '../learning/field';
 import {
   BACKUP_FORMAT,
   BACKUP_SCHEMA_VERSION,
@@ -75,7 +76,8 @@ function mergeSettings(current: BackupFile['data']['settings'], incoming: Backup
   return incoming.map((row) => {
     const lawNotes = { ...mine?.lawNotes, ...row.value.lawNotes };
     const pins = [...new Set([...(row.value.pins ?? []), ...(mine?.pins ?? [])])];
-    return { ...row, value: { ...row.value, ...(Object.keys(lawNotes).length ? { lawNotes } : {}), ...(pins.length ? { pins } : {}) } };
+    const field = mine?.field && row.value.field ? mergeField(mine.field, row.value.field) : (row.value.field ?? mine?.field);
+    return { ...row, value: { ...row.value, ...(field ? { field } : {}), ...(Object.keys(lawNotes).length ? { lawNotes } : {}), ...(pins.length ? { pins } : {}) } };
   });
 }
 

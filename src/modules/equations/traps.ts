@@ -111,6 +111,62 @@ const T: readonly TrapSpec[] = [
       };
     },
   },
+  {
+    id: eqGen('trap-extraneous-kept'),
+    bug: bugPatternId('core', 'extraneous-kept'),
+    skill: eqSkill('radical'),
+    big: true,
+    make: (r, big) => {
+      const a = big ? 10 * r.int(2, 9) : r.int(2, 9);
+      if (r.chance(0.5))
+        return {
+          ask: `Welche Lösungsmenge hat \\(\\sqrt{x}=-${a}\\)?`,
+          right: `L=\\{\\,\\}`,
+          wrong: `L=\\{${a * a}\\}`,
+          also: [[`L=\\{-${a * a}\\}`, 'Aus einer negativen Zahl gibt es keine reelle Wurzel.']],
+          slip: `Setz ${a * a} ein: Die Wurzel daraus ist ${a} und nicht −${a}. Beim Quadrieren ist eine Scheinlösung entstanden.`,
+          why: 'Eine Quadratwurzel ist nie negativ. Die Gleichung hat keine Lösung.',
+        };
+      // √(x + c) = x − d mit x = d + a als echter und x = d + 1 − a als falscher Lösung
+      const d = r.int(1, 5);
+      const [good, bad] = [d + a, d + 1 - a];
+      const c = a * a - good;
+      return {
+        ask: `Quadrieren von \\(\\sqrt{x${c < 0 ? c : `+${c}`}}=x-${d}\\) liefert \\(x=${good}\\) und \\(x=${bad}\\). Was ist die Lösungsmenge?`,
+        right: `L=\\{${good}\\}`,
+        wrong: `L=\\{${bad};\\,${good}\\}`,
+        also: [[`L=\\{${bad}\\}`, `Setz ${bad} ein: Rechts steht ${bad - d}, eine Wurzel ist aber nie negativ.`, 'same']],
+        slip: `Setz ${bad} ein: Links kommt ${a - 1} heraus, rechts ${bad - d}. Das ist eine Scheinlösung.`,
+        why: `Die Probe entscheidet. Bei ${good} steht auf beiden Seiten ${a}.`,
+      };
+    },
+  },
+  {
+    id: eqGen('trap-domain-ignored'),
+    bug: bugPatternId('core', 'domain-ignored'),
+    skill: eqSkill('rational'),
+    big: true,
+    make: (r, big) => {
+      const a = big ? 10 * r.int(2, 30) : r.int(2, 9);
+      if (r.chance(0.5))
+        return {
+          ask: `Welche Lösungsmenge hat \\(\\frac{x}{x-${a}}=\\frac{${a}}{x-${a}}\\)?`,
+          right: `L=\\{\\,\\}`,
+          wrong: `L=\\{${a}\\}`,
+          also: [[`L=\\{0\\}`, `Setz 0 ein: Links steht 0, rechts −1.`]],
+          slip: `Bei x = ${a} steht unter beiden Bruchstrichen eine 0. Diese Zahl war von Anfang an verboten.`,
+          why: `Durch 0 kann man nicht teilen. Also fällt ${a} weg, und sonst gibt es keine Lösung.`,
+        };
+      return {
+        ask: `\\(\\frac{x^2}{x-${a}}=\\frac{${a * a}}{x-${a}}\\) führt auf \\(x^2=${a * a}\\). Was ist die Lösungsmenge?`,
+        right: `L=\\{-${a}\\}`,
+        wrong: `L=\\{-${a};\\,${a}\\}`,
+        also: [[`L=\\{${a}\\}`, `Genau diese Zahl macht den Nenner zu 0.`, 'same']],
+        slip: `Bei x = ${a} wird der Nenner 0. Diese Lösung ist verboten.`,
+        why: `Erst fragen, was x nicht sein darf: nicht ${a}. Übrig bleibt −${a}.`,
+      };
+    },
+  },
 ];
 
 export const EQ_TRAPS = T.map((t) => defineTrap(EQ, t));

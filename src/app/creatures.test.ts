@@ -62,12 +62,13 @@ describe('Nebelwesen', () => {
     let checked = 0;
     for (const m of registry.modules())
       for (const t of m.traps ?? [])
-        for (let seed = 1; seed <= 40; seed++) {
-          const x = trapTexts.get(t.id)!(createRng(seed));
+        for (let seed = 1; seed <= (t.sizes ? 80 : 40); seed++) {
+          const big = seed > 40;
+          const x = trapTexts.get(t.id)!(createRng(seed), big);
           const texts = [x.right, x.wrong, ...(x.also ?? []).map(([l]) => l)];
           if (new Set(texts).size !== texts.length) bad.push(`${t.id}#${seed}: doppelte Antwort ${texts.join(' | ')}`);
           for (const l of [...texts, ...[...x.ask.matchAll(/\\\((.+?)\\\)/g)].map((q) => q[1]!)]) if (convertLatexToMarkup(l).includes('ML__error')) bad.push(`${t.id}: nicht darstellbar ${l}`);
-          const e = t.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 3, policy: m.numberPolicy(3) }) as ScratchpadExercise;
+          const e = t.generate({ rng: createRng(seed), mode: 'scratchpad', difficulty: 3, policy: m.numberPolicy(3), size: big ? 'big' : 'small' }) as ScratchpadExercise;
           if (e.choice!.options.filter((o) => o.bug === t.provokes[0]).length < 1) bad.push(`${t.id}: Falle fehlt`);
           if (!x.from) continue;
           const anti = x.from.startsWith('\\int ');

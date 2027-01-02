@@ -46,8 +46,8 @@ let seed = 23;
 const rnd = (a: number, b: number) => a + ((seed = (seed * 48271) % 2147483647) % (b - a + 1));
 const not0 = (a: number, b: number): number => rnd(a, b) || not0(a, b);
 
-it('147 Schemata; Beispiele laufen durch', () => {
-  expect(SCHEMES).toHaveLength(147);
+it('154 Schemata; Beispiele laufen durch', () => {
+  expect(SCHEMES).toHaveLength(154);
   for (const s of SCHEMES) if (!['bisection', 'insert'].includes(s.id)) if (s.inputs.some((i) => i.options) || ['ratio', 'radical', 'peel', 'order', 'factors', 'domain', 'moves', 'expect'].includes(s.id)) expect(run(s.id, Object.fromEntries(s.inputs.map((i) => [i.key, i.example]))).result.length).toBeGreaterThan(5);
 });
 
@@ -248,5 +248,52 @@ describe('Stochastik', () => {
       expect(r.includes('wird H₀ abgelehnt'), JSON.stringify(g)).toBe(lo !== undefined);
     }
     expect(run('testplan', { s: S[0]!, p: '0,4', n: 50, a: 5, x: 27 }).result).toContain('mindestens 27 Treffern. Mit 27 Treffern wird H₀ abgelehnt');
+  });
+});
+
+describe('Lernfeld Grundrechnen', () => {
+  const de = (x: number) => String(Number(x.toFixed(6))).replace('.', ',');
+  it('Vorzeichen-Dreher, Kommaschieber und Mal-Zerleger rechnen richtig', () => {
+    for (let i = 0; i < 300; i++) {
+      const [a, b] = [not0(-900, 900), not0(-900, 900)];
+      for (const [o, y] of [['+', a + b], ['−', a - b], ['·', a * b]] as const) expect(run('sign-turn', { a, o, b }).wants.at(-1), `${a} ${o} ${b}`).toBe(y);
+      expect(run('sign-turn', { a: a * b, o: ':', b }).wants.at(-1)).toBe(a);
+      const [u, v, p, q] = [rnd(2, 980), rnd(2, 98), rnd(0, 3), rnd(1, 3)];
+      const [x, w] = [u / 10 ** p, v / 10 ** q];
+      if (v % 10) {
+        expect(Number(run('decimal-shift', { a: de(x), o: '·', b: de(w) }).wants.at(-1))).toBeCloseTo(x * w, 6);
+        expect(Number(run('decimal-shift', { a: de(x * w * 10), o: ':', b: de(w) }).wants.at(-1)) / (x * 10)).toBeCloseTo(1, 4);
+      }
+      const [m, n] = [rnd(2, 980) * 10 ** rnd(0, 2), rnd(2, 99) * 10 ** rnd(0, 2)];
+      expect(run('times-split', { a: m, b: n }).wants.at(-1), `${m} · ${n}`).toBe(m * n);
+    }
+    expect(run('times-split', { a: 47, b: 29 }).wants).toEqual([0, 1410, 47, 1363]);
+    expect(run('times-split', { a: 1200, b: 340 }).result).toBe('1200 · 340 = 408000');
+  });
+  it('Rundungslupe, Neunerwaage und Schranke entscheiden richtig', () => {
+    expect(run('round-digit', { x: 348762, k: 'Tausender' }).result).toBe('348762 ≈ 349000');
+    expect(run('round-digit', { x: '2,449', k: 'eine Stelle hinter dem Komma' }).result).toBe('2,449 ≈ 2,4');
+    expect(run('round-digit', { x: '9,96', k: 'eine Stelle hinter dem Komma' }).result).toBe('9,96 ≈ 10');
+    expect(run('round-digit', { x: '-3,78', k: 'eine Stelle hinter dem Komma' }).result).toBe('−3,78 ≈ −3,8');
+    for (let i = 0; i < 200; i++) {
+      const [a, b] = [rnd(12, 989), rnd(12, 989)];
+      expect(run('nine-check', { a, o: '·', b, c: a * b }).result).toContain('besteht');
+      expect(run('nine-check', { a, o: '·', b, c: a * b + 10 }).result).toContain('sicher falsch');
+      expect(run('nine-check', { a, o: '+', b, c: a + b }).result).toContain('besteht');
+      expect(run('plausible-gate', { a, o: '·', b, c: a * b }).result, `${a} · ${b}`).toContain('Kann stimmen');
+      expect(run('plausible-gate', { a, o: '·', b, c: a * b * 10 }).result).toContain('nicht');
+      expect(run('plausible-gate', { a: a * b, o: ':', b, c: a }).result, `${a * b} : ${b}`).toContain('Kann stimmen');
+      const x = rnd(1000, 999999);
+      expect(run('round-digit', { x, k: 'Hunderter' }).wants.at(-1)).toBe(Math.round(x / 100) * 100);
+    }
+    expect(run('plausible-gate', { a: 4500, o: '·', b: '0,8', c: 5625 }).result).toContain('nicht');
+  });
+  it('Einheiten-Kürzer', () => {
+    for (const [a, b, c, w] of [['N', 'm', 's', 'W'], ['kg', 'm/s²', 'ohne Einheit', 'N'], ['N', 'ohne Einheit', 'm²', 'Pa'], ['m', 'ohne Einheit', 'm/s', 's'], ['Pa', 'm³/s', 'ohne Einheit', 'W'], ['kg/m³', 'm³/s', 's²', 'ohne Einheit']]) {
+      const r = run('unit-cancel', { a: a!, b: b!, c: c!, w: w! }).result;
+      if (w === 'ohne Einheit') expect(r).toContain('stimmt nicht');
+      else expect(r, `${a} · ${b} : ${c}`).toContain(`kommt ${w} heraus`);
+    }
+    expect(problem('unit-cancel', { a: 'ohne Einheit', b: 'ohne Einheit', c: 'ohne Einheit', w: 'm' })).toContain('nichts zu kürzen');
   });
 });
